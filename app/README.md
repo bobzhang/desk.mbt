@@ -83,8 +83,8 @@ The app connects again by itself, after 1, 2, 4 seconds and so on up to 30, for 
 
 - A goodbye from the machine, a refused login or a machine that cannot prove who it is ends the session instead. So does a first connection that never worked.
 - A machine is given up when nothing at all has come from it for 15 seconds. RustDesk sends something every second, even while its screen is still. After this computer wakes up, five seconds are enough.
-- The password is not needed again, unless it changed or someone had accepted the connection. The app keeps only a hash of it, in memory, until the session ends, and gives it only to a machine with the same identity.
-- By address, the password is needed each time: such a machine cannot prove who it is, and after a change of network somebody else could answer. If something lets us in without one, the session starts in view only.
+- The password is not needed again, unless it changed or someone had accepted the connection. The app keeps only a hash of it, in memory, until the session ends, and reconnects with it only to a machine with the same identity.
+- By address, the password is needed after each lost connection: such a machine cannot prove who it is, and after a change of network somebody else could answer. If something lets us in without one, the session starts in view only.
 
 ## Sound
 
