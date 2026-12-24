@@ -23,6 +23,7 @@ import {
 import {
   "desk/handshake",
   "desk/wire",
+  "moonbitlang/core/async/io",
   "moonbitlang/core/crypto/ed25519",
   "moonbitlang/core/encoding/base64",
 } for "wbtest"

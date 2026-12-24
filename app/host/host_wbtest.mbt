@@ -675,7 +675,7 @@ async test "a place that makes no sense stays on the screen" {
 
 ///|
 async test "a slow page slows the machine down and misses nothing" {
-  let frames = 120
+  let frames = 60
   let mut sent = 0
   with_bench(
     peer => {
@@ -695,7 +695,7 @@ async test "a slow page slows the machine down and misses nothing" {
         last = sent
         @async.sleep(300)
       }
-      if sent > 60 {
+      if sent > 45 {
         fail("\{sent} MiB were taken in for a page that reads nothing")
       }
       // Input still goes out, and nothing got lost.

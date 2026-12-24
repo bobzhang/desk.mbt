@@ -79,7 +79,12 @@ fn accept_all(
       }
       group.spawn_bg(no_wait=true, () => {
         defer peer.socket.close()
-        handle(peer)
+        handle(peer) catch {
+          // The viewer cut the connection, as it does when it leaves early.
+          @io.ReaderError::TransportError(_, ..)
+          | @io.WriterError::TransportError(_, ..) => ()
+          error => raise error
+        }
       })
     }
   })
@@ -218,7 +223,8 @@ async fn with_bench(
 ) -> Unit {
   let folder = @fs.tmpdir(prefix="desk-host")
   defer @fs.remove(folder, recursive=true)
-  @async.with_timeout(8000, () => {
+  // Only to end a test that hangs. A busy machine takes several seconds.
+  @async.with_timeout(30_000, () => {
     @async.with_task_group(group => {
       let machine = Machine::start(group, script)
       @fs.write_text(
