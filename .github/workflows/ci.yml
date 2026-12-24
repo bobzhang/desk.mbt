@@ -47,6 +47,8 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - run: brew install libsodium
+      # A new machine has no list of packages yet.
+      - run: moon update
       - run: moon -C app fmt --check host link main drive page page/logic
       - run: moon -C app check --target native
       - run: moon -C app test page/logic link --target js
