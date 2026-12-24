@@ -1,0 +1,34 @@
+import {
+  "desk/input",
+  "desk/net",
+  "desk/proto",
+  "desk/session",
+  "desk/viewer",
+  "desk_app/link",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/websocket",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/deque",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+
+import {
+  "desk/handshake",
+  "desk/wire",
+  "moonbitlang/core/crypto/ed25519",
+  "moonbitlang/core/encoding/base64",
+} for "wbtest"
+
+supported_targets = "native"
+
+options(
+  "allow-experimental-packages": true,
+)

@@ -1,0 +1,27 @@
+// Generated file, DON'T EDIT IT
+package "desk_app/host"
+
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type Host
+pub fn Host::owns(Self, String) -> Bool
+pub async fn Host::run(Self) -> Unit
+pub async fn Host::shut_down(Self) -> Unit
+pub async fn Host::start(dist~ : String, settings~ : String, group~ : @async.TaskGroup) -> Self
+pub fn Host::url(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type Settings
+
+// Type aliases
+
+// Traits
