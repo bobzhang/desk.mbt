@@ -3,6 +3,7 @@
 //! `oracle vectors` prints recorded handshakes, for tests on every backend.
 //! `oracle serve` opens one loopback port per case and prints `case port` lines. On each
 //! port it runs the handshake, then echoes messages for as long as the stream is encrypted.
+//! It also opens the ports of `world`: a rendezvous server and relay with a machine behind them.
 extern crate self as hbb_common;
 extern crate self as tokio_socks;
 
@@ -19,6 +20,7 @@ pub mod tcp;
 mod rustdesk;
 mod shims;
 mod vectors;
+mod world;
 include!(concat!(env!("OUT_DIR"), "/protos/mod.rs"));
 
 pub use anyhow::bail;
@@ -112,32 +114,56 @@ async fn other_viewer(s: &mut Stream, picked: u32) -> ResultType<()> {
     s.set_negotiated_key(key, true, &t)
 }
 
-/// A rendezvous server, as in the tests in RustDesk's common.rs.
-async fn server(s: &mut Stream, advertised: u32, signed: bool) -> ResultType<()> {
-    let (mut pk, sk) = box_::gen_keypair();
-    let ex = if signed {
-        pk.0[31] |= 0x80;
-        signed_key_exchange(&pk, &server_keys().1, advertised)
-    } else {
-        KeyExchange { keys: vec![sign::sign(&pk.0, &server_keys().1).into()], ..Default::default() }
-    };
-    let mut msg = RendezvousMessage::new();
-    msg.set_key_exchange(ex);
-    s.send(&msg).await?;
-    let Some(bytes) = s.next().await else { bail!("closed") };
-    let Some(rendezvous_message::Union::KeyExchange(ex)) = RendezvousMessage::parse_from_bytes(&bytes?)?.union else {
-        bail!("expected a key exchange")
-    };
-    if ex.keys.len() != 2 || ex.version != tcp::kx_version_for(advertised) {
-        bail!("wrong reply");
+/// The rendezvous server's half of its key exchange, as in the tests in RustDesk's common.rs.
+mod server {
+    use super::*;
+
+    pub async fn exchange(s: &mut Stream, advertised: u32, signed: bool) -> ResultType<()> {
+        match start(s, advertised, signed).await? {
+            None => Ok(()),
+            Some(_) => bail!("expected a key exchange"),
+        }
     }
-    let key = Encrypt::decode(&ex.keys[1], &ex.keys[0], &sk)?;
-    let t = KxTranscript { initiator_pk: &ex.keys[0], responder_pk: &pk.0, advertised, picked: ex.version };
-    s.set_negotiated_key(key, false, &t)
+
+    /// Offers encryption. A client that ignores the offer goes on in the clear, and its first
+    /// message is returned.
+    pub async fn offer(s: &mut Stream) -> ResultType<Option<bytes::Bytes>> {
+        start(s, 1, true).await
+    }
+
+    async fn start(s: &mut Stream, advertised: u32, signed: bool) -> ResultType<Option<bytes::Bytes>> {
+        let (mut pk, sk) = box_::gen_keypair();
+        let ex = if signed {
+            pk.0[31] |= 0x80;
+            signed_key_exchange(&pk, &server_keys().1, advertised)
+        } else {
+            KeyExchange { keys: vec![sign::sign(&pk.0, &server_keys().1).into()], ..Default::default() }
+        };
+        let mut msg = RendezvousMessage::new();
+        msg.set_key_exchange(ex);
+        s.send(&msg).await?;
+        let Some(bytes) = s.next().await else { bail!("closed") };
+        let bytes = bytes?.freeze();
+        let Some(rendezvous_message::Union::KeyExchange(ex)) = RendezvousMessage::parse_from_bytes(&bytes)?.union else {
+            return Ok(Some(bytes));
+        };
+        if ex.keys.len() != 2 || ex.version != tcp::kx_version_for(advertised) {
+            bail!("wrong reply");
+        }
+        let key = Encrypt::decode(&ex.keys[1], &ex.keys[0], &sk)?;
+        let t = KxTranscript { initiator_pk: &ex.keys[0], responder_pk: &pk.0, advertised, picked: ex.version };
+        s.set_negotiated_key(key, false, &t)?;
+        Ok(None)
+    }
+}
+
+/// The server's public key as users enter it.
+pub fn base_key() -> String {
+    base64::Engine::encode(&base64::engine::general_purpose::STANDARD, server_keys().0)
 }
 
 async fn run(case: &str, s: &mut Stream) -> ResultType<()> {
-    let key = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, server_keys().0);
+    let key = base_key();
     let known = signed_id_pk(PEER_ID, &host_keys().0 .0, 0, &server_keys().1);
     match case {
         // RustDesk's own functions.
@@ -153,9 +179,9 @@ async fn run(case: &str, s: &mut Stream) -> ResultType<()> {
         "host_v3" => other_host(s, 3).await,
         "viewer_v0" => other_viewer(s, 0).await,
         "viewer_v2" => other_viewer(s, 2).await,
-        "server_v0" => server(s, 0, false).await,
-        "server_v1" => server(s, 1, true).await,
-        "server_v3" => server(s, 3, true).await,
+        "server_v0" => server::exchange(s, 0, false).await,
+        "server_v1" => server::exchange(s, 1, true).await,
+        "server_v3" => server::exchange(s, 3, true).await,
         _ => unreachable!(),
     }
 }
@@ -202,6 +228,7 @@ async fn main() {
             }
         });
     }
+    world::serve().await;
     println!("ready");
     // Lives as long as the test that started it: ends when standard input closes.
     let _ = tokio::task::spawn_blocking(|| std::io::copy(&mut std::io::stdin(), &mut std::io::sink())).await;

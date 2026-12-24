@@ -1,0 +1,257 @@
+//! A rendezvous server, a relay and one controlled machine, on loopback ports.
+//!
+//! The machine uses RustDesk's own identity handshake and password check. The servers and
+//! the order of messages after login are written from how RustDesk's client and host use them.
+use crate::{
+    base_key, host_keys, message::*, rendezvous::*, rustdesk, server, server_keys, signed_id_pk,
+    stream::Stream, tcp, ResultType, PEER_ID,
+};
+use anyhow::{anyhow, bail};
+use bytes::Bytes;
+use protobuf::Message as _;
+use std::{collections::HashMap, io::Write};
+use tokio::{io::AsyncReadExt, net::TcpStream};
+
+/// Test values, also used by the MoonBit side.
+const PASSWORD: &str = "oracle-password";
+const PASSWORD_WITH_2FA: &str = "oracle-password-2fa";
+const CODE_2FA: &str = "123456";
+const OFFLINE_ID: &str = "222222222";
+
+pub async fn serve() {
+    let relay = tcp::new_listener("127.0.0.1:0", false).await.unwrap();
+    let relay_addr = relay.local_addr().unwrap().to_string();
+    println!("relay {}", relay.local_addr().unwrap().port());
+    tokio::task::spawn(async move {
+        let waiting = std::sync::Arc::new(std::sync::Mutex::new(HashMap::new()));
+        while let Ok((stream, _)) = relay.accept().await {
+            let waiting = waiting.clone();
+            tokio::spawn(async move { report("relay", pair(stream, waiting).await) });
+        }
+    });
+    // `rendezvous_kx` offers encryption as soon as a client connects, as newer servers do.
+    for (name, offers) in [("rendezvous", false), ("rendezvous_kx", true)] {
+        let listener = tcp::new_listener("127.0.0.1:0", false).await.unwrap();
+        println!("{name} {}", listener.local_addr().unwrap().port());
+        let relay_addr = relay_addr.clone();
+        tokio::spawn(async move {
+            while let Ok((stream, addr)) = listener.accept().await {
+                let relay_addr = relay_addr.clone();
+                tokio::spawn(async move {
+                    let result = rendezvous(Stream::from(stream, addr), offers, relay_addr).await;
+                    report("rendezvous", result)
+                });
+            }
+        });
+    }
+}
+
+fn report(name: &str, result: ResultType<()>) {
+    if let Err(e) = result {
+        eprintln!("{name}: {e}");
+    }
+}
+
+/// One line on standard output for the test to read.
+fn tell(line: &str) {
+    let mut out = std::io::stdout().lock();
+    let _ = writeln!(out, "{line}").and_then(|_| out.flush());
+}
+
+async fn rendezvous(mut s: Stream, offers: bool, relay: String) -> ResultType<()> {
+    let mut first = None;
+    if offers {
+        first = server::offer(&mut s).await?;
+    }
+    loop {
+        let bytes = match first.take() {
+            Some(bytes) => bytes,
+            None => match s.next().await {
+                Some(bytes) => bytes?.freeze(),
+                None => return Ok(()),
+            },
+        };
+        let mut reply = RendezvousMessage::new();
+        match RendezvousMessage::parse_from_bytes(&bytes)?.union {
+            Some(rendezvous_message::Union::PunchHoleRequest(ph)) => {
+                let failure = if ph.licence_key != base_key() {
+                    Some(punch_hole_response::Failure::LICENSE_MISMATCH)
+                } else if ph.id == OFFLINE_ID {
+                    Some(punch_hole_response::Failure::OFFLINE)
+                } else if ph.id != PEER_ID {
+                    Some(punch_hole_response::Failure::ID_NOT_EXIST)
+                } else {
+                    None
+                };
+                if let Some(failure) = failure {
+                    reply.set_punch_hole_response(PunchHoleResponse { failure: failure.into(), ..Default::default() });
+                } else if ph.force_relay {
+                    // The machine picks the uuid and goes to the relay on its own.
+                    let uuid = format!("machine-{}", hex(&sodiumoxide::randombytes::randombytes(8)));
+                    let mut rr = RelayResponse { uuid: uuid.clone(), relay_server: relay.clone(), ..Default::default() };
+                    rr.set_pk(known());
+                    reply.set_relay_response(rr);
+                    start_machine(relay.clone(), uuid);
+                } else {
+                    // An address nobody answers on, so that the viewer has to ask for a relay.
+                    reply.set_punch_hole_response(PunchHoleResponse {
+                        socket_addr: vec![1; 8].into(),
+                        pk: known(),
+                        relay_server: relay.clone(),
+                        ..Default::default()
+                    });
+                }
+            }
+            Some(rendezvous_message::Union::RequestRelay(rr)) => {
+                if rr.id != PEER_ID {
+                    bail!("relay asked for {}", rr.id);
+                }
+                start_machine(relay.clone(), rr.uuid);
+                reply.set_relay_response(RelayResponse::new());
+            }
+            other => bail!("unexpected {other:?}"),
+        }
+        s.send(&reply).await?;
+    }
+}
+
+/// The machine's identity, signed by the server.
+fn known() -> Bytes {
+    signed_id_pk(PEER_ID, &host_keys().0 .0, 0, &server_keys().1).into()
+}
+
+fn start_machine(relay: String, uuid: String) {
+    tokio::spawn(async move { report("machine", machine(relay, uuid).await) });
+}
+
+type Waiting = std::sync::Arc<std::sync::Mutex<HashMap<String, TcpStream>>>;
+
+/// Joins the two connections that name the same uuid and passes bytes between them.
+async fn pair(mut stream: TcpStream, waiting: Waiting) -> ResultType<()> {
+    // Reads exactly one frame; what follows belongs to the other side.
+    let first = stream.read_u8().await?;
+    let mut length = first as usize;
+    for i in 1..=(first & 3) as usize {
+        length |= (stream.read_u8().await? as usize) << (8 * i);
+    }
+    let mut frame = vec![0; length >> 2];
+    stream.read_exact(&mut frame).await?;
+    let Some(rendezvous_message::Union::RequestRelay(rr)) = RendezvousMessage::parse_from_bytes(&frame)?.union else {
+        bail!("expected a relay request")
+    };
+    if rr.licence_key != base_key() {
+        bail!("wrong key");
+    }
+    let other = waiting.lock().unwrap().remove(&rr.uuid);
+    match other {
+        Some(mut other) => {
+            let _ = tokio::io::copy_bidirectional(&mut stream, &mut other).await;
+        }
+        None => {
+            waiting.lock().unwrap().insert(rr.uuid, stream);
+        }
+    }
+    Ok(())
+}
+
+async fn send(s: &mut Stream, fill: impl FnOnce(&mut Message)) -> ResultType<()> {
+    let mut msg = Message::new();
+    fill(&mut msg);
+    s.send(&msg).await
+}
+
+async fn receive(s: &mut Stream) -> ResultType<Message> {
+    let bytes = s.next().await.ok_or_else(|| anyhow!("viewer left"))??;
+    Ok(Message::parse_from_bytes(&bytes)?)
+}
+
+async fn login_error(s: &mut Stream, error: &str) -> ResultType<()> {
+    let mut response = LoginResponse::new();
+    response.set_error(error.to_owned());
+    send(s, |m| m.set_login_response(response)).await
+}
+
+/// Waits for a login that RustDesk's check accepts.
+async fn login(s: &mut Stream) -> ResultType<LoginRequest> {
+    let hash = Hash { salt: "s4lt".into(), challenge: hex(&sodiumoxide::randombytes::randombytes(3)), ..Default::default() };
+    send(s, |m| m.set_hash(hash.clone())).await?;
+    let mut connection = rustdesk::Connection { hash, lr: LoginRequest::new() };
+    let mut needs_code = false;
+    loop {
+        match receive(s).await?.union {
+            Some(message::Union::LoginRequest(lr)) => {
+                connection.lr = lr;
+                if connection.lr.username != PEER_ID {
+                    login_error(s, "Offline").await?;
+                } else if connection.lr.password.is_empty() {
+                    login_error(s, "Empty Password").await?;
+                } else if connection.validate_password_plain(PASSWORD) {
+                    return Ok(connection.lr);
+                } else if connection.validate_password_plain(PASSWORD_WITH_2FA) {
+                    needs_code = true;
+                    login_error(s, "2FA Required").await?;
+                } else {
+                    login_error(s, "Wrong Password").await?;
+                }
+            }
+            Some(message::Union::Auth2fa(auth)) if needs_code => {
+                if auth.code == CODE_2FA {
+                    return Ok(connection.lr);
+                }
+                login_error(s, "Wrong 2FA Code").await?;
+            }
+            // A viewer may answer a delay test at any time.
+            Some(message::Union::TestDelay(_)) => {}
+            other => bail!("unexpected before login: {other:?}"),
+        }
+    }
+}
+
+async fn machine(relay: String, uuid: String) -> ResultType<()> {
+    let stream = TcpStream::connect(&relay).await?;
+    let addr = stream.peer_addr()?;
+    let mut s = Stream::from(stream, addr);
+    let mut request = RendezvousMessage::new();
+    request.set_request_relay(RequestRelay { licence_key: base_key(), uuid, ..Default::default() });
+    s.send(&request).await?;
+    rustdesk::identity_handshake(&mut s, true).await?;
+    if !s.is_secured() {
+        bail!("viewer declined encryption");
+    }
+    let lr = login(&mut s).await?;
+    tell(&format!("login {}", hex(&lr.write_to_bytes()?)));
+
+    let display = |x, width, height| DisplayInfo { x, width, height, online: true, scale: 1.0, ..Default::default() };
+    let mut response = LoginResponse::new();
+    response.set_peer_info(PeerInfo {
+        username: "oracle".into(),
+        hostname: "machine".into(),
+        platform: "Linux".into(),
+        version: "1.5.5".into(),
+        displays: vec![display(0, 1920, 1080), display(1920, 1280, 720)],
+        ..Default::default()
+    });
+    send(&mut s, |m| m.set_login_response(response)).await?;
+    send(&mut s, |m| m.set_test_delay(TestDelay { time: 12345, last_delay: 7, target_bitrate: 900, ..Default::default() })).await?;
+    for n in 0..30u8 {
+        let mut frame = VideoFrame::new();
+        let data = vec![n; if n == 0 { 200_000 } else { 5_000 }].into();
+        let frames = vec![EncodedVideoFrame { data, key: n == 0, pts: n as i64 * 33, ..Default::default() }];
+        frame.set_vp9s(EncodedVideoFrames { frames, ..Default::default() });
+        send(&mut s, |m| m.set_video_frame(frame)).await?;
+    }
+    // Everything the viewer sends from here on, for the test to compare.
+    loop {
+        let msg = receive(&mut s).await?;
+        tell(&format!("received {}", hex(&msg.write_to_bytes()?)));
+        if let Some(message::Union::Misc(misc)) = &msg.union {
+            if misc.has_close_reason() {
+                return Ok(());
+            }
+        }
+    }
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
