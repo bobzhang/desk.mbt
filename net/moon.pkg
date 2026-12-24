@@ -1,0 +1,29 @@
+import {
+  "desk/handshake",
+  "desk/proto",
+  "desk/wire",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/string",
+}
+
+import {
+  "desk/crypto",
+  "moonbitlang/core/crypto/ecdh",
+  "moonbitlang/core/crypto/ed25519",
+} for "wbtest"
+
+supported_targets = "native"
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/async",
+    "moonbitlang/core/async/io",
+    "moonbitlang/core/async/os_error",
+    "moonbitlang/core/async/socket",
+  ],
+)
