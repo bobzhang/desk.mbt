@@ -1,0 +1,61 @@
+// Generated file, DON'T EDIT IT
+package "desk/net"
+
+import {
+  "desk/handshake",
+  "desk/proto",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const DIRECT_PORT : UInt16 = 21118
+
+pub const MAX_BEFORE_LOGIN : Int32 = 1048576
+
+pub async fn connect(server~ : String, server_key~ : String, peer_id~ : String, token? : String, conn_type? : @proto.ConnType, timeouts? : Timeouts) -> Connection
+
+pub async fn connect_direct(String, port? : UInt16, allow_unencrypted? : Bool, timeouts? : Timeouts) -> Connection
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror NetError {
+  BadAddress(String)
+  BadServerKey
+  IdNotFound
+  Offline
+  KeyMismatch
+  LicenceOveruse
+  Refused(String)
+  Timeout(Stage)
+  Closed(Stage)
+  Failed(Stage, String)
+  NotEncrypted
+  Unverified(@handshake.HandshakeError)
+  Protocol(Stage, String)
+}
+
+// Types and methods
+type Connection
+pub fn Connection::close(Self) -> Unit
+pub fn Connection::is_encrypted(Self) -> Bool
+pub async fn Connection::receive(Self) -> Bytes?
+pub async fn Connection::send(Self, BytesView) -> Unit
+pub fn Connection::set_max_length(Self, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Stage {
+  Rendezvous
+  Relay
+  Peer
+}
+
+pub(all) struct Timeouts {
+  connect : Int32
+  reply : Int32
+  punch : Int32
+}
+pub fn Timeouts::Timeouts(connect? : Int32, reply? : Int32, punch? : Int32) -> Self
+
+// Type aliases
+
+// Traits
