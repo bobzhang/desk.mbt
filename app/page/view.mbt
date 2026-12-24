@@ -54,6 +54,9 @@ fn view(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
     if model.status is Reconnecting(error~, attempt~, seconds~) {
       parts.push(away(model, error, attempt, seconds, emit))
     }
+    if model.files.shown {
+      parts.push(files_panel(model, emit))
+    }
   } else {
     parts.push(notices(model, emit))
     parts.push(div(class="screen", Map([(name, screen)])))
@@ -483,6 +486,22 @@ fn toolbar(
       ),
     )
   }
+  parts.push(
+    button(
+      id="files-button",
+      type_="button",
+      title=if model.files.allowed {
+        "Copy files from and to the machine"
+      } else {
+        "The machine does not allow transferring files"
+      },
+      disabled=!model.is_watching() ||
+        (!model.files.allowed && !model.files.shown),
+      on_click=emit(Files(Pressed)),
+      attrs=Attrs::build().aria_expanded(model.files.shown.to_string()),
+      model.files.label(),
+    ),
+  )
   if @logic.has_ctrl_alt_del(platform) {
     parts.push(
       button(

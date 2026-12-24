@@ -117,3 +117,19 @@ test "names of unfinished files" {
     long != @transfer.partial_name("文".repeat(84), size=5, modified=6),
   )
 }
+
+///|
+test "the folder above" {
+  let unix = path => @transfer.parent_path(path, system=Unix)
+  assert_eq(unix("/home/ann/"), Some("/home"))
+  assert_eq(unix("/home"), Some("/"))
+  assert_eq(unix("/a\\b/c"), Some("/a\\b"))
+  assert_eq(unix("/"), None)
+  assert_eq(unix(""), None)
+  let windows = path => @transfer.parent_path(path, system=Windows)
+  assert_eq(windows("C:\\Users\\Ann"), Some("C:\\Users"))
+  assert_eq(windows("C:\\Users/Ann"), Some("C:\\Users"))
+  assert_eq(windows("C:\\Users"), Some("C:\\"))
+  assert_eq(windows("C:\\"), Some("/"))
+  assert_eq(windows("/"), None)
+}

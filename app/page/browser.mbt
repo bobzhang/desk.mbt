@@ -414,3 +414,43 @@ extern "js" fn publish_stats(
   #|  })
   #|  Object.defineProperty(globalThis, global, { value: Object.freeze(stats) })
   #|}
+
+///|
+extern "js" fn scroll_top(event : @dom.UIEvent) -> Double = "e => e.currentTarget.scrollTop"
+
+///|
+/// How many rows fit into the list that got the key.
+extern "js" fn rows_in_sight(
+  event : @dom.KeyboardEvent,
+  height : Int32,
+) -> Int32 = "(e, height) => Math.floor(e.currentTarget.clientHeight / height)"
+
+///|
+extern "js" fn mouse_flag(event : @dom.MouseEvent, name : String) -> Bool = "(e, name) => !!e[name]"
+
+///|
+/// The number of quick clicks so far, 0 from the keyboard.
+extern "js" fn clicks(event : @dom.MouseEvent) -> Int32 = "e => e.detail"
+
+///|
+/// Scrolls an element until this part of it is in sight.
+extern "js" fn reveal(id : String, top : Int32, height : Int32) =
+  #|(id, top, height) => {
+  #|  const list = document.getElementById(id)
+  #|  if (!list) return
+  #|  if (top < list.scrollTop) list.scrollTop = top
+  #|  const least = top + height - list.clientHeight
+  #|  if (least > list.scrollTop) list.scrollTop = least
+  #|}
+
+///|
+/// A time in seconds since 1970 as people here write it.
+extern "js" fn date_text(seconds : Double) -> String =
+  #|(() => {
+  #|  let format
+  #|  return seconds => {
+  #|    format ??= new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  #|    // What a machine sends need not be a date.
+  #|    try { return format.format(seconds * 1000) } catch { return '' }
+  #|  }
+  #|})()

@@ -11,6 +11,8 @@ pub const AV1 : String = "av01.0.13M.08"
 
 pub const AV1_FULL_COLOUR : String = "av01.1.13M.08"
 
+pub const DRAWN : Int32 = 60
+
 pub const SOUND_RATE : Int32 = 48000
 
 pub const VP8 : String = "vp8"
@@ -37,9 +39,21 @@ pub fn has_lock(String) -> Bool
 
 pub fn is_release(String, @link.Held) -> Bool
 
+pub fn list_id(@link.Side) -> String
+
+pub fn list_key(String, shift~ : Bool, command~ : Bool, page~ : Int32) -> Move?
+
 pub fn next_try(attempt~ : Int32, seconds~ : Int32) -> String
 
 pub fn offer((String) -> Bool) -> (Array[String], Bool)
+
+pub fn percent(Double, Double) -> Int32
+
+pub fn size_text(Double) -> String
+
+pub fn transfer_name(@link.Transfer) -> String
+
+pub fn transfer_text(@link.Transfer) -> String
 
 // Errors
 
@@ -55,6 +69,7 @@ pub(all) enum Action {
   Control(Bool)
   Hear(Bool)
   Cursor(@link.ToPage)
+  Reveal(@link.Side, Int32)
 }
 
 type Cursors
@@ -63,6 +78,47 @@ pub fn Cursors::add(Self, id~ : String, width~ : Int32, height~ : Int32, hot_x~ 
 pub fn Cursors::css(Self, Double) -> String
 pub fn Cursors::fill(Self, String, String) -> Unit
 pub fn Cursors::select(Self, String) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Files {
+  allowed : Bool
+  shown : Bool
+  state : @link.FilesState
+  hidden : Bool
+  here : Pane
+  there : Pane
+  naming : @link.Side?
+  transfers : Array[@link.Transfer]
+}
+pub fn Files::Files() -> Self
+pub fn Files::asks(Self) -> Bool
+pub fn Files::is_busy(Self) -> Bool
+pub fn Files::is_ready(Self) -> Bool
+pub fn Files::label(Self) -> String
+pub fn Files::pane(Self, @link.Side) -> Pane
+pub fn Files::receive(Self, @link.FilesToPage) -> (Self, Array[Action])
+pub fn Files::update(Self, FilesMsg) -> (Self, Array[Action])
+
+pub(all) enum FilesMsg {
+  Pressed
+  Again
+  Login(password~ : String)
+  Ask
+  Code(code~ : String)
+  Show(@link.Side, @link.Where)
+  HiddenPressed
+  Scrolled(@link.Side, top~ : Int32)
+  RowPressed(@link.Side, Int32, Pick)
+  RowOpened(@link.Side, Int32)
+  Moved(@link.Side, Move)
+  CopyPressed(@link.Side)
+  Naming(@link.Side?)
+  Named(@link.Side, name~ : String)
+  Answered(@link.Transfer, @link.Question, overwrite~ : Bool, all~ : Bool)
+  CancelPressed(Int32)
+  ContinuePressed(Int32)
+  ForgetPressed(Int32)
+}
 
 type Gate
 pub fn Gate::Gate(Double) -> Self
@@ -100,6 +156,7 @@ pub(all) struct Model {
   delay : Int32?
   bitrate : Int32
   full_screen : Bool
+  files : Files
 }
 pub fn Model::Model() -> Self
 pub fn Model::controls(Self) -> Bool
@@ -107,6 +164,15 @@ pub fn Model::has_picture(Self) -> Bool
 pub fn Model::hears(Self) -> Bool
 pub fn Model::is_watching(Self) -> Bool
 pub fn Model::update(Self, Msg) -> (Self, Array[Action])
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Move {
+  By(Int32, shift~ : Bool)
+  Open
+  Up
+  Toggle
+  All
+}
 
 type Moves
 pub fn Moves::Moves() -> Self
@@ -137,6 +203,7 @@ pub(all) enum Msg {
   LockPressed
   NoticeDismissed(Int32)
   FullScreenPressed
+  Files(FilesMsg)
 }
 
 #derive(Eq, @debug.Debug)
@@ -149,6 +216,33 @@ type Pace
 pub fn Pace::Pace() -> Self
 pub fn Pace::gaps(Self) -> Int32
 pub fn Pace::place(Self, now~ : Double, length~ : Int32) -> Turn
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Pane {
+  list : Int32
+  path : String
+  count : Int32
+  has_up : Bool
+  pieces : Map[Int32, Array[@link.Row]]
+  asked : Array[Int32]
+  top : Int32
+  cursor : Int32
+  anchor : Int32
+  picks : Array[(Int32, Int32)]
+  trouble : String
+}
+pub fn Pane::Pane() -> Self
+pub fn Pane::drawn(Self) -> (Int32, Int32)
+pub fn Pane::is_picked(Self, Int32) -> Bool
+pub fn Pane::picked(Self) -> Int32
+pub fn Pane::row(Self, Int32) -> @link.Row?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Pick {
+  Only
+  Toggle
+  Extend
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Rect {

@@ -51,6 +51,11 @@ priv struct Desktop {
 ///|
 /// One attempt to reach a machine, and the session that follows.
 priv struct Session {
+  /// How we got there, for another connection to the same machine. Without the
+  /// password.
+  mut route : (Way, @session.Config)?
+  /// Once connected.
+  mut remote : @viewer.Remote?
   todo : @deque.Deque[Todo]
   wake : @async.Cond
   mut task : @async.Task[Unit]?
@@ -73,8 +78,6 @@ priv struct Session {
   mut asked_approval : Bool
   /// What it takes up, if it follows a lost one.
   comeback : Comeback?
-  /// Once connected.
-  mut remote : @viewer.Remote?
   mut logged_in_at : Int64
   vigil : Vigil
   /// The last ones and when they were sent, newest last.
@@ -90,6 +93,8 @@ priv struct Session {
 ///|
 fn Session::Session(with_password~ : Bool, comeback? : Comeback) -> Session {
   {
+    route: None,
+    remote: None,
     todo: Deque([]),
     wake: @async.Cond(),
     task: None,
@@ -105,7 +110,6 @@ fn Session::Session(with_password~ : Bool, comeback? : Comeback) -> Session {
     with_password,
     asked_approval: false,
     comeback,
-    remote: None,
     logged_in_at: 0,
     vigil: Vigil(@async.now()),
     releases: [],

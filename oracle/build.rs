@@ -16,6 +16,40 @@ fn function(source: &str, signature: &str) -> String {
     format!("{visibility}{}", &source[start..end])
 }
 
+/// Leaves out what only serves to write settings and logs as JSON: those crates are not here.
+fn without_serde(source: &str) -> String {
+    let mut out = String::new();
+    for line in source.lines() {
+        if line.trim_start().starts_with("#[serde") || line.starts_with("use serde_") {
+            continue;
+        }
+        out += &line.replace("Serialize, Deserialize, ", "").replace("Serialize, ", "");
+        out += "\n";
+    }
+    out
+}
+
+/// RustDesk's file transfer. Reading, writing, resuming and checking are untouched.
+fn files(source: &str, download: &str) -> String {
+    let mut out = without_serde(source);
+    for (signature, instead) in [
+        ("impl serde::Serialize for DataSource {", ""),
+        ("pub fn serialize_transfer_jobs(", ""),
+        (
+            "pub fn serialize_transfer_job(",
+            "pub fn serialize_transfer_job(_: &TransferJob, _: bool, _: bool, _: &str) -> String {\n    String::new()\n}\n",
+        ),
+    ] {
+        let start = out.find(signature).unwrap_or_else(|| panic!("no `{signature}`"));
+        let end = start + out[start..].find("\n}\n").expect("no end") + 3;
+        out.replace_range(start..end, instead);
+    }
+    let module = "pub mod download;";
+    assert!(out.contains(module));
+    out = out.replace(module, &format!("pub mod download {{\nuse crate::{{filetime, serde_json}};\n{download}}}"));
+    format!("use crate::{{filetime, json, log, serde_json}};\n{out}")
+}
+
 fn main() {
     let (message, rendezvous) = (format!("{ROOT}/libs/base/protos"), format!("{ROOT}/libs/hbb_common/protos"));
     protobuf_codegen::Codegen::new()
@@ -60,6 +94,28 @@ fn main() {
     out += "}\n";
     let dir = env::var("OUT_DIR").unwrap();
     fs::write(Path::new(&dir).join("rustdesk.rs"), out).unwrap();
+    fs::write(Path::new(&dir).join("fs.rs"), files(&read("libs/base/src/fs.rs"), &read("libs/base/src/fs/download.rs"))).unwrap();
+    let mut out = String::new();
+    let (manager, ipc) = (read("src/ui_cm_interface.rs"), read("src/ipc.rs"));
+    out += &without_serde(&function(&ipc, "pub enum FS {"));
+    for signature in [
+        "async fn handle_fs(",
+        "async fn start_read_job(",
+        "async fn read_all_files(",
+        "async fn read_empty_dirs(",
+        "async fn read_dir(",
+        "async fn handle_result<",
+        "async fn remove_file(",
+        "async fn create_dir(",
+        "async fn rename_file(",
+        "async fn remove_dir(",
+        "fn send_raw(",
+    ] {
+        out += &function(&manager, signature);
+    }
+    fs::write(Path::new(&dir).join("manager.rs"), out).unwrap();
+    // RustDesk compresses files with the same library.
+    pkg_config::probe_library("libzstd").unwrap();
     for file in ["bytes_codec", "tcp", "stream"] {
         println!("cargo:rerun-if-changed={ROOT}/libs/hbb_common/src/{file}.rs");
     }

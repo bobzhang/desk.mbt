@@ -315,6 +315,8 @@ fn Control::finish(
   way : Way,
   config : @session.Config,
 ) -> Unit {
+  // The files belong to this session. What is unfinished waits for "Continue".
+  self.close_files()
   guard self.comeback(session, way) is Some(comeback) else {
     self.session = None
     self.status = Idle(error=session.why())

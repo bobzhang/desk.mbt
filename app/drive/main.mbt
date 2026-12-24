@@ -283,6 +283,7 @@ async fn drive(
   machine : Machine,
   clipboard : @clipboard.Clipboard,
   ports : Map[String, String],
+  files : (String, String),
 ) -> Unit {
   let server = "127.0.0.1:\{ports["rendezvous"]}"
   let watching = "globalThis.deskStats && deskStats.drawn > 20"
@@ -525,6 +526,7 @@ async fn drive(
     window.click("view-only")
   })
   check("a lost connection comes back by itself", () => {
+    let small = window.number("innerHeight")
     window.click("full-screen")
     window.wait(
       "full screen", "document.getElementById('full-screen').textContent === 'Leave full screen'",
@@ -555,7 +557,7 @@ async fn drive(
     // The last picture is still there, and so is the toolbar.
     window.quarters("the old picture", ["FF0", "0FF", "F0F", "mmm"])
     window.shows("toolbar")
-    window.picture("9-connection-lost")
+    window.picture("14-connection-lost")
     // Typed at a dead picture.
     window.key("KeyQ", "q", 81)
     let drawn = window.number("deskStats.drawn")
@@ -588,11 +590,19 @@ async fn drive(
       "  keys after coming back: \{codes.map(code => code.to_string()).join(" ")}",
     )
     assert_true(codes[0] == 50 && !codes.contains(24))
+    // The files connect again, too.
+    window.click("files-button")
+    window.row("there", "Photos") |> ignore
+    window.click("files-button")
     window.click("display-0")
     window.quarters("display 0", ["F00", "0F0", "00F", "FFF"])
     window.click("full-screen")
-    window.wait("the window again", "innerHeight < \{height}")
+    window.wait(
+      "the window again",
+      "innerHeight == \{small} && document.getElementById('full-screen').textContent === 'Full screen'",
+    )
   })
+  drive_files(window, machine, files.0, files.1)
   check("disconnecting returns to the form", () => {
     window.click("disconnect")
     machine.expect("a goodbye", union => {
@@ -692,6 +702,11 @@ async fn main {
     println("usage: drive <app executable> <dist> <folder for pictures>")
     @env.exit(2)
   }
+  let folder = @fs.tmpdir(prefix="desk-window")
+  defer @fs.remove(folder, recursive=true)
+  // Never the user's own files.
+  let (here, there) = ("\{folder}/here", "\{folder}/there")
+  make_files(here, there)
   @async.with_task_group(group => {
     let (output, stdout) = @process.read_from_process()
     let (stdin, input) = @process.write_to_process()
@@ -700,6 +715,7 @@ async fn main {
       @process.run(
         "oracle/target/debug/oracle",
         ["serve"],
+        extra_env={ "ORACLE_FILES": there },
         stdin=Shared(stdin),
         stdout=Shared(stdout),
       )
@@ -726,7 +742,9 @@ async fn main {
     let running = @process.spawn(
       group,
       app,
-      ["--dist", dist, "--settings", settings, "--clipboard", name],
+      [
+        "--dist", dist, "--settings", settings, "--clipboard", name, "--files", here,
+      ],
       extra_env={
         "DESK_DEBUG": "1",
         "DESK_MUTE": "1",
@@ -763,7 +781,7 @@ async fn main {
     )
     // The rest must not depend on what else happens on this computer.
     window.send("Emulation.setFocusEmulationEnabled", { "enabled": true })
-    drive(window, { output, input, }, clipboard, ports)
+    drive(window, { output, input, }, clipboard, ports, (here, there))
     check("closing the window ends the app", () => {
       window.page.evaluate("setTimeout(() => window.close(), 0)") |> ignore
       println("  exit code \{running.wait()}")

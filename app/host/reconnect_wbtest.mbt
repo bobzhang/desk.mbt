@@ -579,7 +579,7 @@ test "a display that moved or is gone" {
 async test "another machine under the same ID gets nothing" {
   with_drop(visits([dropping, _ => fail("connected")]), (bench, page) => {
     bench.machine.seed = 3
-    assert_true(page.ended().contains("not the same as before"))
+    assert_true(page.ended().contains("Another machine"))
   })
 }
 
@@ -754,4 +754,42 @@ async test "on our own machine the user's choice stands" {
       assert_false(bench.host.control.view_only)
     },
   )
+}
+
+///|
+async test "a transfer goes on after the session came back" {
+  with_far(patience=hurried, (bench, far) => {
+    let data = noise(40_000_000)
+    put("\{bench.folder}/files/big", data)
+    let page = bench.watching()
+    let (here, there) = page.open_files()
+    page.files(Copy(from=Here, list=here, rows=[(0, 0)], into=there))
+    page.transfer(transfer => transfer.stage is Running && transfer.bytes > 0)
+    |> ignore
+    far.drop.put(())
+    page.status_is(status => status is Reconnecting(..))
+    page.status_is(status => status is Watching(..))
+    // Its connection went with the session, though that one still worked.
+    assert_true(bench.host.control.files.line is None)
+    // The first report is right already.
+    let stopped = page.told(message => {
+      if message is Transfers(all) {
+        Some(all)
+      } else {
+        None
+      }
+    })
+    guard stopped is [{ stage: Interrupted, can_continue: true, .. } as stopped] else {
+      fail("not interrupted")
+    }
+    assert_false(@fs.exists("\{far.folder}/big"))
+    page.open_files() |> ignore
+    page.files(Continue(transfer=stopped.id))
+    page.transfer(transfer => transfer.stage is Over && transfer.done == 1)
+    |> ignore
+    assert_true(@fs.read_binary("\{far.folder}/big") == data)
+    // Neither login for files needed the user.
+    assert_eq(far.logins.map(login => login.password.length()), [32, 32])
+    assert_eq(far.logins[0].session_id, far.logins[1].session_id)
+  })
 }

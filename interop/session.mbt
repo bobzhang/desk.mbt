@@ -30,6 +30,9 @@ async fn Reports::next(self : Reports, word : String) -> Bytes {
 priv struct World {
   ports : Map[String, UInt16]
   reports : Reports
+  /// Folders for the files of this side and of the machine.
+  here : String
+  there : String
 }
 
 ///|
@@ -432,6 +435,16 @@ let world_cases : Array[(String, async (World) -> String)] = [
   ("session_2fa", two_factor),
   ("session_again", logged_in_again),
   ("direct", by_address),
+  ("files_list", files_list),
+  ("files_download", files_download),
+  ("files_upload", files_upload),
+  ("files_resume_download", w => files_resume(w, upload=false)),
+  ("files_resume_upload", w => files_resume(w, upload=true)),
+  ("files_conflict_download", w => files_conflict(w, upload=false)),
+  ("files_conflict_upload", w => files_conflict(w, upload=true)),
+  ("files_many", files_many),
+  ("files_manage", files_manage),
+  ("files_credential", files_credential),
   ("unknown_id", w => refused(w, server_key(), "999999999", IdNotFound)),
   ("offline_id", w => refused(w, server_key(), "222222222", Offline)),
   (

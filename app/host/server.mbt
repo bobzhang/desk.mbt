@@ -26,7 +26,8 @@ struct Host {
 ///|
 /// Listens on a free port of this computer. The sessions run in `group`. The page
 /// asks with `ask_full_screen` that the window fill the screen, or stop. Without a
-/// `clipboard` nothing is shared.
+/// `clipboard` nothing is shared. Tests give a folder in `files`, so that they
+/// never see the user's own.
 pub async fn Host::start(
   dist~ : String,
   settings~ : String,
@@ -34,6 +35,7 @@ pub async fn Host::start(
   ask_full_screen~ : (Bool) -> Unit = _ => (),
   clipboard? : @clipboard.Clipboard,
   patience~ : Patience = Patience(),
+  files? : String,
 ) -> Host {
   let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
   errdefer server.close()
@@ -42,7 +44,9 @@ pub async fn Host::start(
     authority: server.local_addr().to_string(),
     token: @hex.encode(random(32)),
     dist,
-    control: Control(settings, group, ask_full_screen, clipboard, patience),
+    control: Control(
+      settings, group, ask_full_screen, clipboard, patience, files,
+    ),
   }
 }
 

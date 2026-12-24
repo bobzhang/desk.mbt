@@ -1,12 +1,15 @@
 import {
   "desk/clipboard",
+  "desk/files",
   "desk/handshake",
   "desk/input",
   "desk/net",
   "desk/proto",
   "desk/session",
+  "desk/transfer",
   "desk/viewer",
   "desk/wire",
+  "desk/zstd",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/process",
@@ -17,6 +20,7 @@ import {
   "moonbitlang/core/encoding/hex",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
+  "moonbitlang/core/int",
   "moonbitlang/core/string",
 }
 

@@ -452,3 +452,20 @@ test "when the next attempt starts" {
     "Attempt 2 is under way…", "Attempt 2 starts in 1 second.", "Attempt 2 starts in 8 seconds.",
   ])
 }
+
+///|
+test "the files panel closes with a lost connection" {
+  let watching_model = session()
+  let shown = {
+    ..watching_model,
+    files: { ..watching_model.files, shown: true, state: Ready, },
+  }
+  let (model, _) = play(shown, [lost()])
+  assert_false(model.files.shown)
+  // There is nothing to open it with.
+  let (model, actions) = play(model, [Files(Pressed)])
+  assert_eq(actions, [])
+  assert_false(model.files.shown)
+  let (_, actions) = play(model, [watching(), Files(Pressed)])
+  assert_true(actions.contains(Send(Files(Open))))
+}

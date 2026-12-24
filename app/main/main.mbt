@@ -1,5 +1,5 @@
 ///|
-const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--clipboard <name>] [--serve]"
+const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--clipboard <name>] [--files <folder>] [--serve]"
 
 ///|
 const IDENTIFIER = "dev.desk.viewer"
@@ -10,6 +10,8 @@ priv struct Options {
   mut settings : String?
   /// Of another clipboard to use instead of the user's own.
   mut clipboard : String?
+  /// To show for files instead of the user's own folders.
+  mut files : String?
   mut serve : Bool
 }
 
@@ -17,7 +19,13 @@ priv struct Options {
 /// `None` for arguments that make no sense. The system may add its own, such as
 /// `-psn_…` on macOS.
 fn Options::parse(args : ArrayView[String]) -> Options? {
-  let options = { dist: None, settings: None, clipboard: None, serve: false, }
+  let options = {
+    dist: None,
+    settings: None,
+    clipboard: None,
+    files: None,
+    serve: false,
+  }
   for rest = args {
     match rest {
       [] => break Some(options)
@@ -31,6 +39,10 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
       }
       ["--clipboard", name, .. rest] => {
         options.clipboard = Some(name)
+        continue rest
+      }
+      ["--files", folder, .. rest] => {
+        options.files = Some(folder)
         continue rest
       }
       ["--serve", .. rest] => {
@@ -151,6 +163,7 @@ async fn main {
         group.spawn_bg(no_wait=true, () => screen.follow(on))
       },
       clipboard?=@system.clipboard(name?=options.clipboard),
+      files?=options.files,
     )
     if options.serve {
       // `println` keeps it back when nobody watches.

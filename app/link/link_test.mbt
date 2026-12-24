@@ -57,3 +57,12 @@ test "video head" {
   assert_eq(@link.VideoHead::read(head.write()), Some(head))
   assert_eq(@link.VideoHead::read(b"short"), None)
 }
+
+///|
+test "the longest message about files fits what the native side takes" {
+  let rows = Array::makei(1000, i => (2_000_000 + i * 2, 2_000_000 + i * 2))
+  let message : @link.FromPage = Files(Copy(from=Here, list=1, rows~, into=1))
+  let text = message.encode()
+  assert_true(text.length() < 64 << 10)
+  assert_eq(@link.FromPage::decode(text), message)
+}
