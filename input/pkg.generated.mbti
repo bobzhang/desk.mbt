@@ -1,0 +1,105 @@
+// Generated file, DON'T EDIT IT
+package "desk/input"
+
+import {
+  "desk/proto",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn ctrl_alt_del(Platform) -> @proto.KeyEvent
+
+pub fn key_code(String, Platform) -> UInt32?
+
+pub fn lock_screen() -> @proto.KeyEvent
+
+pub fn supports_relative_mouse(String) -> Bool
+
+pub fn text_event(String) -> @proto.KeyEvent
+
+pub fn version_number(String) -> Int64
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Button {
+  Left
+  Right
+  Middle
+  Back
+  Forward
+}
+pub fn Button::from_dom(Int32) -> Self?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DeltaMode {
+  Pixel
+  Line
+  Page
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyInput {
+  code : String
+  key : String
+  down : Bool
+  modifiers : Modifiers
+  alt_graph : Bool
+  caps_lock : Bool
+  num_lock : Bool
+}
+pub fn KeyInput::KeyInput(String, String, down~ : Bool, modifiers? : Modifiers, alt_graph? : Bool, caps_lock? : Bool, num_lock? : Bool) -> Self
+
+type Keyboard
+pub fn Keyboard::Keyboard(platform~ : Platform, mode~ : Mode, on_mac? : Bool, iso_mac? : Bool) -> Self
+pub fn Keyboard::event(Self, KeyInput) -> Array[@proto.KeyEvent]
+pub fn Keyboard::mode(Self) -> Mode
+pub fn Keyboard::release_all(Self) -> Array[@proto.KeyEvent]
+pub fn Keyboard::set_mode(Self, Mode) -> Array[@proto.KeyEvent]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Mode {
+  Map
+  Translate
+  Legacy
+}
+pub fn Mode::for_peer(String, Platform) -> Self
+pub fn Mode::is_supported(Self, String, Platform) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Modifiers {
+  alt : Bool
+  ctrl : Bool
+  shift : Bool
+  meta : Bool
+}
+pub fn Modifiers::Modifiers(alt? : Bool, ctrl? : Bool, shift? : Bool, meta? : Bool) -> Self
+
+type Mouse
+pub fn Mouse::Mouse(platform~ : Platform, on_mac? : Bool, reverse_wheel? : Bool, swap_buttons? : Bool, notch? : Double, trackpad_speed? : Double) -> Self
+pub fn Mouse::button(Self, Button, down~ : Bool, position? : (Int32, Int32), modifiers? : Modifiers) -> Array[@proto.MouseEvent]
+pub fn Mouse::move_by(Self, Double, Double, modifiers? : Modifiers) -> Array[@proto.MouseEvent]
+pub fn Mouse::move_to(Self, (Int32, Int32), modifiers? : Modifiers) -> Array[@proto.MouseEvent]
+pub fn Mouse::release_all(Self) -> Array[@proto.MouseEvent]
+pub fn Mouse::trackpad(Self, Double, Double, modifiers? : Modifiers) -> Array[@proto.MouseEvent]
+pub fn Mouse::wheel(Self, Double, Double, mode? : DeltaMode, modifiers? : Modifiers) -> Array[@proto.MouseEvent]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Platform {
+  Windows
+  Linux
+  MacOS
+  Android
+}
+pub fn Platform::parse(String) -> Self
+
+type View
+pub fn View::View(@proto.DisplayInfo, platform~ : Platform, left~ : Double, top~ : Double, width~ : Double, height~ : Double) -> Self
+pub fn View::contains(Self, Double, Double) -> Bool
+pub fn View::fit(@proto.DisplayInfo, platform~ : Platform, canvas_width~ : Double, canvas_height~ : Double) -> Self
+pub fn View::to_remote(Self, Double, Double) -> (Int32, Int32)
+
+// Type aliases
+
+// Traits

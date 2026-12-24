@@ -1,0 +1,9 @@
+import {
+  "desk/proto",
+  "moonbitlang/core/string",
+}
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/double",
+} for "test"
