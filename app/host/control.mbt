@@ -21,6 +21,7 @@ priv struct Control {
   /// The machine we last connected to and the session number we gave it. The
   /// same number lets it skip the second factor after a drop.
   mut last : (String, UInt64)?
+  patience : Patience
 }
 
 ///|
@@ -36,6 +37,7 @@ async fn Control::Control(
   settings_path : String,
   group : @async.TaskGroup,
   ask_full_screen : (Bool) -> Unit,
+  patience : Patience,
 ) -> Control {
   {
     settings_path,
@@ -54,6 +56,7 @@ async fn Control::Control(
     status: Idle(error=""),
     session: None,
     last: None,
+    patience,
   }
 }
 
@@ -444,17 +447,27 @@ async fn Control::connect(
     // Sound and clipboard are not handled yet, so nobody should send them.
     toggles=[DisableAudio, DisableClipboard],
   )
-  let session = Session(with_password=password != "")
-  self.session = Some(session)
   self.status = Connecting
+  self.start(Session(with_password=password != ""), way, config)
+  self.tell(Status(Connecting))
+  self.settings = settings
+  self.save()
+}
+
+///|
+/// Makes this the session the page sees.
+fn Control::start(
+  self : Control,
+  session : Session,
+  way : Way,
+  config : @session.Config,
+) -> Unit {
+  self.session = Some(session)
   session.task = Some(
     self.group.spawn(no_wait=true, allow_failure=true, () => {
       self.run(session, way, config)
     }),
   )
-  self.tell(Status(Connecting))
-  self.settings = settings
-  self.save()
 }
 
 ///|
@@ -486,27 +499,25 @@ async fn Control::run(
     session.done = true
     session.finished.broadcast()
   }
-  self.watch(session, way, config) catch {
+  @async.with_task_group(group => {
+    group.spawn_bg(no_wait=true, () => self.keep_vigil(session))
+    self.wait_turn(session)
+    self.watch(session, way, config)
+  }) catch {
     error =>
       if @async.is_being_cancelled() {
         // Unless we gave up on it, somebody left, and the page knows.
-        guard session.ended is Some(ended) && self.is_current(session) else {
+        guard session.ended is Some(_) && self.is_current(session) else {
           raise error
         }
-        self.session = None
-        self.status = Idle(error=ended)
-        // This task may not wait any more.
-        self.group.spawn_bg(no_wait=true, () => self.tell(Status(self.status)))
+        self.finish(session, way, config)
         raise error
       } else {
-        session.end_with(reason(error))
+        session.end_with(reason(error), lost=is_passing(error))
       }
   }
   if self.is_current(session) {
-    self.session = None
-    self.set_status(
-      Idle(error=session.ended.unwrap_or("The connection was lost.")),
-    )
+    self.finish(session, way, config)
   }
 }
 
@@ -519,11 +530,17 @@ async fn Control::watch(
 ) -> Unit {
   let remote = match way {
     Server(address=server, key=server_key) =>
-      @viewer.Remote::connect(server~, server_key~, config~)
+      @viewer.Remote::connect(
+        server~,
+        server_key~,
+        config~,
+        identity?=session.comeback.bind(comeback => comeback.identity),
+      )
     Direct(address) =>
       @viewer.Remote::connect_direct(address, config~, allow_unencrypted=true)
   }
   defer remote.abort()
+  session.remote = Some(remote)
   session.encrypted = remote.is_encrypted()
   session.to_self = way is Direct(_) && remote.is_local()
   session.connected = true
@@ -531,14 +548,16 @@ async fn Control::watch(
     self.set_status(LoggingIn)
   }
   @async.with_task_group(group => {
-    group.spawn_bg(no_wait=true, () => {
+    // A write can still fail while this is being cancelled, which says nothing
+    // new.
+    group.spawn_bg(no_wait=true, allow_failure=true, () => {
       session.send_all(remote) catch {
         error if @async.is_being_cancelled() => raise error
         // The connection is closed now, so that `next` ends too. If the other
         // side said why first, that counts.
         error => {
           @async.sleep(0)
-          session.end_with(reason(error))
+          session.end_with(reason(error), lost=is_passing(error))
         }
       }
     })
@@ -640,7 +659,10 @@ async fn Control::on_event(
         asked_at: @async.now(),
       }
       session.desktop = Some(desktop)
-      if session.to_self {
+      session.logged_in_at = @async.now()
+      if session.comeback is Some(comeback) {
+        self.take_up(session, desktop, comeback)
+      } else if session.to_self {
         // Moving the pointer over its own picture moves it away again.
         self.set_view_only(true)
         self.tell(self.watch_state())

@@ -299,13 +299,8 @@ async test "the reasons why it ended are readable" {
         peer.misc(CloseReason("bye"))
       },
     ),
-    (
-      "The connection was lost.",
-      peer => {
-        peer.ask_login() |> ignore
-        peer.accept()
-      },
-    ),
+    // A first connection that never worked does not come back.
+    ("The connection was lost.", peer => peer.ask_login() |> ignore),
     (
       "The other machine sent something that makes no sense.",
       peer => {

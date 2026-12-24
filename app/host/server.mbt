@@ -31,6 +31,7 @@ pub async fn Host::start(
   settings~ : String,
   group~ : @async.TaskGroup,
   ask_full_screen~ : (Bool) -> Unit = _ => (),
+  patience~ : Patience = Patience(),
 ) -> Host {
   let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
   errdefer server.close()
@@ -39,7 +40,7 @@ pub async fn Host::start(
     authority: server.local_addr().to_string(),
     token: @hex.encode(random(32)),
     dist,
-    control: Control(settings, group, ask_full_screen),
+    control: Control(settings, group, ask_full_screen, patience),
   }
 }
 

@@ -9,6 +9,10 @@ priv struct Machine {
   relay : @socket.TcpServer
   /// For connections by address.
   direct : @socket.TcpServer
+  /// How many more times the server says that the machine is offline.
+  mut offline : Int32
+  /// The seed of its signing key.
+  mut seed : Byte
 }
 
 ///|
@@ -38,11 +42,33 @@ async fn Machine::start(
   group : @async.TaskGroup,
   script : async (Peer) -> Unit,
 ) -> Machine {
-  let machine = { rendezvous: listen(), relay: listen(), direct: listen(), }
+  let machine = {
+    rendezvous: listen(),
+    relay: listen(),
+    direct: listen(),
+    offline: 0,
+    seed: 2,
+  }
   accept_all(group, machine.rendezvous, peer => {
     peer.receive() |> ignore
+    if machine.offline > 0 {
+      machine.offline -= 1
+      let response = @proto.PunchHoleResponse::default()
+      response.failure = OFFLINE
+      peer.write(
+        @proto.encode(
+          @proto.RendezvousMessage(union=PunchHoleResponse(response)),
+        ),
+      )
+      return
+    }
     let identity = @proto.encode(
-      @proto.IdPk(PEER, signing_key(2).public_key().to_bytes(), "", 0),
+      @proto.IdPk(
+        PEER,
+        signing_key(machine.seed).public_key().to_bytes(),
+        "",
+        0,
+      ),
     )
     let response = @proto.RelayResponse::default()
     response.uuid = "the-uuid"
@@ -56,7 +82,7 @@ async fn Machine::start(
     peer.receive() |> ignore
     let (host, first) = @handshake.Host::start(
       id=PEER,
-      signing_seed=signing_key(2).seed(),
+      signing_seed=signing_key(machine.seed).seed(),
     )
     peer.write(first)
     guard peer.receive() is Some(reply) else { return }
@@ -223,6 +249,7 @@ priv struct Bench {
 async fn with_bench(
   script : async (Peer) -> Unit,
   test_ : async (Bench) -> Unit,
+  patience~ : Patience = Patience(),
 ) -> Unit {
   let folder = @fs.tmpdir(prefix="desk-host")
   defer @fs.remove(folder, recursive=true)
@@ -241,6 +268,7 @@ async fn with_bench(
         settings="\{folder}/data/settings.json",
         group~,
         ask_full_screen=on => asked_full_screen.push(on),
+        patience~,
       )
       group.spawn_bg(no_wait=true, () => host.run())
       test_({ host, folder, machine, asked_full_screen, })

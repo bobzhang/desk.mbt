@@ -65,14 +65,24 @@ priv struct Session {
   /// The last login carried a password.
   mut with_password : Bool
   mut asked_approval : Bool
+  /// What it takes up, if it follows a lost one.
+  comeback : Comeback?
+  /// Once connected.
+  mut remote : @viewer.Remote?
+  mut logged_in_at : Int64
+  vigil : Vigil
+  /// The last ones and when they were sent, newest last.
+  releases : Array[(Int64, Release)]
   /// Why it ended, once that is known.
   mut ended : String?
+  /// The connection failed, rather than somebody ending it.
+  mut lost : Bool
   mut done : Bool
   finished : @async.Cond
 }
 
 ///|
-fn Session::Session(with_password~ : Bool) -> Session {
+fn Session::Session(with_password~ : Bool, comeback? : Comeback) -> Session {
   {
     todo: Deque([]),
     wake: @async.Cond(),
@@ -86,7 +96,13 @@ fn Session::Session(with_password~ : Bool) -> Session {
     cursor: None,
     with_password,
     asked_approval: false,
+    comeback,
+    remote: None,
+    logged_in_at: 0,
+    vigil: Vigil(@async.now()),
+    releases: [],
     ended: None,
+    lost: false,
     done: false,
     finished: @async.Cond(),
   }
@@ -98,7 +114,7 @@ fn Session::add(self : Session, todo : Todo) -> Unit {
     self.todo.pop_back() |> ignore
   }
   if self.todo.length() >= MAX_TODO {
-    self.end_with("The other machine stopped taking input.")
+    self.end_with("The other machine stopped taking input.", lost=true)
     if self.task is Some(task) {
       task.cancel()
     }
@@ -118,10 +134,21 @@ fn Session::act(
 
 ///|
 /// The first reason counts; later ones follow from it.
-fn Session::end_with(self : Session, reason : String) -> Unit {
+fn Session::end_with(
+  self : Session,
+  reason : String,
+  lost~ : Bool = false,
+) -> Unit {
   if self.ended is None {
     self.ended = Some(reason)
+    self.lost = lost
   }
+}
+
+///|
+/// Without a reason, the other side just closed the connection.
+fn Session::why(self : Session) -> String {
+  self.ended.unwrap_or("The connection was lost.")
 }
 
 ///|
@@ -166,6 +193,7 @@ fn send_keys(
 ///|
 fn Session::keys(self : Session, events : Array[@proto.KeyEvent]) -> Unit {
   if events.length() > 0 {
+    events.each(event => self.note(Key(event)))
     self.act(viewer => send_keys(viewer, events))
   }
 }
@@ -173,6 +201,7 @@ fn Session::keys(self : Session, events : Array[@proto.KeyEvent]) -> Unit {
 ///|
 fn Session::clicks(self : Session, events : Array[@proto.MouseEvent]) -> Unit {
   if events.length() > 0 {
+    events.each(event => self.note(Button(event)))
     self.act(viewer => send_mouse(viewer, events))
   }
 }
