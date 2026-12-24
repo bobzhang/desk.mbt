@@ -518,6 +518,28 @@ async test "nothing is sent when only watching or not allowed to control" {
 }
 
 ///|
+async test "a machine that never allowed input" {
+  with_bench(
+    peer => {
+      peer.misc(PermissionInfo(@proto.PermissionInfo(Keyboard, false)))
+      peer.ask_login() |> ignore
+      peer.accept()
+      peer.rest() |> ignore
+    },
+    bench => {
+      let page = bench.watching()
+      let told = got => {
+        match got {
+          Message(CanControl(false)) => Some(())
+          _ => None
+        }
+      }
+      page.until(told)
+    },
+  )
+}
+
+///|
 async fn record_and_permit(
   peer : Peer,
   permissions : @async.Queue[Bool],

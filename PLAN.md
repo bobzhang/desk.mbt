@@ -167,6 +167,7 @@ Text and image clipboard, Opus audio, file transfer with resume, terminal, port 
 
 ID registration, incoming connections, approval window, passwords with attempt limits, permissions, capture, input injection, audio, adaptive quality.
 Use ScreenCaptureKit; RustDesk's `CGDisplayStream` is deprecated.
+The session logic is in `hosting/`: passwords, attempt limits, second factor, approval, permissions and adaptive quality, without I/O. It has 89 tests, among them our viewer against it and a step-by-step match with RustDesk's quality control. Left: registration, listening, capture, input injection, audio and the approval window.
 **Done when** a stock RustDesk viewer controls the Mac for an hour, and denying each macOS permission gives a clear message.
 
 ### Phase 5: direct connections

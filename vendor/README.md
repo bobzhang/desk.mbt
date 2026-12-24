@@ -12,4 +12,4 @@ The patch fixes:
 
 None of these are reported upstream yet.
 
-Format our own packages by name (`moon fmt proto crypto wire handshake session input net viewer interop`). A plain `moon fmt` also rewrites this directory.
+Format our own packages by name (`moon fmt proto crypto wire handshake session hosting input net viewer interop`). A plain `moon fmt` also rewrites this directory.

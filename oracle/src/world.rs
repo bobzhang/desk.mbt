@@ -177,6 +177,11 @@ async fn login_error(s: &mut Stream, error: &str) -> ResultType<()> {
 async fn login(s: &mut Stream) -> ResultType<LoginRequest> {
     let hash = Hash { salt: "s4lt".into(), challenge: hex(&sodiumoxide::randombytes::randombytes(3)), ..Default::default() };
     send(s, |m| m.set_hash(hash.clone())).await?;
+    // RustDesk says what it denies right after, before anybody logs in.
+    let denied = PermissionInfo { permission: permission_info::Permission::Restart.into(), enabled: false, ..Default::default() };
+    let mut misc = Misc::new();
+    misc.set_permission_info(denied);
+    send(s, |m| m.set_misc(misc)).await?;
     let mut connection = rustdesk::Connection { hash, lr: LoginRequest::new() };
     let mut needs_code = false;
     loop {

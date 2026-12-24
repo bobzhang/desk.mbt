@@ -83,6 +83,11 @@ pub fn Viewer::receive(
       self.state = Closed
       return [Closed(reason)]
     }
+    // Hosts say what they deny as soon as we connect. It is news after the login.
+    Misc({ union: PermissionInfo(info), }) => {
+      let events = self.on_permission(info)
+      return if self.state is LoggedIn { events } else { [] }
+    }
     _ => ()
   }
   guard self.state is LoggedIn else { return [] }
@@ -192,12 +197,34 @@ fn Viewer::on_login_response(
     }
     PeerInfo(info) =>
       match self.state {
-        LoggingIn | NeedsCode => [LoggedIn(self.log_in(info))]
+        LoggingIn | NeedsCode => {
+          let peer = self.log_in(info)
+          [
+            LoggedIn(peer),
+            ..self.denied.map(permission => PermissionChanged(permission, false)),
+          ]
+        }
         LoggedIn => []
         _ => raise Unexpected
       }
     NotSet => []
   }
+}
+
+///|
+fn Viewer::on_permission(
+  self : Viewer,
+  info : @proto.PermissionInfo,
+) -> Array[Event] {
+  let { permission, enabled, } = info
+  if permission is Unknown(_) {
+    return []
+  }
+  self.denied.retain(denied => denied != permission)
+  if !enabled {
+    self.denied.push(permission)
+  }
+  [PermissionChanged(permission, enabled)]
 }
 
 ///|
@@ -290,14 +317,6 @@ fn Viewer::on_misc(self : Viewer, misc : @proto.Misc_Union) -> Array[Event] {
     }
     FollowCurrentDisplay(index) if self.has_display(index) =>
       [FollowDisplay(index)]
-    PermissionInfo({ permission: Unknown(_), .. }) => []
-    PermissionInfo({ permission, enabled, }) => {
-      self.denied.retain(denied => denied != permission)
-      if !enabled {
-        self.denied.push(permission)
-      }
-      [PermissionChanged(permission, enabled)]
-    }
     ChatMessage(chat) => [Chat(chat.text)]
     AudioFormat(format) if !self.is_on(DisableAudio) =>
       [AudioFormat(sample_rate=format.sample_rate, channels=format.channels)]

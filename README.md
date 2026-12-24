@@ -11,6 +11,7 @@ The viewer works: its window finds a machine through a rendezvous server, connec
 | `wire/` | Frames and the encrypted stream |
 | `handshake/` | Key exchange as viewer, host and server client |
 | `session/` | The viewer's login, displays, video and settings, without I/O |
+| `hosting/` | The controlled machine's side of a session: login, permissions, quality; no capture yet |
 | `input/` | Mouse and keyboard events for each kind of machine |
 | `net/` | Rendezvous server, relay and encrypted connection |
 | `viewer/` | Joins a connection and a session |

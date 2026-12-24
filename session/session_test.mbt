@@ -678,6 +678,28 @@ test "clipboard and audio" {
 }
 
 ///|
+test "what the host denies before the login" {
+  let viewer = viewer(password="secret")
+  let permission = (permission, enabled) => {
+    receive_misc(
+      viewer,
+      PermissionInfo(@proto.PermissionInfo(permission, enabled)),
+    )
+  }
+  assert_true(permission(Keyboard, false) is [])
+  assert_true(permission(Audio, false) is [])
+  assert_true(permission(Keyboard, false) is [])
+  assert_true(permission(Audio, true) is [])
+  receive(viewer, Hash(@proto.Hash("salt", "challenge"))) |> ignore
+  assert_true(
+    receive(viewer, accept(peer()))
+    is [LoggedIn(_), PermissionChanged(Keyboard, false)],
+  )
+  assert_false(viewer.allows(Keyboard))
+  assert_true(viewer.allows(Audio))
+}
+
+///|
 test "notices from the host" {
   let viewer = logged_in()
   assert_true(viewer.allows(Keyboard))

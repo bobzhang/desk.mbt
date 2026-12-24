@@ -104,6 +104,10 @@ async fn whole_session(world : World) -> String {
     }
   })
   assert_eq(peer.hostname, "machine")
+  // The machine denied this before we logged in.
+  let mut may_restart = true
+  remote.act(session => may_restart = session.allows(Restart))
+  assert_false(may_restart)
   assert_eq(peer.displays.length(), 2)
   assert_eq(peer.displays[1].x, 1920)
   let login : @proto.LoginRequest = @proto.decode(world.reports.next("login"))
