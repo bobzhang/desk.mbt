@@ -62,3 +62,8 @@ fn close_reason(text : String) -> String {
     "The other machine ended the session: \{text}"
   }
 }
+
+///|
+/// The connection ended without a word while we waited for a password, a code or
+/// somebody's consent. RustDesk does that after three minutes.
+const NO_LOGIN : String = "The other machine closed the connection before anyone logged in. It waits only a few minutes for that. Connect again."

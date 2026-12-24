@@ -318,8 +318,16 @@ fn Control::finish(
   // The files belong to this session. What is unfinished waits for "Continue".
   self.close_files()
   guard self.comeback(session, way) is Some(comeback) else {
+    let asked = self.status
+      is (NeedPassword(_) | NeedCode(_) | WaitingForApproval)
     self.session = None
-    self.status = Idle(error=session.why())
+    self.status = Idle(
+      error=if session.ended is None && asked {
+        NO_LOGIN
+      } else {
+        session.why()
+      },
+    )
     // The session's own task may be cancelled and unable to wait.
     self.group.spawn_bg(no_wait=true, () => self.tell(Status(self.status)))
     return

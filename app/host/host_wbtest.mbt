@@ -282,6 +282,24 @@ async test "no password: someone there accepts" {
 }
 
 ///|
+async test "a machine that waited too long for a password" {
+  with_bench(
+    peer => {
+      peer.ask_login() |> ignore
+      peer.refuse("Empty Password")
+      // Until the page asks.
+      @async.sleep(100)
+    },
+    bench => {
+      let page = bench.page()
+      bench.connect(page, password="")
+      page.status_is(status => status is NeedPassword(wrong=false))
+      page.status_is(status => status is Idle(error=NO_LOGIN))
+    },
+  )
+}
+
+///|
 async test "the reasons why it ended are readable" {
   let scripts : Array[(String, async (Peer) -> Unit)] = [
     (

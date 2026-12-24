@@ -262,7 +262,17 @@ async fn Control::run_files(self : Control, line : Line) -> Unit {
     error => line.end_with(reason(error))
   }
   if self.has_line(line) {
-    self.files.drop_line(line.ended.unwrap_or("The connection was lost."))
+    let asked = self.files.state
+      is (NeedPassword(_) | NeedCode(_) | WaitingForApproval)
+    self.files.drop_line(
+      line.ended.unwrap_or(
+        if asked {
+          NO_LOGIN
+        } else {
+          "The connection was lost."
+        },
+      ),
+    )
     self.tell_files(State(self.files.state))
     self.report_transfers()
   }
