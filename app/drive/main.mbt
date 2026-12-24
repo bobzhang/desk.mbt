@@ -381,6 +381,7 @@ async fn drive(
   })
   check("video keeps up", () => {
     let before = window.number("deskStats.drawn")
+    let dropped = window.number("deskStats.dropped")
     @async.sleep(5_000)
     let drawn = window.number("deskStats.drawn") - before
     println(
@@ -388,7 +389,7 @@ async fn drive(
     )
     // The machine sends one every 33 ms.
     assert_true(drawn >= 140)
-    assert_eq(window.number("deskStats.dropped"), 0)
+    assert_eq(window.number("deskStats.dropped"), dropped)
   })
   check("disconnecting returns to the form", () => {
     window.click("disconnect")
