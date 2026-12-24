@@ -41,6 +41,31 @@ With the test machine built (see [oracle/README.md](../oracle/README.md)), this 
 app/run.sh --test
 ```
 
+## Testing control on a second machine
+
+This needs a person: real keys and a real trackpad, and a machine that is not the one the app runs on. Any computer with RustDesk 1.5.5 on the same trusted network will do.
+
+On that machine, switch on **Enable direct IP access** under Settings → Security. On a Mac, RustDesk also needs Screen Recording and Accessibility. Open an empty text document. The connection is not encrypted, so type nothing secret into it. Then connect by address from the app and go through this list:
+
+| Try | Expect |
+|---|---|
+| Click the four corners of the screen, then small buttons | The pointer lands exactly there |
+| Drag a window, select text, double-click, right-click | As if done there; nothing stays held |
+| Scroll with a wheel and with a trackpad, both ways | The direction and speed feel right |
+| Side buttons of the mouse, if it has them | Back and forward |
+| Type `The quick brown fox, 0123456789 !@#$%^&*()` | The same text, given the same keyboard layout on both |
+| Hold a letter, then an arrow key | It repeats and stops on release |
+| Copy, paste, undo and select all with that system's own keys | They work there, not here |
+| Caps Lock on and off | The case is right both times |
+| Hold Shift, switch to another app here, come back and type | Lower case: Shift was let go |
+| A second display, if there is one | Clicks land on the display shown |
+| Lock, and Ctrl+Alt+Del on Windows | The screen locks; the security screen opens |
+| View only | Nothing gets through until it is off again |
+| Turn off the keyboard and mouse permission there | The toolbar says "View only" and nothing gets through |
+| Leave it connected for 30 minutes | Still smooth, still in control |
+
+macOS keeps some shortcuts to itself, such as Cmd+Tab and Cmd+Space; those are not expected to arrive. Ctrl+Alt+Shift+Escape moves the keyboard back to the toolbar at any time. Switch direct IP access off again at the end.
+
 ## Not there yet
 
 Clipboard, sound, file transfer and reconnecting after a drop. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
