@@ -1,0 +1,12 @@
+import {
+  "desk/zstd",
+  "desk/zstd/samples",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/process",
+} for "test"
+
+supported_targets = "native"
+
+options(
+  "allow-experimental-packages": true,
+)

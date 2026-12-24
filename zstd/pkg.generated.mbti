@@ -1,0 +1,28 @@
+// Generated file, DON'T EDIT IT
+package "desk/zstd"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn compress(BytesView) -> Bytes
+
+pub fn decompress(BytesView, limit~ : Int32) -> Bytes raise ZstdError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ZstdError {
+  Truncated
+  BadMagic
+  TooLarge
+  Dictionary
+  Checksum
+  Corrupt(String)
+}
+
+// Types and methods
+
+// Type aliases
+
+// Traits
