@@ -161,6 +161,7 @@ Left: the test against a real RustDesk machine.
 ### Phase 3: everyday viewer features
 
 Text and image clipboard, Opus audio, file transfer with resume, terminal, port forwarding, 2FA, saved peers, reconnect.
+File transfer is in `transfer/` and `files/`, for viewer and host. Names from the other side can never leave the chosen folder, and a file appears under its name only when it is complete. Left for it: a file-transfer login in `session/`, a page in the app, and a run against RustDesk. `files/` has been tested on macOS only.
 **Done when** each works against a stock host, including an interrupted and resumed file transfer.
 
 ### Phase 4: macOS host

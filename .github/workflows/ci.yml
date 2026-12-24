@@ -31,7 +31,7 @@ jobs:
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - run: brew install libsodium
       # Not a plain `moon fmt`, which would also check vendor/.
-      - run: moon fmt --check proto crypto wire handshake session hosting input net viewer interop
+      - run: moon fmt --check proto crypto wire handshake session hosting transfer files input net viewer interop
       - run: moon test --target all
 
   app:
