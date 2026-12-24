@@ -71,6 +71,22 @@ MOONBIT_FFI_EXPORT void desk_media_compare(decoder *d, int32_t number, double *o
   free(y);
 }
 
+// The mean Y, U and V of a part of the picture that lies within it.
+MOONBIT_FFI_EXPORT void desk_media_mean(decoder *d, int32_t x, int32_t y, int32_t w, int32_t h, double *out) {
+  out[0] = out[1] = out[2] = -1;
+  vpx_image_t *image = d->image;
+  if (!image || x < 0 || y < 0 || w < 2 || h < 2 || w > (int)image->d_w - x || h > (int)image->d_h - y) return;
+  for (int plane = 0; plane < 3; plane++) {
+    int half = plane > 0, columns = w >> half, rows = h >> half;
+    double sum = 0;
+    for (int row = 0; row < rows; row++) {
+      const uint8_t *line = image->planes[plane] + (size_t)((y >> half) + row) * image->stride[plane] + (x >> half);
+      for (int column = 0; column < columns; column++) sum += line[column];
+    }
+    out[plane] = sum / columns / rows;
+  }
+}
+
 MOONBIT_FFI_EXPORT int32_t desk_media_threads(void) {
   thread_act_array_t threads;
   mach_msg_type_number_t count = 0;

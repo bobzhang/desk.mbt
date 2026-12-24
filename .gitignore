@@ -13,3 +13,5 @@ target/
 
 # The app's page, built by app/build.sh
 /app/dist/
+# The host as an app, packed by host/bundle.sh
+/host/dist/

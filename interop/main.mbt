@@ -192,6 +192,9 @@ async fn main {
       let (name, run) = case
       check(name, () => run(world))
     }
+    if only.contains("real") {
+      check("real", () => real_mac(world))
+    }
   })
   println("\{run_count - failed} of \{run_count} cases passed")
   if failed > 0 || run_count == 0 {

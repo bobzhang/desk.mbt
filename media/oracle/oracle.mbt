@@ -44,6 +44,31 @@ pub fn Decoder::compare(
 }
 
 ///|
+#borrow(self, out)
+extern "c" fn mean_of(
+  self : Decoder,
+  x : Int32,
+  y : Int32,
+  width : Int32,
+  height : Int32,
+  out : FixedArray[Double],
+) = "desk_media_mean"
+
+///|
+/// The mean Y, U and V of a part of its picture, or -1 if it is not all inside.
+pub fn Decoder::mean(
+  self : Decoder,
+  x : Int32,
+  y : Int32,
+  width : Int32,
+  height : Int32,
+) -> (Double, Double, Double) {
+  let out = FixedArray::make(3, 0.0)
+  mean_of(self, x, y, width, height, out)
+  (out[0], out[1], out[2])
+}
+
+///|
 /// Of this process.
 pub extern "c" fn threads() -> Int32 = "desk_media_threads"
 
