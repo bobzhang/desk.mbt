@@ -28,6 +28,13 @@ pub fn Host::close(
 }
 
 ///|
+/// The connection broke. The viewer may come back within 30 seconds without a
+/// new code.
+pub fn Host::lost(self : Host) -> Array[Event] {
+  self.end("Connection lost")
+}
+
+///|
 /// What a viewer may do that has not logged in counts from its login on.
 /// `PrivacyMode` is always denied.
 pub fn Host::set_permission(

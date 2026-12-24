@@ -1,0 +1,564 @@
+///|
+/// What the people at the machine should know. Numbers are those of viewers.
+#derive(Debug)
+pub(all) enum Notice {
+  /// Someone wants in without a password: call `Service::answer`.
+  Asking(Int32, @hosting.Caller)
+  LoggedIn(Int32, @hosting.Caller)
+  /// A login failed, and why. The viewer may try again.
+  Refused(Int32, String)
+  /// The viewer is gone, whether or not it was logged in.
+  Left(Int32, String)
+  /// Set a new temporary password; see `@hosting.Event`.
+  TemporaryPasswordSpent
+  Chat(Int32, String)
+  /// A display cannot be shown. It is tried again.
+  CaptureFailed(String)
+}
+
+///|
+/// Shares one machine with any number of viewers. Each display is captured and
+/// encoded once, for all who look at it.
+struct Service {
+  group : @async.TaskGroup
+  desktop : &Desktop
+  machine : @hosting.Machine
+  permissions : @hosting.Permissions
+  access : @hosting.Access
+  quality : @hosting.QualityControl
+  on_notice : (Notice) -> Unit
+  clients : Map[Int32, Client]
+  screens : Map[Int32, Screen]
+  mut displays : Array[@hosting.Display]
+  mut primary : Int32
+  /// Some viewer took what we sent it, answered or left.
+  progress : @async.Cond
+}
+
+///|
+priv struct Client {
+  host : @hosting.Host
+  link : &Link
+  input : &Input
+  /// Something is to be sent, or the session is over.
+  wake : @async.Cond
+  /// Nothing is left to be sent.
+  mut idle : Bool
+  /// It is too slow for the others to wait for, and gets no video until it has
+  /// caught up.
+  mut behind : Bool
+  /// The displays it looks at.
+  mut watching : Array[Int32]
+  /// Displays of which it cannot decode anything before the next key frame.
+  needs_key : Map[Int32, Unit]
+  mut streams : @hosting.Streams?
+  /// What it was last sent of the cursor.
+  mut cursor : UInt64?
+  mut position : (Int32, Int32)?
+}
+
+///|
+/// A display that someone looks at.
+priv struct Screen {
+  index : Int32
+  mut video : &Video?
+  mut stopped : Bool
+  /// Encoded since the last tick.
+  mut frames : Int32
+  /// What the encoder was last told.
+  mut rate : (Int32, Float)
+}
+
+///|
+/// Viewers that have not logged in yet. Each may take three minutes.
+const MAX_WAITING : Int32 = 8
+
+///|
+/// How long everybody waits for a slow viewer before it is `behind`.
+const PATIENCE : Int32 = 3000
+
+///|
+/// For the last words to a viewer.
+const FAREWELL : Int32 = 1000
+
+///|
+/// Longer than anything a viewer has reason to send, which is a clipboard.
+const MAX_AFTER_LOGIN : Int32 = 1 << 26
+
+///|
+/// Works until `group` ends. `access` says who gets in; set its passwords at any
+/// time.
+pub fn Service::Service(
+  group : @async.TaskGroup,
+  desktop : &Desktop,
+  machine~ : @hosting.Machine,
+  access~ : @hosting.Access,
+  permissions~ : @hosting.Permissions = @hosting.Permissions(),
+  on_notice~ : (Notice) -> Unit = _ => (),
+) -> Service {
+  let (displays, primary) = desktop.displays()
+  let service = {
+    group,
+    desktop,
+    machine,
+    permissions,
+    access,
+    quality: @hosting.QualityControl(now=@async.now()),
+    on_notice,
+    clients: Map([]),
+    screens: Map([]),
+    displays,
+    primary,
+    progress: @async.Cond(),
+  }
+  group.spawn_bg(no_wait=true, () => {
+    for ;; {
+      @async.sleep(1000)
+      service.tick()
+    }
+  })
+  group.spawn_bg(no_wait=true, () => {
+    for ;; {
+      @async.sleep(33)
+      service.watch_cursor()
+    }
+  })
+  service
+}
+
+///|
+/// How many viewers are logged in.
+pub fn Service::viewers(self : Service) -> Int32 {
+  self.clients.values().filter(client => client.host.is_logged_in()).count()
+}
+
+///|
+/// Lets in a viewer that is `Asking`, or turns it away. It may have left.
+pub fn Service::answer(self : Service, id : Int32, accept : Bool) -> Unit {
+  guard self.clients.get(id) is Some(client) else { return }
+  let events = if accept {
+    // It may have got in with a password meanwhile.
+    client.host.accept(now=@async.now()) catch {
+      _ => []
+    }
+  } else {
+    client.host.close(reason="Connection not allowed")
+  }
+  self.handle(client, events)
+}
+
+///|
+/// Ends a session. RustDesk's viewers do not come back by themselves then.
+pub fn Service::disconnect(self : Service, id : Int32) -> Unit {
+  guard self.clients.get(id) is Some(client) else { return }
+  self.handle(client, client.host.close(reason="Closed manually by the peer"))
+}
+
+///|
+/// Serves one viewer until it leaves, and closes `link`. `address` is its IP
+/// address, for which failed logins count.
+pub async fn Service::serve(
+  self : Service,
+  link : &Link,
+  address : String,
+) -> Unit {
+  defer link.close()
+  let waiting = self.clients.length() - self.viewers()
+  guard waiting < MAX_WAITING else { return }
+  let host = @hosting.Host(
+    @hosting.Config(
+      machine=self.machine,
+      displays=self.displays,
+      primary=self.primary,
+      permissions=self.permissions,
+      address~,
+    ),
+    access=self.access,
+    quality=self.quality,
+    now=@async.now(),
+  )
+  let client = {
+    host,
+    link,
+    input: self.desktop.input(),
+    wake: @async.Cond(),
+    idle: false,
+    behind: false,
+    watching: [],
+    needs_key: Map([]),
+    streams: None,
+    cursor: None,
+    position: None,
+  }
+  self.clients[host.id()] = client
+  defer self.forget(client)
+  @async.with_task_group(group => {
+    group.spawn_bg(no_wait=true, () => {
+      self.write(client) catch {
+        error if @async.is_being_cancelled() => raise error
+        // The connection broke, which `receive` below sees, too.
+        _ => link.close()
+      }
+    })
+    group.spawn_bg(no_wait=true, () => {
+      while !host.is_closed() {
+        client.wake.wait()
+      }
+      // A viewer that takes nothing any more must not keep us.
+      @async.with_timeout_opt(FAREWELL, () => {
+        while !client.idle {
+          self.progress.wait()
+        }
+      })
+      |> ignore
+      link.close()
+    })
+    while !host.is_closed() && self.receive(client) is Some(message) {
+      self.handle(client, host.receive(message, now=@async.now()))
+      if host.is_logged_in() {
+        link.set_max_length(MAX_AFTER_LOGIN)
+      }
+    }
+    // Lets the farewell out, or finds that the viewer is gone already.
+    while self.receive(client) is Some(_) {
+
+    }
+    group.return_immediately()
+  })
+}
+
+///|
+async fn Service::receive(_ : Service, client : Client) -> Bytes? {
+  client.link.receive() catch {
+    error if @async.is_being_cancelled() => raise error
+    // It broke, or sent something that does not decrypt.
+    _ => None
+  }
+}
+
+///|
+/// Also when the task is cancelled.
+fn Service::forget(self : Service, client : Client) -> Unit {
+  self.handle(client, client.host.lost())
+  client.input.release_all()
+  self.clients.remove(client.host.id())
+  self.choose_screens()
+  self.progress.broadcast()
+}
+
+///|
+/// Sends what the session has to say, in order.
+async fn Service::write(self : Service, client : Client) -> Unit {
+  for ;; {
+    let messages = client.host.take_outgoing()
+    if !messages.is_empty() {
+      client.idle = false
+      for message in messages {
+        client.link.send(message)
+      }
+      continue
+    }
+    client.idle = true
+    if client.behind {
+      client.behind = false
+      self.restart_video(client, client.host.capturing())
+    }
+    self.progress.broadcast()
+    client.wake.wait()
+  }
+}
+
+///|
+fn Service::handle(
+  self : Service,
+  client : Client,
+  events : Array[@hosting.Event],
+) -> Unit {
+  let id = client.host.id()
+  for event in events {
+    match event {
+      ApprovalNeeded(caller) => (self.on_notice)(Asking(id, caller))
+      LoginRefused(reason) => (self.on_notice)(Refused(id, reason))
+      TemporaryPasswordSpent => (self.on_notice)(TemporaryPasswordSpent)
+      LoggedIn(caller) => (self.on_notice)(LoggedIn(id, caller))
+      Capture(displays) => {
+        let before = client.watching
+        client.watching = displays
+        self.choose_screens()
+        self.restart_video(client, displays.filter(i => !before.contains(i)))
+      }
+      KeyFrameNeeded(displays) =>
+        for index in displays {
+          self.request_key_frame(index)
+        }
+      Streams(streams) => {
+        // Whoever starts to look needs the present state.
+        if !(client.streams is Some({ cursor: true, .. })) {
+          client.cursor = None
+        }
+        if !(client.streams is Some({ cursor_position: true, .. })) {
+          client.position = None
+        }
+        client.streams = Some(streams)
+      }
+      Mouse(event) => client.input.mouse(event)
+      Pointer(event) => client.input.pointer(event)
+      Key(event) => client.input.key(event)
+      ReleaseInput => client.input.release_all()
+      BlockInput(on) => client.host.block_input_failed(on, "Not supported")
+      CursorWanted(_) => client.cursor = None
+      Chat(text) => (self.on_notice)(Chat(id, text))
+      LockScreen => self.desktop.lock()
+      Closed(reason) => {
+        (self.on_notice)(Left(id, reason))
+        self.choose_screens()
+      }
+      // VP9 is all we have, and every viewer knows it.
+      DecodingChanged => ()
+      // Not done yet, and not permitted by those who use this.
+      Clipboard(_)
+      | FileClipboard(_)
+      | Restart
+      | ResolutionWanted(..)
+      | Recording(_) => ()
+    }
+  }
+  client.idle = false
+  client.wake.broadcast()
+  self.progress.broadcast()
+}
+
+///|
+/// The viewer has nothing yet that a later frame could build on.
+fn Service::restart_video(
+  self : Service,
+  client : Client,
+  displays : Array[Int32],
+) -> Unit {
+  for index in displays {
+    client.needs_key[index] = ()
+    self.request_key_frame(index)
+  }
+}
+
+///|
+/// One that starts only now begins with a key frame anyway.
+fn Service::request_key_frame(self : Service, index : Int32) -> Unit {
+  if self.screens.get(index) is Some({ video: Some(video), .. }) {
+    video.request_key_frame()
+  }
+}
+
+///|
+/// Starts and stops capture so that exactly what someone looks at is captured.
+fn Service::choose_screens(self : Service) -> Unit {
+  let wanted : Map[Int32, Unit] = Map([])
+  for client in self.clients.values() {
+    if client.host.is_logged_in() {
+      for index in client.host.capturing() {
+        wanted[index] = ()
+      }
+    }
+  }
+  for screen in self.screens.values().collect() {
+    if !wanted.contains(screen.index) {
+      self.stop_screen(screen)
+    }
+  }
+  for index in wanted.keys().collect() {
+    if !self.screens.contains(index) {
+      let screen = {
+        index,
+        video: None,
+        stopped: false,
+        frames: 0,
+        rate: (0, 0),
+      }
+      self.screens[index] = screen
+      self.group.spawn_bg(no_wait=true, () => self.show(screen))
+    }
+  }
+}
+
+///|
+fn Service::stop_screen(self : Service, screen : Screen) -> Unit {
+  screen.stopped = true
+  self.screens.remove(screen.index)
+  self.quality.remove_display(screen.index)
+  if screen.video is Some(video) {
+    video.close()
+  }
+  self.progress.broadcast()
+}
+
+///|
+/// Captures one display until nobody looks any more.
+async fn Service::show(self : Service, screen : Screen) -> Unit {
+  while !screen.stopped {
+    self.show_once(screen) catch {
+      error if @async.is_being_cancelled() => raise error
+      error =>
+        if !screen.stopped {
+          (self.on_notice)(CaptureFailed("\{error}"))
+        }
+    }
+    if !screen.stopped {
+      @async.sleep(2000)
+    }
+  }
+}
+
+///|
+async fn Service::show_once(self : Service, screen : Screen) -> Unit {
+  screen.rate = (self.quality.fps(), self.quality.ratio())
+  let video = self.desktop.show(
+    screen.index,
+    fps=screen.rate.0,
+    ratio=screen.rate.1,
+  )
+  defer video.close()
+  guard !screen.stopped else { return }
+  screen.video = Some(video)
+  defer {
+    screen.video = None
+  }
+  self.quality.add_display(screen.index, adjustable=true)
+  self.report_bitrate()
+  // This may not be the first try.
+  for client in self.clients.values() {
+    client.needs_key[screen.index] = ()
+  }
+  for ;; {
+    self.wait_for_viewers(screen)
+    guard video.next() is Some(frame) else { return }
+    screen.frames += 1
+    let encoded = @proto.EncodedVideoFrame(frame.data, frame.key, frame.pts)
+    for client in self.clients.values() {
+      guard self.watches(client, screen) else { continue }
+      if frame.key {
+        client.needs_key.remove(screen.index)
+      } else if client.needs_key.contains(screen.index) {
+        continue
+      }
+      client.host.send_video(screen.index, VP9, [encoded], now=@async.now())
+      client.idle = false
+      client.wake.broadcast()
+    }
+  }
+}
+
+///|
+fn Service::watches(_ : Service, client : Client, screen : Screen) -> Bool {
+  !client.behind &&
+  client.host.is_logged_in() &&
+  client.host.capturing().contains(screen.index)
+}
+
+///|
+/// Until each has taken what it was sent. A frame that is left out before it is
+/// encoded costs nothing, while one in a queue makes everything after it late.
+async fn Service::wait_for_viewers(self : Service, screen : Screen) -> Unit {
+  let is_slow = (client : Client) => {
+    self.watches(client, screen) &&
+    !(client.idle && client.host.wants_video(now=@async.now()))
+  }
+  let ready = () => screen.stopped || !self.clients.values().any(is_slow)
+  guard !ready() else { return }
+  // The condition belongs inside: this starts a task, and what happens before it
+  // runs would go unnoticed.
+  let in_time = @async.with_timeout_opt(PATIENCE, () => {
+    while !ready() {
+      self.progress.wait()
+    }
+  })
+  if in_time is None {
+    for client in self.clients.values() {
+      if is_slow(client) {
+        client.behind = !client.idle
+      }
+    }
+  }
+}
+
+///|
+/// Once a second.
+fn Service::tick(self : Service) -> Unit {
+  let now = @async.now()
+  let (displays, primary) = self.desktop.displays()
+  if displays != self.displays || primary != self.primary {
+    self.displays = displays
+    self.primary = primary
+    // A number may stand for another display now, or one of another size.
+    for screen in self.screens.values().collect() {
+      self.stop_screen(screen)
+    }
+    for client in self.clients.values().collect() {
+      self.handle(client, client.host.set_displays(displays, primary~))
+    }
+    self.choose_screens()
+  }
+  for client in self.clients.values().collect() {
+    self.handle(client, client.host.tick(now~))
+  }
+  for screen in self.screens.values() {
+    self.quality.count_frames(screen.index, screen.frames, now~)
+    screen.frames = 0
+  }
+  let rate = (self.quality.fps(), self.quality.ratio())
+  for screen in self.screens.values() {
+    if screen.video is Some(video) && screen.rate != rate {
+      screen.rate = rate
+      video.set_rate(fps=rate.0, ratio=rate.1)
+    }
+  }
+  self.report_bitrate()
+}
+
+///|
+/// Viewers show it.
+fn Service::report_bitrate(self : Service) -> Unit {
+  let mut kbits : Float = 0
+  for screen in self.screens.values() {
+    if screen.video is Some(_) &&
+      self.displays.get(screen.index) is Some(display) {
+      kbits += Float::from_int(
+          @hosting.base_bitrate(width=display.width, height=display.height),
+        ) *
+        screen.rate.1
+    }
+  }
+  self.quality.set_bitrate(kbits.to_int())
+}
+
+///|
+fn Service::watch_cursor(self : Service) -> Unit {
+  let wants = (stream : (@hosting.Streams) -> Bool) => {
+    self.clients
+    .values()
+    .filter(client => client.streams is Some(streams) && stream(streams))
+    .collect()
+  }
+  let looking = wants(streams => streams.cursor)
+  if !looking.is_empty() && self.desktop.cursor() is Some(cursor) {
+    for client in looking {
+      if client.cursor != Some(cursor.id) {
+        client.cursor = Some(cursor.id)
+        // One no viewer takes, perhaps too large. They keep the last.
+        client.host.send_cursor(cursor) catch {
+          _ => ()
+        }
+        client.wake.broadcast()
+      }
+    }
+  }
+  let following = wants(streams => streams.cursor_position)
+  if !following.is_empty() && self.desktop.cursor_position() is Some(position) {
+    for client in following {
+      if client.position != Some(position) {
+        client.position = Some(position)
+        client.host.send_cursor_position(position.0, position.1)
+        client.wake.broadcast()
+      }
+    }
+  }
+}

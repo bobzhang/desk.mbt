@@ -126,6 +126,7 @@ pub fn Host::delay(Self) -> Int64
 pub fn Host::id(Self) -> Int32
 pub fn Host::is_closed(Self) -> Bool
 pub fn Host::is_logged_in(Self) -> Bool
+pub fn Host::lost(Self) -> Array[Event]
 pub fn Host::permissions(Self) -> Permissions
 pub fn Host::receive(Self, BytesView, now~ : Int64) -> Array[Event]
 pub fn Host::send_audio(Self, Bytes) -> Unit
