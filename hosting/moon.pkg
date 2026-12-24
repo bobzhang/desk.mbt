@@ -1,0 +1,19 @@
+import {
+  "desk/handshake",
+  "desk/proto",
+  "desk/session",
+  "moonbitlang/core/crypto/hmac",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/crypto/subtle",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/random",
+} for "test"
+
+import {
+  "moonbitlang/core/int",
+  "moonbitlang/core/int64",
+} for "wbtest"

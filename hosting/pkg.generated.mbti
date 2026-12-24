@@ -1,0 +1,200 @@
+// Generated file, DON'T EDIT IT
+package "desk/hosting"
+
+import {
+  "desk/handshake",
+  "desk/proto",
+  "desk/session",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn base_bitrate(width~ : Int32, height~ : Int32) -> Int32
+
+pub fn choose_codec(Array[Decoding], encoders~ : Array[Codec], full_colour? : Array[Codec]) -> (Codec, Bool)
+
+pub fn hash_password(String, salt~ : String) -> Bytes
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror HostError {
+  NotWanted
+  NoSuchDisplay(Int32)
+  BadOption(String)
+}
+
+// Types and methods
+type Access
+pub fn Access::Access(id~ : String, salt~ : String, permanent? : Bytes, approval? : Approval, random? : (Int32) -> Bytes raise @handshake.HandshakeError) -> Self raise HostError
+pub fn Access::has_temporary_password(Self) -> Bool
+pub fn Access::set_approval(Self, Approval) -> Unit
+pub fn Access::set_permanent_password(Self, Bytes?) -> Unit raise HostError
+pub fn Access::set_second_factor(Self, Bytes?) -> Unit raise HostError
+pub fn Access::set_temporary_password(Self, String) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Approval {
+  Password
+  Click
+  Both
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Caller {
+  id : String
+  name : String
+  platform : String
+  version : String
+  address : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Codec {
+  VP8
+  VP9
+  AV1
+  H264
+  H265
+}
+
+pub(all) struct Config {
+  machine : Machine
+  displays : Array[Display]
+  primary : Int32
+  permissions : Permissions
+  address : String
+  idle_minutes : Int32?
+}
+pub fn Config::Config(machine~ : Machine, displays~ : Array[Display], primary? : Int32, permissions? : Permissions, address~ : String, idle_minutes? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Decoding {
+  codecs : Array[Codec]
+  full_colour : Array[Codec]
+  prefer : Codec?
+  prefer_full_colour : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Display {
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+  name : String
+  cursor_embedded : Bool
+  scale : Double
+  resolutions : Array[(Int32, Int32)]
+  original : (Int32, Int32)?
+}
+pub fn Display::Display(x? : Int32, y? : Int32, width~ : Int32, height~ : Int32, name? : String, cursor_embedded? : Bool, scale? : Double, resolutions? : Array[(Int32, Int32)], original? : (Int32, Int32)) -> Self
+
+#derive(@debug.Debug)
+pub(all) enum Event {
+  ApprovalNeeded(Caller)
+  LoginRefused(String)
+  TemporaryPasswordSpent
+  LoggedIn(Caller)
+  Capture(Array[Int32])
+  KeyFrameNeeded(Array[Int32])
+  Streams(Streams)
+  DecodingChanged
+  Mouse(@proto.MouseEvent)
+  Pointer(@proto.PointerDeviceEvent)
+  Key(@proto.KeyEvent)
+  ReleaseInput
+  BlockInput(Bool)
+  Clipboard(Array[@proto.Clipboard])
+  FileClipboard(@proto.Cliprdr)
+  Chat(String)
+  Restart
+  ResolutionWanted(display~ : Int32, width~ : Int32, height~ : Int32)
+  CursorWanted(UInt64)
+  Recording(Bool)
+  LockScreen
+  Closed(String)
+}
+
+type Host
+pub fn Host::Host(Config, access~ : Access, quality~ : QualityControl, now~ : Int64) -> Self raise @handshake.HandshakeError
+pub fn Host::accept(Self, now~ : Int64) -> Array[Event] raise HostError
+pub fn Host::block_input_failed(Self, Bool, String) -> Unit
+pub fn Host::capturing(Self) -> Array[Int32]
+pub fn Host::close(Self, reason? : String, lock? : Bool) -> Array[Event]
+pub fn Host::decoding(Self) -> Decoding
+pub fn Host::delay(Self) -> Int64
+pub fn Host::id(Self) -> Int32
+pub fn Host::is_closed(Self) -> Bool
+pub fn Host::is_logged_in(Self) -> Bool
+pub fn Host::permissions(Self) -> Permissions
+pub fn Host::receive(Self, BytesView, now~ : Int64) -> Array[Event]
+pub fn Host::send_audio(Self, Bytes) -> Unit
+pub fn Host::send_chat(Self, String) -> Unit
+pub fn Host::send_clipboard(Self, Array[@proto.Clipboard]) -> Unit
+pub fn Host::send_cursor(Self, @session.Cursor) -> Unit raise HostError
+pub fn Host::send_cursor_position(Self, Int32, Int32) -> Unit
+pub fn Host::send_focus(Self, Int32) -> Unit
+pub fn Host::send_message_box(Self, kind~ : String, title~ : String, text~ : String) -> Unit
+pub fn Host::send_video(Self, Int32, Codec, Array[@proto.EncodedVideoFrame], now~ : Int64) -> Unit
+pub fn Host::set_audio_format(Self, sample_rate~ : UInt32, channels~ : UInt32) -> Unit
+pub fn Host::set_displays(Self, Array[Display], primary? : Int32) -> Array[Event]
+pub fn Host::set_permission(Self, @proto.PermissionInfo_Permission, Bool) -> Array[Event] raise HostError
+pub fn Host::take_outgoing(Self) -> Array[Bytes]
+pub fn Host::tick(Self, now~ : Int64) -> Array[Event]
+pub fn Host::update_display(Self, Int32, Display) -> Array[Event] raise HostError
+pub fn Host::wants_video(Self, now~ : Int64) -> Bool
+
+#derive(@debug.Debug)
+pub(all) struct Machine {
+  username : String
+  hostname : String
+  platform : String
+  version : String
+  encoders : Array[Codec]
+  full_colour : Array[Codec]
+  additions : String
+}
+pub fn Machine::Machine(username~ : String, hostname~ : String, platform~ : String, version? : String, encoders? : Array[Codec], full_colour? : Array[Codec], additions? : String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Permissions {
+  keyboard : Bool
+  clipboard : Bool
+  audio : Bool
+  file : Bool
+  restart : Bool
+  recording : Bool
+  block_input : Bool
+}
+pub fn Permissions::Permissions(keyboard? : Bool, clipboard? : Bool, audio? : Bool, file? : Bool, restart? : Bool, recording? : Bool, block_input? : Bool) -> Self
+
+type QualityControl
+pub fn QualityControl::QualityControl(now~ : Int64, adaptive? : Bool, first_reply_adjusts? : Bool) -> Self
+pub fn QualityControl::add_display(Self, Int32, adjustable~ : Bool) -> Unit
+pub fn QualityControl::bitrate(Self) -> Int32
+pub fn QualityControl::count_frames(Self, Int32, Int32, now~ : Int64) -> Unit
+pub fn QualityControl::fps(Self) -> Int32
+pub fn QualityControl::join(Self, Int32, now~ : Int64) -> Unit
+pub fn QualityControl::leave(Self, Int32, now~ : Int64) -> Unit
+pub fn QualityControl::on_reply(Self, Int32, delay~ : Int64, now~ : Int64) -> Unit
+pub fn QualityControl::on_waiting(Self, Int32, elapsed~ : Int64, now~ : Int64) -> Unit
+pub fn QualityControl::ratio(Self) -> Float
+pub fn QualityControl::remove_display(Self, Int32) -> Unit
+pub fn QualityControl::set_adaptive(Self, Bool) -> Unit
+pub fn QualityControl::set_auto_fps(Self, Int32, Int32) -> Unit
+pub fn QualityControl::set_bitrate(Self, Int32) -> Unit
+pub fn QualityControl::set_fps(Self, Int32, Int32) -> Unit
+pub fn QualityControl::set_quality(Self, Int32, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Streams {
+  cursor : Bool
+  cursor_position : Bool
+  focus : Bool
+  clipboard : Bool
+  audio : Bool
+}
+
+// Type aliases
+
+// Traits
