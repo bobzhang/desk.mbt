@@ -1,0 +1,11 @@
+import {
+  "desk/proto",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/protobuf" @lib,
+}
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/hex",
+} for "test"

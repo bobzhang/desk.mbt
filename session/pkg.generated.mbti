@@ -1,0 +1,170 @@
+// Generated file, DON'T EDIT IT
+package "desk/session"
+
+import {
+  "desk/proto",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const REPORTED_VERSION : String = "1.3.8"
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SessionError {
+  Malformed
+  Unexpected
+  NotLoggedIn
+  NotWanted
+  NoSuchDisplay(Int32)
+  Unsupported
+  BadOption(String)
+  Closed
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Codec {
+  VP8
+  VP9
+  AV1
+}
+
+pub(all) struct Config {
+  peer_id : String
+  my_id : String
+  my_name : String
+  platform : String
+  version : String
+  session_id : UInt64
+  password : String
+  decoders : Array[Codec]
+  i444 : Bool
+  prefer : Codec?
+  quality : Quality
+  fps : Int32?
+  toggles : Array[Toggle]
+  acknowledge_video : Bool
+}
+pub fn Config::Config(peer_id~ : String, my_id~ : String, my_name~ : String, platform~ : String, session_id~ : UInt64, version? : String, password? : String, decoders? : Array[Codec], i444? : Bool, prefer? : Codec, quality? : Quality, fps? : Int32, toggles? : Array[Toggle], acknowledge_video? : Bool) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct Cursor {
+  id : UInt64
+  hot_x : Int32
+  hot_y : Int32
+  width : Int32
+  height : Int32
+  compressed_rgba : Bytes
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Decoder {
+  display : Int32
+  fps : Int32?
+  queued : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Display {
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+  name : String
+  online : Bool
+  cursor_embedded : Bool
+  scale : Double
+}
+
+#derive(@debug.Debug)
+pub(all) enum Event {
+  PasswordNeeded(wrong~ : Bool)
+  TwoFactorNeeded(wrong~ : Bool)
+  WaitingForApproval
+  LoginFailed(String, closed~ : Bool)
+  LoggedIn(Peer)
+  Video(Video)
+  UnsupportedVideo(String)
+  DisplaysChanged(Array[Display])
+  DisplayChanged(Int32, Display)
+  FollowDisplay(Int32)
+  CursorShape(Cursor)
+  CursorSelected(UInt64)
+  CursorPosition(Int32, Int32)
+  PermissionChanged(@proto.PermissionInfo_Permission, Bool)
+  MessageBox(kind~ : String, title~ : String, text~ : String)
+  Chat(String)
+  Clipboard(Array[@proto.Clipboard])
+  AudioFormat(sample_rate~ : UInt32, channels~ : UInt32)
+  Audio(Bytes)
+  SecurityPrompt(Bool)
+  ElevatedWindow(Bool)
+  Network(delay~ : UInt32, target_bitrate~ : UInt32)
+  Closed(String)
+}
+
+#derive(@debug.Debug)
+pub(all) struct Peer {
+  username : String
+  hostname : String
+  platform : String
+  version : String
+  displays : Array[Display]
+  current_display : Int32
+  windows_sessions : Array[@proto.WindowsSession]
+  current_windows_session : UInt32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Quality {
+  Low
+  Balanced
+  Best
+  Custom(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Toggle {
+  ShowRemoteCursor
+  FollowRemoteCursor
+  FollowRemoteWindow
+  DisableAudio
+  DisableClipboard
+  LockAfterSessionEnd
+  ViewOnly
+}
+
+#derive(@debug.Debug)
+pub(all) struct Video {
+  display : Int32
+  codec : Codec
+  frames : Array[@proto.EncodedVideoFrame]
+}
+
+type Viewer
+pub fn Viewer::Viewer(Config) -> Self raise SessionError
+pub fn Viewer::adjust_fps(Self, Array[Decoder], direct~ : Bool) -> Unit
+pub fn Viewer::allows(Self, @proto.PermissionInfo_Permission) -> Bool
+pub fn Viewer::capture_displays(Self, Array[Int32]) -> Unit raise SessionError
+pub fn Viewer::close(Self) -> Unit
+pub fn Viewer::displays(Self) -> Array[Display]
+pub fn Viewer::is_closed(Self) -> Bool
+pub fn Viewer::is_logged_in(Self) -> Bool
+pub fn Viewer::login(Self, String) -> Unit raise SessionError
+pub fn Viewer::receive(Self, BytesView) -> Array[Event] raise SessionError
+pub fn Viewer::refresh_video(Self, Int32) -> Unit raise SessionError
+pub fn Viewer::select_windows_session(Self, UInt32) -> Unit raise SessionError
+pub fn Viewer::send(Self, @proto.Message) -> Unit raise SessionError
+pub fn Viewer::set_decoders(Self, Array[Codec]) -> Unit
+pub fn Viewer::set_fps(Self, Int32) -> Unit raise SessionError
+pub fn Viewer::set_quality(Self, Quality) -> Unit raise SessionError
+pub fn Viewer::set_toggle(Self, Toggle, Bool) -> Unit
+pub fn Viewer::submit_2fa(Self, String) -> Unit raise SessionError
+pub fn Viewer::switch_display(Self, Int32) -> Unit raise SessionError
+pub fn Viewer::take_outgoing(Self) -> Array[Bytes]
+pub fn Viewer::video_received(Self) -> Unit
+
+// Type aliases
+
+// Traits
