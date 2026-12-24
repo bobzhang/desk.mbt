@@ -1,0 +1,9 @@
+import {
+  "username/gen/hbb",
+  "moonbitlang/protobuf" @lib,
+  "moonbitlang/core/bench",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")

@@ -1,0 +1,23 @@
+// Generated file, DON'T EDIT IT
+package "desk_experiments/crypto/oracle"
+
+// Values
+pub fn random(Int32) -> Bytes
+
+pub fn sodium_box(Bytes, Bytes, Bytes, Bytes) -> Bytes
+
+pub fn sodium_box_keypair() -> Bytes
+
+pub fn sodium_generichash(Bytes, Bytes) -> Bytes
+
+pub fn sodium_secretbox(Bytes, Bytes, Bytes) -> Bytes
+
+pub fn sodium_sign(Bytes) -> Bytes
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

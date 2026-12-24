@@ -1,0 +1,27 @@
+// Generated file, DON'T EDIT IT
+package "desk_experiments/capture/ffi"
+
+import {
+  "moonbitlang/core/async/types",
+}
+
+// Values
+pub fn as_fd(Int32) -> @types.Fd
+
+pub fn now() -> Int64
+
+pub fn pop() -> Bytes
+
+pub fn start(Int32, Int32, Int32, Int32, FixedArray[Int32]) -> Int32
+
+pub fn stat(Int32) -> Int64
+
+pub fn stop() -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

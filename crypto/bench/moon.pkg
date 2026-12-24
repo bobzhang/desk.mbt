@@ -1,0 +1,6 @@
+import {
+  "desk/crypto",
+  "moonbitlang/core/bench",
+}
+
+pkgtype(kind: "executable")

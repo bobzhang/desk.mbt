@@ -1,0 +1,17 @@
+{
+ "Unknown": "UnknownValue",
+ "keyboard": "Keyboard",
+ "remote_printer": "Remote_printer",
+ "clipboard": "Clipboard",
+ "file": "File",
+ "audio": "Audio",
+ "camera": "Camera",
+ "terminal": "Terminal",
+ "tunnel": "Tunnel",
+ "restart": "Restart",
+ "recording": "Recording",
+ "block_input": "Block_input",
+ "remote_modify": "Remote_modify",
+ "privacy_mode": "Privacy_mode",
+ "usb": "Usb"
+}

@@ -1,0 +1,13 @@
+import {
+  "desk_experiments/crypto",
+  "desk_experiments/crypto/oracle",
+  "moonbitlang/core/bench",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")
+
+options(
+  link: { "native": { "cc-link-flags": "/opt/homebrew/lib/libsodium.a" } },
+)

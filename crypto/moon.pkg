@@ -1,0 +1,17 @@
+import {
+  "moonbitlang/core/crypto/ecdh",
+  "moonbitlang/core/crypto/subtle",
+  "moonbitlang/core/simd",
+}
+
+import {
+  "moonbitlang/core/encoding/hex",
+} for "test"
+
+// JS and wasm-gc do not use the vector code.
+
+warnings = "-alert_experimental-alert_internal-unused_package"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/simd" ],
+)

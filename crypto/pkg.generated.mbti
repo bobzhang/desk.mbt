@@ -1,0 +1,28 @@
+// Generated file, DON'T EDIT IT
+package "desk/crypto"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn blake2b_256(BytesView, key? : BytesView) -> Bytes raise CryptoError
+
+pub fn box_key(their_public~ : BytesView, our_secret~ : BytesView) -> Bytes raise
+
+pub fn secretbox_open(BytesView, nonce~ : BytesView, key~ : BytesView) -> Bytes raise CryptoError
+
+pub fn secretbox_seal(BytesView, nonce~ : BytesView, key~ : BytesView) -> Bytes raise CryptoError
+
+// Errors
+#derive(@debug.Debug)
+pub suberror CryptoError {
+  BadLength(String)
+  Forged
+}
+
+// Types and methods
+
+// Type aliases
+
+// Traits

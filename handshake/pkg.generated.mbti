@@ -1,0 +1,43 @@
+// Generated file, DON'T EDIT IT
+package "desk/handshake"
+
+import {
+  "desk/wire",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn decline_encryption() -> Bytes
+
+pub fn server_reply(BytesView, server_key~ : BytesView, random? : (Int32) -> Bytes raise HandshakeError) -> (Bytes, @wire.Cipher) raise HandshakeError
+
+pub fn system_random(Int32) -> Bytes raise HandshakeError
+
+pub fn verify_peer(BytesView, server_key~ : BytesView, peer_id~ : String) -> Bytes raise HandshakeError
+
+pub fn viewer_reply(BytesView, peer_id~ : String, peer_key~ : BytesView, random? : (Int32) -> Bytes raise HandshakeError) -> (Bytes, @wire.Cipher) raise HandshakeError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror HandshakeError {
+  Malformed
+  Unexpected
+  BadSignature
+  WrongPeer(String)
+  BadKey
+  BadParameters
+  BadSeal
+  UnofferedVersion(UInt32)
+  PlaintextRequested
+  NoEntropy
+}
+
+// Types and methods
+type Host
+pub fn Host::finish(Self, BytesView) -> @wire.Cipher raise HandshakeError
+pub fn Host::start(id~ : String, signing_seed~ : BytesView, random? : (Int32) -> Bytes raise HandshakeError) -> (Self, Bytes) raise HandshakeError
+
+// Type aliases
+pub type Random = (Int32) -> Bytes raise HandshakeError
+
+// Traits

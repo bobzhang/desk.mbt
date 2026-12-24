@@ -1,0 +1,13 @@
+[package]
+name = "proto-oracle"
+version = "0.0.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+protobuf = "3.7"
+protobuf-json-mapping = "3.7"
+
+[build-dependencies]
+protobuf-codegen = "3.7"

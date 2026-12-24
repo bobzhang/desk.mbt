@@ -1,0 +1,17 @@
+import {
+  "moonbit-community/proton",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/websocket",
+  "moonbitlang/core/bench",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
+
+options("allow-experimental-packages": true)

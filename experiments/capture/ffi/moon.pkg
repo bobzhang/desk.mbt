@@ -1,0 +1,15 @@
+import {
+  "moonbitlang/core/async/types",
+}
+
+supported_targets = "native"
+
+options(
+  "allow-experimental-packages": true,
+  "native-stub": [ "capture.c" ],
+  link: {
+    "native": {
+      "stub-cc-flags": "-ObjC -fobjc-arc -O2 -I/opt/homebrew/include",
+    },
+  },
+)

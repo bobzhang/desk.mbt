@@ -1,0 +1,65 @@
+// Generated file, DON'T EDIT IT
+package "desk/wire"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const KX_VERSION_LATEST : UInt32 = 1
+
+pub const MAX_FRAME_LENGTH : Int32 = 0x3FFFFFFF
+
+pub fn encode_frame(BytesView) -> Bytes raise FrameError
+
+pub fn kx_version_for(UInt32) -> UInt32
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror CipherError {
+  Forged
+  UnknownVersion(UInt32)
+  BadLength
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror FrameError {
+  TooLong(Int32)
+}
+
+// Types and methods
+type Channel
+pub fn Channel::Channel(max_length? : Int32) -> Self
+pub fn Channel::is_secured(Self) -> Bool
+pub fn Channel::next(Self) -> Bytes? raise
+pub fn Channel::receive(Self, BytesView) -> Unit
+pub fn Channel::secure(Self, Cipher) -> Unit
+pub fn Channel::send(Self, BytesView) -> Bytes raise FrameError
+pub fn Channel::set_max_length(Self, Int32) -> Unit
+
+type Cipher
+pub fn Cipher::Cipher(Bytes, Role, Transcript) -> Self raise CipherError
+pub fn Cipher::open(Self, Bytes) -> Bytes raise CipherError
+pub fn Cipher::seal(Self, BytesView) -> Bytes
+
+type FrameDecoder
+pub fn FrameDecoder::FrameDecoder(max_length? : Int32) -> Self
+pub fn FrameDecoder::next(Self) -> Bytes? raise FrameError
+pub fn FrameDecoder::push(Self, BytesView) -> Unit
+pub fn FrameDecoder::set_max_length(Self, Int32) -> Unit
+
+pub(all) enum Role {
+  Initiator
+  Responder
+}
+
+pub(all) struct Transcript {
+  initiator_pk : Bytes
+  responder_pk : Bytes
+  advertised : UInt32
+  picked : UInt32
+}
+
+// Type aliases
+
+// Traits

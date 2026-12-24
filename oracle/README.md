@@ -1,0 +1,27 @@
+# Oracle
+
+A Rust program that checks the MoonBit handshakes against RustDesk's own code. It compiles `tcp.rs`, `bytes_codec.rs` and `stream.rs` from `.repos/rustdesk` unmodified, and `build.rs` copies the handshake functions out of `common.rs`, `client.rs` and `server.rs`. Only `src/shims.rs` and the peers of other versions in `src/main.rs` are ours.
+
+It needs Homebrew's `libsodium` and `pkgconf`. From the repository root, fetch RustDesk's source once:
+
+```bash
+oracle/fetch-rustdesk.sh
+```
+
+Then build:
+
+```bash
+SODIUM_USE_PKG_CONFIG=1 cargo build --manifest-path oracle/Cargo.toml
+```
+
+Run every handshake live over loopback:
+
+```bash
+moon run interop
+```
+
+Record the fixed handshakes that `moon test` replays on every backend:
+
+```bash
+oracle/target/debug/oracle vectors > handshake/vectors_test.mbt && moon fmt handshake
+```

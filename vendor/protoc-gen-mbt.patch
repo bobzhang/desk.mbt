@@ -1,0 +1,321 @@
+diff --git a/cli/field_codec_shape.mbt b/cli/field_codec_shape.mbt
+index db051f3..baa19e4 100644
+--- a/cli/field_codec_shape.mbt
++++ b/cli/field_codec_shape.mbt
+@@ -244,6 +244,11 @@ fn FieldCodecValue::field_size_expr(
+       let fixed_size = sizeFixed64()
+       (envelope.size_expr("\{fixed_size}U"), false)
+     }
++    // Written zigzag, so sized zigzag too.
++    FieldDescriptorProto_Type::TYPE_SINT32 =>
++      (envelope.size_expr("@lib.size_of(@lib.SInt(\{value_expr}))"), true)
++    FieldDescriptorProto_Type::TYPE_SINT64 =>
++      (envelope.size_expr("@lib.size_of(@lib.SInt64(\{value_expr}))"), true)
+     _ => (envelope.size_expr("@lib.size_of(\{value_expr})"), true)
+   }
+ }
+@@ -265,10 +270,12 @@ fn FieldCodecShape::packed_data_size_expr(
+       let fixed_size = sizeFixed64()
+       "self.\{self.field_name}.length().reinterpret_as_uint() * \{fixed_size}"
+     }
++    FieldDescriptorProto_Type::TYPE_SINT32 =>
++      "self.\{self.field_name}.iter().map(v => @lib.size_of(@lib.SInt(v))).fold(init=0U, UInt::add)"
++    FieldDescriptorProto_Type::TYPE_SINT64 =>
++      "self.\{self.field_name}.iter().map(v => @lib.size_of(@lib.SInt64(v))).fold(init=0U, UInt::add)"
+     FieldDescriptorProto_Type::TYPE_INT32
+     | FieldDescriptorProto_Type::TYPE_INT64
+-    | FieldDescriptorProto_Type::TYPE_SINT32
+-    | FieldDescriptorProto_Type::TYPE_SINT64
+     | FieldDescriptorProto_Type::TYPE_UINT32
+     | FieldDescriptorProto_Type::TYPE_UINT64
+     | FieldDescriptorProto_Type::TYPE_BOOL
+diff --git a/cli/field_json_shape.mbt b/cli/field_json_shape.mbt
+index 95c23c0..c6e12d2 100644
+--- a/cli/field_json_shape.mbt
++++ b/cli/field_json_shape.mbt
+@@ -49,7 +49,9 @@ fn FieldJsonShape::to_json_expr(
+   self : FieldJsonShape,
+   value_expr : String,
+ ) -> String {
+-  if self.type_ is TYPE_BYTES {
++  if self.type_ is TYPE_BYTES && self.cardinality is RepeatedJsonField {
++    "Json::array(\{value_expr}.map(v => Json::string(@lib.base64_encode(v))))"
++  } else if self.type_ is TYPE_BYTES {
+     "Json(@lib.base64_encode(\{value_expr}))"
+   } else {
+     "ToJson::to_json(\{value_expr})"
+diff --git a/lib/async_reader.mbt b/lib/async_reader.mbt
+index 4714f6f..4841898 100644
+--- a/lib/async_reader.mbt
++++ b/lib/async_reader.mbt
+@@ -291,24 +291,41 @@ async fn[T : AsyncReader] async_read_delimited_message_tail(
+ pub async fn[R : AsyncReader] async_read_next_message_field(
+   reader : LimitedReader[R],
+ ) -> (UInt32, UInt32)? {
+-  Some(
+-    {
+-      let (field_number, wire) = reader |> async_read_tag()
+-      if wire == WIRE_TYPE_END_GROUP {
+-        match reader.end_group {
+-          Some(end_group) if field_number == end_group => {
+-            reader.end_group_seen = true
+-            return None
+-          }
+-          _ => raise ReaderError::UnknownWireType(wire)
+-        }
++  let first : FixedArray[Byte] = FixedArray::make(1, 0)
++  if AsyncReader::read(reader, first, offset=0, max_length=1) is None {
++    // Only here may the input end, and only if an enclosing length does not
++    // promise more: anywhere else the message was cut off.
++    guard reader.limit is (None | Some(0)) else { raise EndOfStream }
++    return None
++  }
++  let mut value = first[0].to_uint() & 0x7F
++  let mut more = first[0] >= b'\x80'
++  for i in 1..<5 {
++    if !more {
++      break
++    }
++    let byte = reader |> async_read_byte() |> Byte::to_uint()
++    if i == 4 && byte > 0x0FU {
++      raise ReaderError::OverlongVarint
++    }
++    value = value | ((byte & 0x7F) << (i * 7))
++    more = byte >= 0x80
++  }
++  let field_number = value >> 3
++  let wire = value & 0x7
++  if wire > WIRE_TYPE_FIXED32 {
++    raise ReaderError::UnknownWireType(wire)
++  }
++  if wire == WIRE_TYPE_END_GROUP {
++    match reader.end_group {
++      Some(end_group) if field_number == end_group => {
++        reader.end_group_seen = true
++        return None
+       }
+-      (field_number, wire)
+-    },
+-  ) catch {
+-    EndOfStream => None
+-    err => raise err
++      _ => raise ReaderError::UnknownWireType(wire)
++    }
+   }
++  Some((field_number, wire))
+ }
+ 
+ ///|
+diff --git a/lib/reader.mbt b/lib/reader.mbt
+index 31d20bd..348b117 100644
+--- a/lib/reader.mbt
++++ b/lib/reader.mbt
+@@ -16,8 +16,19 @@
+ /// Trait representing the reader
+ pub(open) trait Reader {
+   fn read(Self, FixedArray[Byte], offset~ : Int32, max_length~ : Int32) -> Int32? raise
++  /// The most bytes this reader can still give, when that is known.
++  fn remaining(Self) -> Int32? = _
+ }
+ 
++///|
++impl Reader with fn remaining(_) {
++  None
++}
++
++///|
++/// How deep unknown groups may nest, the limit other protobuf runtimes use.
++const MAX_GROUP_DEPTH : Int32 = 100
++
+ ///|
+ let varint_bytes : FixedArray[Byte] = FixedArray::make(256, 0)
+ 
+@@ -191,6 +202,10 @@ pub fn[T : Reader] read_bytes(reader : T) -> Bytes raise {
+   if length < 0 {
+     raise ReaderError::InvalidLength
+   }
++  // Check the claimed length before allocating it: it is untrusted.
++  if reader.remaining() is Some(remaining) && length > remaining {
++    raise EndOfStream
++  }
+   let bytes : FixedArray[Byte] = FixedArray::make(length, 0)
+   read_exactly(reader, bytes, offset=0, length~)
+   bytes.unsafe_reinterpret_as_bytes()
+@@ -304,24 +319,42 @@ fn[T : Reader] read_delimited_message_tail(
+ pub fn[R : Reader] read_next_message_field(
+   reader : LimitedReader[R],
+ ) -> (UInt32, UInt32)? raise {
+-  Some(
+-    {
+-      let (field_number, wire) = reader |> read_tag()
+-      if wire == WIRE_TYPE_END_GROUP {
+-        match reader.end_group {
+-          Some(end_group) if field_number == end_group => {
+-            reader.end_group_seen = true
+-            return None
+-          }
+-          _ => raise ReaderError::UnknownWireType(wire)
+-        }
++  let first = varint_bytes
++  if reader.read(first, offset=0, max_length=1) is None {
++    // Only here may the input end, and only if an enclosing length does not
++    // promise more: anywhere else the message was cut off.
++    guard reader.limit is (None | Some(0)) else { raise EndOfStream }
++    return None
++  }
++  let first = first[0]
++  let mut value = first.to_uint() & 0x7F
++  let mut more = first >= b'\x80'
++  for i in 1..<5 {
++    if !more {
++      break
++    }
++    let byte = reader |> read_byte() |> Byte::to_uint()
++    if i == 4 && byte > 0x0FU {
++      raise ReaderError::OverlongVarint
++    }
++    value = value | ((byte & 0x7F) << (i * 7))
++    more = byte >= 0x80
++  }
++  let field_number = value >> 3
++  let wire = value & 0x7
++  if wire > WIRE_TYPE_FIXED32 {
++    raise ReaderError::UnknownWireType(wire)
++  }
++  if wire == WIRE_TYPE_END_GROUP {
++    match reader.end_group {
++      Some(end_group) if field_number == end_group => {
++        reader.end_group_seen = true
++        return None
+       }
+-      (field_number, wire)
+-    },
+-  ) catch {
+-    EndOfStream => None
+-    err => raise err
++      _ => raise ReaderError::UnknownWireType(wire)
++    }
+   }
++  Some((field_number, wire))
+ }
+ 
+ ///|
+@@ -377,9 +410,13 @@ fn[T : Reader] read_unknown_field(
+   reader : T,
+   field_number : UInt32,
+   wire_type : UInt32,
++  depth~ : Int32 = 0,
+ ) -> Unit raise {
+   match wire_type {
+-    WIRE_TYPE_START_GROUP =>
++    WIRE_TYPE_START_GROUP => {
++      if depth >= MAX_GROUP_DEPTH {
++        raise ReaderError::UnknownWireType(wire_type)
++      }
+       while true {
+         let (nested_field_number, nested_wire_type) = reader |> read_tag()
+         if nested_wire_type == WIRE_TYPE_END_GROUP {
+@@ -388,8 +425,14 @@ fn[T : Reader] read_unknown_field(
+           }
+           raise ReaderError::UnknownWireType(nested_wire_type)
+         }
+-        reader |> read_unknown_field(nested_field_number, nested_wire_type)
++        reader
++        |> read_unknown_field(
++          nested_field_number,
++          nested_wire_type,
++          depth=depth + 1,
++        )
+       }
++    }
+     WIRE_TYPE_END_GROUP => raise ReaderError::UnknownWireType(wire_type)
+     _ => reader |> read_unknown(wire_type)
+   }
+diff --git a/lib/reader_impl.mbt b/lib/reader_impl.mbt
+index 7da16da..83be6b5 100644
+--- a/lib/reader_impl.mbt
++++ b/lib/reader_impl.mbt
+@@ -87,6 +87,11 @@ pub impl Reader for BytesReader with fn read(
+   Some(read_length)
+ }
+ 
++///|
++pub impl Reader for BytesReader with fn remaining(self) {
++  Some(self.len - self.start)
++}
++
+ ///|
+ pub impl AsyncReader for BytesReader with fn read(
+   self,
+@@ -156,6 +161,15 @@ pub impl[T : Reader] Reader for LimitedReader[T] with fn read(
+   read_length
+ }
+ 
++///|
++pub impl[T : Reader] Reader for LimitedReader[T] with fn remaining(self) {
++  match (self.limit, self.reader.remaining()) {
++    (Some(limit), Some(inner)) => Some(@cmp.minimum(limit, inner))
++    (Some(n), None) | (None, Some(n)) => Some(n)
++    (None, None) => None
++  }
++}
++
+ ///|
+ pub impl[T : AsyncReader] AsyncReader for LimitedReader[T] with fn read(
+   self,
+diff --git a/lib/reader_test.mbt b/lib/reader_test.mbt
+index cc800d1..bd31e0b 100644
+--- a/lib/reader_test.mbt
++++ b/lib/reader_test.mbt
+@@ -303,3 +303,51 @@ test "read_packed rejects misaligned length for fixed-size elements" {
+     err => raise err
+   }
+ }
++
++///|
++test "a claimed length beyond the input is refused before allocation" {
++  let reader = @protobuf.BytesReader::from_bytes(b"\xff\xff\xff\xff\x07ab")
++  let refused = try {
++    reader |> @protobuf.read_bytes() |> ignore
++    false
++  } catch {
++    @protobuf.ReaderError::EndOfStream => true
++    _ => false
++  }
++  assert_true(refused)
++}
++
++///|
++test "deeply nested unknown groups are refused" {
++  let reader = @protobuf.BytesReader::from_bytes(
++    Bytes::make(1_000_000, b'\x0b'),
++  )
++  let refused = try {
++    reader |> @protobuf.skip_message_field_by_number(1, 3)
++    false
++  } catch {
++    @protobuf.ReaderError::UnknownWireType(3) => true
++    _ => false
++  }
++  assert_true(refused)
++}
++
++///|
++test "input that ends inside a field is refused" {
++  let cut = (bytes : Bytes, limit : Int32?) => {
++    let inner = @protobuf.BytesReader::from_bytes(bytes)
++    let reader = match limit {
++      Some(limit) => @protobuf.LimitedReader(inner, limit~)
++      None => @protobuf.LimitedReader(inner)
++    }
++    try ((reader |> @protobuf.read_next_message_field()) is None) catch {
++      _ => false
++    }
++  }
++  // Nothing left is a clean end.
++  assert_true(cut(b"", None))
++  assert_true(cut(b"", Some(0)))
++  // Half a tag, or fewer bytes than the enclosing length promised, is not.
++  assert_true(!cut(b"\xff\xff", None))
++  assert_true(!cut(b"", Some(4)))
++}

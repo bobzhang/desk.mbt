@@ -1,0 +1,15 @@
+import {
+  "desk/crypto",
+  "desk/proto",
+  "desk/wire",
+  "moonbitlang/core/crypto/ecdh",
+  "moonbitlang/core/crypto/ed25519",
+  "moonbitlang/core/env",
+  "moonbitlang/protobuf" @lib,
+}
+
+import {
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/utf8",
+} for "test"

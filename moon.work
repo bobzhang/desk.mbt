@@ -1,0 +1,4 @@
+members = [
+  ".",
+  "./vendor/protoc-gen-mbt/lib",
+]

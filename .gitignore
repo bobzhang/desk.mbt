@@ -1,0 +1,9 @@
+# RustDesk's source, fetched by oracle/fetch-rustdesk.sh
+/.repos/
+
+# Build output and downloaded packages
+_build/
+target/
+.mooncakes/
+
+.DS_Store

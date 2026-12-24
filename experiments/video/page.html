@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>VP9 test</title>
+<style>body{margin:0;background:#222}canvas{width:100vw;display:block}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Acks are pairs of uint32: frame index, then stage (0 received, 1 drawn, 2 next animation frame).
+const canvas = document.getElementById("c"), g = canvas.getContext("2d", { alpha: false });
+const ws = new WebSocket(`ws://${location.host}/ws${location.search}`);
+ws.binaryType = "arraybuffer";
+const ack = (i, stage) => ws.send(new Uint32Array([i, stage]));
+const errors = [];
+
+async function support() {
+  const video = { VP8: "vp8", VP9: "vp09.00.40.08", "VP9 4:4:4": "vp09.01.40.08", AV1: "av01.0.08M.08", H264: "avc1.640028", H265: "hvc1.1.6.L120.90" };
+  const out = {};
+  for (const [name, codec] of Object.entries(video))
+    for (const hardwareAcceleration of ["prefer-hardware", "prefer-software"]) {
+      const config = { codec, codedWidth: 1920, codedHeight: 1080, hardwareAcceleration };
+      const ok = await VideoDecoder.isConfigSupported(config).then(r => r.supported, () => false);
+      out[`${name} ${hardwareAcceleration.slice(7)}`] = ok;
+    }
+  out.Opus = await AudioDecoder.isConfigSupported({ codec: "opus", sampleRate: 48000, numberOfChannels: 2 }).then(r => r.supported, () => false);
+  return out;
+}
+
+const decoder = new VideoDecoder({
+  output(frame) {
+    const i = Math.round(frame.timestamp / 1000);
+    g.drawImage(frame, 0, 0);
+    frame.close();
+    ack(i, 1);
+    requestAnimationFrame(() => ack(i, 2));
+  },
+  error(e) { errors.push(String(e)); },
+});
+
+ws.onopen = async () => {
+  const codecs = await support();
+  decoder.configure({ codec: "vp09.00.40.08", optimizeForLatency: true });
+  ws.send(JSON.stringify({ ready: true, secure: isSecureContext, agent: navigator.userAgent, codecs }));
+};
+ws.onmessage = async e => {
+  if (typeof e.data === "string") {
+    await decoder.flush();
+    const png = await new Promise(done => canvas.toBlob(done, "image/png"));
+    ws.send(JSON.stringify({ errors, visibility: document.visibilityState }));
+    ws.send(await png.arrayBuffer());
+    return;
+  }
+  const head = new DataView(e.data, 0, 8), i = head.getUint32(0, true);
+  ack(i, 0);
+  decoder.decode(new EncodedVideoChunk({ type: head.getUint32(4, true) ? "key" : "delta", timestamp: i * 1000, data: new Uint8Array(e.data, 8) }));
+};
+</script>

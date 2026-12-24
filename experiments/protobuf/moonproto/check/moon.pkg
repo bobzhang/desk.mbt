@@ -1,0 +1,11 @@
+import {
+  "desk_experiments/moonproto/hbb",
+  "moonbitstack/moonproto/json" @pjson,
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/reflect",
+  "moonbitlang/core/bench",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")

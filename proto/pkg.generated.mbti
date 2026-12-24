@@ -1,0 +1,4159 @@
+// Generated file, DON'T EDIT IT
+package "desk/proto"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/protobuf",
+}
+
+// Values
+pub fn[M : @protobuf.Read] decode(BytesView) -> M raise
+
+pub fn[M : @protobuf.Write] encode(M) -> Bytes raise
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AudioFormat {
+  mut sample_rate : UInt32
+  mut channels : UInt32
+}
+#alias(new, deprecated)
+pub fn AudioFormat::AudioFormat(UInt32, UInt32) -> Self
+pub fn AudioFormat::default() -> Self
+#deprecated
+pub fn AudioFormat::equal(Self, Self) -> Bool
+#deprecated
+pub fn AudioFormat::not_equal(Self, Self) -> Bool
+pub fn AudioFormat::read(&@protobuf.Reader) -> Self raise
+pub fn AudioFormat::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn AudioFormat::size_of(Self) -> UInt32
+pub fn AudioFormat::to_repr(Self) -> @debug.Repr
+pub fn AudioFormat::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for AudioFormat
+pub impl @protobuf.Read for AudioFormat
+pub impl @protobuf.Sized for AudioFormat
+pub impl @protobuf.Write for AudioFormat
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AudioFrame {
+  mut data : Bytes
+}
+#alias(new, deprecated)
+pub fn AudioFrame::AudioFrame(Bytes) -> Self
+pub fn AudioFrame::default() -> Self
+#deprecated
+pub fn AudioFrame::equal(Self, Self) -> Bool
+#deprecated
+pub fn AudioFrame::not_equal(Self, Self) -> Bool
+pub fn AudioFrame::read(&@protobuf.Reader) -> Self raise
+pub fn AudioFrame::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn AudioFrame::size_of(Self) -> UInt32
+pub fn AudioFrame::to_repr(Self) -> @debug.Repr
+pub fn AudioFrame::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for AudioFrame
+pub impl @protobuf.Read for AudioFrame
+pub impl @protobuf.Sized for AudioFrame
+pub impl @protobuf.Write for AudioFrame
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Auth2FA {
+  mut code : String
+  mut hwid : Bytes
+  mut trust_this_device : Bool
+}
+#alias(new, deprecated)
+pub fn Auth2FA::Auth2FA(String, Bytes, Bool) -> Self
+pub fn Auth2FA::default() -> Self
+#deprecated
+pub fn Auth2FA::equal(Self, Self) -> Bool
+#deprecated
+pub fn Auth2FA::not_equal(Self, Self) -> Bool
+pub fn Auth2FA::read(&@protobuf.Reader) -> Self raise
+pub fn Auth2FA::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn Auth2FA::size_of(Self) -> UInt32
+pub fn Auth2FA::to_repr(Self) -> @debug.Repr
+pub fn Auth2FA::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for Auth2FA
+pub impl @protobuf.Read for Auth2FA
+pub impl @protobuf.Sized for Auth2FA
+pub impl @protobuf.Write for Auth2FA
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BackNotification {
+  mut details : String
+  mut impl_key : String
+  mut union : BackNotification_Union
+}
+#alias(new, deprecated)
+pub fn BackNotification::BackNotification(String, String, union? : BackNotification_Union) -> Self
+pub fn BackNotification::default() -> Self
+#deprecated
+pub fn BackNotification::equal(Self, Self) -> Bool
+#deprecated
+pub fn BackNotification::not_equal(Self, Self) -> Bool
+pub fn BackNotification::read(&@protobuf.Reader) -> Self raise
+pub fn BackNotification::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn BackNotification::size_of(Self) -> UInt32
+pub fn BackNotification::to_repr(Self) -> @debug.Repr
+pub fn BackNotification::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for BackNotification
+pub impl @protobuf.Read for BackNotification
+pub impl @protobuf.Sized for BackNotification
+pub impl @protobuf.Write for BackNotification
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BackNotification_BlockInputState {
+  BlkStateUnknown
+  BlkOnSucceeded
+  BlkOnFailed
+  BlkOffSucceeded
+  BlkOffFailed
+  Unknown(@protobuf.Enum)
+}
+pub fn BackNotification_BlockInputState::default() -> Self
+#deprecated
+pub fn BackNotification_BlockInputState::equal(Self, Self) -> Bool
+pub fn BackNotification_BlockInputState::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn BackNotification_BlockInputState::not_equal(Self, Self) -> Bool
+pub fn BackNotification_BlockInputState::size_of(Self) -> UInt32
+pub fn BackNotification_BlockInputState::to_enum(Self) -> @protobuf.Enum
+pub fn BackNotification_BlockInputState::to_repr(Self) -> @debug.Repr
+pub impl Default for BackNotification_BlockInputState
+pub impl @protobuf.Sized for BackNotification_BlockInputState
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BackNotification_PrivacyModeState {
+  PrvStateUnknown
+  PrvOnByOther
+  PrvNotSupported
+  PrvOnSucceeded
+  PrvOnFailedDenied
+  PrvOnFailedPlugin
+  PrvOnFailed
+  PrvOffSucceeded
+  PrvOffByPeer
+  PrvOffFailed
+  PrvOffUnknown
+  Unknown(@protobuf.Enum)
+}
+pub fn BackNotification_PrivacyModeState::default() -> Self
+#deprecated
+pub fn BackNotification_PrivacyModeState::equal(Self, Self) -> Bool
+pub fn BackNotification_PrivacyModeState::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn BackNotification_PrivacyModeState::not_equal(Self, Self) -> Bool
+pub fn BackNotification_PrivacyModeState::size_of(Self) -> UInt32
+pub fn BackNotification_PrivacyModeState::to_enum(Self) -> @protobuf.Enum
+pub fn BackNotification_PrivacyModeState::to_repr(Self) -> @debug.Repr
+pub impl Default for BackNotification_PrivacyModeState
+pub impl @protobuf.Sized for BackNotification_PrivacyModeState
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BackNotification_Union {
+  PrivacyModeState(BackNotification_PrivacyModeState)
+  BlockInputState(BackNotification_BlockInputState)
+  NotSet
+}
+pub fn BackNotification_Union::default() -> Self
+#deprecated
+pub fn BackNotification_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn BackNotification_Union::not_equal(Self, Self) -> Bool
+pub fn BackNotification_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for BackNotification_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CaptureDisplays {
+  mut add : Array[Int32]
+  mut sub : Array[Int32]
+  mut set : Array[Int32]
+}
+#alias(new, deprecated)
+pub fn CaptureDisplays::CaptureDisplays(Array[Int32], Array[Int32], Array[Int32]) -> Self
+pub fn CaptureDisplays::default() -> Self
+#deprecated
+pub fn CaptureDisplays::equal(Self, Self) -> Bool
+#deprecated
+pub fn CaptureDisplays::not_equal(Self, Self) -> Bool
+pub fn CaptureDisplays::read(&@protobuf.Reader) -> Self raise
+pub fn CaptureDisplays::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CaptureDisplays::size_of(Self) -> UInt32
+pub fn CaptureDisplays::to_repr(Self) -> @debug.Repr
+pub fn CaptureDisplays::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CaptureDisplays
+pub impl @protobuf.Read for CaptureDisplays
+pub impl @protobuf.Sized for CaptureDisplays
+pub impl @protobuf.Write for CaptureDisplays
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ChatMessage {
+  mut text : String
+}
+#alias(new, deprecated)
+pub fn ChatMessage::ChatMessage(String) -> Self
+pub fn ChatMessage::default() -> Self
+#deprecated
+pub fn ChatMessage::equal(Self, Self) -> Bool
+#deprecated
+pub fn ChatMessage::not_equal(Self, Self) -> Bool
+pub fn ChatMessage::read(&@protobuf.Reader) -> Self raise
+pub fn ChatMessage::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ChatMessage::size_of(Self) -> UInt32
+pub fn ChatMessage::to_repr(Self) -> @debug.Repr
+pub fn ChatMessage::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ChatMessage
+pub impl @protobuf.Read for ChatMessage
+pub impl @protobuf.Sized for ChatMessage
+pub impl @protobuf.Write for ChatMessage
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Chroma {
+  I420
+  I444
+  Unknown(@protobuf.Enum)
+}
+pub fn Chroma::default() -> Self
+#deprecated
+pub fn Chroma::equal(Self, Self) -> Bool
+pub fn Chroma::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn Chroma::not_equal(Self, Self) -> Bool
+pub fn Chroma::size_of(Self) -> UInt32
+pub fn Chroma::to_enum(Self) -> @protobuf.Enum
+pub fn Chroma::to_repr(Self) -> @debug.Repr
+pub impl Default for Chroma
+pub impl @protobuf.Sized for Chroma
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Clipboard {
+  mut compress : Bool
+  mut content : Bytes
+  mut width : Int32
+  mut height : Int32
+  mut format : ClipboardFormat
+  mut special_name : String
+}
+#alias(new, deprecated)
+pub fn Clipboard::Clipboard(Bool, Bytes, Int32, Int32, ClipboardFormat, String) -> Self
+pub fn Clipboard::default() -> Self
+#deprecated
+pub fn Clipboard::equal(Self, Self) -> Bool
+#deprecated
+pub fn Clipboard::not_equal(Self, Self) -> Bool
+pub fn Clipboard::read(&@protobuf.Reader) -> Self raise
+pub fn Clipboard::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn Clipboard::size_of(Self) -> UInt32
+pub fn Clipboard::to_repr(Self) -> @debug.Repr
+pub fn Clipboard::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for Clipboard
+pub impl @protobuf.Read for Clipboard
+pub impl @protobuf.Sized for Clipboard
+pub impl @protobuf.Write for Clipboard
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ClipboardFormat {
+  Text
+  Rtf
+  Html
+  ImageRgba
+  ImagePng
+  ImageSvg
+  Special
+  Unknown(@protobuf.Enum)
+}
+pub fn ClipboardFormat::default() -> Self
+#deprecated
+pub fn ClipboardFormat::equal(Self, Self) -> Bool
+pub fn ClipboardFormat::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn ClipboardFormat::not_equal(Self, Self) -> Bool
+pub fn ClipboardFormat::size_of(Self) -> UInt32
+pub fn ClipboardFormat::to_enum(Self) -> @protobuf.Enum
+pub fn ClipboardFormat::to_repr(Self) -> @debug.Repr
+pub impl Default for ClipboardFormat
+pub impl @protobuf.Sized for ClipboardFormat
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Cliprdr {
+  mut union : Cliprdr_Union
+}
+#alias(new, deprecated)
+pub fn Cliprdr::Cliprdr(union? : Cliprdr_Union) -> Self
+pub fn Cliprdr::default() -> Self
+#deprecated
+pub fn Cliprdr::equal(Self, Self) -> Bool
+#deprecated
+pub fn Cliprdr::not_equal(Self, Self) -> Bool
+pub fn Cliprdr::read(&@protobuf.Reader) -> Self raise
+pub fn Cliprdr::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn Cliprdr::size_of(Self) -> UInt32
+pub fn Cliprdr::to_repr(Self) -> @debug.Repr
+pub fn Cliprdr::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for Cliprdr
+pub impl @protobuf.Read for Cliprdr
+pub impl @protobuf.Sized for Cliprdr
+pub impl @protobuf.Write for Cliprdr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrFile {
+  mut name : String
+  mut size : UInt64
+}
+#alias(new, deprecated)
+pub fn CliprdrFile::CliprdrFile(String, UInt64) -> Self
+pub fn CliprdrFile::default() -> Self
+#deprecated
+pub fn CliprdrFile::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrFile::not_equal(Self, Self) -> Bool
+pub fn CliprdrFile::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrFile::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrFile::size_of(Self) -> UInt32
+pub fn CliprdrFile::to_repr(Self) -> @debug.Repr
+pub fn CliprdrFile::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrFile
+pub impl @protobuf.Read for CliprdrFile
+pub impl @protobuf.Sized for CliprdrFile
+pub impl @protobuf.Write for CliprdrFile
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrFileContentsRequest {
+  mut stream_id : Int32
+  mut list_index : Int32
+  mut dw_flags : Int32
+  mut n_position_low : Int32
+  mut n_position_high : Int32
+  mut cb_requested : Int32
+  mut have_clip_data_id : Bool
+  mut clip_data_id : Int32
+}
+#alias(new, deprecated)
+pub fn CliprdrFileContentsRequest::CliprdrFileContentsRequest(Int32, Int32, Int32, Int32, Int32, Int32, Bool, Int32) -> Self
+pub fn CliprdrFileContentsRequest::default() -> Self
+#deprecated
+pub fn CliprdrFileContentsRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrFileContentsRequest::not_equal(Self, Self) -> Bool
+pub fn CliprdrFileContentsRequest::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrFileContentsRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrFileContentsRequest::size_of(Self) -> UInt32
+pub fn CliprdrFileContentsRequest::to_repr(Self) -> @debug.Repr
+pub fn CliprdrFileContentsRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrFileContentsRequest
+pub impl @protobuf.Read for CliprdrFileContentsRequest
+pub impl @protobuf.Sized for CliprdrFileContentsRequest
+pub impl @protobuf.Write for CliprdrFileContentsRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrFileContentsResponse {
+  mut msg_flags : Int32
+  mut stream_id : Int32
+  mut requested_data : Bytes
+}
+#alias(new, deprecated)
+pub fn CliprdrFileContentsResponse::CliprdrFileContentsResponse(Int32, Int32, Bytes) -> Self
+pub fn CliprdrFileContentsResponse::default() -> Self
+#deprecated
+pub fn CliprdrFileContentsResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrFileContentsResponse::not_equal(Self, Self) -> Bool
+pub fn CliprdrFileContentsResponse::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrFileContentsResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrFileContentsResponse::size_of(Self) -> UInt32
+pub fn CliprdrFileContentsResponse::to_repr(Self) -> @debug.Repr
+pub fn CliprdrFileContentsResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrFileContentsResponse
+pub impl @protobuf.Read for CliprdrFileContentsResponse
+pub impl @protobuf.Sized for CliprdrFileContentsResponse
+pub impl @protobuf.Write for CliprdrFileContentsResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrFiles {
+  mut files : Array[CliprdrFile]
+}
+#alias(new, deprecated)
+pub fn CliprdrFiles::CliprdrFiles(Array[CliprdrFile]) -> Self
+pub fn CliprdrFiles::default() -> Self
+#deprecated
+pub fn CliprdrFiles::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrFiles::not_equal(Self, Self) -> Bool
+pub fn CliprdrFiles::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrFiles::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrFiles::size_of(Self) -> UInt32
+pub fn CliprdrFiles::to_repr(Self) -> @debug.Repr
+pub fn CliprdrFiles::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrFiles
+pub impl @protobuf.Read for CliprdrFiles
+pub impl @protobuf.Sized for CliprdrFiles
+pub impl @protobuf.Write for CliprdrFiles
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrFormat {
+  mut id : Int32
+  mut format : String
+}
+#alias(new, deprecated)
+pub fn CliprdrFormat::CliprdrFormat(Int32, String) -> Self
+pub fn CliprdrFormat::default() -> Self
+#deprecated
+pub fn CliprdrFormat::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrFormat::not_equal(Self, Self) -> Bool
+pub fn CliprdrFormat::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrFormat::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrFormat::size_of(Self) -> UInt32
+pub fn CliprdrFormat::to_repr(Self) -> @debug.Repr
+pub fn CliprdrFormat::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrFormat
+pub impl @protobuf.Read for CliprdrFormat
+pub impl @protobuf.Sized for CliprdrFormat
+pub impl @protobuf.Write for CliprdrFormat
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrMonitorReady {
+}
+#alias(new, deprecated)
+pub fn CliprdrMonitorReady::CliprdrMonitorReady() -> Self
+pub fn CliprdrMonitorReady::default() -> Self
+#deprecated
+pub fn CliprdrMonitorReady::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrMonitorReady::not_equal(Self, Self) -> Bool
+pub fn CliprdrMonitorReady::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrMonitorReady::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrMonitorReady::size_of(Self) -> UInt32
+pub fn CliprdrMonitorReady::to_repr(Self) -> @debug.Repr
+pub fn CliprdrMonitorReady::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrMonitorReady
+pub impl @protobuf.Read for CliprdrMonitorReady
+pub impl @protobuf.Sized for CliprdrMonitorReady
+pub impl @protobuf.Write for CliprdrMonitorReady
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrServerFormatDataRequest {
+  mut requested_format_id : Int32
+}
+#alias(new, deprecated)
+pub fn CliprdrServerFormatDataRequest::CliprdrServerFormatDataRequest(Int32) -> Self
+pub fn CliprdrServerFormatDataRequest::default() -> Self
+#deprecated
+pub fn CliprdrServerFormatDataRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrServerFormatDataRequest::not_equal(Self, Self) -> Bool
+pub fn CliprdrServerFormatDataRequest::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrServerFormatDataRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrServerFormatDataRequest::size_of(Self) -> UInt32
+pub fn CliprdrServerFormatDataRequest::to_repr(Self) -> @debug.Repr
+pub fn CliprdrServerFormatDataRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrServerFormatDataRequest
+pub impl @protobuf.Read for CliprdrServerFormatDataRequest
+pub impl @protobuf.Sized for CliprdrServerFormatDataRequest
+pub impl @protobuf.Write for CliprdrServerFormatDataRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrServerFormatDataResponse {
+  mut msg_flags : Int32
+  mut format_data : Bytes
+}
+#alias(new, deprecated)
+pub fn CliprdrServerFormatDataResponse::CliprdrServerFormatDataResponse(Int32, Bytes) -> Self
+pub fn CliprdrServerFormatDataResponse::default() -> Self
+#deprecated
+pub fn CliprdrServerFormatDataResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrServerFormatDataResponse::not_equal(Self, Self) -> Bool
+pub fn CliprdrServerFormatDataResponse::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrServerFormatDataResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrServerFormatDataResponse::size_of(Self) -> UInt32
+pub fn CliprdrServerFormatDataResponse::to_repr(Self) -> @debug.Repr
+pub fn CliprdrServerFormatDataResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrServerFormatDataResponse
+pub impl @protobuf.Read for CliprdrServerFormatDataResponse
+pub impl @protobuf.Sized for CliprdrServerFormatDataResponse
+pub impl @protobuf.Write for CliprdrServerFormatDataResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrServerFormatList {
+  mut formats : Array[CliprdrFormat]
+}
+#alias(new, deprecated)
+pub fn CliprdrServerFormatList::CliprdrServerFormatList(Array[CliprdrFormat]) -> Self
+pub fn CliprdrServerFormatList::default() -> Self
+#deprecated
+pub fn CliprdrServerFormatList::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrServerFormatList::not_equal(Self, Self) -> Bool
+pub fn CliprdrServerFormatList::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrServerFormatList::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrServerFormatList::size_of(Self) -> UInt32
+pub fn CliprdrServerFormatList::to_repr(Self) -> @debug.Repr
+pub fn CliprdrServerFormatList::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrServerFormatList
+pub impl @protobuf.Read for CliprdrServerFormatList
+pub impl @protobuf.Sized for CliprdrServerFormatList
+pub impl @protobuf.Write for CliprdrServerFormatList
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrServerFormatListResponse {
+  mut msg_flags : Int32
+}
+#alias(new, deprecated)
+pub fn CliprdrServerFormatListResponse::CliprdrServerFormatListResponse(Int32) -> Self
+pub fn CliprdrServerFormatListResponse::default() -> Self
+#deprecated
+pub fn CliprdrServerFormatListResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrServerFormatListResponse::not_equal(Self, Self) -> Bool
+pub fn CliprdrServerFormatListResponse::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrServerFormatListResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrServerFormatListResponse::size_of(Self) -> UInt32
+pub fn CliprdrServerFormatListResponse::to_repr(Self) -> @debug.Repr
+pub fn CliprdrServerFormatListResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrServerFormatListResponse
+pub impl @protobuf.Read for CliprdrServerFormatListResponse
+pub impl @protobuf.Sized for CliprdrServerFormatListResponse
+pub impl @protobuf.Write for CliprdrServerFormatListResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CliprdrTryEmpty {
+}
+#alias(new, deprecated)
+pub fn CliprdrTryEmpty::CliprdrTryEmpty() -> Self
+pub fn CliprdrTryEmpty::default() -> Self
+#deprecated
+pub fn CliprdrTryEmpty::equal(Self, Self) -> Bool
+#deprecated
+pub fn CliprdrTryEmpty::not_equal(Self, Self) -> Bool
+pub fn CliprdrTryEmpty::read(&@protobuf.Reader) -> Self raise
+pub fn CliprdrTryEmpty::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CliprdrTryEmpty::size_of(Self) -> UInt32
+pub fn CliprdrTryEmpty::to_repr(Self) -> @debug.Repr
+pub fn CliprdrTryEmpty::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CliprdrTryEmpty
+pub impl @protobuf.Read for CliprdrTryEmpty
+pub impl @protobuf.Sized for CliprdrTryEmpty
+pub impl @protobuf.Write for CliprdrTryEmpty
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Cliprdr_Union {
+  Ready(CliprdrMonitorReady)
+  FormatList(CliprdrServerFormatList)
+  FormatListResponse(CliprdrServerFormatListResponse)
+  FormatDataRequest(CliprdrServerFormatDataRequest)
+  FormatDataResponse(CliprdrServerFormatDataResponse)
+  FileContentsRequest(CliprdrFileContentsRequest)
+  FileContentsResponse(CliprdrFileContentsResponse)
+  TryEmpty(CliprdrTryEmpty)
+  Files(CliprdrFiles)
+  NotSet
+}
+pub fn Cliprdr_Union::default() -> Self
+#deprecated
+pub fn Cliprdr_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn Cliprdr_Union::not_equal(Self, Self) -> Bool
+pub fn Cliprdr_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for Cliprdr_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CloseTerminal {
+  mut terminal_id : Int32
+}
+#alias(new, deprecated)
+pub fn CloseTerminal::CloseTerminal(Int32) -> Self
+pub fn CloseTerminal::default() -> Self
+#deprecated
+pub fn CloseTerminal::equal(Self, Self) -> Bool
+#deprecated
+pub fn CloseTerminal::not_equal(Self, Self) -> Bool
+pub fn CloseTerminal::read(&@protobuf.Reader) -> Self raise
+pub fn CloseTerminal::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CloseTerminal::size_of(Self) -> UInt32
+pub fn CloseTerminal::to_repr(Self) -> @debug.Repr
+pub fn CloseTerminal::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CloseTerminal
+pub impl @protobuf.Read for CloseTerminal
+pub impl @protobuf.Sized for CloseTerminal
+pub impl @protobuf.Write for CloseTerminal
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CodecAbility {
+  mut vp8 : Bool
+  mut vp9 : Bool
+  mut av1 : Bool
+  mut h264 : Bool
+  mut h265 : Bool
+}
+#alias(new, deprecated)
+pub fn CodecAbility::CodecAbility(Bool, Bool, Bool, Bool, Bool) -> Self
+pub fn CodecAbility::default() -> Self
+#deprecated
+pub fn CodecAbility::equal(Self, Self) -> Bool
+#deprecated
+pub fn CodecAbility::not_equal(Self, Self) -> Bool
+pub fn CodecAbility::read(&@protobuf.Reader) -> Self raise
+pub fn CodecAbility::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CodecAbility::size_of(Self) -> UInt32
+pub fn CodecAbility::to_repr(Self) -> @debug.Repr
+pub fn CodecAbility::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CodecAbility
+pub impl @protobuf.Read for CodecAbility
+pub impl @protobuf.Sized for CodecAbility
+pub impl @protobuf.Write for CodecAbility
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ConfigUpdate {
+  mut serial : Int32
+  mut rendezvous_servers : Array[String]
+}
+#alias(new, deprecated)
+pub fn ConfigUpdate::ConfigUpdate(Int32, Array[String]) -> Self
+pub fn ConfigUpdate::default() -> Self
+#deprecated
+pub fn ConfigUpdate::equal(Self, Self) -> Bool
+#deprecated
+pub fn ConfigUpdate::not_equal(Self, Self) -> Bool
+pub fn ConfigUpdate::read(&@protobuf.Reader) -> Self raise
+pub fn ConfigUpdate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ConfigUpdate::size_of(Self) -> UInt32
+pub fn ConfigUpdate::to_repr(Self) -> @debug.Repr
+pub fn ConfigUpdate::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ConfigUpdate
+pub impl @protobuf.Read for ConfigUpdate
+pub impl @protobuf.Sized for ConfigUpdate
+pub impl @protobuf.Write for ConfigUpdate
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ConnType {
+  DEFAULT_CONN
+  FILE_TRANSFER
+  PORT_FORWARD
+  RDP
+  VIEW_CAMERA
+  TERMINAL
+  Unknown(@protobuf.Enum)
+}
+pub fn ConnType::default() -> Self
+#deprecated
+pub fn ConnType::equal(Self, Self) -> Bool
+pub fn ConnType::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn ConnType::not_equal(Self, Self) -> Bool
+pub fn ConnType::size_of(Self) -> UInt32
+pub fn ConnType::to_enum(Self) -> @protobuf.Enum
+pub fn ConnType::to_repr(Self) -> @debug.Repr
+pub impl Default for ConnType
+pub impl @protobuf.Sized for ConnType
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ControlKey {
+  Unknown
+  Alt
+  Backspace
+  CapsLock
+  Control
+  Delete
+  DownArrow
+  End
+  Escape
+  F1
+  F10
+  F11
+  F12
+  F2
+  F3
+  F4
+  F5
+  F6
+  F7
+  F8
+  F9
+  Home
+  LeftArrow
+  Meta
+  Option
+  PageDown
+  PageUp
+  Return
+  RightArrow
+  Shift
+  Space
+  Tab
+  UpArrow
+  Numpad0
+  Numpad1
+  Numpad2
+  Numpad3
+  Numpad4
+  Numpad5
+  Numpad6
+  Numpad7
+  Numpad8
+  Numpad9
+  Cancel
+  Clear
+  Menu
+  Pause
+  Kana
+  Hangul
+  Junja
+  Final
+  Hanja
+  Kanji
+  Convert
+  Select
+  Print
+  Execute
+  Snapshot
+  Insert
+  Help
+  Sleep
+  Separator
+  Scroll
+  NumLock
+  RWin
+  Apps
+  Multiply
+  Add
+  Subtract
+  Decimal
+  Divide
+  Equals
+  NumpadEnter
+  RShift
+  RControl
+  RAlt
+  VolumeMute
+  VolumeUp
+  VolumeDown
+  Power
+  CtrlAltDel
+  LockScreen
+  Unknown1(@protobuf.Enum)
+}
+pub fn ControlKey::default() -> Self
+#deprecated
+pub fn ControlKey::equal(Self, Self) -> Bool
+pub fn ControlKey::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn ControlKey::not_equal(Self, Self) -> Bool
+pub fn ControlKey::size_of(Self) -> UInt32
+pub fn ControlKey::to_enum(Self) -> @protobuf.Enum
+pub fn ControlKey::to_repr(Self) -> @debug.Repr
+pub impl Default for ControlKey
+pub impl @protobuf.Sized for ControlKey
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ControlPermissions {
+  mut permissions : UInt64
+}
+#alias(new, deprecated)
+pub fn ControlPermissions::ControlPermissions(UInt64) -> Self
+pub fn ControlPermissions::default() -> Self
+#deprecated
+pub fn ControlPermissions::equal(Self, Self) -> Bool
+#deprecated
+pub fn ControlPermissions::not_equal(Self, Self) -> Bool
+pub fn ControlPermissions::read(&@protobuf.Reader) -> Self raise
+pub fn ControlPermissions::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ControlPermissions::size_of(Self) -> UInt32
+pub fn ControlPermissions::to_repr(Self) -> @debug.Repr
+pub fn ControlPermissions::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ControlPermissions
+pub impl @protobuf.Read for ControlPermissions
+pub impl @protobuf.Sized for ControlPermissions
+pub impl @protobuf.Write for ControlPermissions
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ControlPermissions_Permission {
+  Keyboard
+  RemotePrinter
+  Clipboard
+  File
+  Audio
+  Camera
+  Terminal
+  Tunnel
+  Restart
+  Recording
+  BlockInput
+  RemoteModify
+  PrivacyMode
+  Usb
+  Unknown(@protobuf.Enum)
+}
+pub fn ControlPermissions_Permission::default() -> Self
+#deprecated
+pub fn ControlPermissions_Permission::equal(Self, Self) -> Bool
+pub fn ControlPermissions_Permission::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn ControlPermissions_Permission::not_equal(Self, Self) -> Bool
+pub fn ControlPermissions_Permission::size_of(Self) -> UInt32
+pub fn ControlPermissions_Permission::to_enum(Self) -> @protobuf.Enum
+pub fn ControlPermissions_Permission::to_repr(Self) -> @debug.Repr
+pub impl Default for ControlPermissions_Permission
+pub impl @protobuf.Sized for ControlPermissions_Permission
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ControlledContext {
+  mut conn_audit_ref : String
+}
+#alias(new, deprecated)
+pub fn ControlledContext::ControlledContext(String) -> Self
+pub fn ControlledContext::default() -> Self
+#deprecated
+pub fn ControlledContext::equal(Self, Self) -> Bool
+#deprecated
+pub fn ControlledContext::not_equal(Self, Self) -> Bool
+pub fn ControlledContext::read(&@protobuf.Reader) -> Self raise
+pub fn ControlledContext::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ControlledContext::size_of(Self) -> UInt32
+pub fn ControlledContext::to_repr(Self) -> @debug.Repr
+pub fn ControlledContext::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ControlledContext
+pub impl @protobuf.Read for ControlledContext
+pub impl @protobuf.Sized for ControlledContext
+pub impl @protobuf.Write for ControlledContext
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CursorData {
+  mut id : UInt64
+  mut hotx : Int32
+  mut hoty : Int32
+  mut width : Int32
+  mut height : Int32
+  mut colors : Bytes
+}
+#alias(new, deprecated)
+pub fn CursorData::CursorData(UInt64, Int32, Int32, Int32, Int32, Bytes) -> Self
+pub fn CursorData::default() -> Self
+#deprecated
+pub fn CursorData::equal(Self, Self) -> Bool
+#deprecated
+pub fn CursorData::not_equal(Self, Self) -> Bool
+pub fn CursorData::read(&@protobuf.Reader) -> Self raise
+pub fn CursorData::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CursorData::size_of(Self) -> UInt32
+pub fn CursorData::to_repr(Self) -> @debug.Repr
+pub fn CursorData::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CursorData
+pub impl @protobuf.Read for CursorData
+pub impl @protobuf.Sized for CursorData
+pub impl @protobuf.Write for CursorData
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CursorPosition {
+  mut x : Int32
+  mut y : Int32
+}
+#alias(new, deprecated)
+pub fn CursorPosition::CursorPosition(Int32, Int32) -> Self
+pub fn CursorPosition::default() -> Self
+#deprecated
+pub fn CursorPosition::equal(Self, Self) -> Bool
+#deprecated
+pub fn CursorPosition::not_equal(Self, Self) -> Bool
+pub fn CursorPosition::read(&@protobuf.Reader) -> Self raise
+pub fn CursorPosition::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn CursorPosition::size_of(Self) -> UInt32
+pub fn CursorPosition::to_repr(Self) -> @debug.Repr
+pub fn CursorPosition::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for CursorPosition
+pub impl @protobuf.Read for CursorPosition
+pub impl @protobuf.Sized for CursorPosition
+pub impl @protobuf.Write for CursorPosition
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DisplayInfo {
+  mut x : Int32
+  mut y : Int32
+  mut width : Int32
+  mut height : Int32
+  mut name : String
+  mut online : Bool
+  mut cursor_embedded : Bool
+  mut original_resolution : Resolution?
+  mut scale : Double
+}
+#alias(new, deprecated)
+pub fn DisplayInfo::DisplayInfo(Int32, Int32, Int32, Int32, String, Bool, Bool, original_resolution? : Resolution, Double) -> Self
+pub fn DisplayInfo::default() -> Self
+#deprecated
+pub fn DisplayInfo::equal(Self, Self) -> Bool
+#deprecated
+pub fn DisplayInfo::not_equal(Self, Self) -> Bool
+pub fn DisplayInfo::read(&@protobuf.Reader) -> Self raise
+pub fn DisplayInfo::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn DisplayInfo::size_of(Self) -> UInt32
+pub fn DisplayInfo::to_repr(Self) -> @debug.Repr
+pub fn DisplayInfo::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for DisplayInfo
+pub impl @protobuf.Read for DisplayInfo
+pub impl @protobuf.Sized for DisplayInfo
+pub impl @protobuf.Write for DisplayInfo
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DisplayResolution {
+  mut display : Int32
+  mut resolution : Resolution?
+}
+#alias(new, deprecated)
+pub fn DisplayResolution::DisplayResolution(Int32, resolution? : Resolution) -> Self
+pub fn DisplayResolution::default() -> Self
+#deprecated
+pub fn DisplayResolution::equal(Self, Self) -> Bool
+#deprecated
+pub fn DisplayResolution::not_equal(Self, Self) -> Bool
+pub fn DisplayResolution::read(&@protobuf.Reader) -> Self raise
+pub fn DisplayResolution::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn DisplayResolution::size_of(Self) -> UInt32
+pub fn DisplayResolution::to_repr(Self) -> @debug.Repr
+pub fn DisplayResolution::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for DisplayResolution
+pub impl @protobuf.Read for DisplayResolution
+pub impl @protobuf.Sized for DisplayResolution
+pub impl @protobuf.Write for DisplayResolution
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ElevationRequest {
+  mut union : ElevationRequest_Union
+}
+#alias(new, deprecated)
+pub fn ElevationRequest::ElevationRequest(union? : ElevationRequest_Union) -> Self
+pub fn ElevationRequest::default() -> Self
+#deprecated
+pub fn ElevationRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn ElevationRequest::not_equal(Self, Self) -> Bool
+pub fn ElevationRequest::read(&@protobuf.Reader) -> Self raise
+pub fn ElevationRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ElevationRequest::size_of(Self) -> UInt32
+pub fn ElevationRequest::to_repr(Self) -> @debug.Repr
+pub fn ElevationRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ElevationRequest
+pub impl @protobuf.Read for ElevationRequest
+pub impl @protobuf.Sized for ElevationRequest
+pub impl @protobuf.Write for ElevationRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ElevationRequestWithLogon {
+  mut username : String
+  mut password : String
+}
+#alias(new, deprecated)
+pub fn ElevationRequestWithLogon::ElevationRequestWithLogon(String, String) -> Self
+pub fn ElevationRequestWithLogon::default() -> Self
+#deprecated
+pub fn ElevationRequestWithLogon::equal(Self, Self) -> Bool
+#deprecated
+pub fn ElevationRequestWithLogon::not_equal(Self, Self) -> Bool
+pub fn ElevationRequestWithLogon::read(&@protobuf.Reader) -> Self raise
+pub fn ElevationRequestWithLogon::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ElevationRequestWithLogon::size_of(Self) -> UInt32
+pub fn ElevationRequestWithLogon::to_repr(Self) -> @debug.Repr
+pub fn ElevationRequestWithLogon::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ElevationRequestWithLogon
+pub impl @protobuf.Read for ElevationRequestWithLogon
+pub impl @protobuf.Sized for ElevationRequestWithLogon
+pub impl @protobuf.Write for ElevationRequestWithLogon
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ElevationRequest_Union {
+  Direct(Bool)
+  Logon(ElevationRequestWithLogon)
+  NotSet
+}
+pub fn ElevationRequest_Union::default() -> Self
+#deprecated
+pub fn ElevationRequest_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn ElevationRequest_Union::not_equal(Self, Self) -> Bool
+pub fn ElevationRequest_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for ElevationRequest_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EncodedVideoFrame {
+  mut data : Bytes
+  mut key : Bool
+  mut pts : Int64
+}
+#alias(new, deprecated)
+pub fn EncodedVideoFrame::EncodedVideoFrame(Bytes, Bool, Int64) -> Self
+pub fn EncodedVideoFrame::default() -> Self
+#deprecated
+pub fn EncodedVideoFrame::equal(Self, Self) -> Bool
+#deprecated
+pub fn EncodedVideoFrame::not_equal(Self, Self) -> Bool
+pub fn EncodedVideoFrame::read(&@protobuf.Reader) -> Self raise
+pub fn EncodedVideoFrame::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn EncodedVideoFrame::size_of(Self) -> UInt32
+pub fn EncodedVideoFrame::to_repr(Self) -> @debug.Repr
+pub fn EncodedVideoFrame::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for EncodedVideoFrame
+pub impl @protobuf.Read for EncodedVideoFrame
+pub impl @protobuf.Sized for EncodedVideoFrame
+pub impl @protobuf.Write for EncodedVideoFrame
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EncodedVideoFrames {
+  mut frames : Array[EncodedVideoFrame]
+}
+#alias(new, deprecated)
+pub fn EncodedVideoFrames::EncodedVideoFrames(Array[EncodedVideoFrame]) -> Self
+pub fn EncodedVideoFrames::default() -> Self
+#deprecated
+pub fn EncodedVideoFrames::equal(Self, Self) -> Bool
+#deprecated
+pub fn EncodedVideoFrames::not_equal(Self, Self) -> Bool
+pub fn EncodedVideoFrames::read(&@protobuf.Reader) -> Self raise
+pub fn EncodedVideoFrames::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn EncodedVideoFrames::size_of(Self) -> UInt32
+pub fn EncodedVideoFrames::to_repr(Self) -> @debug.Repr
+pub fn EncodedVideoFrames::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for EncodedVideoFrames
+pub impl @protobuf.Read for EncodedVideoFrames
+pub impl @protobuf.Sized for EncodedVideoFrames
+pub impl @protobuf.Write for EncodedVideoFrames
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Features {
+  mut privacy_mode : Bool
+  mut terminal : Bool
+  mut port_forward_mux : Bool
+}
+#alias(new, deprecated)
+pub fn Features::Features(Bool, Bool, Bool) -> Self
+pub fn Features::default() -> Self
+#deprecated
+pub fn Features::equal(Self, Self) -> Bool
+#deprecated
+pub fn Features::not_equal(Self, Self) -> Bool
+pub fn Features::read(&@protobuf.Reader) -> Self raise
+pub fn Features::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn Features::size_of(Self) -> UInt32
+pub fn Features::to_repr(Self) -> @debug.Repr
+pub fn Features::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for Features
+pub impl @protobuf.Read for Features
+pub impl @protobuf.Sized for Features
+pub impl @protobuf.Write for Features
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FetchLocalAddr {
+  mut socket_addr : Bytes
+  mut relay_server : String
+  mut socket_addr_v6 : Bytes
+  mut control_permissions : ControlPermissions?
+  mut controlled_context : ControlledContext?
+}
+#alias(new, deprecated)
+pub fn FetchLocalAddr::FetchLocalAddr(Bytes, String, Bytes, control_permissions? : ControlPermissions, controlled_context? : ControlledContext) -> Self
+pub fn FetchLocalAddr::default() -> Self
+#deprecated
+pub fn FetchLocalAddr::equal(Self, Self) -> Bool
+#deprecated
+pub fn FetchLocalAddr::not_equal(Self, Self) -> Bool
+pub fn FetchLocalAddr::read(&@protobuf.Reader) -> Self raise
+pub fn FetchLocalAddr::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FetchLocalAddr::size_of(Self) -> UInt32
+pub fn FetchLocalAddr::to_repr(Self) -> @debug.Repr
+pub fn FetchLocalAddr::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FetchLocalAddr
+pub impl @protobuf.Read for FetchLocalAddr
+pub impl @protobuf.Sized for FetchLocalAddr
+pub impl @protobuf.Write for FetchLocalAddr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileAction {
+  mut union : FileAction_Union
+}
+#alias(new, deprecated)
+pub fn FileAction::FileAction(union? : FileAction_Union) -> Self
+pub fn FileAction::default() -> Self
+#deprecated
+pub fn FileAction::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileAction::not_equal(Self, Self) -> Bool
+pub fn FileAction::read(&@protobuf.Reader) -> Self raise
+pub fn FileAction::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileAction::size_of(Self) -> UInt32
+pub fn FileAction::to_repr(Self) -> @debug.Repr
+pub fn FileAction::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileAction
+pub impl @protobuf.Read for FileAction
+pub impl @protobuf.Sized for FileAction
+pub impl @protobuf.Write for FileAction
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FileAction_Union {
+  ReadDir(ReadDir)
+  Send(FileTransferSendRequest)
+  Receive(FileTransferReceiveRequest)
+  Create(FileDirCreate)
+  RemoveDir(FileRemoveDir)
+  RemoveFile(FileRemoveFile)
+  AllFiles(ReadAllFiles)
+  Cancel(FileTransferCancel)
+  SendConfirm(FileTransferSendConfirmRequest)
+  Rename(FileRename)
+  ReadEmptyDirs(ReadEmptyDirs)
+  NotSet
+}
+pub fn FileAction_Union::default() -> Self
+#deprecated
+pub fn FileAction_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileAction_Union::not_equal(Self, Self) -> Bool
+pub fn FileAction_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for FileAction_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileDirCreate {
+  mut id : Int32
+  mut path : String
+}
+#alias(new, deprecated)
+pub fn FileDirCreate::FileDirCreate(Int32, String) -> Self
+pub fn FileDirCreate::default() -> Self
+#deprecated
+pub fn FileDirCreate::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileDirCreate::not_equal(Self, Self) -> Bool
+pub fn FileDirCreate::read(&@protobuf.Reader) -> Self raise
+pub fn FileDirCreate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileDirCreate::size_of(Self) -> UInt32
+pub fn FileDirCreate::to_repr(Self) -> @debug.Repr
+pub fn FileDirCreate::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileDirCreate
+pub impl @protobuf.Read for FileDirCreate
+pub impl @protobuf.Sized for FileDirCreate
+pub impl @protobuf.Write for FileDirCreate
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileDirectory {
+  mut id : Int32
+  mut path : String
+  mut entries : Array[FileEntry]
+}
+#alias(new, deprecated)
+pub fn FileDirectory::FileDirectory(Int32, String, Array[FileEntry]) -> Self
+pub fn FileDirectory::default() -> Self
+#deprecated
+pub fn FileDirectory::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileDirectory::not_equal(Self, Self) -> Bool
+pub fn FileDirectory::read(&@protobuf.Reader) -> Self raise
+pub fn FileDirectory::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileDirectory::size_of(Self) -> UInt32
+pub fn FileDirectory::to_repr(Self) -> @debug.Repr
+pub fn FileDirectory::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileDirectory
+pub impl @protobuf.Read for FileDirectory
+pub impl @protobuf.Sized for FileDirectory
+pub impl @protobuf.Write for FileDirectory
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileEntry {
+  mut entry_type : FileType
+  mut name : String
+  mut is_hidden : Bool
+  mut size : UInt64
+  mut modified_time : UInt64
+}
+#alias(new, deprecated)
+pub fn FileEntry::FileEntry(FileType, String, Bool, UInt64, UInt64) -> Self
+pub fn FileEntry::default() -> Self
+#deprecated
+pub fn FileEntry::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileEntry::not_equal(Self, Self) -> Bool
+pub fn FileEntry::read(&@protobuf.Reader) -> Self raise
+pub fn FileEntry::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileEntry::size_of(Self) -> UInt32
+pub fn FileEntry::to_repr(Self) -> @debug.Repr
+pub fn FileEntry::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileEntry
+pub impl @protobuf.Read for FileEntry
+pub impl @protobuf.Sized for FileEntry
+pub impl @protobuf.Write for FileEntry
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileRemoveDir {
+  mut id : Int32
+  mut path : String
+  mut recursive : Bool
+}
+#alias(new, deprecated)
+pub fn FileRemoveDir::FileRemoveDir(Int32, String, Bool) -> Self
+pub fn FileRemoveDir::default() -> Self
+#deprecated
+pub fn FileRemoveDir::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileRemoveDir::not_equal(Self, Self) -> Bool
+pub fn FileRemoveDir::read(&@protobuf.Reader) -> Self raise
+pub fn FileRemoveDir::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileRemoveDir::size_of(Self) -> UInt32
+pub fn FileRemoveDir::to_repr(Self) -> @debug.Repr
+pub fn FileRemoveDir::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileRemoveDir
+pub impl @protobuf.Read for FileRemoveDir
+pub impl @protobuf.Sized for FileRemoveDir
+pub impl @protobuf.Write for FileRemoveDir
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileRemoveFile {
+  mut id : Int32
+  mut path : String
+  mut file_num : Int32
+}
+#alias(new, deprecated)
+pub fn FileRemoveFile::FileRemoveFile(Int32, String, Int32) -> Self
+pub fn FileRemoveFile::default() -> Self
+#deprecated
+pub fn FileRemoveFile::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileRemoveFile::not_equal(Self, Self) -> Bool
+pub fn FileRemoveFile::read(&@protobuf.Reader) -> Self raise
+pub fn FileRemoveFile::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileRemoveFile::size_of(Self) -> UInt32
+pub fn FileRemoveFile::to_repr(Self) -> @debug.Repr
+pub fn FileRemoveFile::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileRemoveFile
+pub impl @protobuf.Read for FileRemoveFile
+pub impl @protobuf.Sized for FileRemoveFile
+pub impl @protobuf.Write for FileRemoveFile
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileRename {
+  mut id : Int32
+  mut path : String
+  mut new_name : String
+}
+#alias(new, deprecated)
+pub fn FileRename::FileRename(Int32, String, String) -> Self
+pub fn FileRename::default() -> Self
+#deprecated
+pub fn FileRename::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileRename::not_equal(Self, Self) -> Bool
+pub fn FileRename::read(&@protobuf.Reader) -> Self raise
+pub fn FileRename::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileRename::size_of(Self) -> UInt32
+pub fn FileRename::to_repr(Self) -> @debug.Repr
+pub fn FileRename::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileRename
+pub impl @protobuf.Read for FileRename
+pub impl @protobuf.Sized for FileRename
+pub impl @protobuf.Write for FileRename
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileResponse {
+  mut union : FileResponse_Union
+}
+#alias(new, deprecated)
+pub fn FileResponse::FileResponse(union? : FileResponse_Union) -> Self
+pub fn FileResponse::default() -> Self
+#deprecated
+pub fn FileResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileResponse::not_equal(Self, Self) -> Bool
+pub fn FileResponse::read(&@protobuf.Reader) -> Self raise
+pub fn FileResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileResponse::size_of(Self) -> UInt32
+pub fn FileResponse::to_repr(Self) -> @debug.Repr
+pub fn FileResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileResponse
+pub impl @protobuf.Read for FileResponse
+pub impl @protobuf.Sized for FileResponse
+pub impl @protobuf.Write for FileResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FileResponse_Union {
+  Dir(FileDirectory)
+  Block(FileTransferBlock)
+  Error(FileTransferError)
+  Done(FileTransferDone)
+  Digest(FileTransferDigest)
+  EmptyDirs(ReadEmptyDirsResponse)
+  NotSet
+}
+pub fn FileResponse_Union::default() -> Self
+#deprecated
+pub fn FileResponse_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileResponse_Union::not_equal(Self, Self) -> Bool
+pub fn FileResponse_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for FileResponse_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileTransfer {
+  mut dir : String
+  mut show_hidden : Bool
+}
+#alias(new, deprecated)
+pub fn FileTransfer::FileTransfer(String, Bool) -> Self
+pub fn FileTransfer::default() -> Self
+#deprecated
+pub fn FileTransfer::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransfer::not_equal(Self, Self) -> Bool
+pub fn FileTransfer::read(&@protobuf.Reader) -> Self raise
+pub fn FileTransfer::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileTransfer::size_of(Self) -> UInt32
+pub fn FileTransfer::to_repr(Self) -> @debug.Repr
+pub fn FileTransfer::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileTransfer
+pub impl @protobuf.Read for FileTransfer
+pub impl @protobuf.Sized for FileTransfer
+pub impl @protobuf.Write for FileTransfer
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileTransferBlock {
+  mut id : Int32
+  mut file_num : Int32
+  mut data : Bytes
+  mut compressed : Bool
+  mut blk_id : UInt32
+}
+#alias(new, deprecated)
+pub fn FileTransferBlock::FileTransferBlock(Int32, Int32, Bytes, Bool, UInt32) -> Self
+pub fn FileTransferBlock::default() -> Self
+#deprecated
+pub fn FileTransferBlock::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransferBlock::not_equal(Self, Self) -> Bool
+pub fn FileTransferBlock::read(&@protobuf.Reader) -> Self raise
+pub fn FileTransferBlock::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileTransferBlock::size_of(Self) -> UInt32
+pub fn FileTransferBlock::to_repr(Self) -> @debug.Repr
+pub fn FileTransferBlock::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileTransferBlock
+pub impl @protobuf.Read for FileTransferBlock
+pub impl @protobuf.Sized for FileTransferBlock
+pub impl @protobuf.Write for FileTransferBlock
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileTransferCancel {
+  mut id : Int32
+}
+#alias(new, deprecated)
+pub fn FileTransferCancel::FileTransferCancel(Int32) -> Self
+pub fn FileTransferCancel::default() -> Self
+#deprecated
+pub fn FileTransferCancel::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransferCancel::not_equal(Self, Self) -> Bool
+pub fn FileTransferCancel::read(&@protobuf.Reader) -> Self raise
+pub fn FileTransferCancel::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileTransferCancel::size_of(Self) -> UInt32
+pub fn FileTransferCancel::to_repr(Self) -> @debug.Repr
+pub fn FileTransferCancel::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileTransferCancel
+pub impl @protobuf.Read for FileTransferCancel
+pub impl @protobuf.Sized for FileTransferCancel
+pub impl @protobuf.Write for FileTransferCancel
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileTransferDigest {
+  mut id : Int32
+  mut file_num : Int32
+  mut last_modified : UInt64
+  mut file_size : UInt64
+  mut is_upload : Bool
+  mut is_identical : Bool
+  mut transferred_size : UInt64
+  mut is_resume : Bool
+}
+#alias(new, deprecated)
+pub fn FileTransferDigest::FileTransferDigest(Int32, Int32, UInt64, UInt64, Bool, Bool, UInt64, Bool) -> Self
+pub fn FileTransferDigest::default() -> Self
+#deprecated
+pub fn FileTransferDigest::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransferDigest::not_equal(Self, Self) -> Bool
+pub fn FileTransferDigest::read(&@protobuf.Reader) -> Self raise
+pub fn FileTransferDigest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileTransferDigest::size_of(Self) -> UInt32
+pub fn FileTransferDigest::to_repr(Self) -> @debug.Repr
+pub fn FileTransferDigest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileTransferDigest
+pub impl @protobuf.Read for FileTransferDigest
+pub impl @protobuf.Sized for FileTransferDigest
+pub impl @protobuf.Write for FileTransferDigest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileTransferDone {
+  mut id : Int32
+  mut file_num : Int32
+}
+#alias(new, deprecated)
+pub fn FileTransferDone::FileTransferDone(Int32, Int32) -> Self
+pub fn FileTransferDone::default() -> Self
+#deprecated
+pub fn FileTransferDone::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransferDone::not_equal(Self, Self) -> Bool
+pub fn FileTransferDone::read(&@protobuf.Reader) -> Self raise
+pub fn FileTransferDone::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileTransferDone::size_of(Self) -> UInt32
+pub fn FileTransferDone::to_repr(Self) -> @debug.Repr
+pub fn FileTransferDone::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileTransferDone
+pub impl @protobuf.Read for FileTransferDone
+pub impl @protobuf.Sized for FileTransferDone
+pub impl @protobuf.Write for FileTransferDone
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileTransferError {
+  mut id : Int32
+  mut error : String
+  mut file_num : Int32
+  mut skipped : Bool
+}
+#alias(new, deprecated)
+pub fn FileTransferError::FileTransferError(Int32, String, Int32, Bool) -> Self
+pub fn FileTransferError::default() -> Self
+#deprecated
+pub fn FileTransferError::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransferError::not_equal(Self, Self) -> Bool
+pub fn FileTransferError::read(&@protobuf.Reader) -> Self raise
+pub fn FileTransferError::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileTransferError::size_of(Self) -> UInt32
+pub fn FileTransferError::to_repr(Self) -> @debug.Repr
+pub fn FileTransferError::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileTransferError
+pub impl @protobuf.Read for FileTransferError
+pub impl @protobuf.Sized for FileTransferError
+pub impl @protobuf.Write for FileTransferError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileTransferReceiveRequest {
+  mut id : Int32
+  mut path : String
+  mut files : Array[FileEntry]
+  mut file_num : Int32
+  mut total_size : UInt64
+}
+#alias(new, deprecated)
+pub fn FileTransferReceiveRequest::FileTransferReceiveRequest(Int32, String, Array[FileEntry], Int32, UInt64) -> Self
+pub fn FileTransferReceiveRequest::default() -> Self
+#deprecated
+pub fn FileTransferReceiveRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransferReceiveRequest::not_equal(Self, Self) -> Bool
+pub fn FileTransferReceiveRequest::read(&@protobuf.Reader) -> Self raise
+pub fn FileTransferReceiveRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileTransferReceiveRequest::size_of(Self) -> UInt32
+pub fn FileTransferReceiveRequest::to_repr(Self) -> @debug.Repr
+pub fn FileTransferReceiveRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileTransferReceiveRequest
+pub impl @protobuf.Read for FileTransferReceiveRequest
+pub impl @protobuf.Sized for FileTransferReceiveRequest
+pub impl @protobuf.Write for FileTransferReceiveRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileTransferSendConfirmRequest {
+  mut id : Int32
+  mut file_num : Int32
+  mut union : FileTransferSendConfirmRequest_Union
+}
+#alias(new, deprecated)
+pub fn FileTransferSendConfirmRequest::FileTransferSendConfirmRequest(Int32, Int32, union? : FileTransferSendConfirmRequest_Union) -> Self
+pub fn FileTransferSendConfirmRequest::default() -> Self
+#deprecated
+pub fn FileTransferSendConfirmRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransferSendConfirmRequest::not_equal(Self, Self) -> Bool
+pub fn FileTransferSendConfirmRequest::read(&@protobuf.Reader) -> Self raise
+pub fn FileTransferSendConfirmRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileTransferSendConfirmRequest::size_of(Self) -> UInt32
+pub fn FileTransferSendConfirmRequest::to_repr(Self) -> @debug.Repr
+pub fn FileTransferSendConfirmRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileTransferSendConfirmRequest
+pub impl @protobuf.Read for FileTransferSendConfirmRequest
+pub impl @protobuf.Sized for FileTransferSendConfirmRequest
+pub impl @protobuf.Write for FileTransferSendConfirmRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FileTransferSendConfirmRequest_Union {
+  Skip(Bool)
+  OffsetBlk(UInt32)
+  NotSet
+}
+pub fn FileTransferSendConfirmRequest_Union::default() -> Self
+#deprecated
+pub fn FileTransferSendConfirmRequest_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransferSendConfirmRequest_Union::not_equal(Self, Self) -> Bool
+pub fn FileTransferSendConfirmRequest_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for FileTransferSendConfirmRequest_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileTransferSendRequest {
+  mut id : Int32
+  mut path : String
+  mut include_hidden : Bool
+  mut file_num : Int32
+  mut file_type : FileTransferSendRequest_FileType
+  mut skip_unreadable : Bool
+}
+#alias(new, deprecated)
+pub fn FileTransferSendRequest::FileTransferSendRequest(Int32, String, Bool, Int32, FileTransferSendRequest_FileType, Bool) -> Self
+pub fn FileTransferSendRequest::default() -> Self
+#deprecated
+pub fn FileTransferSendRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn FileTransferSendRequest::not_equal(Self, Self) -> Bool
+pub fn FileTransferSendRequest::read(&@protobuf.Reader) -> Self raise
+pub fn FileTransferSendRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn FileTransferSendRequest::size_of(Self) -> UInt32
+pub fn FileTransferSendRequest::to_repr(Self) -> @debug.Repr
+pub fn FileTransferSendRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for FileTransferSendRequest
+pub impl @protobuf.Read for FileTransferSendRequest
+pub impl @protobuf.Sized for FileTransferSendRequest
+pub impl @protobuf.Write for FileTransferSendRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FileTransferSendRequest_FileType {
+  Generic
+  Printer
+  Unknown(@protobuf.Enum)
+}
+pub fn FileTransferSendRequest_FileType::default() -> Self
+#deprecated
+pub fn FileTransferSendRequest_FileType::equal(Self, Self) -> Bool
+pub fn FileTransferSendRequest_FileType::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn FileTransferSendRequest_FileType::not_equal(Self, Self) -> Bool
+pub fn FileTransferSendRequest_FileType::size_of(Self) -> UInt32
+pub fn FileTransferSendRequest_FileType::to_enum(Self) -> @protobuf.Enum
+pub fn FileTransferSendRequest_FileType::to_repr(Self) -> @debug.Repr
+pub impl Default for FileTransferSendRequest_FileType
+pub impl @protobuf.Sized for FileTransferSendRequest_FileType
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FileType {
+  Dir
+  DirLink
+  DirDrive
+  File
+  FileLink
+  Unknown(@protobuf.Enum)
+}
+pub fn FileType::default() -> Self
+#deprecated
+pub fn FileType::equal(Self, Self) -> Bool
+pub fn FileType::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn FileType::not_equal(Self, Self) -> Bool
+pub fn FileType::size_of(Self) -> UInt32
+pub fn FileType::to_enum(Self) -> @protobuf.Enum
+pub fn FileType::to_repr(Self) -> @debug.Repr
+pub impl Default for FileType
+pub impl @protobuf.Sized for FileType
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hash {
+  mut salt : String
+  mut challenge : String
+}
+#alias(new, deprecated)
+pub fn Hash::Hash(String, String) -> Self
+pub fn Hash::default() -> Self
+#deprecated
+pub fn Hash::equal(Self, Self) -> Bool
+#deprecated
+pub fn Hash::not_equal(Self, Self) -> Bool
+pub fn Hash::read(&@protobuf.Reader) -> Self raise
+pub fn Hash::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn Hash::size_of(Self) -> UInt32
+pub fn Hash::to_repr(Self) -> @debug.Repr
+pub fn Hash::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for Hash
+pub impl @protobuf.Read for Hash
+pub impl @protobuf.Sized for Hash
+pub impl @protobuf.Write for Hash
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HeaderEntry {
+  mut name : String
+  mut value : String
+}
+#alias(new, deprecated)
+pub fn HeaderEntry::HeaderEntry(String, String) -> Self
+pub fn HeaderEntry::default() -> Self
+#deprecated
+pub fn HeaderEntry::equal(Self, Self) -> Bool
+#deprecated
+pub fn HeaderEntry::not_equal(Self, Self) -> Bool
+pub fn HeaderEntry::read(&@protobuf.Reader) -> Self raise
+pub fn HeaderEntry::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn HeaderEntry::size_of(Self) -> UInt32
+pub fn HeaderEntry::to_repr(Self) -> @debug.Repr
+pub fn HeaderEntry::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for HeaderEntry
+pub impl @protobuf.Read for HeaderEntry
+pub impl @protobuf.Sized for HeaderEntry
+pub impl @protobuf.Write for HeaderEntry
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HealthCheck {
+  mut token : String
+}
+#alias(new, deprecated)
+pub fn HealthCheck::HealthCheck(String) -> Self
+pub fn HealthCheck::default() -> Self
+#deprecated
+pub fn HealthCheck::equal(Self, Self) -> Bool
+#deprecated
+pub fn HealthCheck::not_equal(Self, Self) -> Bool
+pub fn HealthCheck::read(&@protobuf.Reader) -> Self raise
+pub fn HealthCheck::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn HealthCheck::size_of(Self) -> UInt32
+pub fn HealthCheck::to_repr(Self) -> @debug.Repr
+pub fn HealthCheck::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for HealthCheck
+pub impl @protobuf.Read for HealthCheck
+pub impl @protobuf.Sized for HealthCheck
+pub impl @protobuf.Write for HealthCheck
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HttpProxyRequest {
+  mut method_ : String
+  mut path : String
+  mut headers : Array[HeaderEntry]
+  mut body : Bytes
+}
+#alias(new, deprecated)
+pub fn HttpProxyRequest::HttpProxyRequest(String, String, Array[HeaderEntry], Bytes) -> Self
+pub fn HttpProxyRequest::default() -> Self
+#deprecated
+pub fn HttpProxyRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn HttpProxyRequest::not_equal(Self, Self) -> Bool
+pub fn HttpProxyRequest::read(&@protobuf.Reader) -> Self raise
+pub fn HttpProxyRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn HttpProxyRequest::size_of(Self) -> UInt32
+pub fn HttpProxyRequest::to_repr(Self) -> @debug.Repr
+pub fn HttpProxyRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for HttpProxyRequest
+pub impl @protobuf.Read for HttpProxyRequest
+pub impl @protobuf.Sized for HttpProxyRequest
+pub impl @protobuf.Write for HttpProxyRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HttpProxyResponse {
+  mut status : Int32
+  mut headers : Array[HeaderEntry]
+  mut body : Bytes
+  mut error : String
+}
+#alias(new, deprecated)
+pub fn HttpProxyResponse::HttpProxyResponse(Int32, Array[HeaderEntry], Bytes, String) -> Self
+pub fn HttpProxyResponse::default() -> Self
+#deprecated
+pub fn HttpProxyResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn HttpProxyResponse::not_equal(Self, Self) -> Bool
+pub fn HttpProxyResponse::read(&@protobuf.Reader) -> Self raise
+pub fn HttpProxyResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn HttpProxyResponse::size_of(Self) -> UInt32
+pub fn HttpProxyResponse::to_repr(Self) -> @debug.Repr
+pub fn HttpProxyResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for HttpProxyResponse
+pub impl @protobuf.Read for HttpProxyResponse
+pub impl @protobuf.Sized for HttpProxyResponse
+pub impl @protobuf.Write for HttpProxyResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IceCandidate {
+  mut id : String
+  mut socket_addr : Bytes
+  mut session_key : String
+  mut candidate : String
+}
+#alias(new, deprecated)
+pub fn IceCandidate::IceCandidate(String, Bytes, String, String) -> Self
+pub fn IceCandidate::default() -> Self
+#deprecated
+pub fn IceCandidate::equal(Self, Self) -> Bool
+#deprecated
+pub fn IceCandidate::not_equal(Self, Self) -> Bool
+pub fn IceCandidate::read(&@protobuf.Reader) -> Self raise
+pub fn IceCandidate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn IceCandidate::size_of(Self) -> UInt32
+pub fn IceCandidate::to_repr(Self) -> @debug.Repr
+pub fn IceCandidate::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for IceCandidate
+pub impl @protobuf.Read for IceCandidate
+pub impl @protobuf.Sized for IceCandidate
+pub impl @protobuf.Write for IceCandidate
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IdPk {
+  mut id : String
+  mut pk : Bytes
+  mut dtls_fingerprint : String
+  mut kx_version : UInt32
+}
+#alias(new, deprecated)
+pub fn IdPk::IdPk(String, Bytes, String, UInt32) -> Self
+pub fn IdPk::default() -> Self
+#deprecated
+pub fn IdPk::equal(Self, Self) -> Bool
+#deprecated
+pub fn IdPk::not_equal(Self, Self) -> Bool
+pub fn IdPk::read(&@protobuf.Reader) -> Self raise
+pub fn IdPk::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn IdPk::size_of(Self) -> UInt32
+pub fn IdPk::to_repr(Self) -> @debug.Repr
+pub fn IdPk::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for IdPk
+pub impl @protobuf.Read for IdPk
+pub impl @protobuf.Sized for IdPk
+pub impl @protobuf.Write for IdPk
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ImageQuality {
+  NotSet
+  Low
+  Balanced
+  Best
+  Unknown(@protobuf.Enum)
+}
+pub fn ImageQuality::default() -> Self
+#deprecated
+pub fn ImageQuality::equal(Self, Self) -> Bool
+pub fn ImageQuality::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn ImageQuality::not_equal(Self, Self) -> Bool
+pub fn ImageQuality::size_of(Self) -> UInt32
+pub fn ImageQuality::to_enum(Self) -> @protobuf.Enum
+pub fn ImageQuality::to_repr(Self) -> @debug.Repr
+pub impl Default for ImageQuality
+pub impl @protobuf.Sized for ImageQuality
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyEvent {
+  mut down : Bool
+  mut press : Bool
+  mut modifiers : Array[ControlKey]
+  mut mode : KeyboardMode
+  mut union : KeyEvent_Union
+}
+#alias(new, deprecated)
+pub fn KeyEvent::KeyEvent(Bool, Bool, Array[ControlKey], KeyboardMode, union? : KeyEvent_Union) -> Self
+pub fn KeyEvent::default() -> Self
+#deprecated
+pub fn KeyEvent::equal(Self, Self) -> Bool
+#deprecated
+pub fn KeyEvent::not_equal(Self, Self) -> Bool
+pub fn KeyEvent::read(&@protobuf.Reader) -> Self raise
+pub fn KeyEvent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn KeyEvent::size_of(Self) -> UInt32
+pub fn KeyEvent::to_repr(Self) -> @debug.Repr
+pub fn KeyEvent::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for KeyEvent
+pub impl @protobuf.Read for KeyEvent
+pub impl @protobuf.Sized for KeyEvent
+pub impl @protobuf.Write for KeyEvent
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KeyEvent_Union {
+  ControlKey(ControlKey)
+  Chr(UInt32)
+  Unicode(UInt32)
+  Seq(String)
+  Win2WinHotkey(UInt32)
+  NotSet
+}
+pub fn KeyEvent_Union::default() -> Self
+#deprecated
+pub fn KeyEvent_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn KeyEvent_Union::not_equal(Self, Self) -> Bool
+pub fn KeyEvent_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for KeyEvent_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyExchange {
+  mut keys : Array[Bytes]
+  mut version : UInt32
+  mut signed_params : Bytes
+}
+#alias(new, deprecated)
+pub fn KeyExchange::KeyExchange(Array[Bytes], UInt32, Bytes) -> Self
+pub fn KeyExchange::default() -> Self
+#deprecated
+pub fn KeyExchange::equal(Self, Self) -> Bool
+#deprecated
+pub fn KeyExchange::not_equal(Self, Self) -> Bool
+pub fn KeyExchange::read(&@protobuf.Reader) -> Self raise
+pub fn KeyExchange::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn KeyExchange::size_of(Self) -> UInt32
+pub fn KeyExchange::to_repr(Self) -> @debug.Repr
+pub fn KeyExchange::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for KeyExchange
+pub impl @protobuf.Read for KeyExchange
+pub impl @protobuf.Sized for KeyExchange
+pub impl @protobuf.Write for KeyExchange
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KeyboardMode {
+  Legacy
+  Map
+  Translate
+  Auto
+  Unknown(@protobuf.Enum)
+}
+pub fn KeyboardMode::default() -> Self
+#deprecated
+pub fn KeyboardMode::equal(Self, Self) -> Bool
+pub fn KeyboardMode::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn KeyboardMode::not_equal(Self, Self) -> Bool
+pub fn KeyboardMode::size_of(Self) -> UInt32
+pub fn KeyboardMode::to_enum(Self) -> @protobuf.Enum
+pub fn KeyboardMode::to_repr(Self) -> @debug.Repr
+pub impl Default for KeyboardMode
+pub impl @protobuf.Sized for KeyboardMode
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KxParams {
+  mut pk : Bytes
+  mut version : UInt32
+}
+#alias(new, deprecated)
+pub fn KxParams::KxParams(Bytes, UInt32) -> Self
+pub fn KxParams::default() -> Self
+#deprecated
+pub fn KxParams::equal(Self, Self) -> Bool
+#deprecated
+pub fn KxParams::not_equal(Self, Self) -> Bool
+pub fn KxParams::read(&@protobuf.Reader) -> Self raise
+pub fn KxParams::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn KxParams::size_of(Self) -> UInt32
+pub fn KxParams::to_repr(Self) -> @debug.Repr
+pub fn KxParams::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for KxParams
+pub impl @protobuf.Read for KxParams
+pub impl @protobuf.Sized for KxParams
+pub impl @protobuf.Write for KxParams
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LocalAddr {
+  mut socket_addr : Bytes
+  mut local_addr : Bytes
+  mut relay_server : String
+  mut id : String
+  mut version : String
+  mut socket_addr_v6 : Bytes
+}
+#alias(new, deprecated)
+pub fn LocalAddr::LocalAddr(Bytes, Bytes, String, String, String, Bytes) -> Self
+pub fn LocalAddr::default() -> Self
+#deprecated
+pub fn LocalAddr::equal(Self, Self) -> Bool
+#deprecated
+pub fn LocalAddr::not_equal(Self, Self) -> Bool
+pub fn LocalAddr::read(&@protobuf.Reader) -> Self raise
+pub fn LocalAddr::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn LocalAddr::size_of(Self) -> UInt32
+pub fn LocalAddr::to_repr(Self) -> @debug.Repr
+pub fn LocalAddr::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for LocalAddr
+pub impl @protobuf.Read for LocalAddr
+pub impl @protobuf.Sized for LocalAddr
+pub impl @protobuf.Write for LocalAddr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LoginRequest {
+  mut username : String
+  mut password : Bytes
+  mut my_id : String
+  mut my_name : String
+  mut option : OptionMessage?
+  mut video_ack_required : Bool
+  mut session_id : UInt64
+  mut version : String
+  mut os_login : OSLogin?
+  mut my_platform : String
+  mut hwid : Bytes
+  mut avatar : String
+  mut trusted_device_v2_token : Bytes
+  mut trusted_device_v2_supported : Bool
+  mut union : LoginRequest_Union
+}
+#alias(new, deprecated)
+pub fn LoginRequest::LoginRequest(String, Bytes, String, String, option? : OptionMessage, Bool, UInt64, String, os_login? : OSLogin, String, Bytes, String, Bytes, Bool, union? : LoginRequest_Union) -> Self
+pub fn LoginRequest::default() -> Self
+#deprecated
+pub fn LoginRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn LoginRequest::not_equal(Self, Self) -> Bool
+pub fn LoginRequest::read(&@protobuf.Reader) -> Self raise
+pub fn LoginRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn LoginRequest::size_of(Self) -> UInt32
+pub fn LoginRequest::to_repr(Self) -> @debug.Repr
+pub fn LoginRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for LoginRequest
+pub impl @protobuf.Read for LoginRequest
+pub impl @protobuf.Sized for LoginRequest
+pub impl @protobuf.Write for LoginRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LoginRequest_Union {
+  FileTransfer(FileTransfer)
+  PortForward(PortForward)
+  ViewCamera(ViewCamera)
+  Terminal(Terminal)
+  NotSet
+}
+pub fn LoginRequest_Union::default() -> Self
+#deprecated
+pub fn LoginRequest_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn LoginRequest_Union::not_equal(Self, Self) -> Bool
+pub fn LoginRequest_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for LoginRequest_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LoginResponse {
+  mut enable_trusted_devices : Bool
+  mut trusted_device_v2_supported : Bool
+  mut trusted_device_v2_token : Bytes
+  mut union : LoginResponse_Union
+}
+#alias(new, deprecated)
+pub fn LoginResponse::LoginResponse(Bool, Bool, Bytes, union? : LoginResponse_Union) -> Self
+pub fn LoginResponse::default() -> Self
+#deprecated
+pub fn LoginResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn LoginResponse::not_equal(Self, Self) -> Bool
+pub fn LoginResponse::read(&@protobuf.Reader) -> Self raise
+pub fn LoginResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn LoginResponse::size_of(Self) -> UInt32
+pub fn LoginResponse::to_repr(Self) -> @debug.Repr
+pub fn LoginResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for LoginResponse
+pub impl @protobuf.Read for LoginResponse
+pub impl @protobuf.Sized for LoginResponse
+pub impl @protobuf.Write for LoginResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LoginResponse_Union {
+  Error(String)
+  PeerInfo(PeerInfo)
+  NotSet
+}
+pub fn LoginResponse_Union::default() -> Self
+#deprecated
+pub fn LoginResponse_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn LoginResponse_Union::not_equal(Self, Self) -> Bool
+pub fn LoginResponse_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for LoginResponse_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Message {
+  mut union : Message_Union
+}
+#alias(new, deprecated)
+pub fn Message::Message(union? : Message_Union) -> Self
+pub fn Message::default() -> Self
+#deprecated
+pub fn Message::equal(Self, Self) -> Bool
+#deprecated
+pub fn Message::not_equal(Self, Self) -> Bool
+pub fn Message::read(&@protobuf.Reader) -> Self raise
+pub fn Message::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn Message::size_of(Self) -> UInt32
+pub fn Message::to_repr(Self) -> @debug.Repr
+pub fn Message::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for Message
+pub impl @protobuf.Read for Message
+pub impl @protobuf.Sized for Message
+pub impl @protobuf.Write for Message
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MessageBox {
+  mut msgtype : String
+  mut title : String
+  mut text : String
+  mut link : String
+}
+#alias(new, deprecated)
+pub fn MessageBox::MessageBox(String, String, String, String) -> Self
+pub fn MessageBox::default() -> Self
+#deprecated
+pub fn MessageBox::equal(Self, Self) -> Bool
+#deprecated
+pub fn MessageBox::not_equal(Self, Self) -> Bool
+pub fn MessageBox::read(&@protobuf.Reader) -> Self raise
+pub fn MessageBox::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn MessageBox::size_of(Self) -> UInt32
+pub fn MessageBox::to_repr(Self) -> @debug.Repr
+pub fn MessageBox::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for MessageBox
+pub impl @protobuf.Read for MessageBox
+pub impl @protobuf.Sized for MessageBox
+pub impl @protobuf.Write for MessageBox
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MessageQuery {
+  mut switch_display : Int32
+}
+#alias(new, deprecated)
+pub fn MessageQuery::MessageQuery(Int32) -> Self
+pub fn MessageQuery::default() -> Self
+#deprecated
+pub fn MessageQuery::equal(Self, Self) -> Bool
+#deprecated
+pub fn MessageQuery::not_equal(Self, Self) -> Bool
+pub fn MessageQuery::read(&@protobuf.Reader) -> Self raise
+pub fn MessageQuery::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn MessageQuery::size_of(Self) -> UInt32
+pub fn MessageQuery::to_repr(Self) -> @debug.Repr
+pub fn MessageQuery::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for MessageQuery
+pub impl @protobuf.Read for MessageQuery
+pub impl @protobuf.Sized for MessageQuery
+pub impl @protobuf.Write for MessageQuery
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Message_Union {
+  SignedId(SignedId)
+  PublicKey(PublicKey)
+  TestDelay(TestDelay)
+  VideoFrame(VideoFrame)
+  LoginRequest(LoginRequest)
+  LoginResponse(LoginResponse)
+  Hash(Hash)
+  MouseEvent(MouseEvent)
+  AudioFrame(AudioFrame)
+  CursorData(CursorData)
+  CursorPosition(CursorPosition)
+  CursorId(UInt64)
+  KeyEvent(KeyEvent)
+  Clipboard(Clipboard)
+  FileAction(FileAction)
+  FileResponse(FileResponse)
+  Misc(Misc)
+  Cliprdr(Cliprdr)
+  MessageBox(MessageBox)
+  SwitchSidesResponse(SwitchSidesResponse)
+  VoiceCallRequest(VoiceCallRequest)
+  VoiceCallResponse(VoiceCallResponse)
+  PeerInfo(PeerInfo)
+  PointerDeviceEvent(PointerDeviceEvent)
+  Auth_2Fa(Auth2FA)
+  MultiClipboards(MultiClipboards)
+  ScreenshotRequest(ScreenshotRequest)
+  ScreenshotResponse(ScreenshotResponse)
+  TerminalAction(TerminalAction)
+  TerminalResponse(TerminalResponse)
+  PortForwardChannel(PortForwardChannel)
+  OsLogin(OSLogin)
+  NotSet
+}
+pub fn Message_Union::default() -> Self
+#deprecated
+pub fn Message_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn Message_Union::not_equal(Self, Self) -> Bool
+pub fn Message_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for Message_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Misc {
+  mut union : Misc_Union
+}
+#alias(new, deprecated)
+pub fn Misc::Misc(union? : Misc_Union) -> Self
+pub fn Misc::default() -> Self
+#deprecated
+pub fn Misc::equal(Self, Self) -> Bool
+#deprecated
+pub fn Misc::not_equal(Self, Self) -> Bool
+pub fn Misc::read(&@protobuf.Reader) -> Self raise
+pub fn Misc::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn Misc::size_of(Self) -> UInt32
+pub fn Misc::to_repr(Self) -> @debug.Repr
+pub fn Misc::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for Misc
+pub impl @protobuf.Read for Misc
+pub impl @protobuf.Sized for Misc
+pub impl @protobuf.Write for Misc
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Misc_Union {
+  ChatMessage(ChatMessage)
+  SwitchDisplay(SwitchDisplay)
+  PermissionInfo(PermissionInfo)
+  Option(OptionMessage)
+  AudioFormat(AudioFormat)
+  CloseReason(String)
+  RefreshVideo(Bool)
+  VideoReceived(Bool)
+  BackNotification(BackNotification)
+  RestartRemoteDevice(Bool)
+  Uac(Bool)
+  ForegroundWindowElevated(Bool)
+  StopService(Bool)
+  ElevationRequest(ElevationRequest)
+  ElevationResponse(String)
+  PortableServiceRunning(Bool)
+  SwitchSidesRequest(SwitchSidesRequest)
+  SwitchBack(SwitchBack)
+  ChangeResolution(Resolution)
+  PluginRequest(PluginRequest)
+  PluginFailure(PluginFailure)
+  FullSpeedFps(UInt32)
+  AutoAdjustFps(UInt32)
+  ClientRecordStatus(Bool)
+  CaptureDisplays(CaptureDisplays)
+  RefreshVideoDisplay(Int32)
+  ToggleVirtualDisplay(ToggleVirtualDisplay)
+  TogglePrivacyMode(TogglePrivacyMode)
+  SupportedEncoding(SupportedEncoding)
+  SelectedSid(UInt32)
+  ChangeDisplayResolution(DisplayResolution)
+  MessageQuery(MessageQuery)
+  FollowCurrentDisplay(Int32)
+  RequestCursorData(UInt64)
+  NotSet
+}
+pub fn Misc_Union::default() -> Self
+#deprecated
+pub fn Misc_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn Misc_Union::not_equal(Self, Self) -> Bool
+pub fn Misc_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for Misc_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MouseEvent {
+  mut mask : Int32
+  mut x : Int32
+  mut y : Int32
+  mut modifiers : Array[ControlKey]
+}
+#alias(new, deprecated)
+pub fn MouseEvent::MouseEvent(Int32, Int32, Int32, Array[ControlKey]) -> Self
+pub fn MouseEvent::default() -> Self
+#deprecated
+pub fn MouseEvent::equal(Self, Self) -> Bool
+#deprecated
+pub fn MouseEvent::not_equal(Self, Self) -> Bool
+pub fn MouseEvent::read(&@protobuf.Reader) -> Self raise
+pub fn MouseEvent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn MouseEvent::size_of(Self) -> UInt32
+pub fn MouseEvent::to_repr(Self) -> @debug.Repr
+pub fn MouseEvent::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for MouseEvent
+pub impl @protobuf.Read for MouseEvent
+pub impl @protobuf.Sized for MouseEvent
+pub impl @protobuf.Write for MouseEvent
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MultiClipboards {
+  mut clipboards : Array[Clipboard]
+}
+#alias(new, deprecated)
+pub fn MultiClipboards::MultiClipboards(Array[Clipboard]) -> Self
+pub fn MultiClipboards::default() -> Self
+#deprecated
+pub fn MultiClipboards::equal(Self, Self) -> Bool
+#deprecated
+pub fn MultiClipboards::not_equal(Self, Self) -> Bool
+pub fn MultiClipboards::read(&@protobuf.Reader) -> Self raise
+pub fn MultiClipboards::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn MultiClipboards::size_of(Self) -> UInt32
+pub fn MultiClipboards::to_repr(Self) -> @debug.Repr
+pub fn MultiClipboards::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for MultiClipboards
+pub impl @protobuf.Read for MultiClipboards
+pub impl @protobuf.Sized for MultiClipboards
+pub impl @protobuf.Write for MultiClipboards
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NatType {
+  UNKNOWN_NAT
+  ASYMMETRIC
+  SYMMETRIC
+  Unknown(@protobuf.Enum)
+}
+pub fn NatType::default() -> Self
+#deprecated
+pub fn NatType::equal(Self, Self) -> Bool
+pub fn NatType::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn NatType::not_equal(Self, Self) -> Bool
+pub fn NatType::size_of(Self) -> UInt32
+pub fn NatType::to_enum(Self) -> @protobuf.Enum
+pub fn NatType::to_repr(Self) -> @debug.Repr
+pub impl Default for NatType
+pub impl @protobuf.Sized for NatType
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OSLogin {
+  mut username : String
+  mut password : String
+}
+#alias(new, deprecated)
+pub fn OSLogin::OSLogin(String, String) -> Self
+pub fn OSLogin::default() -> Self
+#deprecated
+pub fn OSLogin::equal(Self, Self) -> Bool
+#deprecated
+pub fn OSLogin::not_equal(Self, Self) -> Bool
+pub fn OSLogin::read(&@protobuf.Reader) -> Self raise
+pub fn OSLogin::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn OSLogin::size_of(Self) -> UInt32
+pub fn OSLogin::to_repr(Self) -> @debug.Repr
+pub fn OSLogin::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for OSLogin
+pub impl @protobuf.Read for OSLogin
+pub impl @protobuf.Sized for OSLogin
+pub impl @protobuf.Write for OSLogin
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OnlineRequest {
+  mut id : String
+  mut peers : Array[String]
+}
+#alias(new, deprecated)
+pub fn OnlineRequest::OnlineRequest(String, Array[String]) -> Self
+pub fn OnlineRequest::default() -> Self
+#deprecated
+pub fn OnlineRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn OnlineRequest::not_equal(Self, Self) -> Bool
+pub fn OnlineRequest::read(&@protobuf.Reader) -> Self raise
+pub fn OnlineRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn OnlineRequest::size_of(Self) -> UInt32
+pub fn OnlineRequest::to_repr(Self) -> @debug.Repr
+pub fn OnlineRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for OnlineRequest
+pub impl @protobuf.Read for OnlineRequest
+pub impl @protobuf.Sized for OnlineRequest
+pub impl @protobuf.Write for OnlineRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OnlineResponse {
+  mut states : Bytes
+}
+#alias(new, deprecated)
+pub fn OnlineResponse::OnlineResponse(Bytes) -> Self
+pub fn OnlineResponse::default() -> Self
+#deprecated
+pub fn OnlineResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn OnlineResponse::not_equal(Self, Self) -> Bool
+pub fn OnlineResponse::read(&@protobuf.Reader) -> Self raise
+pub fn OnlineResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn OnlineResponse::size_of(Self) -> UInt32
+pub fn OnlineResponse::to_repr(Self) -> @debug.Repr
+pub fn OnlineResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for OnlineResponse
+pub impl @protobuf.Read for OnlineResponse
+pub impl @protobuf.Sized for OnlineResponse
+pub impl @protobuf.Write for OnlineResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OpenTerminal {
+  mut terminal_id : Int32
+  mut rows : UInt32
+  mut cols : UInt32
+}
+#alias(new, deprecated)
+pub fn OpenTerminal::OpenTerminal(Int32, UInt32, UInt32) -> Self
+pub fn OpenTerminal::default() -> Self
+#deprecated
+pub fn OpenTerminal::equal(Self, Self) -> Bool
+#deprecated
+pub fn OpenTerminal::not_equal(Self, Self) -> Bool
+pub fn OpenTerminal::read(&@protobuf.Reader) -> Self raise
+pub fn OpenTerminal::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn OpenTerminal::size_of(Self) -> UInt32
+pub fn OpenTerminal::to_repr(Self) -> @debug.Repr
+pub fn OpenTerminal::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for OpenTerminal
+pub impl @protobuf.Read for OpenTerminal
+pub impl @protobuf.Sized for OpenTerminal
+pub impl @protobuf.Write for OpenTerminal
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OptionMessage {
+  mut image_quality : ImageQuality
+  mut lock_after_session_end : OptionMessage_BoolOption
+  mut show_remote_cursor : OptionMessage_BoolOption
+  mut privacy_mode : OptionMessage_BoolOption
+  mut block_input : OptionMessage_BoolOption
+  mut custom_image_quality : Int32
+  mut disable_audio : OptionMessage_BoolOption
+  mut disable_clipboard : OptionMessage_BoolOption
+  mut enable_file_transfer : OptionMessage_BoolOption
+  mut supported_decoding : SupportedDecoding?
+  mut custom_fps : Int32
+  mut disable_keyboard : OptionMessage_BoolOption
+  mut follow_remote_cursor : OptionMessage_BoolOption
+  mut follow_remote_window : OptionMessage_BoolOption
+  mut disable_camera : OptionMessage_BoolOption
+  mut terminal_persistent : OptionMessage_BoolOption
+  mut show_my_cursor : OptionMessage_BoolOption
+}
+#alias(new, deprecated)
+pub fn OptionMessage::OptionMessage(ImageQuality, OptionMessage_BoolOption, OptionMessage_BoolOption, OptionMessage_BoolOption, OptionMessage_BoolOption, Int32, OptionMessage_BoolOption, OptionMessage_BoolOption, OptionMessage_BoolOption, supported_decoding? : SupportedDecoding, Int32, OptionMessage_BoolOption, OptionMessage_BoolOption, OptionMessage_BoolOption, OptionMessage_BoolOption, OptionMessage_BoolOption, OptionMessage_BoolOption) -> Self
+pub fn OptionMessage::default() -> Self
+#deprecated
+pub fn OptionMessage::equal(Self, Self) -> Bool
+#deprecated
+pub fn OptionMessage::not_equal(Self, Self) -> Bool
+pub fn OptionMessage::read(&@protobuf.Reader) -> Self raise
+pub fn OptionMessage::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn OptionMessage::size_of(Self) -> UInt32
+pub fn OptionMessage::to_repr(Self) -> @debug.Repr
+pub fn OptionMessage::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for OptionMessage
+pub impl @protobuf.Read for OptionMessage
+pub impl @protobuf.Sized for OptionMessage
+pub impl @protobuf.Write for OptionMessage
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OptionMessage_BoolOption {
+  NotSet
+  No
+  Yes
+  Unknown(@protobuf.Enum)
+}
+pub fn OptionMessage_BoolOption::default() -> Self
+#deprecated
+pub fn OptionMessage_BoolOption::equal(Self, Self) -> Bool
+pub fn OptionMessage_BoolOption::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn OptionMessage_BoolOption::not_equal(Self, Self) -> Bool
+pub fn OptionMessage_BoolOption::size_of(Self) -> UInt32
+pub fn OptionMessage_BoolOption::to_enum(Self) -> @protobuf.Enum
+pub fn OptionMessage_BoolOption::to_repr(Self) -> @debug.Repr
+pub impl Default for OptionMessage_BoolOption
+pub impl @protobuf.Sized for OptionMessage_BoolOption
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PeerDiscovery {
+  mut cmd : String
+  mut mac : String
+  mut id : String
+  mut username : String
+  mut hostname : String
+  mut platform : String
+  mut misc : String
+}
+#alias(new, deprecated)
+pub fn PeerDiscovery::PeerDiscovery(String, String, String, String, String, String, String) -> Self
+pub fn PeerDiscovery::default() -> Self
+#deprecated
+pub fn PeerDiscovery::equal(Self, Self) -> Bool
+#deprecated
+pub fn PeerDiscovery::not_equal(Self, Self) -> Bool
+pub fn PeerDiscovery::read(&@protobuf.Reader) -> Self raise
+pub fn PeerDiscovery::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PeerDiscovery::size_of(Self) -> UInt32
+pub fn PeerDiscovery::to_repr(Self) -> @debug.Repr
+pub fn PeerDiscovery::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PeerDiscovery
+pub impl @protobuf.Read for PeerDiscovery
+pub impl @protobuf.Sized for PeerDiscovery
+pub impl @protobuf.Write for PeerDiscovery
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PeerInfo {
+  mut username : String
+  mut hostname : String
+  mut platform : String
+  mut displays : Array[DisplayInfo]
+  mut current_display : Int32
+  mut sas_enabled : Bool
+  mut version : String
+  mut features : Features?
+  mut encoding : SupportedEncoding?
+  mut resolutions : SupportedResolutions?
+  mut platform_additions : String
+  mut windows_sessions : WindowsSessions?
+}
+#alias(new, deprecated)
+pub fn PeerInfo::PeerInfo(String, String, String, Array[DisplayInfo], Int32, Bool, String, features? : Features, encoding? : SupportedEncoding, resolutions? : SupportedResolutions, String, windows_sessions? : WindowsSessions) -> Self
+pub fn PeerInfo::default() -> Self
+#deprecated
+pub fn PeerInfo::equal(Self, Self) -> Bool
+#deprecated
+pub fn PeerInfo::not_equal(Self, Self) -> Bool
+pub fn PeerInfo::read(&@protobuf.Reader) -> Self raise
+pub fn PeerInfo::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PeerInfo::size_of(Self) -> UInt32
+pub fn PeerInfo::to_repr(Self) -> @debug.Repr
+pub fn PeerInfo::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PeerInfo
+pub impl @protobuf.Read for PeerInfo
+pub impl @protobuf.Sized for PeerInfo
+pub impl @protobuf.Write for PeerInfo
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PermissionInfo {
+  mut permission : PermissionInfo_Permission
+  mut enabled : Bool
+}
+#alias(new, deprecated)
+pub fn PermissionInfo::PermissionInfo(PermissionInfo_Permission, Bool) -> Self
+pub fn PermissionInfo::default() -> Self
+#deprecated
+pub fn PermissionInfo::equal(Self, Self) -> Bool
+#deprecated
+pub fn PermissionInfo::not_equal(Self, Self) -> Bool
+pub fn PermissionInfo::read(&@protobuf.Reader) -> Self raise
+pub fn PermissionInfo::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PermissionInfo::size_of(Self) -> UInt32
+pub fn PermissionInfo::to_repr(Self) -> @debug.Repr
+pub fn PermissionInfo::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PermissionInfo
+pub impl @protobuf.Read for PermissionInfo
+pub impl @protobuf.Sized for PermissionInfo
+pub impl @protobuf.Write for PermissionInfo
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PermissionInfo_Permission {
+  Keyboard
+  Clipboard
+  Audio
+  File
+  Restart
+  Recording
+  BlockInput
+  PrivacyMode
+  Unknown(@protobuf.Enum)
+}
+pub fn PermissionInfo_Permission::default() -> Self
+#deprecated
+pub fn PermissionInfo_Permission::equal(Self, Self) -> Bool
+pub fn PermissionInfo_Permission::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn PermissionInfo_Permission::not_equal(Self, Self) -> Bool
+pub fn PermissionInfo_Permission::size_of(Self) -> UInt32
+pub fn PermissionInfo_Permission::to_enum(Self) -> @protobuf.Enum
+pub fn PermissionInfo_Permission::to_repr(Self) -> @debug.Repr
+pub impl Default for PermissionInfo_Permission
+pub impl @protobuf.Sized for PermissionInfo_Permission
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PluginFailure {
+  mut id : String
+  mut name : String
+  mut msg : String
+}
+#alias(new, deprecated)
+pub fn PluginFailure::PluginFailure(String, String, String) -> Self
+pub fn PluginFailure::default() -> Self
+#deprecated
+pub fn PluginFailure::equal(Self, Self) -> Bool
+#deprecated
+pub fn PluginFailure::not_equal(Self, Self) -> Bool
+pub fn PluginFailure::read(&@protobuf.Reader) -> Self raise
+pub fn PluginFailure::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PluginFailure::size_of(Self) -> UInt32
+pub fn PluginFailure::to_repr(Self) -> @debug.Repr
+pub fn PluginFailure::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PluginFailure
+pub impl @protobuf.Read for PluginFailure
+pub impl @protobuf.Sized for PluginFailure
+pub impl @protobuf.Write for PluginFailure
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PluginRequest {
+  mut id : String
+  mut content : Bytes
+}
+#alias(new, deprecated)
+pub fn PluginRequest::PluginRequest(String, Bytes) -> Self
+pub fn PluginRequest::default() -> Self
+#deprecated
+pub fn PluginRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn PluginRequest::not_equal(Self, Self) -> Bool
+pub fn PluginRequest::read(&@protobuf.Reader) -> Self raise
+pub fn PluginRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PluginRequest::size_of(Self) -> UInt32
+pub fn PluginRequest::to_repr(Self) -> @debug.Repr
+pub fn PluginRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PluginRequest
+pub impl @protobuf.Read for PluginRequest
+pub impl @protobuf.Sized for PluginRequest
+pub impl @protobuf.Write for PluginRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PointerDeviceEvent {
+  mut modifiers : Array[ControlKey]
+  mut union : PointerDeviceEvent_Union
+}
+#alias(new, deprecated)
+pub fn PointerDeviceEvent::PointerDeviceEvent(Array[ControlKey], union? : PointerDeviceEvent_Union) -> Self
+pub fn PointerDeviceEvent::default() -> Self
+#deprecated
+pub fn PointerDeviceEvent::equal(Self, Self) -> Bool
+#deprecated
+pub fn PointerDeviceEvent::not_equal(Self, Self) -> Bool
+pub fn PointerDeviceEvent::read(&@protobuf.Reader) -> Self raise
+pub fn PointerDeviceEvent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PointerDeviceEvent::size_of(Self) -> UInt32
+pub fn PointerDeviceEvent::to_repr(Self) -> @debug.Repr
+pub fn PointerDeviceEvent::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PointerDeviceEvent
+pub impl @protobuf.Read for PointerDeviceEvent
+pub impl @protobuf.Sized for PointerDeviceEvent
+pub impl @protobuf.Write for PointerDeviceEvent
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PointerDeviceEvent_Union {
+  TouchEvent(TouchEvent)
+  NotSet
+}
+pub fn PointerDeviceEvent_Union::default() -> Self
+#deprecated
+pub fn PointerDeviceEvent_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn PointerDeviceEvent_Union::not_equal(Self, Self) -> Bool
+pub fn PointerDeviceEvent_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for PointerDeviceEvent_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PortForward {
+  mut host : String
+  mut port : Int32
+  mut multiplex : Bool
+}
+#alias(new, deprecated)
+pub fn PortForward::PortForward(String, Int32, Bool) -> Self
+pub fn PortForward::default() -> Self
+#deprecated
+pub fn PortForward::equal(Self, Self) -> Bool
+#deprecated
+pub fn PortForward::not_equal(Self, Self) -> Bool
+pub fn PortForward::read(&@protobuf.Reader) -> Self raise
+pub fn PortForward::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PortForward::size_of(Self) -> UInt32
+pub fn PortForward::to_repr(Self) -> @debug.Repr
+pub fn PortForward::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PortForward
+pub impl @protobuf.Read for PortForward
+pub impl @protobuf.Sized for PortForward
+pub impl @protobuf.Write for PortForward
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PortForwardChannel {
+  mut union : PortForwardChannel_Union
+}
+#alias(new, deprecated)
+pub fn PortForwardChannel::PortForwardChannel(union? : PortForwardChannel_Union) -> Self
+pub fn PortForwardChannel::default() -> Self
+#deprecated
+pub fn PortForwardChannel::equal(Self, Self) -> Bool
+#deprecated
+pub fn PortForwardChannel::not_equal(Self, Self) -> Bool
+pub fn PortForwardChannel::read(&@protobuf.Reader) -> Self raise
+pub fn PortForwardChannel::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PortForwardChannel::size_of(Self) -> UInt32
+pub fn PortForwardChannel::to_repr(Self) -> @debug.Repr
+pub fn PortForwardChannel::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PortForwardChannel
+pub impl @protobuf.Read for PortForwardChannel
+pub impl @protobuf.Sized for PortForwardChannel
+pub impl @protobuf.Write for PortForwardChannel
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PortForwardChannel_Union {
+  Open(PortForwardOpen)
+  Opened(PortForwardOpened)
+  Data(PortForwardData)
+  Close(PortForwardClose)
+  WindowUpdate(PortForwardWindowUpdate)
+  NotSet
+}
+pub fn PortForwardChannel_Union::default() -> Self
+#deprecated
+pub fn PortForwardChannel_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn PortForwardChannel_Union::not_equal(Self, Self) -> Bool
+pub fn PortForwardChannel_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for PortForwardChannel_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PortForwardClose {
+  mut channel_id : Int32
+}
+#alias(new, deprecated)
+pub fn PortForwardClose::PortForwardClose(Int32) -> Self
+pub fn PortForwardClose::default() -> Self
+#deprecated
+pub fn PortForwardClose::equal(Self, Self) -> Bool
+#deprecated
+pub fn PortForwardClose::not_equal(Self, Self) -> Bool
+pub fn PortForwardClose::read(&@protobuf.Reader) -> Self raise
+pub fn PortForwardClose::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PortForwardClose::size_of(Self) -> UInt32
+pub fn PortForwardClose::to_repr(Self) -> @debug.Repr
+pub fn PortForwardClose::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PortForwardClose
+pub impl @protobuf.Read for PortForwardClose
+pub impl @protobuf.Sized for PortForwardClose
+pub impl @protobuf.Write for PortForwardClose
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PortForwardData {
+  mut channel_id : Int32
+  mut data : Bytes
+}
+#alias(new, deprecated)
+pub fn PortForwardData::PortForwardData(Int32, Bytes) -> Self
+pub fn PortForwardData::default() -> Self
+#deprecated
+pub fn PortForwardData::equal(Self, Self) -> Bool
+#deprecated
+pub fn PortForwardData::not_equal(Self, Self) -> Bool
+pub fn PortForwardData::read(&@protobuf.Reader) -> Self raise
+pub fn PortForwardData::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PortForwardData::size_of(Self) -> UInt32
+pub fn PortForwardData::to_repr(Self) -> @debug.Repr
+pub fn PortForwardData::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PortForwardData
+pub impl @protobuf.Read for PortForwardData
+pub impl @protobuf.Sized for PortForwardData
+pub impl @protobuf.Write for PortForwardData
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PortForwardOpen {
+  mut channel_id : Int32
+  mut host : String
+  mut port : Int32
+  mut window : UInt32
+}
+#alias(new, deprecated)
+pub fn PortForwardOpen::PortForwardOpen(Int32, String, Int32, UInt32) -> Self
+pub fn PortForwardOpen::default() -> Self
+#deprecated
+pub fn PortForwardOpen::equal(Self, Self) -> Bool
+#deprecated
+pub fn PortForwardOpen::not_equal(Self, Self) -> Bool
+pub fn PortForwardOpen::read(&@protobuf.Reader) -> Self raise
+pub fn PortForwardOpen::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PortForwardOpen::size_of(Self) -> UInt32
+pub fn PortForwardOpen::to_repr(Self) -> @debug.Repr
+pub fn PortForwardOpen::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PortForwardOpen
+pub impl @protobuf.Read for PortForwardOpen
+pub impl @protobuf.Sized for PortForwardOpen
+pub impl @protobuf.Write for PortForwardOpen
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PortForwardOpened {
+  mut channel_id : Int32
+  mut success : Bool
+  mut message : String
+  mut window : UInt32
+}
+#alias(new, deprecated)
+pub fn PortForwardOpened::PortForwardOpened(Int32, Bool, String, UInt32) -> Self
+pub fn PortForwardOpened::default() -> Self
+#deprecated
+pub fn PortForwardOpened::equal(Self, Self) -> Bool
+#deprecated
+pub fn PortForwardOpened::not_equal(Self, Self) -> Bool
+pub fn PortForwardOpened::read(&@protobuf.Reader) -> Self raise
+pub fn PortForwardOpened::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PortForwardOpened::size_of(Self) -> UInt32
+pub fn PortForwardOpened::to_repr(Self) -> @debug.Repr
+pub fn PortForwardOpened::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PortForwardOpened
+pub impl @protobuf.Read for PortForwardOpened
+pub impl @protobuf.Sized for PortForwardOpened
+pub impl @protobuf.Write for PortForwardOpened
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PortForwardWindowUpdate {
+  mut channel_id : Int32
+  mut add : UInt32
+}
+#alias(new, deprecated)
+pub fn PortForwardWindowUpdate::PortForwardWindowUpdate(Int32, UInt32) -> Self
+pub fn PortForwardWindowUpdate::default() -> Self
+#deprecated
+pub fn PortForwardWindowUpdate::equal(Self, Self) -> Bool
+#deprecated
+pub fn PortForwardWindowUpdate::not_equal(Self, Self) -> Bool
+pub fn PortForwardWindowUpdate::read(&@protobuf.Reader) -> Self raise
+pub fn PortForwardWindowUpdate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PortForwardWindowUpdate::size_of(Self) -> UInt32
+pub fn PortForwardWindowUpdate::to_repr(Self) -> @debug.Repr
+pub fn PortForwardWindowUpdate::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PortForwardWindowUpdate
+pub impl @protobuf.Read for PortForwardWindowUpdate
+pub impl @protobuf.Sized for PortForwardWindowUpdate
+pub impl @protobuf.Write for PortForwardWindowUpdate
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PublicKey {
+  mut asymmetric_value : Bytes
+  mut symmetric_value : Bytes
+  mut kx_version : UInt32
+}
+#alias(new, deprecated)
+pub fn PublicKey::PublicKey(Bytes, Bytes, UInt32) -> Self
+pub fn PublicKey::default() -> Self
+#deprecated
+pub fn PublicKey::equal(Self, Self) -> Bool
+#deprecated
+pub fn PublicKey::not_equal(Self, Self) -> Bool
+pub fn PublicKey::read(&@protobuf.Reader) -> Self raise
+pub fn PublicKey::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PublicKey::size_of(Self) -> UInt32
+pub fn PublicKey::to_repr(Self) -> @debug.Repr
+pub fn PublicKey::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PublicKey
+pub impl @protobuf.Read for PublicKey
+pub impl @protobuf.Sized for PublicKey
+pub impl @protobuf.Write for PublicKey
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PunchHole {
+  mut socket_addr : Bytes
+  mut relay_server : String
+  mut nat_type : NatType
+  mut udp_port : Int32
+  mut force_relay : Bool
+  mut upnp_port : Int32
+  mut socket_addr_v6 : Bytes
+  mut control_permissions : ControlPermissions?
+  mut controlled_context : ControlledContext?
+  mut webrtc_sdp_offer : String
+}
+#alias(new, deprecated)
+pub fn PunchHole::PunchHole(Bytes, String, NatType, Int32, Bool, Int32, Bytes, control_permissions? : ControlPermissions, controlled_context? : ControlledContext, String) -> Self
+pub fn PunchHole::default() -> Self
+#deprecated
+pub fn PunchHole::equal(Self, Self) -> Bool
+#deprecated
+pub fn PunchHole::not_equal(Self, Self) -> Bool
+pub fn PunchHole::read(&@protobuf.Reader) -> Self raise
+pub fn PunchHole::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PunchHole::size_of(Self) -> UInt32
+pub fn PunchHole::to_repr(Self) -> @debug.Repr
+pub fn PunchHole::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PunchHole
+pub impl @protobuf.Read for PunchHole
+pub impl @protobuf.Sized for PunchHole
+pub impl @protobuf.Write for PunchHole
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PunchHoleRequest {
+  mut id : String
+  mut nat_type : NatType
+  mut licence_key : String
+  mut conn_type : ConnType
+  mut token : String
+  mut version : String
+  mut udp_port : Int32
+  mut force_relay : Bool
+  mut upnp_port : Int32
+  mut socket_addr_v6 : Bytes
+  mut switch_code : String
+  mut webrtc_sdp_offer : String
+}
+#alias(new, deprecated)
+pub fn PunchHoleRequest::PunchHoleRequest(String, NatType, String, ConnType, String, String, Int32, Bool, Int32, Bytes, String, String) -> Self
+pub fn PunchHoleRequest::default() -> Self
+#deprecated
+pub fn PunchHoleRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn PunchHoleRequest::not_equal(Self, Self) -> Bool
+pub fn PunchHoleRequest::read(&@protobuf.Reader) -> Self raise
+pub fn PunchHoleRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PunchHoleRequest::size_of(Self) -> UInt32
+pub fn PunchHoleRequest::to_repr(Self) -> @debug.Repr
+pub fn PunchHoleRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PunchHoleRequest
+pub impl @protobuf.Read for PunchHoleRequest
+pub impl @protobuf.Sized for PunchHoleRequest
+pub impl @protobuf.Write for PunchHoleRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PunchHoleResponse {
+  mut socket_addr : Bytes
+  mut pk : Bytes
+  mut failure : PunchHoleResponse_Failure
+  mut relay_server : String
+  mut other_failure : String
+  mut feedback : Int32
+  mut is_udp : Bool
+  mut upnp_port : Int32
+  mut socket_addr_v6 : Bytes
+  mut webrtc_sdp_answer : String
+  mut union : PunchHoleResponse_Union
+}
+#alias(new, deprecated)
+pub fn PunchHoleResponse::PunchHoleResponse(Bytes, Bytes, PunchHoleResponse_Failure, String, String, Int32, Bool, Int32, Bytes, String, union? : PunchHoleResponse_Union) -> Self
+pub fn PunchHoleResponse::default() -> Self
+#deprecated
+pub fn PunchHoleResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn PunchHoleResponse::not_equal(Self, Self) -> Bool
+pub fn PunchHoleResponse::read(&@protobuf.Reader) -> Self raise
+pub fn PunchHoleResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PunchHoleResponse::size_of(Self) -> UInt32
+pub fn PunchHoleResponse::to_repr(Self) -> @debug.Repr
+pub fn PunchHoleResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PunchHoleResponse
+pub impl @protobuf.Read for PunchHoleResponse
+pub impl @protobuf.Sized for PunchHoleResponse
+pub impl @protobuf.Write for PunchHoleResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PunchHoleResponse_Failure {
+  ID_NOT_EXIST
+  OFFLINE
+  LICENSE_MISMATCH
+  LICENSE_OVERUSE
+  Unknown(@protobuf.Enum)
+}
+pub fn PunchHoleResponse_Failure::default() -> Self
+#deprecated
+pub fn PunchHoleResponse_Failure::equal(Self, Self) -> Bool
+pub fn PunchHoleResponse_Failure::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn PunchHoleResponse_Failure::not_equal(Self, Self) -> Bool
+pub fn PunchHoleResponse_Failure::size_of(Self) -> UInt32
+pub fn PunchHoleResponse_Failure::to_enum(Self) -> @protobuf.Enum
+pub fn PunchHoleResponse_Failure::to_repr(Self) -> @debug.Repr
+pub impl Default for PunchHoleResponse_Failure
+pub impl @protobuf.Sized for PunchHoleResponse_Failure
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PunchHoleResponse_Union {
+  NatType(NatType)
+  IsLocal(Bool)
+  NotSet
+}
+pub fn PunchHoleResponse_Union::default() -> Self
+#deprecated
+pub fn PunchHoleResponse_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn PunchHoleResponse_Union::not_equal(Self, Self) -> Bool
+pub fn PunchHoleResponse_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for PunchHoleResponse_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PunchHoleSent {
+  mut socket_addr : Bytes
+  mut id : String
+  mut relay_server : String
+  mut nat_type : NatType
+  mut version : String
+  mut upnp_port : Int32
+  mut socket_addr_v6 : Bytes
+  mut webrtc_sdp_answer : String
+}
+#alias(new, deprecated)
+pub fn PunchHoleSent::PunchHoleSent(Bytes, String, String, NatType, String, Int32, Bytes, String) -> Self
+pub fn PunchHoleSent::default() -> Self
+#deprecated
+pub fn PunchHoleSent::equal(Self, Self) -> Bool
+#deprecated
+pub fn PunchHoleSent::not_equal(Self, Self) -> Bool
+pub fn PunchHoleSent::read(&@protobuf.Reader) -> Self raise
+pub fn PunchHoleSent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn PunchHoleSent::size_of(Self) -> UInt32
+pub fn PunchHoleSent::to_repr(Self) -> @debug.Repr
+pub fn PunchHoleSent::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for PunchHoleSent
+pub impl @protobuf.Read for PunchHoleSent
+pub impl @protobuf.Sized for PunchHoleSent
+pub impl @protobuf.Write for PunchHoleSent
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RGB {
+  mut compress : Bool
+}
+#alias(new, deprecated)
+pub fn RGB::RGB(Bool) -> Self
+pub fn RGB::default() -> Self
+#deprecated
+pub fn RGB::equal(Self, Self) -> Bool
+#deprecated
+pub fn RGB::not_equal(Self, Self) -> Bool
+pub fn RGB::read(&@protobuf.Reader) -> Self raise
+pub fn RGB::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn RGB::size_of(Self) -> UInt32
+pub fn RGB::to_repr(Self) -> @debug.Repr
+pub fn RGB::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for RGB
+pub impl @protobuf.Read for RGB
+pub impl @protobuf.Sized for RGB
+pub impl @protobuf.Write for RGB
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReadAllFiles {
+  mut id : Int32
+  mut path : String
+  mut include_hidden : Bool
+}
+#alias(new, deprecated)
+pub fn ReadAllFiles::ReadAllFiles(Int32, String, Bool) -> Self
+pub fn ReadAllFiles::default() -> Self
+#deprecated
+pub fn ReadAllFiles::equal(Self, Self) -> Bool
+#deprecated
+pub fn ReadAllFiles::not_equal(Self, Self) -> Bool
+pub fn ReadAllFiles::read(&@protobuf.Reader) -> Self raise
+pub fn ReadAllFiles::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ReadAllFiles::size_of(Self) -> UInt32
+pub fn ReadAllFiles::to_repr(Self) -> @debug.Repr
+pub fn ReadAllFiles::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ReadAllFiles
+pub impl @protobuf.Read for ReadAllFiles
+pub impl @protobuf.Sized for ReadAllFiles
+pub impl @protobuf.Write for ReadAllFiles
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReadDir {
+  mut path : String
+  mut include_hidden : Bool
+}
+#alias(new, deprecated)
+pub fn ReadDir::ReadDir(String, Bool) -> Self
+pub fn ReadDir::default() -> Self
+#deprecated
+pub fn ReadDir::equal(Self, Self) -> Bool
+#deprecated
+pub fn ReadDir::not_equal(Self, Self) -> Bool
+pub fn ReadDir::read(&@protobuf.Reader) -> Self raise
+pub fn ReadDir::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ReadDir::size_of(Self) -> UInt32
+pub fn ReadDir::to_repr(Self) -> @debug.Repr
+pub fn ReadDir::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ReadDir
+pub impl @protobuf.Read for ReadDir
+pub impl @protobuf.Sized for ReadDir
+pub impl @protobuf.Write for ReadDir
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReadEmptyDirs {
+  mut path : String
+  mut include_hidden : Bool
+}
+#alias(new, deprecated)
+pub fn ReadEmptyDirs::ReadEmptyDirs(String, Bool) -> Self
+pub fn ReadEmptyDirs::default() -> Self
+#deprecated
+pub fn ReadEmptyDirs::equal(Self, Self) -> Bool
+#deprecated
+pub fn ReadEmptyDirs::not_equal(Self, Self) -> Bool
+pub fn ReadEmptyDirs::read(&@protobuf.Reader) -> Self raise
+pub fn ReadEmptyDirs::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ReadEmptyDirs::size_of(Self) -> UInt32
+pub fn ReadEmptyDirs::to_repr(Self) -> @debug.Repr
+pub fn ReadEmptyDirs::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ReadEmptyDirs
+pub impl @protobuf.Read for ReadEmptyDirs
+pub impl @protobuf.Sized for ReadEmptyDirs
+pub impl @protobuf.Write for ReadEmptyDirs
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReadEmptyDirsResponse {
+  mut path : String
+  mut empty_dirs : Array[FileDirectory]
+}
+#alias(new, deprecated)
+pub fn ReadEmptyDirsResponse::ReadEmptyDirsResponse(String, Array[FileDirectory]) -> Self
+pub fn ReadEmptyDirsResponse::default() -> Self
+#deprecated
+pub fn ReadEmptyDirsResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn ReadEmptyDirsResponse::not_equal(Self, Self) -> Bool
+pub fn ReadEmptyDirsResponse::read(&@protobuf.Reader) -> Self raise
+pub fn ReadEmptyDirsResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ReadEmptyDirsResponse::size_of(Self) -> UInt32
+pub fn ReadEmptyDirsResponse::to_repr(Self) -> @debug.Repr
+pub fn ReadEmptyDirsResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ReadEmptyDirsResponse
+pub impl @protobuf.Read for ReadEmptyDirsResponse
+pub impl @protobuf.Sized for ReadEmptyDirsResponse
+pub impl @protobuf.Write for ReadEmptyDirsResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RegisterPeer {
+  mut id : String
+  mut serial : Int32
+}
+#alias(new, deprecated)
+pub fn RegisterPeer::RegisterPeer(String, Int32) -> Self
+pub fn RegisterPeer::default() -> Self
+#deprecated
+pub fn RegisterPeer::equal(Self, Self) -> Bool
+#deprecated
+pub fn RegisterPeer::not_equal(Self, Self) -> Bool
+pub fn RegisterPeer::read(&@protobuf.Reader) -> Self raise
+pub fn RegisterPeer::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn RegisterPeer::size_of(Self) -> UInt32
+pub fn RegisterPeer::to_repr(Self) -> @debug.Repr
+pub fn RegisterPeer::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for RegisterPeer
+pub impl @protobuf.Read for RegisterPeer
+pub impl @protobuf.Sized for RegisterPeer
+pub impl @protobuf.Write for RegisterPeer
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RegisterPeerResponse {
+  mut request_pk : Bool
+}
+#alias(new, deprecated)
+pub fn RegisterPeerResponse::RegisterPeerResponse(Bool) -> Self
+pub fn RegisterPeerResponse::default() -> Self
+#deprecated
+pub fn RegisterPeerResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn RegisterPeerResponse::not_equal(Self, Self) -> Bool
+pub fn RegisterPeerResponse::read(&@protobuf.Reader) -> Self raise
+pub fn RegisterPeerResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn RegisterPeerResponse::size_of(Self) -> UInt32
+pub fn RegisterPeerResponse::to_repr(Self) -> @debug.Repr
+pub fn RegisterPeerResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for RegisterPeerResponse
+pub impl @protobuf.Read for RegisterPeerResponse
+pub impl @protobuf.Sized for RegisterPeerResponse
+pub impl @protobuf.Write for RegisterPeerResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RegisterPk {
+  mut id : String
+  mut uuid : Bytes
+  mut pk : Bytes
+  mut old_id : String
+  mut no_register_device : Bool
+}
+#alias(new, deprecated)
+pub fn RegisterPk::RegisterPk(String, Bytes, Bytes, String, Bool) -> Self
+pub fn RegisterPk::default() -> Self
+#deprecated
+pub fn RegisterPk::equal(Self, Self) -> Bool
+#deprecated
+pub fn RegisterPk::not_equal(Self, Self) -> Bool
+pub fn RegisterPk::read(&@protobuf.Reader) -> Self raise
+pub fn RegisterPk::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn RegisterPk::size_of(Self) -> UInt32
+pub fn RegisterPk::to_repr(Self) -> @debug.Repr
+pub fn RegisterPk::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for RegisterPk
+pub impl @protobuf.Read for RegisterPk
+pub impl @protobuf.Sized for RegisterPk
+pub impl @protobuf.Write for RegisterPk
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RegisterPkResponse {
+  mut result : RegisterPkResponse_Result
+  mut keep_alive : Int32
+}
+#alias(new, deprecated)
+pub fn RegisterPkResponse::RegisterPkResponse(RegisterPkResponse_Result, Int32) -> Self
+pub fn RegisterPkResponse::default() -> Self
+#deprecated
+pub fn RegisterPkResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn RegisterPkResponse::not_equal(Self, Self) -> Bool
+pub fn RegisterPkResponse::read(&@protobuf.Reader) -> Self raise
+pub fn RegisterPkResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn RegisterPkResponse::size_of(Self) -> UInt32
+pub fn RegisterPkResponse::to_repr(Self) -> @debug.Repr
+pub fn RegisterPkResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for RegisterPkResponse
+pub impl @protobuf.Read for RegisterPkResponse
+pub impl @protobuf.Sized for RegisterPkResponse
+pub impl @protobuf.Write for RegisterPkResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RegisterPkResponse_Result {
+  OK
+  UUID_MISMATCH
+  ID_EXISTS
+  TOO_FREQUENT
+  INVALID_ID_FORMAT
+  NOT_SUPPORT
+  SERVER_ERROR
+  NOT_DEPLOYED
+  Unknown(@protobuf.Enum)
+}
+pub fn RegisterPkResponse_Result::default() -> Self
+#deprecated
+pub fn RegisterPkResponse_Result::equal(Self, Self) -> Bool
+pub fn RegisterPkResponse_Result::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn RegisterPkResponse_Result::not_equal(Self, Self) -> Bool
+pub fn RegisterPkResponse_Result::size_of(Self) -> UInt32
+pub fn RegisterPkResponse_Result::to_enum(Self) -> @protobuf.Enum
+pub fn RegisterPkResponse_Result::to_repr(Self) -> @debug.Repr
+pub impl Default for RegisterPkResponse_Result
+pub impl @protobuf.Sized for RegisterPkResponse_Result
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RelayResponse {
+  mut socket_addr : Bytes
+  mut uuid : String
+  mut relay_server : String
+  mut refuse_reason : String
+  mut version : String
+  mut feedback : Int32
+  mut socket_addr_v6 : Bytes
+  mut upnp_port : Int32
+  mut webrtc_sdp_answer : String
+  mut union : RelayResponse_Union
+}
+#alias(new, deprecated)
+pub fn RelayResponse::RelayResponse(Bytes, String, String, String, String, Int32, Bytes, Int32, String, union? : RelayResponse_Union) -> Self
+pub fn RelayResponse::default() -> Self
+#deprecated
+pub fn RelayResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn RelayResponse::not_equal(Self, Self) -> Bool
+pub fn RelayResponse::read(&@protobuf.Reader) -> Self raise
+pub fn RelayResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn RelayResponse::size_of(Self) -> UInt32
+pub fn RelayResponse::to_repr(Self) -> @debug.Repr
+pub fn RelayResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for RelayResponse
+pub impl @protobuf.Read for RelayResponse
+pub impl @protobuf.Sized for RelayResponse
+pub impl @protobuf.Write for RelayResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RelayResponse_Union {
+  Id(String)
+  Pk(Bytes)
+  NotSet
+}
+pub fn RelayResponse_Union::default() -> Self
+#deprecated
+pub fn RelayResponse_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn RelayResponse_Union::not_equal(Self, Self) -> Bool
+pub fn RelayResponse_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for RelayResponse_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RendezvousMessage {
+  mut union : RendezvousMessage_Union
+}
+#alias(new, deprecated)
+pub fn RendezvousMessage::RendezvousMessage(union? : RendezvousMessage_Union) -> Self
+pub fn RendezvousMessage::default() -> Self
+#deprecated
+pub fn RendezvousMessage::equal(Self, Self) -> Bool
+#deprecated
+pub fn RendezvousMessage::not_equal(Self, Self) -> Bool
+pub fn RendezvousMessage::read(&@protobuf.Reader) -> Self raise
+pub fn RendezvousMessage::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn RendezvousMessage::size_of(Self) -> UInt32
+pub fn RendezvousMessage::to_repr(Self) -> @debug.Repr
+pub fn RendezvousMessage::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for RendezvousMessage
+pub impl @protobuf.Read for RendezvousMessage
+pub impl @protobuf.Sized for RendezvousMessage
+pub impl @protobuf.Write for RendezvousMessage
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RendezvousMessage_Union {
+  RegisterPeer(RegisterPeer)
+  RegisterPeerResponse(RegisterPeerResponse)
+  PunchHoleRequest(PunchHoleRequest)
+  PunchHole(PunchHole)
+  PunchHoleSent(PunchHoleSent)
+  PunchHoleResponse(PunchHoleResponse)
+  FetchLocalAddr(FetchLocalAddr)
+  LocalAddr(LocalAddr)
+  ConfigureUpdate(ConfigUpdate)
+  RegisterPk(RegisterPk)
+  RegisterPkResponse(RegisterPkResponse)
+  SoftwareUpdate(SoftwareUpdate)
+  RequestRelay(RequestRelay)
+  RelayResponse(RelayResponse)
+  TestNatRequest(TestNatRequest)
+  TestNatResponse(TestNatResponse)
+  PeerDiscovery(PeerDiscovery)
+  OnlineRequest(OnlineRequest)
+  OnlineResponse(OnlineResponse)
+  KeyExchange(KeyExchange)
+  Hc(HealthCheck)
+  HttpProxyRequest(HttpProxyRequest)
+  HttpProxyResponse(HttpProxyResponse)
+  IceCandidate(IceCandidate)
+  NotSet
+}
+pub fn RendezvousMessage_Union::default() -> Self
+#deprecated
+pub fn RendezvousMessage_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn RendezvousMessage_Union::not_equal(Self, Self) -> Bool
+pub fn RendezvousMessage_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for RendezvousMessage_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RequestRelay {
+  mut id : String
+  mut uuid : String
+  mut socket_addr : Bytes
+  mut relay_server : String
+  mut secure : Bool
+  mut licence_key : String
+  mut conn_type : ConnType
+  mut token : String
+  mut control_permissions : ControlPermissions?
+  mut controlled_context : ControlledContext?
+  mut switch_code : String
+}
+#alias(new, deprecated)
+pub fn RequestRelay::RequestRelay(String, String, Bytes, String, Bool, String, ConnType, String, control_permissions? : ControlPermissions, controlled_context? : ControlledContext, String) -> Self
+pub fn RequestRelay::default() -> Self
+#deprecated
+pub fn RequestRelay::equal(Self, Self) -> Bool
+#deprecated
+pub fn RequestRelay::not_equal(Self, Self) -> Bool
+pub fn RequestRelay::read(&@protobuf.Reader) -> Self raise
+pub fn RequestRelay::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn RequestRelay::size_of(Self) -> UInt32
+pub fn RequestRelay::to_repr(Self) -> @debug.Repr
+pub fn RequestRelay::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for RequestRelay
+pub impl @protobuf.Read for RequestRelay
+pub impl @protobuf.Sized for RequestRelay
+pub impl @protobuf.Write for RequestRelay
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ResizeTerminal {
+  mut terminal_id : Int32
+  mut rows : UInt32
+  mut cols : UInt32
+}
+#alias(new, deprecated)
+pub fn ResizeTerminal::ResizeTerminal(Int32, UInt32, UInt32) -> Self
+pub fn ResizeTerminal::default() -> Self
+#deprecated
+pub fn ResizeTerminal::equal(Self, Self) -> Bool
+#deprecated
+pub fn ResizeTerminal::not_equal(Self, Self) -> Bool
+pub fn ResizeTerminal::read(&@protobuf.Reader) -> Self raise
+pub fn ResizeTerminal::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ResizeTerminal::size_of(Self) -> UInt32
+pub fn ResizeTerminal::to_repr(Self) -> @debug.Repr
+pub fn ResizeTerminal::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ResizeTerminal
+pub impl @protobuf.Read for ResizeTerminal
+pub impl @protobuf.Sized for ResizeTerminal
+pub impl @protobuf.Write for ResizeTerminal
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Resolution {
+  mut width : Int32
+  mut height : Int32
+}
+#alias(new, deprecated)
+pub fn Resolution::Resolution(Int32, Int32) -> Self
+pub fn Resolution::default() -> Self
+#deprecated
+pub fn Resolution::equal(Self, Self) -> Bool
+#deprecated
+pub fn Resolution::not_equal(Self, Self) -> Bool
+pub fn Resolution::read(&@protobuf.Reader) -> Self raise
+pub fn Resolution::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn Resolution::size_of(Self) -> UInt32
+pub fn Resolution::to_repr(Self) -> @debug.Repr
+pub fn Resolution::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for Resolution
+pub impl @protobuf.Read for Resolution
+pub impl @protobuf.Sized for Resolution
+pub impl @protobuf.Write for Resolution
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScreenshotRequest {
+  mut display : Int32
+  mut sid : String
+}
+#alias(new, deprecated)
+pub fn ScreenshotRequest::ScreenshotRequest(Int32, String) -> Self
+pub fn ScreenshotRequest::default() -> Self
+#deprecated
+pub fn ScreenshotRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn ScreenshotRequest::not_equal(Self, Self) -> Bool
+pub fn ScreenshotRequest::read(&@protobuf.Reader) -> Self raise
+pub fn ScreenshotRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ScreenshotRequest::size_of(Self) -> UInt32
+pub fn ScreenshotRequest::to_repr(Self) -> @debug.Repr
+pub fn ScreenshotRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ScreenshotRequest
+pub impl @protobuf.Read for ScreenshotRequest
+pub impl @protobuf.Sized for ScreenshotRequest
+pub impl @protobuf.Write for ScreenshotRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScreenshotResponse {
+  mut sid : String
+  mut msg : String
+  mut data : Bytes
+}
+#alias(new, deprecated)
+pub fn ScreenshotResponse::ScreenshotResponse(String, String, Bytes) -> Self
+pub fn ScreenshotResponse::default() -> Self
+#deprecated
+pub fn ScreenshotResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn ScreenshotResponse::not_equal(Self, Self) -> Bool
+pub fn ScreenshotResponse::read(&@protobuf.Reader) -> Self raise
+pub fn ScreenshotResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ScreenshotResponse::size_of(Self) -> UInt32
+pub fn ScreenshotResponse::to_repr(Self) -> @debug.Repr
+pub fn ScreenshotResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ScreenshotResponse
+pub impl @protobuf.Read for ScreenshotResponse
+pub impl @protobuf.Sized for ScreenshotResponse
+pub impl @protobuf.Write for ScreenshotResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SignedId {
+  mut id : Bytes
+}
+#alias(new, deprecated)
+pub fn SignedId::SignedId(Bytes) -> Self
+pub fn SignedId::default() -> Self
+#deprecated
+pub fn SignedId::equal(Self, Self) -> Bool
+#deprecated
+pub fn SignedId::not_equal(Self, Self) -> Bool
+pub fn SignedId::read(&@protobuf.Reader) -> Self raise
+pub fn SignedId::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn SignedId::size_of(Self) -> UInt32
+pub fn SignedId::to_repr(Self) -> @debug.Repr
+pub fn SignedId::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for SignedId
+pub impl @protobuf.Read for SignedId
+pub impl @protobuf.Sized for SignedId
+pub impl @protobuf.Write for SignedId
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SoftwareUpdate {
+  mut url : String
+}
+#alias(new, deprecated)
+pub fn SoftwareUpdate::SoftwareUpdate(String) -> Self
+pub fn SoftwareUpdate::default() -> Self
+#deprecated
+pub fn SoftwareUpdate::equal(Self, Self) -> Bool
+#deprecated
+pub fn SoftwareUpdate::not_equal(Self, Self) -> Bool
+pub fn SoftwareUpdate::read(&@protobuf.Reader) -> Self raise
+pub fn SoftwareUpdate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn SoftwareUpdate::size_of(Self) -> UInt32
+pub fn SoftwareUpdate::to_repr(Self) -> @debug.Repr
+pub fn SoftwareUpdate::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for SoftwareUpdate
+pub impl @protobuf.Read for SoftwareUpdate
+pub impl @protobuf.Sized for SoftwareUpdate
+pub impl @protobuf.Write for SoftwareUpdate
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SupportedDecoding {
+  mut ability_vp9 : Int32
+  mut ability_h264 : Int32
+  mut ability_h265 : Int32
+  mut prefer : SupportedDecoding_PreferCodec
+  mut ability_vp8 : Int32
+  mut ability_av1 : Int32
+  mut i444 : CodecAbility?
+  mut prefer_chroma : Chroma
+}
+#alias(new, deprecated)
+pub fn SupportedDecoding::SupportedDecoding(Int32, Int32, Int32, SupportedDecoding_PreferCodec, Int32, Int32, i444? : CodecAbility, Chroma) -> Self
+pub fn SupportedDecoding::default() -> Self
+#deprecated
+pub fn SupportedDecoding::equal(Self, Self) -> Bool
+#deprecated
+pub fn SupportedDecoding::not_equal(Self, Self) -> Bool
+pub fn SupportedDecoding::read(&@protobuf.Reader) -> Self raise
+pub fn SupportedDecoding::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn SupportedDecoding::size_of(Self) -> UInt32
+pub fn SupportedDecoding::to_repr(Self) -> @debug.Repr
+pub fn SupportedDecoding::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for SupportedDecoding
+pub impl @protobuf.Read for SupportedDecoding
+pub impl @protobuf.Sized for SupportedDecoding
+pub impl @protobuf.Write for SupportedDecoding
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SupportedDecoding_PreferCodec {
+  Auto
+  VP9
+  H264
+  H265
+  VP8
+  AV1
+  Unknown(@protobuf.Enum)
+}
+pub fn SupportedDecoding_PreferCodec::default() -> Self
+#deprecated
+pub fn SupportedDecoding_PreferCodec::equal(Self, Self) -> Bool
+pub fn SupportedDecoding_PreferCodec::from_enum(@protobuf.Enum) -> Self
+#deprecated
+pub fn SupportedDecoding_PreferCodec::not_equal(Self, Self) -> Bool
+pub fn SupportedDecoding_PreferCodec::size_of(Self) -> UInt32
+pub fn SupportedDecoding_PreferCodec::to_enum(Self) -> @protobuf.Enum
+pub fn SupportedDecoding_PreferCodec::to_repr(Self) -> @debug.Repr
+pub impl Default for SupportedDecoding_PreferCodec
+pub impl @protobuf.Sized for SupportedDecoding_PreferCodec
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SupportedEncoding {
+  mut h264 : Bool
+  mut h265 : Bool
+  mut vp8 : Bool
+  mut av1 : Bool
+  mut i444 : CodecAbility?
+}
+#alias(new, deprecated)
+pub fn SupportedEncoding::SupportedEncoding(Bool, Bool, Bool, Bool, i444? : CodecAbility) -> Self
+pub fn SupportedEncoding::default() -> Self
+#deprecated
+pub fn SupportedEncoding::equal(Self, Self) -> Bool
+#deprecated
+pub fn SupportedEncoding::not_equal(Self, Self) -> Bool
+pub fn SupportedEncoding::read(&@protobuf.Reader) -> Self raise
+pub fn SupportedEncoding::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn SupportedEncoding::size_of(Self) -> UInt32
+pub fn SupportedEncoding::to_repr(Self) -> @debug.Repr
+pub fn SupportedEncoding::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for SupportedEncoding
+pub impl @protobuf.Read for SupportedEncoding
+pub impl @protobuf.Sized for SupportedEncoding
+pub impl @protobuf.Write for SupportedEncoding
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SupportedResolutions {
+  mut resolutions : Array[Resolution]
+}
+#alias(new, deprecated)
+pub fn SupportedResolutions::SupportedResolutions(Array[Resolution]) -> Self
+pub fn SupportedResolutions::default() -> Self
+#deprecated
+pub fn SupportedResolutions::equal(Self, Self) -> Bool
+#deprecated
+pub fn SupportedResolutions::not_equal(Self, Self) -> Bool
+pub fn SupportedResolutions::read(&@protobuf.Reader) -> Self raise
+pub fn SupportedResolutions::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn SupportedResolutions::size_of(Self) -> UInt32
+pub fn SupportedResolutions::to_repr(Self) -> @debug.Repr
+pub fn SupportedResolutions::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for SupportedResolutions
+pub impl @protobuf.Read for SupportedResolutions
+pub impl @protobuf.Sized for SupportedResolutions
+pub impl @protobuf.Write for SupportedResolutions
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SwitchBack {
+}
+#alias(new, deprecated)
+pub fn SwitchBack::SwitchBack() -> Self
+pub fn SwitchBack::default() -> Self
+#deprecated
+pub fn SwitchBack::equal(Self, Self) -> Bool
+#deprecated
+pub fn SwitchBack::not_equal(Self, Self) -> Bool
+pub fn SwitchBack::read(&@protobuf.Reader) -> Self raise
+pub fn SwitchBack::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn SwitchBack::size_of(Self) -> UInt32
+pub fn SwitchBack::to_repr(Self) -> @debug.Repr
+pub fn SwitchBack::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for SwitchBack
+pub impl @protobuf.Read for SwitchBack
+pub impl @protobuf.Sized for SwitchBack
+pub impl @protobuf.Write for SwitchBack
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SwitchDisplay {
+  mut display : Int32
+  mut x : Int32
+  mut y : Int32
+  mut width : Int32
+  mut height : Int32
+  mut cursor_embedded : Bool
+  mut resolutions : SupportedResolutions?
+  mut original_resolution : Resolution?
+}
+#alias(new, deprecated)
+pub fn SwitchDisplay::SwitchDisplay(Int32, Int32, Int32, Int32, Int32, Bool, resolutions? : SupportedResolutions, original_resolution? : Resolution) -> Self
+pub fn SwitchDisplay::default() -> Self
+#deprecated
+pub fn SwitchDisplay::equal(Self, Self) -> Bool
+#deprecated
+pub fn SwitchDisplay::not_equal(Self, Self) -> Bool
+pub fn SwitchDisplay::read(&@protobuf.Reader) -> Self raise
+pub fn SwitchDisplay::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn SwitchDisplay::size_of(Self) -> UInt32
+pub fn SwitchDisplay::to_repr(Self) -> @debug.Repr
+pub fn SwitchDisplay::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for SwitchDisplay
+pub impl @protobuf.Read for SwitchDisplay
+pub impl @protobuf.Sized for SwitchDisplay
+pub impl @protobuf.Write for SwitchDisplay
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SwitchSidesRequest {
+  mut uuid : Bytes
+}
+#alias(new, deprecated)
+pub fn SwitchSidesRequest::SwitchSidesRequest(Bytes) -> Self
+pub fn SwitchSidesRequest::default() -> Self
+#deprecated
+pub fn SwitchSidesRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn SwitchSidesRequest::not_equal(Self, Self) -> Bool
+pub fn SwitchSidesRequest::read(&@protobuf.Reader) -> Self raise
+pub fn SwitchSidesRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn SwitchSidesRequest::size_of(Self) -> UInt32
+pub fn SwitchSidesRequest::to_repr(Self) -> @debug.Repr
+pub fn SwitchSidesRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for SwitchSidesRequest
+pub impl @protobuf.Read for SwitchSidesRequest
+pub impl @protobuf.Sized for SwitchSidesRequest
+pub impl @protobuf.Write for SwitchSidesRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SwitchSidesResponse {
+  mut uuid : Bytes
+  mut lr : LoginRequest?
+}
+#alias(new, deprecated)
+pub fn SwitchSidesResponse::SwitchSidesResponse(Bytes, lr? : LoginRequest) -> Self
+pub fn SwitchSidesResponse::default() -> Self
+#deprecated
+pub fn SwitchSidesResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn SwitchSidesResponse::not_equal(Self, Self) -> Bool
+pub fn SwitchSidesResponse::read(&@protobuf.Reader) -> Self raise
+pub fn SwitchSidesResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn SwitchSidesResponse::size_of(Self) -> UInt32
+pub fn SwitchSidesResponse::to_repr(Self) -> @debug.Repr
+pub fn SwitchSidesResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for SwitchSidesResponse
+pub impl @protobuf.Read for SwitchSidesResponse
+pub impl @protobuf.Sized for SwitchSidesResponse
+pub impl @protobuf.Write for SwitchSidesResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Terminal {
+  mut service_id : String
+}
+#alias(new, deprecated)
+pub fn Terminal::Terminal(String) -> Self
+pub fn Terminal::default() -> Self
+#deprecated
+pub fn Terminal::equal(Self, Self) -> Bool
+#deprecated
+pub fn Terminal::not_equal(Self, Self) -> Bool
+pub fn Terminal::read(&@protobuf.Reader) -> Self raise
+pub fn Terminal::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn Terminal::size_of(Self) -> UInt32
+pub fn Terminal::to_repr(Self) -> @debug.Repr
+pub fn Terminal::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for Terminal
+pub impl @protobuf.Read for Terminal
+pub impl @protobuf.Sized for Terminal
+pub impl @protobuf.Write for Terminal
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalAction {
+  mut union : TerminalAction_Union
+}
+#alias(new, deprecated)
+pub fn TerminalAction::TerminalAction(union? : TerminalAction_Union) -> Self
+pub fn TerminalAction::default() -> Self
+#deprecated
+pub fn TerminalAction::equal(Self, Self) -> Bool
+#deprecated
+pub fn TerminalAction::not_equal(Self, Self) -> Bool
+pub fn TerminalAction::read(&@protobuf.Reader) -> Self raise
+pub fn TerminalAction::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TerminalAction::size_of(Self) -> UInt32
+pub fn TerminalAction::to_repr(Self) -> @debug.Repr
+pub fn TerminalAction::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TerminalAction
+pub impl @protobuf.Read for TerminalAction
+pub impl @protobuf.Sized for TerminalAction
+pub impl @protobuf.Write for TerminalAction
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TerminalAction_Union {
+  Open(OpenTerminal)
+  Data(TerminalData)
+  Resize(ResizeTerminal)
+  Close(CloseTerminal)
+  NotSet
+}
+pub fn TerminalAction_Union::default() -> Self
+#deprecated
+pub fn TerminalAction_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn TerminalAction_Union::not_equal(Self, Self) -> Bool
+pub fn TerminalAction_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for TerminalAction_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalClosed {
+  mut terminal_id : Int32
+  mut exit_code : Int32
+}
+#alias(new, deprecated)
+pub fn TerminalClosed::TerminalClosed(Int32, Int32) -> Self
+pub fn TerminalClosed::default() -> Self
+#deprecated
+pub fn TerminalClosed::equal(Self, Self) -> Bool
+#deprecated
+pub fn TerminalClosed::not_equal(Self, Self) -> Bool
+pub fn TerminalClosed::read(&@protobuf.Reader) -> Self raise
+pub fn TerminalClosed::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TerminalClosed::size_of(Self) -> UInt32
+pub fn TerminalClosed::to_repr(Self) -> @debug.Repr
+pub fn TerminalClosed::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TerminalClosed
+pub impl @protobuf.Read for TerminalClosed
+pub impl @protobuf.Sized for TerminalClosed
+pub impl @protobuf.Write for TerminalClosed
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalData {
+  mut terminal_id : Int32
+  mut data : Bytes
+  mut compressed : Bool
+}
+#alias(new, deprecated)
+pub fn TerminalData::TerminalData(Int32, Bytes, Bool) -> Self
+pub fn TerminalData::default() -> Self
+#deprecated
+pub fn TerminalData::equal(Self, Self) -> Bool
+#deprecated
+pub fn TerminalData::not_equal(Self, Self) -> Bool
+pub fn TerminalData::read(&@protobuf.Reader) -> Self raise
+pub fn TerminalData::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TerminalData::size_of(Self) -> UInt32
+pub fn TerminalData::to_repr(Self) -> @debug.Repr
+pub fn TerminalData::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TerminalData
+pub impl @protobuf.Read for TerminalData
+pub impl @protobuf.Sized for TerminalData
+pub impl @protobuf.Write for TerminalData
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalError {
+  mut terminal_id : Int32
+  mut message : String
+}
+#alias(new, deprecated)
+pub fn TerminalError::TerminalError(Int32, String) -> Self
+pub fn TerminalError::default() -> Self
+#deprecated
+pub fn TerminalError::equal(Self, Self) -> Bool
+#deprecated
+pub fn TerminalError::not_equal(Self, Self) -> Bool
+pub fn TerminalError::read(&@protobuf.Reader) -> Self raise
+pub fn TerminalError::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TerminalError::size_of(Self) -> UInt32
+pub fn TerminalError::to_repr(Self) -> @debug.Repr
+pub fn TerminalError::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TerminalError
+pub impl @protobuf.Read for TerminalError
+pub impl @protobuf.Sized for TerminalError
+pub impl @protobuf.Write for TerminalError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalOpened {
+  mut terminal_id : Int32
+  mut success : Bool
+  mut message : String
+  mut pid : UInt32
+  mut service_id : String
+  mut persistent_sessions : Array[Int32]
+  mut replay_terminal_output : Bool
+}
+#alias(new, deprecated)
+pub fn TerminalOpened::TerminalOpened(Int32, Bool, String, UInt32, String, Array[Int32], Bool) -> Self
+pub fn TerminalOpened::default() -> Self
+#deprecated
+pub fn TerminalOpened::equal(Self, Self) -> Bool
+#deprecated
+pub fn TerminalOpened::not_equal(Self, Self) -> Bool
+pub fn TerminalOpened::read(&@protobuf.Reader) -> Self raise
+pub fn TerminalOpened::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TerminalOpened::size_of(Self) -> UInt32
+pub fn TerminalOpened::to_repr(Self) -> @debug.Repr
+pub fn TerminalOpened::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TerminalOpened
+pub impl @protobuf.Read for TerminalOpened
+pub impl @protobuf.Sized for TerminalOpened
+pub impl @protobuf.Write for TerminalOpened
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalResponse {
+  mut union : TerminalResponse_Union
+}
+#alias(new, deprecated)
+pub fn TerminalResponse::TerminalResponse(union? : TerminalResponse_Union) -> Self
+pub fn TerminalResponse::default() -> Self
+#deprecated
+pub fn TerminalResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn TerminalResponse::not_equal(Self, Self) -> Bool
+pub fn TerminalResponse::read(&@protobuf.Reader) -> Self raise
+pub fn TerminalResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TerminalResponse::size_of(Self) -> UInt32
+pub fn TerminalResponse::to_repr(Self) -> @debug.Repr
+pub fn TerminalResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TerminalResponse
+pub impl @protobuf.Read for TerminalResponse
+pub impl @protobuf.Sized for TerminalResponse
+pub impl @protobuf.Write for TerminalResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TerminalResponse_Union {
+  Opened(TerminalOpened)
+  Data(TerminalData)
+  Closed(TerminalClosed)
+  Error(TerminalError)
+  NotSet
+}
+pub fn TerminalResponse_Union::default() -> Self
+#deprecated
+pub fn TerminalResponse_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn TerminalResponse_Union::not_equal(Self, Self) -> Bool
+pub fn TerminalResponse_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for TerminalResponse_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TestDelay {
+  mut time : Int64
+  mut from_client : Bool
+  mut last_delay : UInt32
+  mut target_bitrate : UInt32
+}
+#alias(new, deprecated)
+pub fn TestDelay::TestDelay(Int64, Bool, UInt32, UInt32) -> Self
+pub fn TestDelay::default() -> Self
+#deprecated
+pub fn TestDelay::equal(Self, Self) -> Bool
+#deprecated
+pub fn TestDelay::not_equal(Self, Self) -> Bool
+pub fn TestDelay::read(&@protobuf.Reader) -> Self raise
+pub fn TestDelay::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TestDelay::size_of(Self) -> UInt32
+pub fn TestDelay::to_repr(Self) -> @debug.Repr
+pub fn TestDelay::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TestDelay
+pub impl @protobuf.Read for TestDelay
+pub impl @protobuf.Sized for TestDelay
+pub impl @protobuf.Write for TestDelay
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TestNatRequest {
+  mut serial : Int32
+}
+#alias(new, deprecated)
+pub fn TestNatRequest::TestNatRequest(Int32) -> Self
+pub fn TestNatRequest::default() -> Self
+#deprecated
+pub fn TestNatRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn TestNatRequest::not_equal(Self, Self) -> Bool
+pub fn TestNatRequest::read(&@protobuf.Reader) -> Self raise
+pub fn TestNatRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TestNatRequest::size_of(Self) -> UInt32
+pub fn TestNatRequest::to_repr(Self) -> @debug.Repr
+pub fn TestNatRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TestNatRequest
+pub impl @protobuf.Read for TestNatRequest
+pub impl @protobuf.Sized for TestNatRequest
+pub impl @protobuf.Write for TestNatRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TestNatResponse {
+  mut port : Int32
+  mut cu : ConfigUpdate?
+}
+#alias(new, deprecated)
+pub fn TestNatResponse::TestNatResponse(Int32, cu? : ConfigUpdate) -> Self
+pub fn TestNatResponse::default() -> Self
+#deprecated
+pub fn TestNatResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn TestNatResponse::not_equal(Self, Self) -> Bool
+pub fn TestNatResponse::read(&@protobuf.Reader) -> Self raise
+pub fn TestNatResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TestNatResponse::size_of(Self) -> UInt32
+pub fn TestNatResponse::to_repr(Self) -> @debug.Repr
+pub fn TestNatResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TestNatResponse
+pub impl @protobuf.Read for TestNatResponse
+pub impl @protobuf.Sized for TestNatResponse
+pub impl @protobuf.Write for TestNatResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TogglePrivacyMode {
+  mut impl_key : String
+  mut on : Bool
+}
+#alias(new, deprecated)
+pub fn TogglePrivacyMode::TogglePrivacyMode(String, Bool) -> Self
+pub fn TogglePrivacyMode::default() -> Self
+#deprecated
+pub fn TogglePrivacyMode::equal(Self, Self) -> Bool
+#deprecated
+pub fn TogglePrivacyMode::not_equal(Self, Self) -> Bool
+pub fn TogglePrivacyMode::read(&@protobuf.Reader) -> Self raise
+pub fn TogglePrivacyMode::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TogglePrivacyMode::size_of(Self) -> UInt32
+pub fn TogglePrivacyMode::to_repr(Self) -> @debug.Repr
+pub fn TogglePrivacyMode::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TogglePrivacyMode
+pub impl @protobuf.Read for TogglePrivacyMode
+pub impl @protobuf.Sized for TogglePrivacyMode
+pub impl @protobuf.Write for TogglePrivacyMode
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ToggleVirtualDisplay {
+  mut display : Int32
+  mut on : Bool
+}
+#alias(new, deprecated)
+pub fn ToggleVirtualDisplay::ToggleVirtualDisplay(Int32, Bool) -> Self
+pub fn ToggleVirtualDisplay::default() -> Self
+#deprecated
+pub fn ToggleVirtualDisplay::equal(Self, Self) -> Bool
+#deprecated
+pub fn ToggleVirtualDisplay::not_equal(Self, Self) -> Bool
+pub fn ToggleVirtualDisplay::read(&@protobuf.Reader) -> Self raise
+pub fn ToggleVirtualDisplay::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ToggleVirtualDisplay::size_of(Self) -> UInt32
+pub fn ToggleVirtualDisplay::to_repr(Self) -> @debug.Repr
+pub fn ToggleVirtualDisplay::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ToggleVirtualDisplay
+pub impl @protobuf.Read for ToggleVirtualDisplay
+pub impl @protobuf.Sized for ToggleVirtualDisplay
+pub impl @protobuf.Write for ToggleVirtualDisplay
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TouchEvent {
+  mut union : TouchEvent_Union
+}
+#alias(new, deprecated)
+pub fn TouchEvent::TouchEvent(union? : TouchEvent_Union) -> Self
+pub fn TouchEvent::default() -> Self
+#deprecated
+pub fn TouchEvent::equal(Self, Self) -> Bool
+#deprecated
+pub fn TouchEvent::not_equal(Self, Self) -> Bool
+pub fn TouchEvent::read(&@protobuf.Reader) -> Self raise
+pub fn TouchEvent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TouchEvent::size_of(Self) -> UInt32
+pub fn TouchEvent::to_repr(Self) -> @debug.Repr
+pub fn TouchEvent::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TouchEvent
+pub impl @protobuf.Read for TouchEvent
+pub impl @protobuf.Sized for TouchEvent
+pub impl @protobuf.Write for TouchEvent
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TouchEvent_Union {
+  ScaleUpdate(TouchScaleUpdate)
+  PanStart(TouchPanStart)
+  PanUpdate(TouchPanUpdate)
+  PanEnd(TouchPanEnd)
+  NotSet
+}
+pub fn TouchEvent_Union::default() -> Self
+#deprecated
+pub fn TouchEvent_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn TouchEvent_Union::not_equal(Self, Self) -> Bool
+pub fn TouchEvent_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for TouchEvent_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TouchPanEnd {
+  mut x : Int32
+  mut y : Int32
+}
+#alias(new, deprecated)
+pub fn TouchPanEnd::TouchPanEnd(Int32, Int32) -> Self
+pub fn TouchPanEnd::default() -> Self
+#deprecated
+pub fn TouchPanEnd::equal(Self, Self) -> Bool
+#deprecated
+pub fn TouchPanEnd::not_equal(Self, Self) -> Bool
+pub fn TouchPanEnd::read(&@protobuf.Reader) -> Self raise
+pub fn TouchPanEnd::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TouchPanEnd::size_of(Self) -> UInt32
+pub fn TouchPanEnd::to_repr(Self) -> @debug.Repr
+pub fn TouchPanEnd::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TouchPanEnd
+pub impl @protobuf.Read for TouchPanEnd
+pub impl @protobuf.Sized for TouchPanEnd
+pub impl @protobuf.Write for TouchPanEnd
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TouchPanStart {
+  mut x : Int32
+  mut y : Int32
+}
+#alias(new, deprecated)
+pub fn TouchPanStart::TouchPanStart(Int32, Int32) -> Self
+pub fn TouchPanStart::default() -> Self
+#deprecated
+pub fn TouchPanStart::equal(Self, Self) -> Bool
+#deprecated
+pub fn TouchPanStart::not_equal(Self, Self) -> Bool
+pub fn TouchPanStart::read(&@protobuf.Reader) -> Self raise
+pub fn TouchPanStart::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TouchPanStart::size_of(Self) -> UInt32
+pub fn TouchPanStart::to_repr(Self) -> @debug.Repr
+pub fn TouchPanStart::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TouchPanStart
+pub impl @protobuf.Read for TouchPanStart
+pub impl @protobuf.Sized for TouchPanStart
+pub impl @protobuf.Write for TouchPanStart
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TouchPanUpdate {
+  mut x : Int32
+  mut y : Int32
+}
+#alias(new, deprecated)
+pub fn TouchPanUpdate::TouchPanUpdate(Int32, Int32) -> Self
+pub fn TouchPanUpdate::default() -> Self
+#deprecated
+pub fn TouchPanUpdate::equal(Self, Self) -> Bool
+#deprecated
+pub fn TouchPanUpdate::not_equal(Self, Self) -> Bool
+pub fn TouchPanUpdate::read(&@protobuf.Reader) -> Self raise
+pub fn TouchPanUpdate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TouchPanUpdate::size_of(Self) -> UInt32
+pub fn TouchPanUpdate::to_repr(Self) -> @debug.Repr
+pub fn TouchPanUpdate::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TouchPanUpdate
+pub impl @protobuf.Read for TouchPanUpdate
+pub impl @protobuf.Sized for TouchPanUpdate
+pub impl @protobuf.Write for TouchPanUpdate
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TouchScaleUpdate {
+  mut scale : Int32
+}
+#alias(new, deprecated)
+pub fn TouchScaleUpdate::TouchScaleUpdate(Int32) -> Self
+pub fn TouchScaleUpdate::default() -> Self
+#deprecated
+pub fn TouchScaleUpdate::equal(Self, Self) -> Bool
+#deprecated
+pub fn TouchScaleUpdate::not_equal(Self, Self) -> Bool
+pub fn TouchScaleUpdate::read(&@protobuf.Reader) -> Self raise
+pub fn TouchScaleUpdate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn TouchScaleUpdate::size_of(Self) -> UInt32
+pub fn TouchScaleUpdate::to_repr(Self) -> @debug.Repr
+pub fn TouchScaleUpdate::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for TouchScaleUpdate
+pub impl @protobuf.Read for TouchScaleUpdate
+pub impl @protobuf.Sized for TouchScaleUpdate
+pub impl @protobuf.Write for TouchScaleUpdate
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VideoFrame {
+  mut display : Int32
+  mut union : VideoFrame_Union
+}
+#alias(new, deprecated)
+pub fn VideoFrame::VideoFrame(Int32, union? : VideoFrame_Union) -> Self
+pub fn VideoFrame::default() -> Self
+#deprecated
+pub fn VideoFrame::equal(Self, Self) -> Bool
+#deprecated
+pub fn VideoFrame::not_equal(Self, Self) -> Bool
+pub fn VideoFrame::read(&@protobuf.Reader) -> Self raise
+pub fn VideoFrame::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn VideoFrame::size_of(Self) -> UInt32
+pub fn VideoFrame::to_repr(Self) -> @debug.Repr
+pub fn VideoFrame::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for VideoFrame
+pub impl @protobuf.Read for VideoFrame
+pub impl @protobuf.Sized for VideoFrame
+pub impl @protobuf.Write for VideoFrame
+
+#derive(Eq, @debug.Debug)
+pub(all) enum VideoFrame_Union {
+  Vp9S(EncodedVideoFrames)
+  Rgb(RGB)
+  Yuv(YUV)
+  H264S(EncodedVideoFrames)
+  H265S(EncodedVideoFrames)
+  Vp8S(EncodedVideoFrames)
+  Av1S(EncodedVideoFrames)
+  NotSet
+}
+pub fn VideoFrame_Union::default() -> Self
+#deprecated
+pub fn VideoFrame_Union::equal(Self, Self) -> Bool
+#deprecated
+pub fn VideoFrame_Union::not_equal(Self, Self) -> Bool
+pub fn VideoFrame_Union::to_repr(Self) -> @debug.Repr
+pub impl Default for VideoFrame_Union
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ViewCamera {
+}
+#alias(new, deprecated)
+pub fn ViewCamera::ViewCamera() -> Self
+pub fn ViewCamera::default() -> Self
+#deprecated
+pub fn ViewCamera::equal(Self, Self) -> Bool
+#deprecated
+pub fn ViewCamera::not_equal(Self, Self) -> Bool
+pub fn ViewCamera::read(&@protobuf.Reader) -> Self raise
+pub fn ViewCamera::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn ViewCamera::size_of(Self) -> UInt32
+pub fn ViewCamera::to_repr(Self) -> @debug.Repr
+pub fn ViewCamera::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for ViewCamera
+pub impl @protobuf.Read for ViewCamera
+pub impl @protobuf.Sized for ViewCamera
+pub impl @protobuf.Write for ViewCamera
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VoiceCallRequest {
+  mut req_timestamp : Int64
+  mut is_connect : Bool
+}
+#alias(new, deprecated)
+pub fn VoiceCallRequest::VoiceCallRequest(Int64, Bool) -> Self
+pub fn VoiceCallRequest::default() -> Self
+#deprecated
+pub fn VoiceCallRequest::equal(Self, Self) -> Bool
+#deprecated
+pub fn VoiceCallRequest::not_equal(Self, Self) -> Bool
+pub fn VoiceCallRequest::read(&@protobuf.Reader) -> Self raise
+pub fn VoiceCallRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn VoiceCallRequest::size_of(Self) -> UInt32
+pub fn VoiceCallRequest::to_repr(Self) -> @debug.Repr
+pub fn VoiceCallRequest::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for VoiceCallRequest
+pub impl @protobuf.Read for VoiceCallRequest
+pub impl @protobuf.Sized for VoiceCallRequest
+pub impl @protobuf.Write for VoiceCallRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VoiceCallResponse {
+  mut accepted : Bool
+  mut req_timestamp : Int64
+  mut ack_timestamp : Int64
+}
+#alias(new, deprecated)
+pub fn VoiceCallResponse::VoiceCallResponse(Bool, Int64, Int64) -> Self
+pub fn VoiceCallResponse::default() -> Self
+#deprecated
+pub fn VoiceCallResponse::equal(Self, Self) -> Bool
+#deprecated
+pub fn VoiceCallResponse::not_equal(Self, Self) -> Bool
+pub fn VoiceCallResponse::read(&@protobuf.Reader) -> Self raise
+pub fn VoiceCallResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn VoiceCallResponse::size_of(Self) -> UInt32
+pub fn VoiceCallResponse::to_repr(Self) -> @debug.Repr
+pub fn VoiceCallResponse::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for VoiceCallResponse
+pub impl @protobuf.Read for VoiceCallResponse
+pub impl @protobuf.Sized for VoiceCallResponse
+pub impl @protobuf.Write for VoiceCallResponse
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WindowsSession {
+  mut sid : UInt32
+  mut name : String
+}
+#alias(new, deprecated)
+pub fn WindowsSession::WindowsSession(UInt32, String) -> Self
+pub fn WindowsSession::default() -> Self
+#deprecated
+pub fn WindowsSession::equal(Self, Self) -> Bool
+#deprecated
+pub fn WindowsSession::not_equal(Self, Self) -> Bool
+pub fn WindowsSession::read(&@protobuf.Reader) -> Self raise
+pub fn WindowsSession::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn WindowsSession::size_of(Self) -> UInt32
+pub fn WindowsSession::to_repr(Self) -> @debug.Repr
+pub fn WindowsSession::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for WindowsSession
+pub impl @protobuf.Read for WindowsSession
+pub impl @protobuf.Sized for WindowsSession
+pub impl @protobuf.Write for WindowsSession
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WindowsSessions {
+  mut sessions : Array[WindowsSession]
+  mut current_sid : UInt32
+}
+#alias(new, deprecated)
+pub fn WindowsSessions::WindowsSessions(Array[WindowsSession], UInt32) -> Self
+pub fn WindowsSessions::default() -> Self
+#deprecated
+pub fn WindowsSessions::equal(Self, Self) -> Bool
+#deprecated
+pub fn WindowsSessions::not_equal(Self, Self) -> Bool
+pub fn WindowsSessions::read(&@protobuf.Reader) -> Self raise
+pub fn WindowsSessions::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn WindowsSessions::size_of(Self) -> UInt32
+pub fn WindowsSessions::to_repr(Self) -> @debug.Repr
+pub fn WindowsSessions::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for WindowsSessions
+pub impl @protobuf.Read for WindowsSessions
+pub impl @protobuf.Sized for WindowsSessions
+pub impl @protobuf.Write for WindowsSessions
+
+#derive(Eq, @debug.Debug)
+pub(all) struct YUV {
+  mut compress : Bool
+  mut stride : Int32
+}
+#alias(new, deprecated)
+pub fn YUV::YUV(Bool, Int32) -> Self
+pub fn YUV::default() -> Self
+#deprecated
+pub fn YUV::equal(Self, Self) -> Bool
+#deprecated
+pub fn YUV::not_equal(Self, Self) -> Bool
+pub fn YUV::read(&@protobuf.Reader) -> Self raise
+pub fn YUV::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self raise
+pub fn YUV::size_of(Self) -> UInt32
+pub fn YUV::to_repr(Self) -> @debug.Repr
+pub fn YUV::write(Self, &@protobuf.Writer) -> Unit raise
+pub impl Default for YUV
+pub impl @protobuf.Read for YUV
+pub impl @protobuf.Sized for YUV
+pub impl @protobuf.Write for YUV
+
+// Type aliases
+
+// Traits

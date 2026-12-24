@@ -1,0 +1,12 @@
+import {
+  "desk_experiments/crypto",
+  "moonbitlang/core/crypto/ecdh",
+  "moonbitlang/core/crypto/ed25519",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "sodium.c" ],
+  link: { "native": { "cc-link-flags": "/opt/homebrew/lib/libsodium.a" } },
+)

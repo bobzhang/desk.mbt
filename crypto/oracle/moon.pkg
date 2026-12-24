@@ -1,0 +1,15 @@
+import {
+  "desk/crypto",
+  "moonbitlang/core/crypto/ecdh",
+  "moonbitlang/core/crypto/ed25519",
+  "moonbitlang/core/encoding/hex",
+} for "test"
+
+supported_targets = "native"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  "native-stub": [ "sodium.c" ],
+  link: { "native": { "cc-link-flags": "/opt/homebrew/lib/libsodium.a" } },
+)

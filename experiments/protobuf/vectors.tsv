@@ -1,0 +1,878 @@
+EncodedVideoFrame:empty		{}	{}
+EncodedVideoFrame:filled	0a0400ff800110011880f491f6e5ffffffff01	{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}	{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}
+EncodedVideoFrame:data	0a0400ff8001	{"data": "AP+AAQ=="}	{"data": "AP+AAQ=="}
+EncodedVideoFrame:key	1001	{"key": true}	{"key": true}
+EncodedVideoFrame:pts	1880f491f6e5ffffffff01	{"pts": "-7000000000"}	{"pts": "-7000000000"}
+EncodedVideoFrames:empty		{}	{}
+EncodedVideoFrames:filled	0a130a0400ff800110011880f491f6e5ffffffff010a130a0400ff800110011880f491f6e5ffffffff01	{"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}	{"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}
+EncodedVideoFrames:frames	0a130a0400ff800110011880f491f6e5ffffffff010a130a0400ff800110011880f491f6e5ffffffff01	{"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}	{"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}
+RGB:empty		{}	{}
+RGB:filled	0801	{"compress": true}	{"compress": true}
+RGB:compress	0801	{"compress": true}	{"compress": true}
+YUV:empty		{}	{}
+YUV:filled	080110b3ffffffffffffffff01	{"compress": true, "stride": -77}	{"compress": true, "stride": -77}
+YUV:compress	0801	{"compress": true}	{"compress": true}
+YUV:stride	10b3ffffffffffffffff01	{"stride": -77}	{"stride": -77}
+VideoFrame:empty		{}	{}
+VideoFrame:filled	70b3ffffffffffffffff01322a0a130a0400ff800110011880f491f6e5ffffffff010a130a0400ff800110011880f491f6e5ffffffff01	{"vp9s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}, "display": -77}	{"vp9s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}, "display": -77}
+VideoFrame:vp9s	322a0a130a0400ff800110011880f491f6e5ffffffff010a130a0400ff800110011880f491f6e5ffffffff01	{"vp9s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}	{"vp9s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}
+VideoFrame:rgb	3a020801	{"rgb": {"compress": true}}	{"rgb": {"compress": true}}
+VideoFrame:yuv	420d080110b3ffffffffffffffff01	{"yuv": {"compress": true, "stride": -77}}	{"yuv": {"compress": true, "stride": -77}}
+VideoFrame:h264s	522a0a130a0400ff800110011880f491f6e5ffffffff010a130a0400ff800110011880f491f6e5ffffffff01	{"h264s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}	{"h264s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}
+VideoFrame:h265s	5a2a0a130a0400ff800110011880f491f6e5ffffffff010a130a0400ff800110011880f491f6e5ffffffff01	{"h265s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}	{"h265s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}
+VideoFrame:vp8s	622a0a130a0400ff800110011880f491f6e5ffffffff010a130a0400ff800110011880f491f6e5ffffffff01	{"vp8s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}	{"vp8s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}
+VideoFrame:av1s	6a2a0a130a0400ff800110011880f491f6e5ffffffff010a130a0400ff800110011880f491f6e5ffffffff01	{"av1s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}	{"av1s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}}
+VideoFrame:display	70b3ffffffffffffffff01	{"display": -77}	{"display": -77}
+DisplayInfo:empty		{}	{}
+DisplayInfo:filled	08990110990118b3ffffffffffffffff0120b3ffffffffffffffff012a0d68c3a96c6c6f20e6a18ce99da230013801421608b3ffffffffffffffff0110b3ffffffffffffffff014900000000000002c0	{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}	{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}
+DisplayInfo:x	089901	{"x": -77}	{"x": -77}
+DisplayInfo:y	109901	{"y": -77}	{"y": -77}
+DisplayInfo:width	18b3ffffffffffffffff01	{"width": -77}	{"width": -77}
+DisplayInfo:height	20b3ffffffffffffffff01	{"height": -77}	{"height": -77}
+DisplayInfo:name	2a0d68c3a96c6c6f20e6a18ce99da2	{"name": "héllo 桌面"}	{"name": "héllo 桌面"}
+DisplayInfo:online	3001	{"online": true}	{"online": true}
+DisplayInfo:cursor_embedded	3801	{"cursorEmbedded": true}	{"cursorEmbedded": true}
+DisplayInfo:original_resolution	421608b3ffffffffffffffff0110b3ffffffffffffffff01	{"originalResolution": {"width": -77, "height": -77}}	{"originalResolution": {"width": -77, "height": -77}}
+DisplayInfo:scale	4900000000000002c0	{"scale": -2.25}	{"scale": -2.25}
+PortForward:empty		{}	{}
+PortForward:filled	0a0d68c3a96c6c6f20e6a18ce99da210b3ffffffffffffffff011801	{"host": "héllo 桌面", "port": -77, "multiplex": true}	{"host": "héllo 桌面", "port": -77, "multiplex": true}
+PortForward:host	0a0d68c3a96c6c6f20e6a18ce99da2	{"host": "héllo 桌面"}	{"host": "héllo 桌面"}
+PortForward:port	10b3ffffffffffffffff01	{"port": -77}	{"port": -77}
+PortForward:multiplex	1801	{"multiplex": true}	{"multiplex": true}
+FileTransfer:empty		{}	{}
+FileTransfer:filled	0a0d68c3a96c6c6f20e6a18ce99da21001	{"dir": "héllo 桌面", "showHidden": true}	{"dir": "héllo 桌面", "showHidden": true}
+FileTransfer:dir	0a0d68c3a96c6c6f20e6a18ce99da2	{"dir": "héllo 桌面"}	{"dir": "héllo 桌面"}
+FileTransfer:show_hidden	1001	{"showHidden": true}	{"showHidden": true}
+ViewCamera:empty		{}	{}
+ViewCamera:filled		{}	{}
+OSLogin:empty		{}	{}
+OSLogin:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"username": "héllo 桌面", "password": "héllo 桌面"}	{"username": "héllo 桌面", "password": "héllo 桌面"}
+OSLogin:username	0a0d68c3a96c6c6f20e6a18ce99da2	{"username": "héllo 桌面"}	{"username": "héllo 桌面"}
+OSLogin:password	120d68c3a96c6c6f20e6a18ce99da2	{"password": "héllo 桌面"}	{"password": "héllo 桌面"}
+LoginRequest:empty		{}	{}
+LoginRequest:filled	0a0d68c3a96c6c6f20e6a18ce99da2120400ff8001220d68c3a96c6c6f20e6a18ce99da22a0d68c3a96c6c6f20e6a18ce99da2327f0804100218022002280230b3ffffffffffffffff01380240024802524708b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a0a08011001180120012801400158b3ffffffffffffffff0160027802800102880102900102980102480150faffffffffffffffff015a0d68c3a96c6c6f20e6a18ce99da2621e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da26a0d68c3a96c6c6f20e6a18ce99da2720400ff80018a010d68c3a96c6c6f20e6a18ce99da292010400ff80019801013a110a0d68c3a96c6c6f20e6a18ce99da21001	{"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": "Best", "lockAfterSessionEnd": "Yes", "showRemoteCursor": "Yes", "privacyMode": "Yes", "blockInput": "Yes", "customImageQuality": -77, "disableAudio": "Yes", "disableClipboard": "Yes", "enableFileTransfer": "Yes", "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": "I444"}, "customFps": -77, "disableKeyboard": "Yes", "followRemoteCursor": "Yes", "followRemoteWindow": "Yes", "disableCamera": "Yes", "terminalPersistent": "Yes", "showMyCursor": "Yes"}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}	{"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": 4, "lockAfterSessionEnd": 2, "showRemoteCursor": 2, "privacyMode": 2, "blockInput": 2, "customImageQuality": -77, "disableAudio": 2, "disableClipboard": 2, "enableFileTransfer": 2, "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": 1}, "customFps": -77, "disableKeyboard": 2, "followRemoteCursor": 2, "followRemoteWindow": 2, "disableCamera": 2, "terminalPersistent": 2, "showMyCursor": 2}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}
+LoginRequest:username	0a0d68c3a96c6c6f20e6a18ce99da2	{"username": "héllo 桌面"}	{"username": "héllo 桌面"}
+LoginRequest:password	120400ff8001	{"password": "AP+AAQ=="}	{"password": "AP+AAQ=="}
+LoginRequest:my_id	220d68c3a96c6c6f20e6a18ce99da2	{"myId": "héllo 桌面"}	{"myId": "héllo 桌面"}
+LoginRequest:my_name	2a0d68c3a96c6c6f20e6a18ce99da2	{"myName": "héllo 桌面"}	{"myName": "héllo 桌面"}
+LoginRequest:option	327f0804100218022002280230b3ffffffffffffffff01380240024802524708b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a0a08011001180120012801400158b3ffffffffffffffff0160027802800102880102900102980102	{"option": {"imageQuality": "Best", "lockAfterSessionEnd": "Yes", "showRemoteCursor": "Yes", "privacyMode": "Yes", "blockInput": "Yes", "customImageQuality": -77, "disableAudio": "Yes", "disableClipboard": "Yes", "enableFileTransfer": "Yes", "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": "I444"}, "customFps": -77, "disableKeyboard": "Yes", "followRemoteCursor": "Yes", "followRemoteWindow": "Yes", "disableCamera": "Yes", "terminalPersistent": "Yes", "showMyCursor": "Yes"}}	{"option": {"imageQuality": 4, "lockAfterSessionEnd": 2, "showRemoteCursor": 2, "privacyMode": 2, "blockInput": 2, "customImageQuality": -77, "disableAudio": 2, "disableClipboard": 2, "enableFileTransfer": 2, "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": 1}, "customFps": -77, "disableKeyboard": 2, "followRemoteCursor": 2, "followRemoteWindow": 2, "disableCamera": 2, "terminalPersistent": 2, "showMyCursor": 2}}
+LoginRequest:file_transfer	3a110a0d68c3a96c6c6f20e6a18ce99da21001	{"fileTransfer": {"dir": "héllo 桌面", "showHidden": true}}	{"fileTransfer": {"dir": "héllo 桌面", "showHidden": true}}
+LoginRequest:port_forward	421c0a0d68c3a96c6c6f20e6a18ce99da210b3ffffffffffffffff011801	{"portForward": {"host": "héllo 桌面", "port": -77, "multiplex": true}}	{"portForward": {"host": "héllo 桌面", "port": -77, "multiplex": true}}
+LoginRequest:view_camera	7a00	{"viewCamera": {}}	{"viewCamera": {}}
+LoginRequest:terminal	82010f0a0d68c3a96c6c6f20e6a18ce99da2	{"terminal": {"serviceId": "héllo 桌面"}}	{"terminal": {"serviceId": "héllo 桌面"}}
+LoginRequest:video_ack_required	4801	{"videoAckRequired": true}	{"videoAckRequired": true}
+LoginRequest:session_id	50faffffffffffffffff01	{"sessionId": "18446744073709551610"}	{"sessionId": "18446744073709551610"}
+LoginRequest:version	5a0d68c3a96c6c6f20e6a18ce99da2	{"version": "héllo 桌面"}	{"version": "héllo 桌面"}
+LoginRequest:os_login	621e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}}	{"osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}}
+LoginRequest:my_platform	6a0d68c3a96c6c6f20e6a18ce99da2	{"myPlatform": "héllo 桌面"}	{"myPlatform": "héllo 桌面"}
+LoginRequest:hwid	720400ff8001	{"hwid": "AP+AAQ=="}	{"hwid": "AP+AAQ=="}
+LoginRequest:avatar	8a010d68c3a96c6c6f20e6a18ce99da2	{"avatar": "héllo 桌面"}	{"avatar": "héllo 桌面"}
+LoginRequest:trusted_device_v2_token	92010400ff8001	{"trustedDeviceV2Token": "AP+AAQ=="}	{"trustedDeviceV2Token": "AP+AAQ=="}
+LoginRequest:trusted_device_v2_supported	980101	{"trustedDeviceV2Supported": true}	{"trustedDeviceV2Supported": true}
+Terminal:empty		{}	{}
+Terminal:filled	0a0d68c3a96c6c6f20e6a18ce99da2	{"serviceId": "héllo 桌面"}	{"serviceId": "héllo 桌面"}
+Terminal:service_id	0a0d68c3a96c6c6f20e6a18ce99da2	{"serviceId": "héllo 桌面"}	{"serviceId": "héllo 桌面"}
+Auth2FA:empty		{}	{}
+Auth2FA:filled	0a0d68c3a96c6c6f20e6a18ce99da2120400ff80011801	{"code": "héllo 桌面", "hwid": "AP+AAQ==", "trustThisDevice": true}	{"code": "héllo 桌面", "hwid": "AP+AAQ==", "trustThisDevice": true}
+Auth2FA:code	0a0d68c3a96c6c6f20e6a18ce99da2	{"code": "héllo 桌面"}	{"code": "héllo 桌面"}
+Auth2FA:hwid	120400ff8001	{"hwid": "AP+AAQ=="}	{"hwid": "AP+AAQ=="}
+Auth2FA:trust_this_device	1801	{"trustThisDevice": true}	{"trustThisDevice": true}
+ChatMessage:empty		{}	{}
+ChatMessage:filled	0a0d68c3a96c6c6f20e6a18ce99da2	{"text": "héllo 桌面"}	{"text": "héllo 桌面"}
+ChatMessage:text	0a0d68c3a96c6c6f20e6a18ce99da2	{"text": "héllo 桌面"}	{"text": "héllo 桌面"}
+Features:empty		{}	{}
+Features:filled	080110011801	{"privacyMode": true, "terminal": true, "portForwardMux": true}	{"privacyMode": true, "terminal": true, "portForwardMux": true}
+Features:privacy_mode	0801	{"privacyMode": true}	{"privacyMode": true}
+Features:terminal	1001	{"terminal": true}	{"terminal": true}
+Features:port_forward_mux	1801	{"portForwardMux": true}	{"portForwardMux": true}
+CodecAbility:empty		{}	{}
+CodecAbility:filled	08011001180120012801	{"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}	{"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}
+CodecAbility:vp8	0801	{"vp8": true}	{"vp8": true}
+CodecAbility:vp9	1001	{"vp9": true}	{"vp9": true}
+CodecAbility:av1	1801	{"av1": true}	{"av1": true}
+CodecAbility:h264	2001	{"h264": true}	{"h264": true}
+CodecAbility:h265	2801	{"h265": true}	{"h265": true}
+SupportedEncoding:empty		{}	{}
+SupportedEncoding:filled	08011001180120012a0a08011001180120012801	{"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}	{"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}
+SupportedEncoding:h264	0801	{"h264": true}	{"h264": true}
+SupportedEncoding:h265	1001	{"h265": true}	{"h265": true}
+SupportedEncoding:vp8	1801	{"vp8": true}	{"vp8": true}
+SupportedEncoding:av1	2001	{"av1": true}	{"av1": true}
+SupportedEncoding:i444	2a0a08011001180120012801	{"i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}	{"i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}
+PeerInfo:empty		{}	{}
+PeerInfo:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2225008990110990118b3ffffffffffffffff0120b3ffffffffffffffff012a0d68c3a96c6c6f20e6a18ce99da230013801421608b3ffffffffffffffff0110b3ffffffffffffffff014900000000000002c0225008990110990118b3ffffffffffffffff0120b3ffffffffffffffff012a0d68c3a96c6c6f20e6a18ce99da230013801421608b3ffffffffffffffff0110b3ffffffffffffffff014900000000000002c028b3ffffffffffffffff0130013a0d68c3a96c6c6f20e6a18ce99da24a06080110011801521408011001180120012a0a080110011801200128015a300a1608b3ffffffffffffffff0110b3ffffffffffffffff010a1608b3ffffffffffffffff0110b3ffffffffffffffff01620d68c3a96c6c6f20e6a18ce99da26a340a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da20a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da21080d0acf30e	{"username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "displays": [{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}, {"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}], "currentDisplay": -77, "sasEnabled": true, "version": "héllo 桌面", "features": {"privacyMode": true, "terminal": true, "portForwardMux": true}, "encoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "platformAdditions": "héllo 桌面", "windowsSessions": {"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}}	{"username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "displays": [{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}, {"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}], "currentDisplay": -77, "sasEnabled": true, "version": "héllo 桌面", "features": {"privacyMode": true, "terminal": true, "portForwardMux": true}, "encoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "platformAdditions": "héllo 桌面", "windowsSessions": {"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}}
+PeerInfo:username	0a0d68c3a96c6c6f20e6a18ce99da2	{"username": "héllo 桌面"}	{"username": "héllo 桌面"}
+PeerInfo:hostname	120d68c3a96c6c6f20e6a18ce99da2	{"hostname": "héllo 桌面"}	{"hostname": "héllo 桌面"}
+PeerInfo:platform	1a0d68c3a96c6c6f20e6a18ce99da2	{"platform": "héllo 桌面"}	{"platform": "héllo 桌面"}
+PeerInfo:displays	225008990110990118b3ffffffffffffffff0120b3ffffffffffffffff012a0d68c3a96c6c6f20e6a18ce99da230013801421608b3ffffffffffffffff0110b3ffffffffffffffff014900000000000002c0225008990110990118b3ffffffffffffffff0120b3ffffffffffffffff012a0d68c3a96c6c6f20e6a18ce99da230013801421608b3ffffffffffffffff0110b3ffffffffffffffff014900000000000002c0	{"displays": [{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}, {"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}]}	{"displays": [{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}, {"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}]}
+PeerInfo:current_display	28b3ffffffffffffffff01	{"currentDisplay": -77}	{"currentDisplay": -77}
+PeerInfo:sas_enabled	3001	{"sasEnabled": true}	{"sasEnabled": true}
+PeerInfo:version	3a0d68c3a96c6c6f20e6a18ce99da2	{"version": "héllo 桌面"}	{"version": "héllo 桌面"}
+PeerInfo:features	4a06080110011801	{"features": {"privacyMode": true, "terminal": true, "portForwardMux": true}}	{"features": {"privacyMode": true, "terminal": true, "portForwardMux": true}}
+PeerInfo:encoding	521408011001180120012a0a08011001180120012801	{"encoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}}	{"encoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}}
+PeerInfo:resolutions	5a300a1608b3ffffffffffffffff0110b3ffffffffffffffff010a1608b3ffffffffffffffff0110b3ffffffffffffffff01	{"resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}}	{"resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}}
+PeerInfo:platform_additions	620d68c3a96c6c6f20e6a18ce99da2	{"platformAdditions": "héllo 桌面"}	{"platformAdditions": "héllo 桌面"}
+PeerInfo:windows_sessions	6a340a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da20a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da21080d0acf30e	{"windowsSessions": {"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}}	{"windowsSessions": {"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}}
+WindowsSession:empty		{}	{}
+WindowsSession:filled	0880d0acf30e120d68c3a96c6c6f20e6a18ce99da2	{"sid": 4000000000, "name": "héllo 桌面"}	{"sid": 4000000000, "name": "héllo 桌面"}
+WindowsSession:sid	0880d0acf30e	{"sid": 4000000000}	{"sid": 4000000000}
+WindowsSession:name	120d68c3a96c6c6f20e6a18ce99da2	{"name": "héllo 桌面"}	{"name": "héllo 桌面"}
+LoginResponse:empty		{}	{}
+LoginResponse:filled	180120012a0400ff80010a0d68c3a96c6c6f20e6a18ce99da2	{"error": "héllo 桌面", "enableTrustedDevices": true, "trustedDeviceV2Supported": true, "trustedDeviceV2Token": "AP+AAQ=="}	{"error": "héllo 桌面", "enableTrustedDevices": true, "trustedDeviceV2Supported": true, "trustedDeviceV2Token": "AP+AAQ=="}
+LoginResponse:error	0a0d68c3a96c6c6f20e6a18ce99da2	{"error": "héllo 桌面"}	{"error": "héllo 桌面"}
+LoginResponse:peer_info	1282030a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2225008990110990118b3ffffffffffffffff0120b3ffffffffffffffff012a0d68c3a96c6c6f20e6a18ce99da230013801421608b3ffffffffffffffff0110b3ffffffffffffffff014900000000000002c0225008990110990118b3ffffffffffffffff0120b3ffffffffffffffff012a0d68c3a96c6c6f20e6a18ce99da230013801421608b3ffffffffffffffff0110b3ffffffffffffffff014900000000000002c028b3ffffffffffffffff0130013a0d68c3a96c6c6f20e6a18ce99da24a06080110011801521408011001180120012a0a080110011801200128015a300a1608b3ffffffffffffffff0110b3ffffffffffffffff010a1608b3ffffffffffffffff0110b3ffffffffffffffff01620d68c3a96c6c6f20e6a18ce99da26a340a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da20a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da21080d0acf30e	{"peerInfo": {"username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "displays": [{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}, {"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}], "currentDisplay": -77, "sasEnabled": true, "version": "héllo 桌面", "features": {"privacyMode": true, "terminal": true, "portForwardMux": true}, "encoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "platformAdditions": "héllo 桌面", "windowsSessions": {"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}}}	{"peerInfo": {"username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "displays": [{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}, {"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}], "currentDisplay": -77, "sasEnabled": true, "version": "héllo 桌面", "features": {"privacyMode": true, "terminal": true, "portForwardMux": true}, "encoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "platformAdditions": "héllo 桌面", "windowsSessions": {"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}}}
+LoginResponse:enable_trusted_devices	1801	{"enableTrustedDevices": true}	{"enableTrustedDevices": true}
+LoginResponse:trusted_device_v2_supported	2001	{"trustedDeviceV2Supported": true}	{"trustedDeviceV2Supported": true}
+LoginResponse:trusted_device_v2_token	2a0400ff8001	{"trustedDeviceV2Token": "AP+AAQ=="}	{"trustedDeviceV2Token": "AP+AAQ=="}
+TouchScaleUpdate:empty		{}	{}
+TouchScaleUpdate:filled	08b3ffffffffffffffff01	{"scale": -77}	{"scale": -77}
+TouchScaleUpdate:scale	08b3ffffffffffffffff01	{"scale": -77}	{"scale": -77}
+TouchPanStart:empty		{}	{}
+TouchPanStart:filled	08b3ffffffffffffffff0110b3ffffffffffffffff01	{"x": -77, "y": -77}	{"x": -77, "y": -77}
+TouchPanStart:x	08b3ffffffffffffffff01	{"x": -77}	{"x": -77}
+TouchPanStart:y	10b3ffffffffffffffff01	{"y": -77}	{"y": -77}
+TouchPanUpdate:empty		{}	{}
+TouchPanUpdate:filled	08b3ffffffffffffffff0110b3ffffffffffffffff01	{"x": -77, "y": -77}	{"x": -77, "y": -77}
+TouchPanUpdate:x	08b3ffffffffffffffff01	{"x": -77}	{"x": -77}
+TouchPanUpdate:y	10b3ffffffffffffffff01	{"y": -77}	{"y": -77}
+TouchPanEnd:empty		{}	{}
+TouchPanEnd:filled	08b3ffffffffffffffff0110b3ffffffffffffffff01	{"x": -77, "y": -77}	{"x": -77, "y": -77}
+TouchPanEnd:x	08b3ffffffffffffffff01	{"x": -77}	{"x": -77}
+TouchPanEnd:y	10b3ffffffffffffffff01	{"y": -77}	{"y": -77}
+TouchEvent:empty		{}	{}
+TouchEvent:filled	0a0b08b3ffffffffffffffff01	{"scaleUpdate": {"scale": -77}}	{"scaleUpdate": {"scale": -77}}
+TouchEvent:scale_update	0a0b08b3ffffffffffffffff01	{"scaleUpdate": {"scale": -77}}	{"scaleUpdate": {"scale": -77}}
+TouchEvent:pan_start	121608b3ffffffffffffffff0110b3ffffffffffffffff01	{"panStart": {"x": -77, "y": -77}}	{"panStart": {"x": -77, "y": -77}}
+TouchEvent:pan_update	1a1608b3ffffffffffffffff0110b3ffffffffffffffff01	{"panUpdate": {"x": -77, "y": -77}}	{"panUpdate": {"x": -77, "y": -77}}
+TouchEvent:pan_end	221608b3ffffffffffffffff0110b3ffffffffffffffff01	{"panEnd": {"x": -77, "y": -77}}	{"panEnd": {"x": -77, "y": -77}}
+PointerDeviceEvent:empty		{}	{}
+PointerDeviceEvent:filled	120265650a0d0a0b08b3ffffffffffffffff01	{"touchEvent": {"scaleUpdate": {"scale": -77}}, "modifiers": ["LockScreen", "LockScreen"]}	{"touchEvent": {"scaleUpdate": {"scale": -77}}, "modifiers": [101, 101]}
+PointerDeviceEvent:touch_event	0a0d0a0b08b3ffffffffffffffff01	{"touchEvent": {"scaleUpdate": {"scale": -77}}}	{"touchEvent": {"scaleUpdate": {"scale": -77}}}
+PointerDeviceEvent:modifiers	12026565	{"modifiers": ["LockScreen", "LockScreen"]}	{"modifiers": [101, 101]}
+MouseEvent:empty		{}	{}
+MouseEvent:filled	08b3ffffffffffffffff0110990118990122026565	{"mask": -77, "x": -77, "y": -77, "modifiers": ["LockScreen", "LockScreen"]}	{"mask": -77, "x": -77, "y": -77, "modifiers": [101, 101]}
+MouseEvent:mask	08b3ffffffffffffffff01	{"mask": -77}	{"mask": -77}
+MouseEvent:x	109901	{"x": -77}	{"x": -77}
+MouseEvent:y	189901	{"y": -77}	{"y": -77}
+MouseEvent:modifiers	22026565	{"modifiers": ["LockScreen", "LockScreen"]}	{"modifiers": [101, 101]}
+KeyEvent:empty		{}	{}
+KeyEvent:filled	080110014202656548031865	{"down": true, "press": true, "controlKey": "LockScreen", "modifiers": ["LockScreen", "LockScreen"], "mode": "Auto"}	{"down": true, "press": true, "controlKey": 101, "modifiers": [101, 101], "mode": 3}
+KeyEvent:down	0801	{"down": true}	{"down": true}
+KeyEvent:press	1001	{"press": true}	{"press": true}
+KeyEvent:control_key	1865	{"controlKey": "LockScreen"}	{"controlKey": 101}
+KeyEvent:chr	2080d0acf30e	{"chr": 4000000000}	{"chr": 4000000000}
+KeyEvent:unicode	2880d0acf30e	{"unicode": 4000000000}	{"unicode": 4000000000}
+KeyEvent:seq	320d68c3a96c6c6f20e6a18ce99da2	{"seq": "héllo 桌面"}	{"seq": "héllo 桌面"}
+KeyEvent:win2win_hotkey	3880d0acf30e	{"win2winHotkey": 4000000000}	{"win2winHotkey": 4000000000}
+KeyEvent:modifiers	42026565	{"modifiers": ["LockScreen", "LockScreen"]}	{"modifiers": [101, 101]}
+KeyEvent:mode	4803	{"mode": "Auto"}	{"mode": 3}
+CursorData:empty		{}	{}
+CursorData:filled	08faffffffffffffffff0110990118990120b3ffffffffffffffff0128b3ffffffffffffffff01320400ff8001	{"id": "18446744073709551610", "hotx": -77, "hoty": -77, "width": -77, "height": -77, "colors": "AP+AAQ=="}	{"id": "18446744073709551610", "hotx": -77, "hoty": -77, "width": -77, "height": -77, "colors": "AP+AAQ=="}
+CursorData:id	08faffffffffffffffff01	{"id": "18446744073709551610"}	{"id": "18446744073709551610"}
+CursorData:hotx	109901	{"hotx": -77}	{"hotx": -77}
+CursorData:hoty	189901	{"hoty": -77}	{"hoty": -77}
+CursorData:width	20b3ffffffffffffffff01	{"width": -77}	{"width": -77}
+CursorData:height	28b3ffffffffffffffff01	{"height": -77}	{"height": -77}
+CursorData:colors	320400ff8001	{"colors": "AP+AAQ=="}	{"colors": "AP+AAQ=="}
+CursorPosition:empty		{}	{}
+CursorPosition:filled	089901109901	{"x": -77, "y": -77}	{"x": -77, "y": -77}
+CursorPosition:x	089901	{"x": -77}	{"x": -77}
+CursorPosition:y	109901	{"y": -77}	{"y": -77}
+Hash:empty		{}	{}
+Hash:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"salt": "héllo 桌面", "challenge": "héllo 桌面"}	{"salt": "héllo 桌面", "challenge": "héllo 桌面"}
+Hash:salt	0a0d68c3a96c6c6f20e6a18ce99da2	{"salt": "héllo 桌面"}	{"salt": "héllo 桌面"}
+Hash:challenge	120d68c3a96c6c6f20e6a18ce99da2	{"challenge": "héllo 桌面"}	{"challenge": "héllo 桌面"}
+Clipboard:empty		{}	{}
+Clipboard:filled	0801120400ff800118b3ffffffffffffffff0120b3ffffffffffffffff01281f320d68c3a96c6c6f20e6a18ce99da2	{"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": "Special", "specialName": "héllo 桌面"}	{"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": 31, "specialName": "héllo 桌面"}
+Clipboard:compress	0801	{"compress": true}	{"compress": true}
+Clipboard:content	120400ff8001	{"content": "AP+AAQ=="}	{"content": "AP+AAQ=="}
+Clipboard:width	18b3ffffffffffffffff01	{"width": -77}	{"width": -77}
+Clipboard:height	20b3ffffffffffffffff01	{"height": -77}	{"height": -77}
+Clipboard:format	281f	{"format": "Special"}	{"format": 31}
+Clipboard:special_name	320d68c3a96c6c6f20e6a18ce99da2	{"specialName": "héllo 桌面"}	{"specialName": "héllo 桌面"}
+MultiClipboards:empty		{}	{}
+MultiClipboards:filled	0a2f0801120400ff800118b3ffffffffffffffff0120b3ffffffffffffffff01281f320d68c3a96c6c6f20e6a18ce99da20a2f0801120400ff800118b3ffffffffffffffff0120b3ffffffffffffffff01281f320d68c3a96c6c6f20e6a18ce99da2	{"clipboards": [{"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": "Special", "specialName": "héllo 桌面"}, {"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": "Special", "specialName": "héllo 桌面"}]}	{"clipboards": [{"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": 31, "specialName": "héllo 桌面"}, {"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": 31, "specialName": "héllo 桌面"}]}
+MultiClipboards:clipboards	0a2f0801120400ff800118b3ffffffffffffffff0120b3ffffffffffffffff01281f320d68c3a96c6c6f20e6a18ce99da20a2f0801120400ff800118b3ffffffffffffffff0120b3ffffffffffffffff01281f320d68c3a96c6c6f20e6a18ce99da2	{"clipboards": [{"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": "Special", "specialName": "héllo 桌面"}, {"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": "Special", "specialName": "héllo 桌面"}]}	{"clipboards": [{"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": 31, "specialName": "héllo 桌面"}, {"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": 31, "specialName": "héllo 桌面"}]}
+FileEntry:empty		{}	{}
+FileEntry:filled	0805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}	{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}
+FileEntry:entry_type	0805	{"entryType": "FileLink"}	{"entryType": 5}
+FileEntry:name	120d68c3a96c6c6f20e6a18ce99da2	{"name": "héllo 桌面"}	{"name": "héllo 桌面"}
+FileEntry:is_hidden	1801	{"isHidden": true}	{"isHidden": true}
+FileEntry:size	20faffffffffffffffff01	{"size": "18446744073709551610"}	{"size": "18446744073709551610"}
+FileEntry:modified_time	28faffffffffffffffff01	{"modifiedTime": "18446744073709551610"}	{"modifiedTime": "18446744073709551610"}
+FileDirectory:empty		{}	{}
+FileDirectory:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}	{"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}
+FileDirectory:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileDirectory:path	120d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+FileDirectory:entries	1a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}	{"entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}
+ReadDir:empty		{}	{}
+ReadDir:filled	0a0d68c3a96c6c6f20e6a18ce99da21001	{"path": "héllo 桌面", "includeHidden": true}	{"path": "héllo 桌面", "includeHidden": true}
+ReadDir:path	0a0d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+ReadDir:include_hidden	1001	{"includeHidden": true}	{"includeHidden": true}
+ReadEmptyDirs:empty		{}	{}
+ReadEmptyDirs:filled	0a0d68c3a96c6c6f20e6a18ce99da21001	{"path": "héllo 桌面", "includeHidden": true}	{"path": "héllo 桌面", "includeHidden": true}
+ReadEmptyDirs:path	0a0d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+ReadEmptyDirs:include_hidden	1001	{"includeHidden": true}	{"includeHidden": true}
+ReadEmptyDirsResponse:empty		{}	{}
+ReadEmptyDirsResponse:filled	0a0d68c3a96c6c6f20e6a18ce99da2127008b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01127008b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"path": "héllo 桌面", "emptyDirs": [{"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}, {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}]}	{"path": "héllo 桌面", "emptyDirs": [{"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}, {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}]}
+ReadEmptyDirsResponse:path	0a0d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+ReadEmptyDirsResponse:empty_dirs	127008b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01127008b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"emptyDirs": [{"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}, {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}]}	{"emptyDirs": [{"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}, {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}]}
+ReadAllFiles:empty		{}	{}
+ReadAllFiles:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21801	{"id": -77, "path": "héllo 桌面", "includeHidden": true}	{"id": -77, "path": "héllo 桌面", "includeHidden": true}
+ReadAllFiles:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+ReadAllFiles:path	120d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+ReadAllFiles:include_hidden	1801	{"includeHidden": true}	{"includeHidden": true}
+FileRename:empty		{}	{}
+FileRename:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2	{"id": -77, "path": "héllo 桌面", "newName": "héllo 桌面"}	{"id": -77, "path": "héllo 桌面", "newName": "héllo 桌面"}
+FileRename:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileRename:path	120d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+FileRename:new_name	1a0d68c3a96c6c6f20e6a18ce99da2	{"newName": "héllo 桌面"}	{"newName": "héllo 桌面"}
+FileAction:empty		{}	{}
+FileAction:filled	0a110a0d68c3a96c6c6f20e6a18ce99da21001	{"readDir": {"path": "héllo 桌面", "includeHidden": true}}	{"readDir": {"path": "héllo 桌面", "includeHidden": true}}
+FileAction:read_dir	0a110a0d68c3a96c6c6f20e6a18ce99da21001	{"readDir": {"path": "héllo 桌面", "includeHidden": true}}	{"readDir": {"path": "héllo 桌面", "includeHidden": true}}
+FileAction:send	122b08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2180120b3ffffffffffffffff0128013001	{"send": {"id": -77, "path": "héllo 桌面", "includeHidden": true, "fileNum": -77, "fileType": "Printer", "skipUnreadable": true}}	{"send": {"id": -77, "path": "héllo 桌面", "includeHidden": true, "fileNum": -77, "fileType": 1, "skipUnreadable": true}}
+FileAction:receive	1a860108b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff0120b3ffffffffffffffff0128faffffffffffffffff01	{"receive": {"id": -77, "path": "héllo 桌面", "files": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}], "fileNum": -77, "totalSize": "18446744073709551610"}}	{"receive": {"id": -77, "path": "héllo 桌面", "files": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}], "fileNum": -77, "totalSize": "18446744073709551610"}}
+FileAction:create	221a08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2	{"create": {"id": -77, "path": "héllo 桌面"}}	{"create": {"id": -77, "path": "héllo 桌面"}}
+FileAction:remove_dir	2a1c08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21801	{"removeDir": {"id": -77, "path": "héllo 桌面", "recursive": true}}	{"removeDir": {"id": -77, "path": "héllo 桌面", "recursive": true}}
+FileAction:remove_file	321d08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2189901	{"removeFile": {"id": -77, "path": "héllo 桌面", "fileNum": -77}}	{"removeFile": {"id": -77, "path": "héllo 桌面", "fileNum": -77}}
+FileAction:all_files	3a1c08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21801	{"allFiles": {"id": -77, "path": "héllo 桌面", "includeHidden": true}}	{"allFiles": {"id": -77, "path": "héllo 桌面", "includeHidden": true}}
+FileAction:cancel	420b08b3ffffffffffffffff01	{"cancel": {"id": -77}}	{"cancel": {"id": -77}}
+FileAction:send_confirm	4a1008b3ffffffffffffffff011099011801	{"sendConfirm": {"id": -77, "fileNum": -77, "skip": true}}	{"sendConfirm": {"id": -77, "fileNum": -77, "skip": true}}
+FileAction:rename	522908b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2	{"rename": {"id": -77, "path": "héllo 桌面", "newName": "héllo 桌面"}}	{"rename": {"id": -77, "path": "héllo 桌面", "newName": "héllo 桌面"}}
+FileAction:read_empty_dirs	5a110a0d68c3a96c6c6f20e6a18ce99da21001	{"readEmptyDirs": {"path": "héllo 桌面", "includeHidden": true}}	{"readEmptyDirs": {"path": "héllo 桌面", "includeHidden": true}}
+FileTransferCancel:empty		{}	{}
+FileTransferCancel:filled	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileTransferCancel:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileResponse:empty		{}	{}
+FileResponse:filled	0a7008b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"dir": {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}}	{"dir": {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}}
+FileResponse:dir	0a7008b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"dir": {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}}	{"dir": {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}}
+FileResponse:block	121c08b3ffffffffffffffff011099011a0400ff800120012880d0acf30e	{"block": {"id": -77, "fileNum": -77, "data": "AP+AAQ==", "compressed": true, "blkId": 4000000000}}	{"block": {"id": -77, "fileNum": -77, "data": "AP+AAQ==", "compressed": true, "blkId": 4000000000}}
+FileResponse:error	1a1f08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21899012001	{"error": {"id": -77, "error": "héllo 桌面", "fileNum": -77, "skipped": true}}	{"error": {"id": -77, "error": "héllo 桌面", "fileNum": -77, "skipped": true}}
+FileResponse:done	220e08b3ffffffffffffffff01109901	{"done": {"id": -77, "fileNum": -77}}	{"done": {"id": -77, "fileNum": -77}}
+FileResponse:digest	2a3508b3ffffffffffffffff0110990118faffffffffffffffff0120faffffffffffffffff012801300138faffffffffffffffff014001	{"digest": {"id": -77, "fileNum": -77, "lastModified": "18446744073709551610", "fileSize": "18446744073709551610", "isUpload": true, "isIdentical": true, "transferredSize": "18446744073709551610", "isResume": true}}	{"digest": {"id": -77, "fileNum": -77, "lastModified": "18446744073709551610", "fileSize": "18446744073709551610", "isUpload": true, "isIdentical": true, "transferredSize": "18446744073709551610", "isResume": true}}
+FileResponse:empty_dirs	32f3010a0d68c3a96c6c6f20e6a18ce99da2127008b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01127008b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"emptyDirs": {"path": "héllo 桌面", "emptyDirs": [{"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}, {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}]}}	{"emptyDirs": {"path": "héllo 桌面", "emptyDirs": [{"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}, {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}]}}
+FileTransferDigest:empty		{}	{}
+FileTransferDigest:filled	08b3ffffffffffffffff0110990118faffffffffffffffff0120faffffffffffffffff012801300138faffffffffffffffff014001	{"id": -77, "fileNum": -77, "lastModified": "18446744073709551610", "fileSize": "18446744073709551610", "isUpload": true, "isIdentical": true, "transferredSize": "18446744073709551610", "isResume": true}	{"id": -77, "fileNum": -77, "lastModified": "18446744073709551610", "fileSize": "18446744073709551610", "isUpload": true, "isIdentical": true, "transferredSize": "18446744073709551610", "isResume": true}
+FileTransferDigest:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileTransferDigest:file_num	109901	{"fileNum": -77}	{"fileNum": -77}
+FileTransferDigest:last_modified	18faffffffffffffffff01	{"lastModified": "18446744073709551610"}	{"lastModified": "18446744073709551610"}
+FileTransferDigest:file_size	20faffffffffffffffff01	{"fileSize": "18446744073709551610"}	{"fileSize": "18446744073709551610"}
+FileTransferDigest:is_upload	2801	{"isUpload": true}	{"isUpload": true}
+FileTransferDigest:is_identical	3001	{"isIdentical": true}	{"isIdentical": true}
+FileTransferDigest:transferred_size	38faffffffffffffffff01	{"transferredSize": "18446744073709551610"}	{"transferredSize": "18446744073709551610"}
+FileTransferDigest:is_resume	4001	{"isResume": true}	{"isResume": true}
+FileTransferBlock:empty		{}	{}
+FileTransferBlock:filled	08b3ffffffffffffffff011099011a0400ff800120012880d0acf30e	{"id": -77, "fileNum": -77, "data": "AP+AAQ==", "compressed": true, "blkId": 4000000000}	{"id": -77, "fileNum": -77, "data": "AP+AAQ==", "compressed": true, "blkId": 4000000000}
+FileTransferBlock:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileTransferBlock:file_num	109901	{"fileNum": -77}	{"fileNum": -77}
+FileTransferBlock:data	1a0400ff8001	{"data": "AP+AAQ=="}	{"data": "AP+AAQ=="}
+FileTransferBlock:compressed	2001	{"compressed": true}	{"compressed": true}
+FileTransferBlock:blk_id	2880d0acf30e	{"blkId": 4000000000}	{"blkId": 4000000000}
+FileTransferError:empty		{}	{}
+FileTransferError:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21899012001	{"id": -77, "error": "héllo 桌面", "fileNum": -77, "skipped": true}	{"id": -77, "error": "héllo 桌面", "fileNum": -77, "skipped": true}
+FileTransferError:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileTransferError:error	120d68c3a96c6c6f20e6a18ce99da2	{"error": "héllo 桌面"}	{"error": "héllo 桌面"}
+FileTransferError:file_num	189901	{"fileNum": -77}	{"fileNum": -77}
+FileTransferError:skipped	2001	{"skipped": true}	{"skipped": true}
+FileTransferSendRequest:empty		{}	{}
+FileTransferSendRequest:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2180120b3ffffffffffffffff0128013001	{"id": -77, "path": "héllo 桌面", "includeHidden": true, "fileNum": -77, "fileType": "Printer", "skipUnreadable": true}	{"id": -77, "path": "héllo 桌面", "includeHidden": true, "fileNum": -77, "fileType": 1, "skipUnreadable": true}
+FileTransferSendRequest:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileTransferSendRequest:path	120d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+FileTransferSendRequest:include_hidden	1801	{"includeHidden": true}	{"includeHidden": true}
+FileTransferSendRequest:file_num	20b3ffffffffffffffff01	{"fileNum": -77}	{"fileNum": -77}
+FileTransferSendRequest:file_type	2801	{"fileType": "Printer"}	{"fileType": 1}
+FileTransferSendRequest:skip_unreadable	3001	{"skipUnreadable": true}	{"skipUnreadable": true}
+FileTransferSendConfirmRequest:empty		{}	{}
+FileTransferSendConfirmRequest:filled	08b3ffffffffffffffff011099011801	{"id": -77, "fileNum": -77, "skip": true}	{"id": -77, "fileNum": -77, "skip": true}
+FileTransferSendConfirmRequest:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileTransferSendConfirmRequest:file_num	109901	{"fileNum": -77}	{"fileNum": -77}
+FileTransferSendConfirmRequest:skip	1801	{"skip": true}	{"skip": true}
+FileTransferSendConfirmRequest:offset_blk	2080d0acf30e	{"offsetBlk": 4000000000}	{"offsetBlk": 4000000000}
+FileTransferDone:empty		{}	{}
+FileTransferDone:filled	08b3ffffffffffffffff01109901	{"id": -77, "fileNum": -77}	{"id": -77, "fileNum": -77}
+FileTransferDone:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileTransferDone:file_num	109901	{"fileNum": -77}	{"fileNum": -77}
+FileTransferReceiveRequest:empty		{}	{}
+FileTransferReceiveRequest:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff0120b3ffffffffffffffff0128faffffffffffffffff01	{"id": -77, "path": "héllo 桌面", "files": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}], "fileNum": -77, "totalSize": "18446744073709551610"}	{"id": -77, "path": "héllo 桌面", "files": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}], "fileNum": -77, "totalSize": "18446744073709551610"}
+FileTransferReceiveRequest:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileTransferReceiveRequest:path	120d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+FileTransferReceiveRequest:files	1a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"files": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}	{"files": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}
+FileTransferReceiveRequest:file_num	20b3ffffffffffffffff01	{"fileNum": -77}	{"fileNum": -77}
+FileTransferReceiveRequest:total_size	28faffffffffffffffff01	{"totalSize": "18446744073709551610"}	{"totalSize": "18446744073709551610"}
+FileRemoveDir:empty		{}	{}
+FileRemoveDir:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21801	{"id": -77, "path": "héllo 桌面", "recursive": true}	{"id": -77, "path": "héllo 桌面", "recursive": true}
+FileRemoveDir:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileRemoveDir:path	120d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+FileRemoveDir:recursive	1801	{"recursive": true}	{"recursive": true}
+FileRemoveFile:empty		{}	{}
+FileRemoveFile:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2189901	{"id": -77, "path": "héllo 桌面", "fileNum": -77}	{"id": -77, "path": "héllo 桌面", "fileNum": -77}
+FileRemoveFile:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileRemoveFile:path	120d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+FileRemoveFile:file_num	189901	{"fileNum": -77}	{"fileNum": -77}
+FileDirCreate:empty		{}	{}
+FileDirCreate:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2	{"id": -77, "path": "héllo 桌面"}	{"id": -77, "path": "héllo 桌面"}
+FileDirCreate:id	08b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+FileDirCreate:path	120d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+CliprdrMonitorReady:empty		{}	{}
+CliprdrMonitorReady:filled		{}	{}
+CliprdrFormat:empty		{}	{}
+CliprdrFormat:filled	10b3ffffffffffffffff011a0d68c3a96c6c6f20e6a18ce99da2	{"id": -77, "format": "héllo 桌面"}	{"id": -77, "format": "héllo 桌面"}
+CliprdrFormat:id	10b3ffffffffffffffff01	{"id": -77}	{"id": -77}
+CliprdrFormat:format	1a0d68c3a96c6c6f20e6a18ce99da2	{"format": "héllo 桌面"}	{"format": "héllo 桌面"}
+CliprdrServerFormatList:empty		{}	{}
+CliprdrServerFormatList:filled	121a10b3ffffffffffffffff011a0d68c3a96c6c6f20e6a18ce99da2121a10b3ffffffffffffffff011a0d68c3a96c6c6f20e6a18ce99da2	{"formats": [{"id": -77, "format": "héllo 桌面"}, {"id": -77, "format": "héllo 桌面"}]}	{"formats": [{"id": -77, "format": "héllo 桌面"}, {"id": -77, "format": "héllo 桌面"}]}
+CliprdrServerFormatList:formats	121a10b3ffffffffffffffff011a0d68c3a96c6c6f20e6a18ce99da2121a10b3ffffffffffffffff011a0d68c3a96c6c6f20e6a18ce99da2	{"formats": [{"id": -77, "format": "héllo 桌面"}, {"id": -77, "format": "héllo 桌面"}]}	{"formats": [{"id": -77, "format": "héllo 桌面"}, {"id": -77, "format": "héllo 桌面"}]}
+CliprdrServerFormatListResponse:empty		{}	{}
+CliprdrServerFormatListResponse:filled	10b3ffffffffffffffff01	{"msgFlags": -77}	{"msgFlags": -77}
+CliprdrServerFormatListResponse:msg_flags	10b3ffffffffffffffff01	{"msgFlags": -77}	{"msgFlags": -77}
+CliprdrServerFormatDataRequest:empty		{}	{}
+CliprdrServerFormatDataRequest:filled	10b3ffffffffffffffff01	{"requestedFormatId": -77}	{"requestedFormatId": -77}
+CliprdrServerFormatDataRequest:requested_format_id	10b3ffffffffffffffff01	{"requestedFormatId": -77}	{"requestedFormatId": -77}
+CliprdrServerFormatDataResponse:empty		{}	{}
+CliprdrServerFormatDataResponse:filled	10b3ffffffffffffffff011a0400ff8001	{"msgFlags": -77, "formatData": "AP+AAQ=="}	{"msgFlags": -77, "formatData": "AP+AAQ=="}
+CliprdrServerFormatDataResponse:msg_flags	10b3ffffffffffffffff01	{"msgFlags": -77}	{"msgFlags": -77}
+CliprdrServerFormatDataResponse:format_data	1a0400ff8001	{"formatData": "AP+AAQ=="}	{"formatData": "AP+AAQ=="}
+CliprdrFileContentsRequest:empty		{}	{}
+CliprdrFileContentsRequest:filled	10b3ffffffffffffffff0118b3ffffffffffffffff0120b3ffffffffffffffff0128b3ffffffffffffffff0130b3ffffffffffffffff0138b3ffffffffffffffff01400148b3ffffffffffffffff01	{"streamId": -77, "listIndex": -77, "dwFlags": -77, "nPositionLow": -77, "nPositionHigh": -77, "cbRequested": -77, "haveClipDataId": true, "clipDataId": -77}	{"streamId": -77, "listIndex": -77, "dwFlags": -77, "nPositionLow": -77, "nPositionHigh": -77, "cbRequested": -77, "haveClipDataId": true, "clipDataId": -77}
+CliprdrFileContentsRequest:stream_id	10b3ffffffffffffffff01	{"streamId": -77}	{"streamId": -77}
+CliprdrFileContentsRequest:list_index	18b3ffffffffffffffff01	{"listIndex": -77}	{"listIndex": -77}
+CliprdrFileContentsRequest:dw_flags	20b3ffffffffffffffff01	{"dwFlags": -77}	{"dwFlags": -77}
+CliprdrFileContentsRequest:n_position_low	28b3ffffffffffffffff01	{"nPositionLow": -77}	{"nPositionLow": -77}
+CliprdrFileContentsRequest:n_position_high	30b3ffffffffffffffff01	{"nPositionHigh": -77}	{"nPositionHigh": -77}
+CliprdrFileContentsRequest:cb_requested	38b3ffffffffffffffff01	{"cbRequested": -77}	{"cbRequested": -77}
+CliprdrFileContentsRequest:have_clip_data_id	4001	{"haveClipDataId": true}	{"haveClipDataId": true}
+CliprdrFileContentsRequest:clip_data_id	48b3ffffffffffffffff01	{"clipDataId": -77}	{"clipDataId": -77}
+CliprdrFileContentsResponse:empty		{}	{}
+CliprdrFileContentsResponse:filled	18b3ffffffffffffffff0120b3ffffffffffffffff012a0400ff8001	{"msgFlags": -77, "streamId": -77, "requestedData": "AP+AAQ=="}	{"msgFlags": -77, "streamId": -77, "requestedData": "AP+AAQ=="}
+CliprdrFileContentsResponse:msg_flags	18b3ffffffffffffffff01	{"msgFlags": -77}	{"msgFlags": -77}
+CliprdrFileContentsResponse:stream_id	20b3ffffffffffffffff01	{"streamId": -77}	{"streamId": -77}
+CliprdrFileContentsResponse:requested_data	2a0400ff8001	{"requestedData": "AP+AAQ=="}	{"requestedData": "AP+AAQ=="}
+CliprdrTryEmpty:empty		{}	{}
+CliprdrTryEmpty:filled		{}	{}
+CliprdrFile:empty		{}	{}
+CliprdrFile:filled	0a0d68c3a96c6c6f20e6a18ce99da210faffffffffffffffff01	{"name": "héllo 桌面", "size": "18446744073709551610"}	{"name": "héllo 桌面", "size": "18446744073709551610"}
+CliprdrFile:name	0a0d68c3a96c6c6f20e6a18ce99da2	{"name": "héllo 桌面"}	{"name": "héllo 桌面"}
+CliprdrFile:size	10faffffffffffffffff01	{"size": "18446744073709551610"}	{"size": "18446744073709551610"}
+CliprdrFiles:empty		{}	{}
+CliprdrFiles:filled	0a1a0a0d68c3a96c6c6f20e6a18ce99da210faffffffffffffffff010a1a0a0d68c3a96c6c6f20e6a18ce99da210faffffffffffffffff01	{"files": [{"name": "héllo 桌面", "size": "18446744073709551610"}, {"name": "héllo 桌面", "size": "18446744073709551610"}]}	{"files": [{"name": "héllo 桌面", "size": "18446744073709551610"}, {"name": "héllo 桌面", "size": "18446744073709551610"}]}
+CliprdrFiles:files	0a1a0a0d68c3a96c6c6f20e6a18ce99da210faffffffffffffffff010a1a0a0d68c3a96c6c6f20e6a18ce99da210faffffffffffffffff01	{"files": [{"name": "héllo 桌面", "size": "18446744073709551610"}, {"name": "héllo 桌面", "size": "18446744073709551610"}]}	{"files": [{"name": "héllo 桌面", "size": "18446744073709551610"}, {"name": "héllo 桌面", "size": "18446744073709551610"}]}
+Cliprdr:empty		{}	{}
+Cliprdr:filled	0a00	{"ready": {}}	{"ready": {}}
+Cliprdr:ready	0a00	{"ready": {}}	{"ready": {}}
+Cliprdr:format_list	1238121a10b3ffffffffffffffff011a0d68c3a96c6c6f20e6a18ce99da2121a10b3ffffffffffffffff011a0d68c3a96c6c6f20e6a18ce99da2	{"formatList": {"formats": [{"id": -77, "format": "héllo 桌面"}, {"id": -77, "format": "héllo 桌面"}]}}	{"formatList": {"formats": [{"id": -77, "format": "héllo 桌面"}, {"id": -77, "format": "héllo 桌面"}]}}
+Cliprdr:format_list_response	1a0b10b3ffffffffffffffff01	{"formatListResponse": {"msgFlags": -77}}	{"formatListResponse": {"msgFlags": -77}}
+Cliprdr:format_data_request	220b10b3ffffffffffffffff01	{"formatDataRequest": {"requestedFormatId": -77}}	{"formatDataRequest": {"requestedFormatId": -77}}
+Cliprdr:format_data_response	2a1110b3ffffffffffffffff011a0400ff8001	{"formatDataResponse": {"msgFlags": -77, "formatData": "AP+AAQ=="}}	{"formatDataResponse": {"msgFlags": -77, "formatData": "AP+AAQ=="}}
+Cliprdr:file_contents_request	324f10b3ffffffffffffffff0118b3ffffffffffffffff0120b3ffffffffffffffff0128b3ffffffffffffffff0130b3ffffffffffffffff0138b3ffffffffffffffff01400148b3ffffffffffffffff01	{"fileContentsRequest": {"streamId": -77, "listIndex": -77, "dwFlags": -77, "nPositionLow": -77, "nPositionHigh": -77, "cbRequested": -77, "haveClipDataId": true, "clipDataId": -77}}	{"fileContentsRequest": {"streamId": -77, "listIndex": -77, "dwFlags": -77, "nPositionLow": -77, "nPositionHigh": -77, "cbRequested": -77, "haveClipDataId": true, "clipDataId": -77}}
+Cliprdr:file_contents_response	3a1c18b3ffffffffffffffff0120b3ffffffffffffffff012a0400ff8001	{"fileContentsResponse": {"msgFlags": -77, "streamId": -77, "requestedData": "AP+AAQ=="}}	{"fileContentsResponse": {"msgFlags": -77, "streamId": -77, "requestedData": "AP+AAQ=="}}
+Cliprdr:try_empty	4200	{"tryEmpty": {}}	{"tryEmpty": {}}
+Cliprdr:files	4a380a1a0a0d68c3a96c6c6f20e6a18ce99da210faffffffffffffffff010a1a0a0d68c3a96c6c6f20e6a18ce99da210faffffffffffffffff01	{"files": {"files": [{"name": "héllo 桌面", "size": "18446744073709551610"}, {"name": "héllo 桌面", "size": "18446744073709551610"}]}}	{"files": {"files": [{"name": "héllo 桌面", "size": "18446744073709551610"}, {"name": "héllo 桌面", "size": "18446744073709551610"}]}}
+Resolution:empty		{}	{}
+Resolution:filled	08b3ffffffffffffffff0110b3ffffffffffffffff01	{"width": -77, "height": -77}	{"width": -77, "height": -77}
+Resolution:width	08b3ffffffffffffffff01	{"width": -77}	{"width": -77}
+Resolution:height	10b3ffffffffffffffff01	{"height": -77}	{"height": -77}
+DisplayResolution:empty		{}	{}
+DisplayResolution:filled	08b3ffffffffffffffff01121608b3ffffffffffffffff0110b3ffffffffffffffff01	{"display": -77, "resolution": {"width": -77, "height": -77}}	{"display": -77, "resolution": {"width": -77, "height": -77}}
+DisplayResolution:display	08b3ffffffffffffffff01	{"display": -77}	{"display": -77}
+DisplayResolution:resolution	121608b3ffffffffffffffff0110b3ffffffffffffffff01	{"resolution": {"width": -77, "height": -77}}	{"resolution": {"width": -77, "height": -77}}
+SupportedResolutions:empty		{}	{}
+SupportedResolutions:filled	0a1608b3ffffffffffffffff0110b3ffffffffffffffff010a1608b3ffffffffffffffff0110b3ffffffffffffffff01	{"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}	{"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}
+SupportedResolutions:resolutions	0a1608b3ffffffffffffffff0110b3ffffffffffffffff010a1608b3ffffffffffffffff0110b3ffffffffffffffff01	{"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}	{"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}
+SwitchDisplay:empty		{}	{}
+SwitchDisplay:filled	08b3ffffffffffffffff0110990118990120b3ffffffffffffffff0128b3ffffffffffffffff0130013a300a1608b3ffffffffffffffff0110b3ffffffffffffffff010a1608b3ffffffffffffffff0110b3ffffffffffffffff01421608b3ffffffffffffffff0110b3ffffffffffffffff01	{"display": -77, "x": -77, "y": -77, "width": -77, "height": -77, "cursorEmbedded": true, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "originalResolution": {"width": -77, "height": -77}}	{"display": -77, "x": -77, "y": -77, "width": -77, "height": -77, "cursorEmbedded": true, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "originalResolution": {"width": -77, "height": -77}}
+SwitchDisplay:display	08b3ffffffffffffffff01	{"display": -77}	{"display": -77}
+SwitchDisplay:x	109901	{"x": -77}	{"x": -77}
+SwitchDisplay:y	189901	{"y": -77}	{"y": -77}
+SwitchDisplay:width	20b3ffffffffffffffff01	{"width": -77}	{"width": -77}
+SwitchDisplay:height	28b3ffffffffffffffff01	{"height": -77}	{"height": -77}
+SwitchDisplay:cursor_embedded	3001	{"cursorEmbedded": true}	{"cursorEmbedded": true}
+SwitchDisplay:resolutions	3a300a1608b3ffffffffffffffff0110b3ffffffffffffffff010a1608b3ffffffffffffffff0110b3ffffffffffffffff01	{"resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}}	{"resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}}
+SwitchDisplay:original_resolution	421608b3ffffffffffffffff0110b3ffffffffffffffff01	{"originalResolution": {"width": -77, "height": -77}}	{"originalResolution": {"width": -77, "height": -77}}
+CaptureDisplays:empty		{}	{}
+CaptureDisplays:filled	0a14b3ffffffffffffffff01b3ffffffffffffffff011214b3ffffffffffffffff01b3ffffffffffffffff011a14b3ffffffffffffffff01b3ffffffffffffffff01	{"add": [-77, -77], "sub": [-77, -77], "set": [-77, -77]}	{"add": [-77, -77], "sub": [-77, -77], "set": [-77, -77]}
+CaptureDisplays:add	0a14b3ffffffffffffffff01b3ffffffffffffffff01	{"add": [-77, -77]}	{"add": [-77, -77]}
+CaptureDisplays:sub	1214b3ffffffffffffffff01b3ffffffffffffffff01	{"sub": [-77, -77]}	{"sub": [-77, -77]}
+CaptureDisplays:set	1a14b3ffffffffffffffff01b3ffffffffffffffff01	{"set": [-77, -77]}	{"set": [-77, -77]}
+ToggleVirtualDisplay:empty		{}	{}
+ToggleVirtualDisplay:filled	08b3ffffffffffffffff011001	{"display": -77, "on": true}	{"display": -77, "on": true}
+ToggleVirtualDisplay:display	08b3ffffffffffffffff01	{"display": -77}	{"display": -77}
+ToggleVirtualDisplay:on	1001	{"on": true}	{"on": true}
+TogglePrivacyMode:empty		{}	{}
+TogglePrivacyMode:filled	0a0d68c3a96c6c6f20e6a18ce99da21001	{"implKey": "héllo 桌面", "on": true}	{"implKey": "héllo 桌面", "on": true}
+TogglePrivacyMode:impl_key	0a0d68c3a96c6c6f20e6a18ce99da2	{"implKey": "héllo 桌面"}	{"implKey": "héllo 桌面"}
+TogglePrivacyMode:on	1001	{"on": true}	{"on": true}
+PermissionInfo:empty		{}	{}
+PermissionInfo:filled	08081001	{"permission": "PrivacyMode", "enabled": true}	{"permission": 8, "enabled": true}
+PermissionInfo:permission	0808	{"permission": "PrivacyMode"}	{"permission": 8}
+PermissionInfo:enabled	1001	{"enabled": true}	{"enabled": true}
+SupportedDecoding:empty		{}	{}
+SupportedDecoding:filled	08b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a0a080110011801200128014001	{"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": "I444"}	{"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": 1}
+SupportedDecoding:ability_vp9	08b3ffffffffffffffff01	{"abilityVp9": -77}	{"abilityVp9": -77}
+SupportedDecoding:ability_h264	10b3ffffffffffffffff01	{"abilityH264": -77}	{"abilityH264": -77}
+SupportedDecoding:ability_h265	18b3ffffffffffffffff01	{"abilityH265": -77}	{"abilityH265": -77}
+SupportedDecoding:prefer	2005	{"prefer": "AV1"}	{"prefer": 5}
+SupportedDecoding:ability_vp8	28b3ffffffffffffffff01	{"abilityVp8": -77}	{"abilityVp8": -77}
+SupportedDecoding:ability_av1	30b3ffffffffffffffff01	{"abilityAv1": -77}	{"abilityAv1": -77}
+SupportedDecoding:i444	3a0a08011001180120012801	{"i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}	{"i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}
+SupportedDecoding:prefer_chroma	4001	{"preferChroma": "I444"}	{"preferChroma": 1}
+OptionMessage:empty		{}	{}
+OptionMessage:filled	0804100218022002280230b3ffffffffffffffff01380240024802524708b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a0a08011001180120012801400158b3ffffffffffffffff0160027802800102880102900102980102	{"imageQuality": "Best", "lockAfterSessionEnd": "Yes", "showRemoteCursor": "Yes", "privacyMode": "Yes", "blockInput": "Yes", "customImageQuality": -77, "disableAudio": "Yes", "disableClipboard": "Yes", "enableFileTransfer": "Yes", "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": "I444"}, "customFps": -77, "disableKeyboard": "Yes", "followRemoteCursor": "Yes", "followRemoteWindow": "Yes", "disableCamera": "Yes", "terminalPersistent": "Yes", "showMyCursor": "Yes"}	{"imageQuality": 4, "lockAfterSessionEnd": 2, "showRemoteCursor": 2, "privacyMode": 2, "blockInput": 2, "customImageQuality": -77, "disableAudio": 2, "disableClipboard": 2, "enableFileTransfer": 2, "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": 1}, "customFps": -77, "disableKeyboard": 2, "followRemoteCursor": 2, "followRemoteWindow": 2, "disableCamera": 2, "terminalPersistent": 2, "showMyCursor": 2}
+OptionMessage:image_quality	0804	{"imageQuality": "Best"}	{"imageQuality": 4}
+OptionMessage:lock_after_session_end	1002	{"lockAfterSessionEnd": "Yes"}	{"lockAfterSessionEnd": 2}
+OptionMessage:show_remote_cursor	1802	{"showRemoteCursor": "Yes"}	{"showRemoteCursor": 2}
+OptionMessage:privacy_mode	2002	{"privacyMode": "Yes"}	{"privacyMode": 2}
+OptionMessage:block_input	2802	{"blockInput": "Yes"}	{"blockInput": 2}
+OptionMessage:custom_image_quality	30b3ffffffffffffffff01	{"customImageQuality": -77}	{"customImageQuality": -77}
+OptionMessage:disable_audio	3802	{"disableAudio": "Yes"}	{"disableAudio": 2}
+OptionMessage:disable_clipboard	4002	{"disableClipboard": "Yes"}	{"disableClipboard": 2}
+OptionMessage:enable_file_transfer	4802	{"enableFileTransfer": "Yes"}	{"enableFileTransfer": 2}
+OptionMessage:supported_decoding	524708b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a0a080110011801200128014001	{"supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": "I444"}}	{"supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": 1}}
+OptionMessage:custom_fps	58b3ffffffffffffffff01	{"customFps": -77}	{"customFps": -77}
+OptionMessage:disable_keyboard	6002	{"disableKeyboard": "Yes"}	{"disableKeyboard": 2}
+OptionMessage:follow_remote_cursor	7802	{"followRemoteCursor": "Yes"}	{"followRemoteCursor": 2}
+OptionMessage:follow_remote_window	800102	{"followRemoteWindow": "Yes"}	{"followRemoteWindow": 2}
+OptionMessage:disable_camera	880102	{"disableCamera": "Yes"}	{"disableCamera": 2}
+OptionMessage:terminal_persistent	900102	{"terminalPersistent": "Yes"}	{"terminalPersistent": 2}
+OptionMessage:show_my_cursor	980102	{"showMyCursor": "Yes"}	{"showMyCursor": 2}
+TestDelay:empty		{}	{}
+TestDelay:filled	0880f491f6e5ffffffff0110011880d0acf30e2080d0acf30e	{"time": "-7000000000", "fromClient": true, "lastDelay": 4000000000, "targetBitrate": 4000000000}	{"time": "-7000000000", "fromClient": true, "lastDelay": 4000000000, "targetBitrate": 4000000000}
+TestDelay:time	0880f491f6e5ffffffff01	{"time": "-7000000000"}	{"time": "-7000000000"}
+TestDelay:from_client	1001	{"fromClient": true}	{"fromClient": true}
+TestDelay:last_delay	1880d0acf30e	{"lastDelay": 4000000000}	{"lastDelay": 4000000000}
+TestDelay:target_bitrate	2080d0acf30e	{"targetBitrate": 4000000000}	{"targetBitrate": 4000000000}
+PublicKey:empty		{}	{}
+PublicKey:filled	0a0400ff8001120400ff80011880d0acf30e	{"asymmetricValue": "AP+AAQ==", "symmetricValue": "AP+AAQ==", "kxVersion": 4000000000}	{"asymmetricValue": "AP+AAQ==", "symmetricValue": "AP+AAQ==", "kxVersion": 4000000000}
+PublicKey:asymmetric_value	0a0400ff8001	{"asymmetricValue": "AP+AAQ=="}	{"asymmetricValue": "AP+AAQ=="}
+PublicKey:symmetric_value	120400ff8001	{"symmetricValue": "AP+AAQ=="}	{"symmetricValue": "AP+AAQ=="}
+PublicKey:kx_version	1880d0acf30e	{"kxVersion": 4000000000}	{"kxVersion": 4000000000}
+SignedId:empty		{}	{}
+SignedId:filled	0a0400ff8001	{"id": "AP+AAQ=="}	{"id": "AP+AAQ=="}
+SignedId:id	0a0400ff8001	{"id": "AP+AAQ=="}	{"id": "AP+AAQ=="}
+AudioFormat:empty		{}	{}
+AudioFormat:filled	0880d0acf30e1080d0acf30e	{"sampleRate": 4000000000, "channels": 4000000000}	{"sampleRate": 4000000000, "channels": 4000000000}
+AudioFormat:sample_rate	0880d0acf30e	{"sampleRate": 4000000000}	{"sampleRate": 4000000000}
+AudioFormat:channels	1080d0acf30e	{"channels": 4000000000}	{"channels": 4000000000}
+AudioFrame:empty		{}	{}
+AudioFrame:filled	0a0400ff8001	{"data": "AP+AAQ=="}	{"data": "AP+AAQ=="}
+AudioFrame:data	0a0400ff8001	{"data": "AP+AAQ=="}	{"data": "AP+AAQ=="}
+MessageBox:empty		{}	{}
+MessageBox:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da2	{"msgtype": "héllo 桌面", "title": "héllo 桌面", "text": "héllo 桌面", "link": "héllo 桌面"}	{"msgtype": "héllo 桌面", "title": "héllo 桌面", "text": "héllo 桌面", "link": "héllo 桌面"}
+MessageBox:msgtype	0a0d68c3a96c6c6f20e6a18ce99da2	{"msgtype": "héllo 桌面"}	{"msgtype": "héllo 桌面"}
+MessageBox:title	120d68c3a96c6c6f20e6a18ce99da2	{"title": "héllo 桌面"}	{"title": "héllo 桌面"}
+MessageBox:text	1a0d68c3a96c6c6f20e6a18ce99da2	{"text": "héllo 桌面"}	{"text": "héllo 桌面"}
+MessageBox:link	220d68c3a96c6c6f20e6a18ce99da2	{"link": "héllo 桌面"}	{"link": "héllo 桌面"}
+BackNotification:empty		{}	{}
+BackNotification:filled	1a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da2080b	{"privacyModeState": "PrvOffUnknown", "details": "héllo 桌面", "implKey": "héllo 桌面"}	{"privacyModeState": 11, "details": "héllo 桌面", "implKey": "héllo 桌面"}
+BackNotification:privacy_mode_state	080b	{"privacyModeState": "PrvOffUnknown"}	{"privacyModeState": 11}
+BackNotification:block_input_state	1005	{"blockInputState": "BlkOffFailed"}	{"blockInputState": 5}
+BackNotification:details	1a0d68c3a96c6c6f20e6a18ce99da2	{"details": "héllo 桌面"}	{"details": "héllo 桌面"}
+BackNotification:impl_key	220d68c3a96c6c6f20e6a18ce99da2	{"implKey": "héllo 桌面"}	{"implKey": "héllo 桌面"}
+ElevationRequestWithLogon:empty		{}	{}
+ElevationRequestWithLogon:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"username": "héllo 桌面", "password": "héllo 桌面"}	{"username": "héllo 桌面", "password": "héllo 桌面"}
+ElevationRequestWithLogon:username	0a0d68c3a96c6c6f20e6a18ce99da2	{"username": "héllo 桌面"}	{"username": "héllo 桌面"}
+ElevationRequestWithLogon:password	120d68c3a96c6c6f20e6a18ce99da2	{"password": "héllo 桌面"}	{"password": "héllo 桌面"}
+ElevationRequest:empty		{}	{}
+ElevationRequest:filled	0801	{"direct": true}	{"direct": true}
+ElevationRequest:direct	0801	{"direct": true}	{"direct": true}
+ElevationRequest:logon	121e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"logon": {"username": "héllo 桌面", "password": "héllo 桌面"}}	{"logon": {"username": "héllo 桌面", "password": "héllo 桌面"}}
+SwitchSidesRequest:empty		{}	{}
+SwitchSidesRequest:filled	0a0400ff8001	{"uuid": "AP+AAQ=="}	{"uuid": "AP+AAQ=="}
+SwitchSidesRequest:uuid	0a0400ff8001	{"uuid": "AP+AAQ=="}	{"uuid": "AP+AAQ=="}
+SwitchSidesResponse:empty		{}	{}
+SwitchSidesResponse:filled	0a0400ff800112b2020a0d68c3a96c6c6f20e6a18ce99da2120400ff8001220d68c3a96c6c6f20e6a18ce99da22a0d68c3a96c6c6f20e6a18ce99da2327f0804100218022002280230b3ffffffffffffffff01380240024802524708b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a0a08011001180120012801400158b3ffffffffffffffff0160027802800102880102900102980102480150faffffffffffffffff015a0d68c3a96c6c6f20e6a18ce99da2621e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da26a0d68c3a96c6c6f20e6a18ce99da2720400ff80018a010d68c3a96c6c6f20e6a18ce99da292010400ff80019801013a110a0d68c3a96c6c6f20e6a18ce99da21001	{"uuid": "AP+AAQ==", "lr": {"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": "Best", "lockAfterSessionEnd": "Yes", "showRemoteCursor": "Yes", "privacyMode": "Yes", "blockInput": "Yes", "customImageQuality": -77, "disableAudio": "Yes", "disableClipboard": "Yes", "enableFileTransfer": "Yes", "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": "I444"}, "customFps": -77, "disableKeyboard": "Yes", "followRemoteCursor": "Yes", "followRemoteWindow": "Yes", "disableCamera": "Yes", "terminalPersistent": "Yes", "showMyCursor": "Yes"}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}}	{"uuid": "AP+AAQ==", "lr": {"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": 4, "lockAfterSessionEnd": 2, "showRemoteCursor": 2, "privacyMode": 2, "blockInput": 2, "customImageQuality": -77, "disableAudio": 2, "disableClipboard": 2, "enableFileTransfer": 2, "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": 1}, "customFps": -77, "disableKeyboard": 2, "followRemoteCursor": 2, "followRemoteWindow": 2, "disableCamera": 2, "terminalPersistent": 2, "showMyCursor": 2}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}}
+SwitchSidesResponse:uuid	0a0400ff8001	{"uuid": "AP+AAQ=="}	{"uuid": "AP+AAQ=="}
+SwitchSidesResponse:lr	12b2020a0d68c3a96c6c6f20e6a18ce99da2120400ff8001220d68c3a96c6c6f20e6a18ce99da22a0d68c3a96c6c6f20e6a18ce99da2327f0804100218022002280230b3ffffffffffffffff01380240024802524708b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a0a08011001180120012801400158b3ffffffffffffffff0160027802800102880102900102980102480150faffffffffffffffff015a0d68c3a96c6c6f20e6a18ce99da2621e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da26a0d68c3a96c6c6f20e6a18ce99da2720400ff80018a010d68c3a96c6c6f20e6a18ce99da292010400ff80019801013a110a0d68c3a96c6c6f20e6a18ce99da21001	{"lr": {"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": "Best", "lockAfterSessionEnd": "Yes", "showRemoteCursor": "Yes", "privacyMode": "Yes", "blockInput": "Yes", "customImageQuality": -77, "disableAudio": "Yes", "disableClipboard": "Yes", "enableFileTransfer": "Yes", "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": "I444"}, "customFps": -77, "disableKeyboard": "Yes", "followRemoteCursor": "Yes", "followRemoteWindow": "Yes", "disableCamera": "Yes", "terminalPersistent": "Yes", "showMyCursor": "Yes"}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}}	{"lr": {"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": 4, "lockAfterSessionEnd": 2, "showRemoteCursor": 2, "privacyMode": 2, "blockInput": 2, "customImageQuality": -77, "disableAudio": 2, "disableClipboard": 2, "enableFileTransfer": 2, "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": 1}, "customFps": -77, "disableKeyboard": 2, "followRemoteCursor": 2, "followRemoteWindow": 2, "disableCamera": 2, "terminalPersistent": 2, "showMyCursor": 2}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}}
+SwitchBack:empty		{}	{}
+SwitchBack:filled		{}	{}
+PluginRequest:empty		{}	{}
+PluginRequest:filled	0a0d68c3a96c6c6f20e6a18ce99da2120400ff8001	{"id": "héllo 桌面", "content": "AP+AAQ=="}	{"id": "héllo 桌面", "content": "AP+AAQ=="}
+PluginRequest:id	0a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+PluginRequest:content	120400ff8001	{"content": "AP+AAQ=="}	{"content": "AP+AAQ=="}
+PluginFailure:empty		{}	{}
+PluginFailure:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面", "name": "héllo 桌面", "msg": "héllo 桌面"}	{"id": "héllo 桌面", "name": "héllo 桌面", "msg": "héllo 桌面"}
+PluginFailure:id	0a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+PluginFailure:name	120d68c3a96c6c6f20e6a18ce99da2	{"name": "héllo 桌面"}	{"name": "héllo 桌面"}
+PluginFailure:msg	1a0d68c3a96c6c6f20e6a18ce99da2	{"msg": "héllo 桌面"}	{"msg": "héllo 桌面"}
+WindowsSessions:empty		{}	{}
+WindowsSessions:filled	0a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da20a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da21080d0acf30e	{"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}	{"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}
+WindowsSessions:sessions	0a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da20a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da2	{"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}]}	{"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}]}
+WindowsSessions:current_sid	1080d0acf30e	{"currentSid": 4000000000}	{"currentSid": 4000000000}
+MessageQuery:empty		{}	{}
+MessageQuery:filled	08b3ffffffffffffffff01	{"switchDisplay": -77}	{"switchDisplay": -77}
+MessageQuery:switch_display	08b3ffffffffffffffff01	{"switchDisplay": -77}	{"switchDisplay": -77}
+Misc:empty		{}	{}
+Misc:filled	220f0a0d68c3a96c6c6f20e6a18ce99da2	{"chatMessage": {"text": "héllo 桌面"}}	{"chatMessage": {"text": "héllo 桌面"}}
+Misc:chat_message	220f0a0d68c3a96c6c6f20e6a18ce99da2	{"chatMessage": {"text": "héllo 桌面"}}	{"chatMessage": {"text": "héllo 桌面"}}
+Misc:switch_display	2a7308b3ffffffffffffffff0110990118990120b3ffffffffffffffff0128b3ffffffffffffffff0130013a300a1608b3ffffffffffffffff0110b3ffffffffffffffff010a1608b3ffffffffffffffff0110b3ffffffffffffffff01421608b3ffffffffffffffff0110b3ffffffffffffffff01	{"switchDisplay": {"display": -77, "x": -77, "y": -77, "width": -77, "height": -77, "cursorEmbedded": true, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "originalResolution": {"width": -77, "height": -77}}}	{"switchDisplay": {"display": -77, "x": -77, "y": -77, "width": -77, "height": -77, "cursorEmbedded": true, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "originalResolution": {"width": -77, "height": -77}}}
+Misc:permission_info	320408081001	{"permissionInfo": {"permission": "PrivacyMode", "enabled": true}}	{"permissionInfo": {"permission": 8, "enabled": true}}
+Misc:option	3a7f0804100218022002280230b3ffffffffffffffff01380240024802524708b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a0a08011001180120012801400158b3ffffffffffffffff0160027802800102880102900102980102	{"option": {"imageQuality": "Best", "lockAfterSessionEnd": "Yes", "showRemoteCursor": "Yes", "privacyMode": "Yes", "blockInput": "Yes", "customImageQuality": -77, "disableAudio": "Yes", "disableClipboard": "Yes", "enableFileTransfer": "Yes", "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": "I444"}, "customFps": -77, "disableKeyboard": "Yes", "followRemoteCursor": "Yes", "followRemoteWindow": "Yes", "disableCamera": "Yes", "terminalPersistent": "Yes", "showMyCursor": "Yes"}}	{"option": {"imageQuality": 4, "lockAfterSessionEnd": 2, "showRemoteCursor": 2, "privacyMode": 2, "blockInput": 2, "customImageQuality": -77, "disableAudio": 2, "disableClipboard": 2, "enableFileTransfer": 2, "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": 1}, "customFps": -77, "disableKeyboard": 2, "followRemoteCursor": 2, "followRemoteWindow": 2, "disableCamera": 2, "terminalPersistent": 2, "showMyCursor": 2}}
+Misc:audio_format	420c0880d0acf30e1080d0acf30e	{"audioFormat": {"sampleRate": 4000000000, "channels": 4000000000}}	{"audioFormat": {"sampleRate": 4000000000, "channels": 4000000000}}
+Misc:close_reason	4a0d68c3a96c6c6f20e6a18ce99da2	{"closeReason": "héllo 桌面"}	{"closeReason": "héllo 桌面"}
+Misc:refresh_video	5001	{"refreshVideo": true}	{"refreshVideo": true}
+Misc:video_received	6001	{"videoReceived": true}	{"videoReceived": true}
+Misc:back_notification	6a201a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da2080b	{"backNotification": {"privacyModeState": "PrvOffUnknown", "details": "héllo 桌面", "implKey": "héllo 桌面"}}	{"backNotification": {"privacyModeState": 11, "details": "héllo 桌面", "implKey": "héllo 桌面"}}
+Misc:restart_remote_device	7001	{"restartRemoteDevice": true}	{"restartRemoteDevice": true}
+Misc:uac	7801	{"uac": true}	{"uac": true}
+Misc:foreground_window_elevated	800101	{"foregroundWindowElevated": true}	{"foregroundWindowElevated": true}
+Misc:stop_service	880101	{"stopService": true}	{"stopService": true}
+Misc:elevation_request	9201020801	{"elevationRequest": {"direct": true}}	{"elevationRequest": {"direct": true}}
+Misc:elevation_response	9a010d68c3a96c6c6f20e6a18ce99da2	{"elevationResponse": "héllo 桌面"}	{"elevationResponse": "héllo 桌面"}
+Misc:portable_service_running	a00101	{"portableServiceRunning": true}	{"portableServiceRunning": true}
+Misc:switch_sides_request	aa01060a0400ff8001	{"switchSidesRequest": {"uuid": "AP+AAQ=="}}	{"switchSidesRequest": {"uuid": "AP+AAQ=="}}
+Misc:switch_back	b20100	{"switchBack": {}}	{"switchBack": {}}
+Misc:change_resolution	c2011608b3ffffffffffffffff0110b3ffffffffffffffff01	{"changeResolution": {"width": -77, "height": -77}}	{"changeResolution": {"width": -77, "height": -77}}
+Misc:plugin_request	ca01150a0d68c3a96c6c6f20e6a18ce99da2120400ff8001	{"pluginRequest": {"id": "héllo 桌面", "content": "AP+AAQ=="}}	{"pluginRequest": {"id": "héllo 桌面", "content": "AP+AAQ=="}}
+Misc:plugin_failure	d2012d0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2	{"pluginFailure": {"id": "héllo 桌面", "name": "héllo 桌面", "msg": "héllo 桌面"}}	{"pluginFailure": {"id": "héllo 桌面", "name": "héllo 桌面", "msg": "héllo 桌面"}}
+Misc:full_speed_fps	d80180d0acf30e	{"fullSpeedFps": 4000000000}	{"fullSpeedFps": 4000000000}
+Misc:auto_adjust_fps	e00180d0acf30e	{"autoAdjustFps": 4000000000}	{"autoAdjustFps": 4000000000}
+Misc:client_record_status	e80101	{"clientRecordStatus": true}	{"clientRecordStatus": true}
+Misc:capture_displays	f201420a14b3ffffffffffffffff01b3ffffffffffffffff011214b3ffffffffffffffff01b3ffffffffffffffff011a14b3ffffffffffffffff01b3ffffffffffffffff01	{"captureDisplays": {"add": [-77, -77], "sub": [-77, -77], "set": [-77, -77]}}	{"captureDisplays": {"add": [-77, -77], "sub": [-77, -77], "set": [-77, -77]}}
+Misc:refresh_video_display	f801b3ffffffffffffffff01	{"refreshVideoDisplay": -77}	{"refreshVideoDisplay": -77}
+Misc:toggle_virtual_display	82020d08b3ffffffffffffffff011001	{"toggleVirtualDisplay": {"display": -77, "on": true}}	{"toggleVirtualDisplay": {"display": -77, "on": true}}
+Misc:toggle_privacy_mode	8a02110a0d68c3a96c6c6f20e6a18ce99da21001	{"togglePrivacyMode": {"implKey": "héllo 桌面", "on": true}}	{"togglePrivacyMode": {"implKey": "héllo 桌面", "on": true}}
+Misc:supported_encoding	92021408011001180120012a0a08011001180120012801	{"supportedEncoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}}	{"supportedEncoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}}
+Misc:selected_sid	980280d0acf30e	{"selectedSid": 4000000000}	{"selectedSid": 4000000000}
+Misc:change_display_resolution	a2022308b3ffffffffffffffff01121608b3ffffffffffffffff0110b3ffffffffffffffff01	{"changeDisplayResolution": {"display": -77, "resolution": {"width": -77, "height": -77}}}	{"changeDisplayResolution": {"display": -77, "resolution": {"width": -77, "height": -77}}}
+Misc:message_query	aa020b08b3ffffffffffffffff01	{"messageQuery": {"switchDisplay": -77}}	{"messageQuery": {"switchDisplay": -77}}
+Misc:follow_current_display	b002b3ffffffffffffffff01	{"followCurrentDisplay": -77}	{"followCurrentDisplay": -77}
+Misc:request_cursor_data	b802faffffffffffffffff01	{"requestCursorData": "18446744073709551610"}	{"requestCursorData": "18446744073709551610"}
+VoiceCallRequest:empty		{}	{}
+VoiceCallRequest:filled	0880f491f6e5ffffffff011001	{"reqTimestamp": "-7000000000", "isConnect": true}	{"reqTimestamp": "-7000000000", "isConnect": true}
+VoiceCallRequest:req_timestamp	0880f491f6e5ffffffff01	{"reqTimestamp": "-7000000000"}	{"reqTimestamp": "-7000000000"}
+VoiceCallRequest:is_connect	1001	{"isConnect": true}	{"isConnect": true}
+VoiceCallResponse:empty		{}	{}
+VoiceCallResponse:filled	08011080f491f6e5ffffffff011880f491f6e5ffffffff01	{"accepted": true, "reqTimestamp": "-7000000000", "ackTimestamp": "-7000000000"}	{"accepted": true, "reqTimestamp": "-7000000000", "ackTimestamp": "-7000000000"}
+VoiceCallResponse:accepted	0801	{"accepted": true}	{"accepted": true}
+VoiceCallResponse:req_timestamp	1080f491f6e5ffffffff01	{"reqTimestamp": "-7000000000"}	{"reqTimestamp": "-7000000000"}
+VoiceCallResponse:ack_timestamp	1880f491f6e5ffffffff01	{"ackTimestamp": "-7000000000"}	{"ackTimestamp": "-7000000000"}
+ScreenshotRequest:empty		{}	{}
+ScreenshotRequest:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2	{"display": -77, "sid": "héllo 桌面"}	{"display": -77, "sid": "héllo 桌面"}
+ScreenshotRequest:display	08b3ffffffffffffffff01	{"display": -77}	{"display": -77}
+ScreenshotRequest:sid	120d68c3a96c6c6f20e6a18ce99da2	{"sid": "héllo 桌面"}	{"sid": "héllo 桌面"}
+ScreenshotResponse:empty		{}	{}
+ScreenshotResponse:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0400ff8001	{"sid": "héllo 桌面", "msg": "héllo 桌面", "data": "AP+AAQ=="}	{"sid": "héllo 桌面", "msg": "héllo 桌面", "data": "AP+AAQ=="}
+ScreenshotResponse:sid	0a0d68c3a96c6c6f20e6a18ce99da2	{"sid": "héllo 桌面"}	{"sid": "héllo 桌面"}
+ScreenshotResponse:msg	120d68c3a96c6c6f20e6a18ce99da2	{"msg": "héllo 桌面"}	{"msg": "héllo 桌面"}
+ScreenshotResponse:data	1a0400ff8001	{"data": "AP+AAQ=="}	{"data": "AP+AAQ=="}
+OpenTerminal:empty		{}	{}
+OpenTerminal:filled	08b3ffffffffffffffff011080d0acf30e1880d0acf30e	{"terminalId": -77, "rows": 4000000000, "cols": 4000000000}	{"terminalId": -77, "rows": 4000000000, "cols": 4000000000}
+OpenTerminal:terminal_id	08b3ffffffffffffffff01	{"terminalId": -77}	{"terminalId": -77}
+OpenTerminal:rows	1080d0acf30e	{"rows": 4000000000}	{"rows": 4000000000}
+OpenTerminal:cols	1880d0acf30e	{"cols": 4000000000}	{"cols": 4000000000}
+ResizeTerminal:empty		{}	{}
+ResizeTerminal:filled	08b3ffffffffffffffff011080d0acf30e1880d0acf30e	{"terminalId": -77, "rows": 4000000000, "cols": 4000000000}	{"terminalId": -77, "rows": 4000000000, "cols": 4000000000}
+ResizeTerminal:terminal_id	08b3ffffffffffffffff01	{"terminalId": -77}	{"terminalId": -77}
+ResizeTerminal:rows	1080d0acf30e	{"rows": 4000000000}	{"rows": 4000000000}
+ResizeTerminal:cols	1880d0acf30e	{"cols": 4000000000}	{"cols": 4000000000}
+TerminalData:empty		{}	{}
+TerminalData:filled	08b3ffffffffffffffff01120400ff80011801	{"terminalId": -77, "data": "AP+AAQ==", "compressed": true}	{"terminalId": -77, "data": "AP+AAQ==", "compressed": true}
+TerminalData:terminal_id	08b3ffffffffffffffff01	{"terminalId": -77}	{"terminalId": -77}
+TerminalData:data	120400ff8001	{"data": "AP+AAQ=="}	{"data": "AP+AAQ=="}
+TerminalData:compressed	1801	{"compressed": true}	{"compressed": true}
+CloseTerminal:empty		{}	{}
+CloseTerminal:filled	08b3ffffffffffffffff01	{"terminalId": -77}	{"terminalId": -77}
+CloseTerminal:terminal_id	08b3ffffffffffffffff01	{"terminalId": -77}	{"terminalId": -77}
+TerminalAction:empty		{}	{}
+TerminalAction:filled	0a1708b3ffffffffffffffff011080d0acf30e1880d0acf30e	{"open": {"terminalId": -77, "rows": 4000000000, "cols": 4000000000}}	{"open": {"terminalId": -77, "rows": 4000000000, "cols": 4000000000}}
+TerminalAction:open	0a1708b3ffffffffffffffff011080d0acf30e1880d0acf30e	{"open": {"terminalId": -77, "rows": 4000000000, "cols": 4000000000}}	{"open": {"terminalId": -77, "rows": 4000000000, "cols": 4000000000}}
+TerminalAction:data	121308b3ffffffffffffffff01120400ff80011801	{"data": {"terminalId": -77, "data": "AP+AAQ==", "compressed": true}}	{"data": {"terminalId": -77, "data": "AP+AAQ==", "compressed": true}}
+TerminalAction:resize	1a1708b3ffffffffffffffff011080d0acf30e1880d0acf30e	{"resize": {"terminalId": -77, "rows": 4000000000, "cols": 4000000000}}	{"resize": {"terminalId": -77, "rows": 4000000000, "cols": 4000000000}}
+TerminalAction:close	220b08b3ffffffffffffffff01	{"close": {"terminalId": -77}}	{"close": {"terminalId": -77}}
+TerminalOpened:empty		{}	{}
+TerminalOpened:filled	08b3ffffffffffffffff0110011a0d68c3a96c6c6f20e6a18ce99da22080d0acf30e2a0d68c3a96c6c6f20e6a18ce99da23214b3ffffffffffffffff01b3ffffffffffffffff013801	{"terminalId": -77, "success": true, "message": "héllo 桌面", "pid": 4000000000, "serviceId": "héllo 桌面", "persistentSessions": [-77, -77], "replayTerminalOutput": true}	{"terminalId": -77, "success": true, "message": "héllo 桌面", "pid": 4000000000, "serviceId": "héllo 桌面", "persistentSessions": [-77, -77], "replayTerminalOutput": true}
+TerminalOpened:terminal_id	08b3ffffffffffffffff01	{"terminalId": -77}	{"terminalId": -77}
+TerminalOpened:success	1001	{"success": true}	{"success": true}
+TerminalOpened:message	1a0d68c3a96c6c6f20e6a18ce99da2	{"message": "héllo 桌面"}	{"message": "héllo 桌面"}
+TerminalOpened:pid	2080d0acf30e	{"pid": 4000000000}	{"pid": 4000000000}
+TerminalOpened:service_id	2a0d68c3a96c6c6f20e6a18ce99da2	{"serviceId": "héllo 桌面"}	{"serviceId": "héllo 桌面"}
+TerminalOpened:persistent_sessions	3214b3ffffffffffffffff01b3ffffffffffffffff01	{"persistentSessions": [-77, -77]}	{"persistentSessions": [-77, -77]}
+TerminalOpened:replay_terminal_output	3801	{"replayTerminalOutput": true}	{"replayTerminalOutput": true}
+TerminalClosed:empty		{}	{}
+TerminalClosed:filled	08b3ffffffffffffffff0110b3ffffffffffffffff01	{"terminalId": -77, "exitCode": -77}	{"terminalId": -77, "exitCode": -77}
+TerminalClosed:terminal_id	08b3ffffffffffffffff01	{"terminalId": -77}	{"terminalId": -77}
+TerminalClosed:exit_code	10b3ffffffffffffffff01	{"exitCode": -77}	{"exitCode": -77}
+TerminalError:empty		{}	{}
+TerminalError:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2	{"terminalId": -77, "message": "héllo 桌面"}	{"terminalId": -77, "message": "héllo 桌面"}
+TerminalError:terminal_id	08b3ffffffffffffffff01	{"terminalId": -77}	{"terminalId": -77}
+TerminalError:message	120d68c3a96c6c6f20e6a18ce99da2	{"message": "héllo 桌面"}	{"message": "héllo 桌面"}
+TerminalResponse:empty		{}	{}
+TerminalResponse:filled	0a4908b3ffffffffffffffff0110011a0d68c3a96c6c6f20e6a18ce99da22080d0acf30e2a0d68c3a96c6c6f20e6a18ce99da23214b3ffffffffffffffff01b3ffffffffffffffff013801	{"opened": {"terminalId": -77, "success": true, "message": "héllo 桌面", "pid": 4000000000, "serviceId": "héllo 桌面", "persistentSessions": [-77, -77], "replayTerminalOutput": true}}	{"opened": {"terminalId": -77, "success": true, "message": "héllo 桌面", "pid": 4000000000, "serviceId": "héllo 桌面", "persistentSessions": [-77, -77], "replayTerminalOutput": true}}
+TerminalResponse:opened	0a4908b3ffffffffffffffff0110011a0d68c3a96c6c6f20e6a18ce99da22080d0acf30e2a0d68c3a96c6c6f20e6a18ce99da23214b3ffffffffffffffff01b3ffffffffffffffff013801	{"opened": {"terminalId": -77, "success": true, "message": "héllo 桌面", "pid": 4000000000, "serviceId": "héllo 桌面", "persistentSessions": [-77, -77], "replayTerminalOutput": true}}	{"opened": {"terminalId": -77, "success": true, "message": "héllo 桌面", "pid": 4000000000, "serviceId": "héllo 桌面", "persistentSessions": [-77, -77], "replayTerminalOutput": true}}
+TerminalResponse:data	121308b3ffffffffffffffff01120400ff80011801	{"data": {"terminalId": -77, "data": "AP+AAQ==", "compressed": true}}	{"data": {"terminalId": -77, "data": "AP+AAQ==", "compressed": true}}
+TerminalResponse:closed	1a1608b3ffffffffffffffff0110b3ffffffffffffffff01	{"closed": {"terminalId": -77, "exitCode": -77}}	{"closed": {"terminalId": -77, "exitCode": -77}}
+TerminalResponse:error	221a08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2	{"error": {"terminalId": -77, "message": "héllo 桌面"}}	{"error": {"terminalId": -77, "message": "héllo 桌面"}}
+PortForwardOpen:empty		{}	{}
+PortForwardOpen:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da218b3ffffffffffffffff012080d0acf30e	{"channelId": -77, "host": "héllo 桌面", "port": -77, "window": 4000000000}	{"channelId": -77, "host": "héllo 桌面", "port": -77, "window": 4000000000}
+PortForwardOpen:channel_id	08b3ffffffffffffffff01	{"channelId": -77}	{"channelId": -77}
+PortForwardOpen:host	120d68c3a96c6c6f20e6a18ce99da2	{"host": "héllo 桌面"}	{"host": "héllo 桌面"}
+PortForwardOpen:port	18b3ffffffffffffffff01	{"port": -77}	{"port": -77}
+PortForwardOpen:window	2080d0acf30e	{"window": 4000000000}	{"window": 4000000000}
+PortForwardOpened:empty		{}	{}
+PortForwardOpened:filled	08b3ffffffffffffffff0110011a0d68c3a96c6c6f20e6a18ce99da22080d0acf30e	{"channelId": -77, "success": true, "message": "héllo 桌面", "window": 4000000000}	{"channelId": -77, "success": true, "message": "héllo 桌面", "window": 4000000000}
+PortForwardOpened:channel_id	08b3ffffffffffffffff01	{"channelId": -77}	{"channelId": -77}
+PortForwardOpened:success	1001	{"success": true}	{"success": true}
+PortForwardOpened:message	1a0d68c3a96c6c6f20e6a18ce99da2	{"message": "héllo 桌面"}	{"message": "héllo 桌面"}
+PortForwardOpened:window	2080d0acf30e	{"window": 4000000000}	{"window": 4000000000}
+PortForwardData:empty		{}	{}
+PortForwardData:filled	08b3ffffffffffffffff01120400ff8001	{"channelId": -77, "data": "AP+AAQ=="}	{"channelId": -77, "data": "AP+AAQ=="}
+PortForwardData:channel_id	08b3ffffffffffffffff01	{"channelId": -77}	{"channelId": -77}
+PortForwardData:data	120400ff8001	{"data": "AP+AAQ=="}	{"data": "AP+AAQ=="}
+PortForwardClose:empty		{}	{}
+PortForwardClose:filled	08b3ffffffffffffffff01	{"channelId": -77}	{"channelId": -77}
+PortForwardClose:channel_id	08b3ffffffffffffffff01	{"channelId": -77}	{"channelId": -77}
+PortForwardWindowUpdate:empty		{}	{}
+PortForwardWindowUpdate:filled	08b3ffffffffffffffff011080d0acf30e	{"channelId": -77, "add": 4000000000}	{"channelId": -77, "add": 4000000000}
+PortForwardWindowUpdate:channel_id	08b3ffffffffffffffff01	{"channelId": -77}	{"channelId": -77}
+PortForwardWindowUpdate:add	1080d0acf30e	{"add": 4000000000}	{"add": 4000000000}
+PortForwardChannel:empty		{}	{}
+PortForwardChannel:filled	0a2b08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da218b3ffffffffffffffff012080d0acf30e	{"open": {"channelId": -77, "host": "héllo 桌面", "port": -77, "window": 4000000000}}	{"open": {"channelId": -77, "host": "héllo 桌面", "port": -77, "window": 4000000000}}
+PortForwardChannel:open	0a2b08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da218b3ffffffffffffffff012080d0acf30e	{"open": {"channelId": -77, "host": "héllo 桌面", "port": -77, "window": 4000000000}}	{"open": {"channelId": -77, "host": "héllo 桌面", "port": -77, "window": 4000000000}}
+PortForwardChannel:opened	122208b3ffffffffffffffff0110011a0d68c3a96c6c6f20e6a18ce99da22080d0acf30e	{"opened": {"channelId": -77, "success": true, "message": "héllo 桌面", "window": 4000000000}}	{"opened": {"channelId": -77, "success": true, "message": "héllo 桌面", "window": 4000000000}}
+PortForwardChannel:data	1a1108b3ffffffffffffffff01120400ff8001	{"data": {"channelId": -77, "data": "AP+AAQ=="}}	{"data": {"channelId": -77, "data": "AP+AAQ=="}}
+PortForwardChannel:close	220b08b3ffffffffffffffff01	{"close": {"channelId": -77}}	{"close": {"channelId": -77}}
+PortForwardChannel:window_update	2a1108b3ffffffffffffffff011080d0acf30e	{"windowUpdate": {"channelId": -77, "add": 4000000000}}	{"windowUpdate": {"channelId": -77, "add": 4000000000}}
+Message:empty		{}	{}
+Message:filled	1a060a0400ff8001	{"signedId": {"id": "AP+AAQ=="}}	{"signedId": {"id": "AP+AAQ=="}}
+Message:signed_id	1a060a0400ff8001	{"signedId": {"id": "AP+AAQ=="}}	{"signedId": {"id": "AP+AAQ=="}}
+Message:public_key	22120a0400ff8001120400ff80011880d0acf30e	{"publicKey": {"asymmetricValue": "AP+AAQ==", "symmetricValue": "AP+AAQ==", "kxVersion": 4000000000}}	{"publicKey": {"asymmetricValue": "AP+AAQ==", "symmetricValue": "AP+AAQ==", "kxVersion": 4000000000}}
+Message:test_delay	2a190880f491f6e5ffffffff0110011880d0acf30e2080d0acf30e	{"testDelay": {"time": "-7000000000", "fromClient": true, "lastDelay": 4000000000, "targetBitrate": 4000000000}}	{"testDelay": {"time": "-7000000000", "fromClient": true, "lastDelay": 4000000000, "targetBitrate": 4000000000}}
+Message:video_frame	323770b3ffffffffffffffff01322a0a130a0400ff800110011880f491f6e5ffffffff010a130a0400ff800110011880f491f6e5ffffffff01	{"videoFrame": {"vp9s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}, "display": -77}}	{"videoFrame": {"vp9s": {"frames": [{"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}, {"data": "AP+AAQ==", "key": true, "pts": "-7000000000"}]}, "display": -77}}
+Message:login_request	3ab2020a0d68c3a96c6c6f20e6a18ce99da2120400ff8001220d68c3a96c6c6f20e6a18ce99da22a0d68c3a96c6c6f20e6a18ce99da2327f0804100218022002280230b3ffffffffffffffff01380240024802524708b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a0a08011001180120012801400158b3ffffffffffffffff0160027802800102880102900102980102480150faffffffffffffffff015a0d68c3a96c6c6f20e6a18ce99da2621e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da26a0d68c3a96c6c6f20e6a18ce99da2720400ff80018a010d68c3a96c6c6f20e6a18ce99da292010400ff80019801013a110a0d68c3a96c6c6f20e6a18ce99da21001	{"loginRequest": {"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": "Best", "lockAfterSessionEnd": "Yes", "showRemoteCursor": "Yes", "privacyMode": "Yes", "blockInput": "Yes", "customImageQuality": -77, "disableAudio": "Yes", "disableClipboard": "Yes", "enableFileTransfer": "Yes", "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": "I444"}, "customFps": -77, "disableKeyboard": "Yes", "followRemoteCursor": "Yes", "followRemoteWindow": "Yes", "disableCamera": "Yes", "terminalPersistent": "Yes", "showMyCursor": "Yes"}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}}	{"loginRequest": {"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": 4, "lockAfterSessionEnd": 2, "showRemoteCursor": 2, "privacyMode": 2, "blockInput": 2, "customImageQuality": -77, "disableAudio": 2, "disableClipboard": 2, "enableFileTransfer": 2, "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}, "preferChroma": 1}, "customFps": -77, "disableKeyboard": 2, "followRemoteCursor": 2, "followRemoteWindow": 2, "disableCamera": 2, "terminalPersistent": 2, "showMyCursor": 2}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}}
+Message:login_response	4219180120012a0400ff80010a0d68c3a96c6c6f20e6a18ce99da2	{"loginResponse": {"error": "héllo 桌面", "enableTrustedDevices": true, "trustedDeviceV2Supported": true, "trustedDeviceV2Token": "AP+AAQ=="}}	{"loginResponse": {"error": "héllo 桌面", "enableTrustedDevices": true, "trustedDeviceV2Supported": true, "trustedDeviceV2Token": "AP+AAQ=="}}
+Message:hash	4a1e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"hash": {"salt": "héllo 桌面", "challenge": "héllo 桌面"}}	{"hash": {"salt": "héllo 桌面", "challenge": "héllo 桌面"}}
+Message:mouse_event	521508b3ffffffffffffffff0110990118990122026565	{"mouseEvent": {"mask": -77, "x": -77, "y": -77, "modifiers": ["LockScreen", "LockScreen"]}}	{"mouseEvent": {"mask": -77, "x": -77, "y": -77, "modifiers": [101, 101]}}
+Message:audio_frame	5a060a0400ff8001	{"audioFrame": {"data": "AP+AAQ=="}}	{"audioFrame": {"data": "AP+AAQ=="}}
+Message:cursor_data	622d08faffffffffffffffff0110990118990120b3ffffffffffffffff0128b3ffffffffffffffff01320400ff8001	{"cursorData": {"id": "18446744073709551610", "hotx": -77, "hoty": -77, "width": -77, "height": -77, "colors": "AP+AAQ=="}}	{"cursorData": {"id": "18446744073709551610", "hotx": -77, "hoty": -77, "width": -77, "height": -77, "colors": "AP+AAQ=="}}
+Message:cursor_position	6a06089901109901	{"cursorPosition": {"x": -77, "y": -77}}	{"cursorPosition": {"x": -77, "y": -77}}
+Message:cursor_id	70faffffffffffffffff01	{"cursorId": "18446744073709551610"}	{"cursorId": "18446744073709551610"}
+Message:key_event	7a0c080110014202656548031865	{"keyEvent": {"down": true, "press": true, "controlKey": "LockScreen", "modifiers": ["LockScreen", "LockScreen"], "mode": "Auto"}}	{"keyEvent": {"down": true, "press": true, "controlKey": 101, "modifiers": [101, 101], "mode": 3}}
+Message:clipboard	82012f0801120400ff800118b3ffffffffffffffff0120b3ffffffffffffffff01281f320d68c3a96c6c6f20e6a18ce99da2	{"clipboard": {"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": "Special", "specialName": "héllo 桌面"}}	{"clipboard": {"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": 31, "specialName": "héllo 桌面"}}
+Message:file_action	8a01130a110a0d68c3a96c6c6f20e6a18ce99da21001	{"fileAction": {"readDir": {"path": "héllo 桌面", "includeHidden": true}}}	{"fileAction": {"readDir": {"path": "héllo 桌面", "includeHidden": true}}}
+Message:file_response	9201720a7008b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da21a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff011a290805120d68c3a96c6c6f20e6a18ce99da2180120faffffffffffffffff0128faffffffffffffffff01	{"fileResponse": {"dir": {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": "FileLink", "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}}}	{"fileResponse": {"dir": {"id": -77, "path": "héllo 桌面", "entries": [{"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}, {"entryType": 5, "name": "héllo 桌面", "isHidden": true, "size": "18446744073709551610", "modifiedTime": "18446744073709551610"}]}}}
+Message:misc	9a0111220f0a0d68c3a96c6c6f20e6a18ce99da2	{"misc": {"chatMessage": {"text": "héllo 桌面"}}}	{"misc": {"chatMessage": {"text": "héllo 桌面"}}}
+Message:cliprdr	a201020a00	{"cliprdr": {"ready": {}}}	{"cliprdr": {"ready": {}}}
+Message:message_box	aa013c0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da2	{"messageBox": {"msgtype": "héllo 桌面", "title": "héllo 桌面", "text": "héllo 桌面", "link": "héllo 桌面"}}	{"messageBox": {"msgtype": "héllo 桌面", "title": "héllo 桌面", "text": "héllo 桌面", "link": "héllo 桌面"}}
+Message:switch_sides_response	b201b1020a0400ff800112a8020a0d68c3a96c6c6f20e6a18ce99da2120400ff8001220d68c3a96c6c6f20e6a18ce99da22a0d68c3a96c6c6f20e6a18ce99da232750804100218022002280230b3ffffffffffffffff01380240024802523d08b3ffffffffffffffff0110b3ffffffffffffffff0118b3ffffffffffffffff01200528b3ffffffffffffffff0130b3ffffffffffffffff013a00400158b3ffffffffffffffff0160027802800102880102900102980102480150faffffffffffffffff015a0d68c3a96c6c6f20e6a18ce99da2621e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da26a0d68c3a96c6c6f20e6a18ce99da2720400ff80018a010d68c3a96c6c6f20e6a18ce99da292010400ff80019801013a110a0d68c3a96c6c6f20e6a18ce99da21001	{"switchSidesResponse": {"uuid": "AP+AAQ==", "lr": {"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": "Best", "lockAfterSessionEnd": "Yes", "showRemoteCursor": "Yes", "privacyMode": "Yes", "blockInput": "Yes", "customImageQuality": -77, "disableAudio": "Yes", "disableClipboard": "Yes", "enableFileTransfer": "Yes", "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": "AV1", "abilityVp8": -77, "abilityAv1": -77, "i444": {}, "preferChroma": "I444"}, "customFps": -77, "disableKeyboard": "Yes", "followRemoteCursor": "Yes", "followRemoteWindow": "Yes", "disableCamera": "Yes", "terminalPersistent": "Yes", "showMyCursor": "Yes"}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}}}	{"switchSidesResponse": {"uuid": "AP+AAQ==", "lr": {"username": "héllo 桌面", "password": "AP+AAQ==", "myId": "héllo 桌面", "myName": "héllo 桌面", "option": {"imageQuality": 4, "lockAfterSessionEnd": 2, "showRemoteCursor": 2, "privacyMode": 2, "blockInput": 2, "customImageQuality": -77, "disableAudio": 2, "disableClipboard": 2, "enableFileTransfer": 2, "supportedDecoding": {"abilityVp9": -77, "abilityH264": -77, "abilityH265": -77, "prefer": 5, "abilityVp8": -77, "abilityAv1": -77, "i444": {}, "preferChroma": 1}, "customFps": -77, "disableKeyboard": 2, "followRemoteCursor": 2, "followRemoteWindow": 2, "disableCamera": 2, "terminalPersistent": 2, "showMyCursor": 2}, "fileTransfer": {"dir": "héllo 桌面", "showHidden": true}, "videoAckRequired": true, "sessionId": "18446744073709551610", "version": "héllo 桌面", "osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}, "myPlatform": "héllo 桌面", "hwid": "AP+AAQ==", "avatar": "héllo 桌面", "trustedDeviceV2Token": "AP+AAQ==", "trustedDeviceV2Supported": true}}}
+Message:voice_call_request	ba010d0880f491f6e5ffffffff011001	{"voiceCallRequest": {"reqTimestamp": "-7000000000", "isConnect": true}}	{"voiceCallRequest": {"reqTimestamp": "-7000000000", "isConnect": true}}
+Message:voice_call_response	c2011808011080f491f6e5ffffffff011880f491f6e5ffffffff01	{"voiceCallResponse": {"accepted": true, "reqTimestamp": "-7000000000", "ackTimestamp": "-7000000000"}}	{"voiceCallResponse": {"accepted": true, "reqTimestamp": "-7000000000", "ackTimestamp": "-7000000000"}}
+Message:peer_info	ca0182030a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2225008990110990118b3ffffffffffffffff0120b3ffffffffffffffff012a0d68c3a96c6c6f20e6a18ce99da230013801421608b3ffffffffffffffff0110b3ffffffffffffffff014900000000000002c0225008990110990118b3ffffffffffffffff0120b3ffffffffffffffff012a0d68c3a96c6c6f20e6a18ce99da230013801421608b3ffffffffffffffff0110b3ffffffffffffffff014900000000000002c028b3ffffffffffffffff0130013a0d68c3a96c6c6f20e6a18ce99da24a06080110011801521408011001180120012a0a080110011801200128015a300a1608b3ffffffffffffffff0110b3ffffffffffffffff010a1608b3ffffffffffffffff0110b3ffffffffffffffff01620d68c3a96c6c6f20e6a18ce99da26a340a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da20a150880d0acf30e120d68c3a96c6c6f20e6a18ce99da21080d0acf30e	{"peerInfo": {"username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "displays": [{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}, {"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}], "currentDisplay": -77, "sasEnabled": true, "version": "héllo 桌面", "features": {"privacyMode": true, "terminal": true, "portForwardMux": true}, "encoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "platformAdditions": "héllo 桌面", "windowsSessions": {"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}}}	{"peerInfo": {"username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "displays": [{"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}, {"x": -77, "y": -77, "width": -77, "height": -77, "name": "héllo 桌面", "online": true, "cursorEmbedded": true, "originalResolution": {"width": -77, "height": -77}, "scale": -2.25}], "currentDisplay": -77, "sasEnabled": true, "version": "héllo 桌面", "features": {"privacyMode": true, "terminal": true, "portForwardMux": true}, "encoding": {"h264": true, "h265": true, "vp8": true, "av1": true, "i444": {"vp8": true, "vp9": true, "av1": true, "h264": true, "h265": true}}, "resolutions": {"resolutions": [{"width": -77, "height": -77}, {"width": -77, "height": -77}]}, "platformAdditions": "héllo 桌面", "windowsSessions": {"sessions": [{"sid": 4000000000, "name": "héllo 桌面"}, {"sid": 4000000000, "name": "héllo 桌面"}], "currentSid": 4000000000}}}
+Message:pointer_device_event	d20113120265650a0d0a0b08b3ffffffffffffffff01	{"pointerDeviceEvent": {"touchEvent": {"scaleUpdate": {"scale": -77}}, "modifiers": ["LockScreen", "LockScreen"]}}	{"pointerDeviceEvent": {"touchEvent": {"scaleUpdate": {"scale": -77}}, "modifiers": [101, 101]}}
+Message:auth_2fa	da01170a0d68c3a96c6c6f20e6a18ce99da2120400ff80011801	{"auth2fa": {"code": "héllo 桌面", "hwid": "AP+AAQ==", "trustThisDevice": true}}	{"auth2fa": {"code": "héllo 桌面", "hwid": "AP+AAQ==", "trustThisDevice": true}}
+Message:multi_clipboards	e201620a2f0801120400ff800118b3ffffffffffffffff0120b3ffffffffffffffff01281f320d68c3a96c6c6f20e6a18ce99da20a2f0801120400ff800118b3ffffffffffffffff0120b3ffffffffffffffff01281f320d68c3a96c6c6f20e6a18ce99da2	{"multiClipboards": {"clipboards": [{"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": "Special", "specialName": "héllo 桌面"}, {"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": "Special", "specialName": "héllo 桌面"}]}}	{"multiClipboards": {"clipboards": [{"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": 31, "specialName": "héllo 桌面"}, {"compress": true, "content": "AP+AAQ==", "width": -77, "height": -77, "format": 31, "specialName": "héllo 桌面"}]}}
+Message:screenshot_request	ea011a08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2	{"screenshotRequest": {"display": -77, "sid": "héllo 桌面"}}	{"screenshotRequest": {"display": -77, "sid": "héllo 桌面"}}
+Message:screenshot_response	f201240a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0400ff8001	{"screenshotResponse": {"sid": "héllo 桌面", "msg": "héllo 桌面", "data": "AP+AAQ=="}}	{"screenshotResponse": {"sid": "héllo 桌面", "msg": "héllo 桌面", "data": "AP+AAQ=="}}
+Message:terminal_action	fa01190a1708b3ffffffffffffffff011080d0acf30e1880d0acf30e	{"terminalAction": {"open": {"terminalId": -77, "rows": 4000000000, "cols": 4000000000}}}	{"terminalAction": {"open": {"terminalId": -77, "rows": 4000000000, "cols": 4000000000}}}
+Message:terminal_response	82024b0a4908b3ffffffffffffffff0110011a0d68c3a96c6c6f20e6a18ce99da22080d0acf30e2a0d68c3a96c6c6f20e6a18ce99da23214b3ffffffffffffffff01b3ffffffffffffffff013801	{"terminalResponse": {"opened": {"terminalId": -77, "success": true, "message": "héllo 桌面", "pid": 4000000000, "serviceId": "héllo 桌面", "persistentSessions": [-77, -77], "replayTerminalOutput": true}}}	{"terminalResponse": {"opened": {"terminalId": -77, "success": true, "message": "héllo 桌面", "pid": 4000000000, "serviceId": "héllo 桌面", "persistentSessions": [-77, -77], "replayTerminalOutput": true}}}
+Message:port_forward_channel	8a022d0a2b08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da218b3ffffffffffffffff012080d0acf30e	{"portForwardChannel": {"open": {"channelId": -77, "host": "héllo 桌面", "port": -77, "window": 4000000000}}}	{"portForwardChannel": {"open": {"channelId": -77, "host": "héllo 桌面", "port": -77, "window": 4000000000}}}
+Message:os_login	92021e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}}	{"osLogin": {"username": "héllo 桌面", "password": "héllo 桌面"}}
+IdPk:empty		{}	{}
+IdPk:filled	0a0d68c3a96c6c6f20e6a18ce99da2120400ff80011a0d68c3a96c6c6f20e6a18ce99da22080d0acf30e	{"id": "héllo 桌面", "pk": "AP+AAQ==", "dtlsFingerprint": "héllo 桌面", "kxVersion": 4000000000}	{"id": "héllo 桌面", "pk": "AP+AAQ==", "dtlsFingerprint": "héllo 桌面", "kxVersion": 4000000000}
+IdPk:id	0a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+IdPk:pk	120400ff8001	{"pk": "AP+AAQ=="}	{"pk": "AP+AAQ=="}
+IdPk:dtls_fingerprint	1a0d68c3a96c6c6f20e6a18ce99da2	{"dtlsFingerprint": "héllo 桌面"}	{"dtlsFingerprint": "héllo 桌面"}
+IdPk:kx_version	2080d0acf30e	{"kxVersion": 4000000000}	{"kxVersion": 4000000000}
+RegisterPeer:empty		{}	{}
+RegisterPeer:filled	0a0d68c3a96c6c6f20e6a18ce99da210b3ffffffffffffffff01	{"id": "héllo 桌面", "serial": -77}	{"id": "héllo 桌面", "serial": -77}
+RegisterPeer:id	0a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+RegisterPeer:serial	10b3ffffffffffffffff01	{"serial": -77}	{"serial": -77}
+RegisterPeerResponse:empty		{}	{}
+RegisterPeerResponse:filled	1001	{"requestPk": true}	{"requestPk": true}
+RegisterPeerResponse:request_pk	1001	{"requestPk": true}	{"requestPk": true}
+PunchHoleRequest:empty		{}	{}
+PunchHoleRequest:filled	0a0d68c3a96c6c6f20e6a18ce99da210021a0d68c3a96c6c6f20e6a18ce99da220052a0d68c3a96c6c6f20e6a18ce99da2320d68c3a96c6c6f20e6a18ce99da238b3ffffffffffffffff01400148b3ffffffffffffffff01520400ff80015a0d68c3a96c6c6f20e6a18ce99da2620d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面", "natType": "SYMMETRIC", "licenceKey": "héllo 桌面", "connType": "TERMINAL", "token": "héllo 桌面", "version": "héllo 桌面", "udpPort": -77, "forceRelay": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "switchCode": "héllo 桌面", "webrtcSdpOffer": "héllo 桌面"}	{"id": "héllo 桌面", "natType": 2, "licenceKey": "héllo 桌面", "connType": 5, "token": "héllo 桌面", "version": "héllo 桌面", "udpPort": -77, "forceRelay": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "switchCode": "héllo 桌面", "webrtcSdpOffer": "héllo 桌面"}
+PunchHoleRequest:id	0a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+PunchHoleRequest:nat_type	1002	{"natType": "SYMMETRIC"}	{"natType": 2}
+PunchHoleRequest:licence_key	1a0d68c3a96c6c6f20e6a18ce99da2	{"licenceKey": "héllo 桌面"}	{"licenceKey": "héllo 桌面"}
+PunchHoleRequest:conn_type	2005	{"connType": "TERMINAL"}	{"connType": 5}
+PunchHoleRequest:token	2a0d68c3a96c6c6f20e6a18ce99da2	{"token": "héllo 桌面"}	{"token": "héllo 桌面"}
+PunchHoleRequest:version	320d68c3a96c6c6f20e6a18ce99da2	{"version": "héllo 桌面"}	{"version": "héllo 桌面"}
+PunchHoleRequest:udp_port	38b3ffffffffffffffff01	{"udpPort": -77}	{"udpPort": -77}
+PunchHoleRequest:force_relay	4001	{"forceRelay": true}	{"forceRelay": true}
+PunchHoleRequest:upnp_port	48b3ffffffffffffffff01	{"upnpPort": -77}	{"upnpPort": -77}
+PunchHoleRequest:socket_addr_v6	520400ff8001	{"socketAddrV6": "AP+AAQ=="}	{"socketAddrV6": "AP+AAQ=="}
+PunchHoleRequest:switch_code	5a0d68c3a96c6c6f20e6a18ce99da2	{"switchCode": "héllo 桌面"}	{"switchCode": "héllo 桌面"}
+PunchHoleRequest:webrtc_sdp_offer	620d68c3a96c6c6f20e6a18ce99da2	{"webrtcSdpOffer": "héllo 桌面"}	{"webrtcSdpOffer": "héllo 桌面"}
+ControlPermissions:empty		{}	{}
+ControlPermissions:filled	08faffffffffffffffff01	{"permissions": "18446744073709551610"}	{"permissions": "18446744073709551610"}
+ControlPermissions:permissions	08faffffffffffffffff01	{"permissions": "18446744073709551610"}	{"permissions": "18446744073709551610"}
+ControlledContext:empty		{}	{}
+ControlledContext:filled	0a0d68c3a96c6c6f20e6a18ce99da2	{"connAuditRef": "héllo 桌面"}	{"connAuditRef": "héllo 桌面"}
+ControlledContext:conn_audit_ref	0a0d68c3a96c6c6f20e6a18ce99da2	{"connAuditRef": "héllo 桌面"}	{"connAuditRef": "héllo 桌面"}
+PunchHole:empty		{}	{}
+PunchHole:filled	0a0400ff8001120d68c3a96c6c6f20e6a18ce99da2180220b3ffffffffffffffff01280130b3ffffffffffffffff013a0400ff8001420b08faffffffffffffffff014a0f0a0d68c3a96c6c6f20e6a18ce99da2520d68c3a96c6c6f20e6a18ce99da2	{"socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "natType": "SYMMETRIC", "udpPort": -77, "forceRelay": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}, "webrtcSdpOffer": "héllo 桌面"}	{"socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "natType": 2, "udpPort": -77, "forceRelay": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}, "webrtcSdpOffer": "héllo 桌面"}
+PunchHole:socket_addr	0a0400ff8001	{"socketAddr": "AP+AAQ=="}	{"socketAddr": "AP+AAQ=="}
+PunchHole:relay_server	120d68c3a96c6c6f20e6a18ce99da2	{"relayServer": "héllo 桌面"}	{"relayServer": "héllo 桌面"}
+PunchHole:nat_type	1802	{"natType": "SYMMETRIC"}	{"natType": 2}
+PunchHole:udp_port	20b3ffffffffffffffff01	{"udpPort": -77}	{"udpPort": -77}
+PunchHole:force_relay	2801	{"forceRelay": true}	{"forceRelay": true}
+PunchHole:upnp_port	30b3ffffffffffffffff01	{"upnpPort": -77}	{"upnpPort": -77}
+PunchHole:socket_addr_v6	3a0400ff8001	{"socketAddrV6": "AP+AAQ=="}	{"socketAddrV6": "AP+AAQ=="}
+PunchHole:control_permissions	420b08faffffffffffffffff01	{"controlPermissions": {"permissions": "18446744073709551610"}}	{"controlPermissions": {"permissions": "18446744073709551610"}}
+PunchHole:controlled_context	4a0f0a0d68c3a96c6c6f20e6a18ce99da2	{"controlledContext": {"connAuditRef": "héllo 桌面"}}	{"controlledContext": {"connAuditRef": "héllo 桌面"}}
+PunchHole:webrtc_sdp_offer	520d68c3a96c6c6f20e6a18ce99da2	{"webrtcSdpOffer": "héllo 桌面"}	{"webrtcSdpOffer": "héllo 桌面"}
+TestNatRequest:empty		{}	{}
+TestNatRequest:filled	08b3ffffffffffffffff01	{"serial": -77}	{"serial": -77}
+TestNatRequest:serial	08b3ffffffffffffffff01	{"serial": -77}	{"serial": -77}
+TestNatResponse:empty		{}	{}
+TestNatResponse:filled	08b3ffffffffffffffff01122908b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"port": -77, "cu": {"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}}	{"port": -77, "cu": {"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}}
+TestNatResponse:port	08b3ffffffffffffffff01	{"port": -77}	{"port": -77}
+TestNatResponse:cu	122908b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"cu": {"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}}	{"cu": {"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}}
+PunchHoleSent:empty		{}	{}
+PunchHoleSent:filled	0a0400ff8001120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da220022a0d68c3a96c6c6f20e6a18ce99da230b3ffffffffffffffff013a0400ff8001420d68c3a96c6c6f20e6a18ce99da2	{"socketAddr": "AP+AAQ==", "id": "héllo 桌面", "relayServer": "héllo 桌面", "natType": "SYMMETRIC", "version": "héllo 桌面", "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "webrtcSdpAnswer": "héllo 桌面"}	{"socketAddr": "AP+AAQ==", "id": "héllo 桌面", "relayServer": "héllo 桌面", "natType": 2, "version": "héllo 桌面", "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "webrtcSdpAnswer": "héllo 桌面"}
+PunchHoleSent:socket_addr	0a0400ff8001	{"socketAddr": "AP+AAQ=="}	{"socketAddr": "AP+AAQ=="}
+PunchHoleSent:id	120d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+PunchHoleSent:relay_server	1a0d68c3a96c6c6f20e6a18ce99da2	{"relayServer": "héllo 桌面"}	{"relayServer": "héllo 桌面"}
+PunchHoleSent:nat_type	2002	{"natType": "SYMMETRIC"}	{"natType": 2}
+PunchHoleSent:version	2a0d68c3a96c6c6f20e6a18ce99da2	{"version": "héllo 桌面"}	{"version": "héllo 桌面"}
+PunchHoleSent:upnp_port	30b3ffffffffffffffff01	{"upnpPort": -77}	{"upnpPort": -77}
+PunchHoleSent:socket_addr_v6	3a0400ff8001	{"socketAddrV6": "AP+AAQ=="}	{"socketAddrV6": "AP+AAQ=="}
+PunchHoleSent:webrtc_sdp_answer	420d68c3a96c6c6f20e6a18ce99da2	{"webrtcSdpAnswer": "héllo 桌面"}	{"webrtcSdpAnswer": "héllo 桌面"}
+RegisterPk:empty		{}	{}
+RegisterPk:filled	0a0d68c3a96c6c6f20e6a18ce99da2120400ff80011a0400ff8001220d68c3a96c6c6f20e6a18ce99da22801	{"id": "héllo 桌面", "uuid": "AP+AAQ==", "pk": "AP+AAQ==", "oldId": "héllo 桌面", "noRegisterDevice": true}	{"id": "héllo 桌面", "uuid": "AP+AAQ==", "pk": "AP+AAQ==", "oldId": "héllo 桌面", "noRegisterDevice": true}
+RegisterPk:id	0a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+RegisterPk:uuid	120400ff8001	{"uuid": "AP+AAQ=="}	{"uuid": "AP+AAQ=="}
+RegisterPk:pk	1a0400ff8001	{"pk": "AP+AAQ=="}	{"pk": "AP+AAQ=="}
+RegisterPk:old_id	220d68c3a96c6c6f20e6a18ce99da2	{"oldId": "héllo 桌面"}	{"oldId": "héllo 桌面"}
+RegisterPk:no_register_device	2801	{"noRegisterDevice": true}	{"noRegisterDevice": true}
+RegisterPkResponse:empty		{}	{}
+RegisterPkResponse:filled	080810b3ffffffffffffffff01	{"result": "NOT_DEPLOYED", "keepAlive": -77}	{"result": 8, "keepAlive": -77}
+RegisterPkResponse:result	0808	{"result": "NOT_DEPLOYED"}	{"result": 8}
+RegisterPkResponse:keep_alive	10b3ffffffffffffffff01	{"keepAlive": -77}	{"keepAlive": -77}
+PunchHoleResponse:empty		{}	{}
+PunchHoleResponse:filled	0a0400ff8001120400ff80011804220d68c3a96c6c6f20e6a18ce99da23a0d68c3a96c6c6f20e6a18ce99da240b3ffffffffffffffff01480150b3ffffffffffffffff015a0400ff8001620d68c3a96c6c6f20e6a18ce99da22802	{"socketAddr": "AP+AAQ==", "pk": "AP+AAQ==", "failure": "LICENSE_OVERUSE", "relayServer": "héllo 桌面", "natType": "SYMMETRIC", "otherFailure": "héllo 桌面", "feedback": -77, "isUdp": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "webrtcSdpAnswer": "héllo 桌面"}	{"socketAddr": "AP+AAQ==", "pk": "AP+AAQ==", "failure": 4, "relayServer": "héllo 桌面", "natType": 2, "otherFailure": "héllo 桌面", "feedback": -77, "isUdp": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "webrtcSdpAnswer": "héllo 桌面"}
+PunchHoleResponse:socket_addr	0a0400ff8001	{"socketAddr": "AP+AAQ=="}	{"socketAddr": "AP+AAQ=="}
+PunchHoleResponse:pk	120400ff8001	{"pk": "AP+AAQ=="}	{"pk": "AP+AAQ=="}
+PunchHoleResponse:failure	1804	{"failure": "LICENSE_OVERUSE"}	{"failure": 4}
+PunchHoleResponse:relay_server	220d68c3a96c6c6f20e6a18ce99da2	{"relayServer": "héllo 桌面"}	{"relayServer": "héllo 桌面"}
+PunchHoleResponse:nat_type	2802	{"natType": "SYMMETRIC"}	{"natType": 2}
+PunchHoleResponse:is_local	3001	{"isLocal": true}	{"isLocal": true}
+PunchHoleResponse:other_failure	3a0d68c3a96c6c6f20e6a18ce99da2	{"otherFailure": "héllo 桌面"}	{"otherFailure": "héllo 桌面"}
+PunchHoleResponse:feedback	40b3ffffffffffffffff01	{"feedback": -77}	{"feedback": -77}
+PunchHoleResponse:is_udp	4801	{"isUdp": true}	{"isUdp": true}
+PunchHoleResponse:upnp_port	50b3ffffffffffffffff01	{"upnpPort": -77}	{"upnpPort": -77}
+PunchHoleResponse:socket_addr_v6	5a0400ff8001	{"socketAddrV6": "AP+AAQ=="}	{"socketAddrV6": "AP+AAQ=="}
+PunchHoleResponse:webrtc_sdp_answer	620d68c3a96c6c6f20e6a18ce99da2	{"webrtcSdpAnswer": "héllo 桌面"}	{"webrtcSdpAnswer": "héllo 桌面"}
+ConfigUpdate:empty		{}	{}
+ConfigUpdate:filled	08b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}	{"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}
+ConfigUpdate:serial	08b3ffffffffffffffff01	{"serial": -77}	{"serial": -77}
+ConfigUpdate:rendezvous_servers	120d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"rendezvousServers": ["héllo 桌面", "héllo 桌面"]}	{"rendezvousServers": ["héllo 桌面", "héllo 桌面"]}
+RequestRelay:empty		{}	{}
+RequestRelay:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0400ff8001220d68c3a96c6c6f20e6a18ce99da22801320d68c3a96c6c6f20e6a18ce99da23805420d68c3a96c6c6f20e6a18ce99da24a0b08faffffffffffffffff01520f0a0d68c3a96c6c6f20e6a18ce99da25a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面", "uuid": "héllo 桌面", "socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "secure": true, "licenceKey": "héllo 桌面", "connType": "TERMINAL", "token": "héllo 桌面", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}, "switchCode": "héllo 桌面"}	{"id": "héllo 桌面", "uuid": "héllo 桌面", "socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "secure": true, "licenceKey": "héllo 桌面", "connType": 5, "token": "héllo 桌面", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}, "switchCode": "héllo 桌面"}
+RequestRelay:id	0a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+RequestRelay:uuid	120d68c3a96c6c6f20e6a18ce99da2	{"uuid": "héllo 桌面"}	{"uuid": "héllo 桌面"}
+RequestRelay:socket_addr	1a0400ff8001	{"socketAddr": "AP+AAQ=="}	{"socketAddr": "AP+AAQ=="}
+RequestRelay:relay_server	220d68c3a96c6c6f20e6a18ce99da2	{"relayServer": "héllo 桌面"}	{"relayServer": "héllo 桌面"}
+RequestRelay:secure	2801	{"secure": true}	{"secure": true}
+RequestRelay:licence_key	320d68c3a96c6c6f20e6a18ce99da2	{"licenceKey": "héllo 桌面"}	{"licenceKey": "héllo 桌面"}
+RequestRelay:conn_type	3805	{"connType": "TERMINAL"}	{"connType": 5}
+RequestRelay:token	420d68c3a96c6c6f20e6a18ce99da2	{"token": "héllo 桌面"}	{"token": "héllo 桌面"}
+RequestRelay:control_permissions	4a0b08faffffffffffffffff01	{"controlPermissions": {"permissions": "18446744073709551610"}}	{"controlPermissions": {"permissions": "18446744073709551610"}}
+RequestRelay:controlled_context	520f0a0d68c3a96c6c6f20e6a18ce99da2	{"controlledContext": {"connAuditRef": "héllo 桌面"}}	{"controlledContext": {"connAuditRef": "héllo 桌面"}}
+RequestRelay:switch_code	5a0d68c3a96c6c6f20e6a18ce99da2	{"switchCode": "héllo 桌面"}	{"switchCode": "héllo 桌面"}
+RelayResponse:empty		{}	{}
+RelayResponse:filled	0a0400ff8001120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2320d68c3a96c6c6f20e6a18ce99da23a0d68c3a96c6c6f20e6a18ce99da248b3ffffffffffffffff01520400ff800158b3ffffffffffffffff01620d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da2	{"socketAddr": "AP+AAQ==", "uuid": "héllo 桌面", "relayServer": "héllo 桌面", "id": "héllo 桌面", "refuseReason": "héllo 桌面", "version": "héllo 桌面", "feedback": -77, "socketAddrV6": "AP+AAQ==", "upnpPort": -77, "webrtcSdpAnswer": "héllo 桌面"}	{"socketAddr": "AP+AAQ==", "uuid": "héllo 桌面", "relayServer": "héllo 桌面", "id": "héllo 桌面", "refuseReason": "héllo 桌面", "version": "héllo 桌面", "feedback": -77, "socketAddrV6": "AP+AAQ==", "upnpPort": -77, "webrtcSdpAnswer": "héllo 桌面"}
+RelayResponse:socket_addr	0a0400ff8001	{"socketAddr": "AP+AAQ=="}	{"socketAddr": "AP+AAQ=="}
+RelayResponse:uuid	120d68c3a96c6c6f20e6a18ce99da2	{"uuid": "héllo 桌面"}	{"uuid": "héllo 桌面"}
+RelayResponse:relay_server	1a0d68c3a96c6c6f20e6a18ce99da2	{"relayServer": "héllo 桌面"}	{"relayServer": "héllo 桌面"}
+RelayResponse:id	220d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+RelayResponse:pk	2a0400ff8001	{"pk": "AP+AAQ=="}	{"pk": "AP+AAQ=="}
+RelayResponse:refuse_reason	320d68c3a96c6c6f20e6a18ce99da2	{"refuseReason": "héllo 桌面"}	{"refuseReason": "héllo 桌面"}
+RelayResponse:version	3a0d68c3a96c6c6f20e6a18ce99da2	{"version": "héllo 桌面"}	{"version": "héllo 桌面"}
+RelayResponse:feedback	48b3ffffffffffffffff01	{"feedback": -77}	{"feedback": -77}
+RelayResponse:socket_addr_v6	520400ff8001	{"socketAddrV6": "AP+AAQ=="}	{"socketAddrV6": "AP+AAQ=="}
+RelayResponse:upnp_port	58b3ffffffffffffffff01	{"upnpPort": -77}	{"upnpPort": -77}
+RelayResponse:webrtc_sdp_answer	620d68c3a96c6c6f20e6a18ce99da2	{"webrtcSdpAnswer": "héllo 桌面"}	{"webrtcSdpAnswer": "héllo 桌面"}
+SoftwareUpdate:empty		{}	{}
+SoftwareUpdate:filled	0a0d68c3a96c6c6f20e6a18ce99da2	{"url": "héllo 桌面"}	{"url": "héllo 桌面"}
+SoftwareUpdate:url	0a0d68c3a96c6c6f20e6a18ce99da2	{"url": "héllo 桌面"}	{"url": "héllo 桌面"}
+FetchLocalAddr:empty		{}	{}
+FetchLocalAddr:filled	0a0400ff8001120d68c3a96c6c6f20e6a18ce99da21a0400ff8001220b08faffffffffffffffff012a0f0a0d68c3a96c6c6f20e6a18ce99da2	{"socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "socketAddrV6": "AP+AAQ==", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}}	{"socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "socketAddrV6": "AP+AAQ==", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}}
+FetchLocalAddr:socket_addr	0a0400ff8001	{"socketAddr": "AP+AAQ=="}	{"socketAddr": "AP+AAQ=="}
+FetchLocalAddr:relay_server	120d68c3a96c6c6f20e6a18ce99da2	{"relayServer": "héllo 桌面"}	{"relayServer": "héllo 桌面"}
+FetchLocalAddr:socket_addr_v6	1a0400ff8001	{"socketAddrV6": "AP+AAQ=="}	{"socketAddrV6": "AP+AAQ=="}
+FetchLocalAddr:control_permissions	220b08faffffffffffffffff01	{"controlPermissions": {"permissions": "18446744073709551610"}}	{"controlPermissions": {"permissions": "18446744073709551610"}}
+FetchLocalAddr:controlled_context	2a0f0a0d68c3a96c6c6f20e6a18ce99da2	{"controlledContext": {"connAuditRef": "héllo 桌面"}}	{"controlledContext": {"connAuditRef": "héllo 桌面"}}
+LocalAddr:empty		{}	{}
+LocalAddr:filled	0a0400ff8001120400ff80011a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da22a0d68c3a96c6c6f20e6a18ce99da2320400ff8001	{"socketAddr": "AP+AAQ==", "localAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "id": "héllo 桌面", "version": "héllo 桌面", "socketAddrV6": "AP+AAQ=="}	{"socketAddr": "AP+AAQ==", "localAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "id": "héllo 桌面", "version": "héllo 桌面", "socketAddrV6": "AP+AAQ=="}
+LocalAddr:socket_addr	0a0400ff8001	{"socketAddr": "AP+AAQ=="}	{"socketAddr": "AP+AAQ=="}
+LocalAddr:local_addr	120400ff8001	{"localAddr": "AP+AAQ=="}	{"localAddr": "AP+AAQ=="}
+LocalAddr:relay_server	1a0d68c3a96c6c6f20e6a18ce99da2	{"relayServer": "héllo 桌面"}	{"relayServer": "héllo 桌面"}
+LocalAddr:id	220d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+LocalAddr:version	2a0d68c3a96c6c6f20e6a18ce99da2	{"version": "héllo 桌面"}	{"version": "héllo 桌面"}
+LocalAddr:socket_addr_v6	320400ff8001	{"socketAddrV6": "AP+AAQ=="}	{"socketAddrV6": "AP+AAQ=="}
+PeerDiscovery:empty		{}	{}
+PeerDiscovery:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da22a0d68c3a96c6c6f20e6a18ce99da2320d68c3a96c6c6f20e6a18ce99da23a0d68c3a96c6c6f20e6a18ce99da2	{"cmd": "héllo 桌面", "mac": "héllo 桌面", "id": "héllo 桌面", "username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "misc": "héllo 桌面"}	{"cmd": "héllo 桌面", "mac": "héllo 桌面", "id": "héllo 桌面", "username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "misc": "héllo 桌面"}
+PeerDiscovery:cmd	0a0d68c3a96c6c6f20e6a18ce99da2	{"cmd": "héllo 桌面"}	{"cmd": "héllo 桌面"}
+PeerDiscovery:mac	120d68c3a96c6c6f20e6a18ce99da2	{"mac": "héllo 桌面"}	{"mac": "héllo 桌面"}
+PeerDiscovery:id	1a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+PeerDiscovery:username	220d68c3a96c6c6f20e6a18ce99da2	{"username": "héllo 桌面"}	{"username": "héllo 桌面"}
+PeerDiscovery:hostname	2a0d68c3a96c6c6f20e6a18ce99da2	{"hostname": "héllo 桌面"}	{"hostname": "héllo 桌面"}
+PeerDiscovery:platform	320d68c3a96c6c6f20e6a18ce99da2	{"platform": "héllo 桌面"}	{"platform": "héllo 桌面"}
+PeerDiscovery:misc	3a0d68c3a96c6c6f20e6a18ce99da2	{"misc": "héllo 桌面"}	{"misc": "héllo 桌面"}
+OnlineRequest:empty		{}	{}
+OnlineRequest:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面", "peers": ["héllo 桌面", "héllo 桌面"]}	{"id": "héllo 桌面", "peers": ["héllo 桌面", "héllo 桌面"]}
+OnlineRequest:id	0a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+OnlineRequest:peers	120d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"peers": ["héllo 桌面", "héllo 桌面"]}	{"peers": ["héllo 桌面", "héllo 桌面"]}
+OnlineResponse:empty		{}	{}
+OnlineResponse:filled	0a0400ff8001	{"states": "AP+AAQ=="}	{"states": "AP+AAQ=="}
+OnlineResponse:states	0a0400ff8001	{"states": "AP+AAQ=="}	{"states": "AP+AAQ=="}
+KeyExchange:empty		{}	{}
+KeyExchange:filled	0a0400ff80010a0400ff80011080d0acf30e1a0400ff8001	{"keys": ["AP+AAQ==", "AP+AAQ=="], "version": 4000000000, "signedParams": "AP+AAQ=="}	{"keys": ["AP+AAQ==", "AP+AAQ=="], "version": 4000000000, "signedParams": "AP+AAQ=="}
+KeyExchange:keys	0a0400ff80010a0400ff8001	{"keys": ["AP+AAQ==", "AP+AAQ=="]}	{"keys": ["AP+AAQ==", "AP+AAQ=="]}
+KeyExchange:version	1080d0acf30e	{"version": 4000000000}	{"version": 4000000000}
+KeyExchange:signed_params	1a0400ff8001	{"signedParams": "AP+AAQ=="}	{"signedParams": "AP+AAQ=="}
+KxParams:empty		{}	{}
+KxParams:filled	0a0400ff80011080d0acf30e	{"pk": "AP+AAQ==", "version": 4000000000}	{"pk": "AP+AAQ==", "version": 4000000000}
+KxParams:pk	0a0400ff8001	{"pk": "AP+AAQ=="}	{"pk": "AP+AAQ=="}
+KxParams:version	1080d0acf30e	{"version": 4000000000}	{"version": 4000000000}
+HealthCheck:empty		{}	{}
+HealthCheck:filled	0a0d68c3a96c6c6f20e6a18ce99da2	{"token": "héllo 桌面"}	{"token": "héllo 桌面"}
+HealthCheck:token	0a0d68c3a96c6c6f20e6a18ce99da2	{"token": "héllo 桌面"}	{"token": "héllo 桌面"}
+HeaderEntry:empty		{}	{}
+HeaderEntry:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"name": "héllo 桌面", "value": "héllo 桌面"}	{"name": "héllo 桌面", "value": "héllo 桌面"}
+HeaderEntry:name	0a0d68c3a96c6c6f20e6a18ce99da2	{"name": "héllo 桌面"}	{"name": "héllo 桌面"}
+HeaderEntry:value	120d68c3a96c6c6f20e6a18ce99da2	{"value": "héllo 桌面"}	{"value": "héllo 桌面"}
+HttpProxyRequest:empty		{}	{}
+HttpProxyRequest:filled	0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a1e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a1e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2220400ff8001	{"method": "héllo 桌面", "path": "héllo 桌面", "headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}], "body": "AP+AAQ=="}	{"method": "héllo 桌面", "path": "héllo 桌面", "headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}], "body": "AP+AAQ=="}
+HttpProxyRequest:method	0a0d68c3a96c6c6f20e6a18ce99da2	{"method": "héllo 桌面"}	{"method": "héllo 桌面"}
+HttpProxyRequest:path	120d68c3a96c6c6f20e6a18ce99da2	{"path": "héllo 桌面"}	{"path": "héllo 桌面"}
+HttpProxyRequest:headers	1a1e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a1e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}]}	{"headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}]}
+HttpProxyRequest:body	220400ff8001	{"body": "AP+AAQ=="}	{"body": "AP+AAQ=="}
+HttpProxyResponse:empty		{}	{}
+HttpProxyResponse:filled	08b3ffffffffffffffff01121e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2121e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0400ff8001220d68c3a96c6c6f20e6a18ce99da2	{"status": -77, "headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}], "body": "AP+AAQ==", "error": "héllo 桌面"}	{"status": -77, "headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}], "body": "AP+AAQ==", "error": "héllo 桌面"}
+HttpProxyResponse:status	08b3ffffffffffffffff01	{"status": -77}	{"status": -77}
+HttpProxyResponse:headers	121e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2121e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}]}	{"headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}]}
+HttpProxyResponse:body	1a0400ff8001	{"body": "AP+AAQ=="}	{"body": "AP+AAQ=="}
+HttpProxyResponse:error	220d68c3a96c6c6f20e6a18ce99da2	{"error": "héllo 桌面"}	{"error": "héllo 桌面"}
+IceCandidate:empty		{}	{}
+IceCandidate:filled	0a0d68c3a96c6c6f20e6a18ce99da2120400ff80011a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面", "socketAddr": "AP+AAQ==", "sessionKey": "héllo 桌面", "candidate": "héllo 桌面"}	{"id": "héllo 桌面", "socketAddr": "AP+AAQ==", "sessionKey": "héllo 桌面", "candidate": "héllo 桌面"}
+IceCandidate:id	0a0d68c3a96c6c6f20e6a18ce99da2	{"id": "héllo 桌面"}	{"id": "héllo 桌面"}
+IceCandidate:socket_addr	120400ff8001	{"socketAddr": "AP+AAQ=="}	{"socketAddr": "AP+AAQ=="}
+IceCandidate:session_key	1a0d68c3a96c6c6f20e6a18ce99da2	{"sessionKey": "héllo 桌面"}	{"sessionKey": "héllo 桌面"}
+IceCandidate:candidate	220d68c3a96c6c6f20e6a18ce99da2	{"candidate": "héllo 桌面"}	{"candidate": "héllo 桌面"}
+RendezvousMessage:empty		{}	{}
+RendezvousMessage:filled	321a0a0d68c3a96c6c6f20e6a18ce99da210b3ffffffffffffffff01	{"registerPeer": {"id": "héllo 桌面", "serial": -77}}	{"registerPeer": {"id": "héllo 桌面", "serial": -77}}
+RendezvousMessage:register_peer	321a0a0d68c3a96c6c6f20e6a18ce99da210b3ffffffffffffffff01	{"registerPeer": {"id": "héllo 桌面", "serial": -77}}	{"registerPeer": {"id": "héllo 桌面", "serial": -77}}
+RendezvousMessage:register_peer_response	3a021001	{"registerPeerResponse": {"requestPk": true}}	{"registerPeerResponse": {"requestPk": true}}
+RendezvousMessage:punch_hole_request	427c0a0d68c3a96c6c6f20e6a18ce99da210021a0d68c3a96c6c6f20e6a18ce99da220052a0d68c3a96c6c6f20e6a18ce99da2320d68c3a96c6c6f20e6a18ce99da238b3ffffffffffffffff01400148b3ffffffffffffffff01520400ff80015a0d68c3a96c6c6f20e6a18ce99da2620d68c3a96c6c6f20e6a18ce99da2	{"punchHoleRequest": {"id": "héllo 桌面", "natType": "SYMMETRIC", "licenceKey": "héllo 桌面", "connType": "TERMINAL", "token": "héllo 桌面", "version": "héllo 桌面", "udpPort": -77, "forceRelay": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "switchCode": "héllo 桌面", "webrtcSdpOffer": "héllo 桌面"}}	{"punchHoleRequest": {"id": "héllo 桌面", "natType": 2, "licenceKey": "héllo 桌面", "connType": 5, "token": "héllo 桌面", "version": "héllo 桌面", "udpPort": -77, "forceRelay": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "switchCode": "héllo 桌面", "webrtcSdpOffer": "héllo 桌面"}}
+RendezvousMessage:punch_hole	4a620a0400ff8001120d68c3a96c6c6f20e6a18ce99da2180220b3ffffffffffffffff01280130b3ffffffffffffffff013a0400ff8001420b08faffffffffffffffff014a0f0a0d68c3a96c6c6f20e6a18ce99da2520d68c3a96c6c6f20e6a18ce99da2	{"punchHole": {"socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "natType": "SYMMETRIC", "udpPort": -77, "forceRelay": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}, "webrtcSdpOffer": "héllo 桌面"}}	{"punchHole": {"socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "natType": 2, "udpPort": -77, "forceRelay": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}, "webrtcSdpOffer": "héllo 桌面"}}
+RendezvousMessage:punch_hole_sent	52550a0400ff8001120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da220022a0d68c3a96c6c6f20e6a18ce99da230b3ffffffffffffffff013a0400ff8001420d68c3a96c6c6f20e6a18ce99da2	{"punchHoleSent": {"socketAddr": "AP+AAQ==", "id": "héllo 桌面", "relayServer": "héllo 桌面", "natType": "SYMMETRIC", "version": "héllo 桌面", "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "webrtcSdpAnswer": "héllo 桌面"}}	{"punchHoleSent": {"socketAddr": "AP+AAQ==", "id": "héllo 桌面", "relayServer": "héllo 桌面", "natType": 2, "version": "héllo 桌面", "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "webrtcSdpAnswer": "héllo 桌面"}}
+RendezvousMessage:punch_hole_response	5a5b0a0400ff8001120400ff80011804220d68c3a96c6c6f20e6a18ce99da23a0d68c3a96c6c6f20e6a18ce99da240b3ffffffffffffffff01480150b3ffffffffffffffff015a0400ff8001620d68c3a96c6c6f20e6a18ce99da22802	{"punchHoleResponse": {"socketAddr": "AP+AAQ==", "pk": "AP+AAQ==", "failure": "LICENSE_OVERUSE", "relayServer": "héllo 桌面", "natType": "SYMMETRIC", "otherFailure": "héllo 桌面", "feedback": -77, "isUdp": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "webrtcSdpAnswer": "héllo 桌面"}}	{"punchHoleResponse": {"socketAddr": "AP+AAQ==", "pk": "AP+AAQ==", "failure": 4, "relayServer": "héllo 桌面", "natType": 2, "otherFailure": "héllo 桌面", "feedback": -77, "isUdp": true, "upnpPort": -77, "socketAddrV6": "AP+AAQ==", "webrtcSdpAnswer": "héllo 桌面"}}
+RendezvousMessage:fetch_local_addr	62390a0400ff8001120d68c3a96c6c6f20e6a18ce99da21a0400ff8001220b08faffffffffffffffff012a0f0a0d68c3a96c6c6f20e6a18ce99da2	{"fetchLocalAddr": {"socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "socketAddrV6": "AP+AAQ==", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}}}	{"fetchLocalAddr": {"socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "socketAddrV6": "AP+AAQ==", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}}}
+RendezvousMessage:local_addr	6a3f0a0400ff8001120400ff80011a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da22a0d68c3a96c6c6f20e6a18ce99da2320400ff8001	{"localAddr": {"socketAddr": "AP+AAQ==", "localAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "id": "héllo 桌面", "version": "héllo 桌面", "socketAddrV6": "AP+AAQ=="}}	{"localAddr": {"socketAddr": "AP+AAQ==", "localAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "id": "héllo 桌面", "version": "héllo 桌面", "socketAddrV6": "AP+AAQ=="}}
+RendezvousMessage:configure_update	722908b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"configureUpdate": {"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}}	{"configureUpdate": {"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}}
+RendezvousMessage:register_pk	7a2c0a0d68c3a96c6c6f20e6a18ce99da2120400ff80011a0400ff8001220d68c3a96c6c6f20e6a18ce99da22801	{"registerPk": {"id": "héllo 桌面", "uuid": "AP+AAQ==", "pk": "AP+AAQ==", "oldId": "héllo 桌面", "noRegisterDevice": true}}	{"registerPk": {"id": "héllo 桌面", "uuid": "AP+AAQ==", "pk": "AP+AAQ==", "oldId": "héllo 桌面", "noRegisterDevice": true}}
+RendezvousMessage:register_pk_response	82010d080810b3ffffffffffffffff01	{"registerPkResponse": {"result": "NOT_DEPLOYED", "keepAlive": -77}}	{"registerPkResponse": {"result": 8, "keepAlive": -77}}
+RendezvousMessage:software_update	8a010f0a0d68c3a96c6c6f20e6a18ce99da2	{"softwareUpdate": {"url": "héllo 桌面"}}	{"softwareUpdate": {"url": "héllo 桌面"}}
+RendezvousMessage:request_relay	920182010a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0400ff8001220d68c3a96c6c6f20e6a18ce99da22801320d68c3a96c6c6f20e6a18ce99da23805420d68c3a96c6c6f20e6a18ce99da24a0b08faffffffffffffffff01520f0a0d68c3a96c6c6f20e6a18ce99da25a0d68c3a96c6c6f20e6a18ce99da2	{"requestRelay": {"id": "héllo 桌面", "uuid": "héllo 桌面", "socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "secure": true, "licenceKey": "héllo 桌面", "connType": "TERMINAL", "token": "héllo 桌面", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}, "switchCode": "héllo 桌面"}}	{"requestRelay": {"id": "héllo 桌面", "uuid": "héllo 桌面", "socketAddr": "AP+AAQ==", "relayServer": "héllo 桌面", "secure": true, "licenceKey": "héllo 桌面", "connType": 5, "token": "héllo 桌面", "controlPermissions": {"permissions": "18446744073709551610"}, "controlledContext": {"connAuditRef": "héllo 桌面"}, "switchCode": "héllo 桌面"}}
+RendezvousMessage:relay_response	9a017c0a0400ff8001120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2320d68c3a96c6c6f20e6a18ce99da23a0d68c3a96c6c6f20e6a18ce99da248b3ffffffffffffffff01520400ff800158b3ffffffffffffffff01620d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da2	{"relayResponse": {"socketAddr": "AP+AAQ==", "uuid": "héllo 桌面", "relayServer": "héllo 桌面", "id": "héllo 桌面", "refuseReason": "héllo 桌面", "version": "héllo 桌面", "feedback": -77, "socketAddrV6": "AP+AAQ==", "upnpPort": -77, "webrtcSdpAnswer": "héllo 桌面"}}	{"relayResponse": {"socketAddr": "AP+AAQ==", "uuid": "héllo 桌面", "relayServer": "héllo 桌面", "id": "héllo 桌面", "refuseReason": "héllo 桌面", "version": "héllo 桌面", "feedback": -77, "socketAddrV6": "AP+AAQ==", "upnpPort": -77, "webrtcSdpAnswer": "héllo 桌面"}}
+RendezvousMessage:test_nat_request	a2010b08b3ffffffffffffffff01	{"testNatRequest": {"serial": -77}}	{"testNatRequest": {"serial": -77}}
+RendezvousMessage:test_nat_response	aa013608b3ffffffffffffffff01122908b3ffffffffffffffff01120d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"testNatResponse": {"port": -77, "cu": {"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}}}	{"testNatResponse": {"port": -77, "cu": {"serial": -77, "rendezvousServers": ["héllo 桌面", "héllo 桌面"]}}}
+RendezvousMessage:peer_discovery	b201690a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da22a0d68c3a96c6c6f20e6a18ce99da2320d68c3a96c6c6f20e6a18ce99da23a0d68c3a96c6c6f20e6a18ce99da2	{"peerDiscovery": {"cmd": "héllo 桌面", "mac": "héllo 桌面", "id": "héllo 桌面", "username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "misc": "héllo 桌面"}}	{"peerDiscovery": {"cmd": "héllo 桌面", "mac": "héllo 桌面", "id": "héllo 桌面", "username": "héllo 桌面", "hostname": "héllo 桌面", "platform": "héllo 桌面", "misc": "héllo 桌面"}}
+RendezvousMessage:online_request	ba012d0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2	{"onlineRequest": {"id": "héllo 桌面", "peers": ["héllo 桌面", "héllo 桌面"]}}	{"onlineRequest": {"id": "héllo 桌面", "peers": ["héllo 桌面", "héllo 桌面"]}}
+RendezvousMessage:online_response	c201060a0400ff8001	{"onlineResponse": {"states": "AP+AAQ=="}}	{"onlineResponse": {"states": "AP+AAQ=="}}
+RendezvousMessage:key_exchange	ca01180a0400ff80010a0400ff80011080d0acf30e1a0400ff8001	{"keyExchange": {"keys": ["AP+AAQ==", "AP+AAQ=="], "version": 4000000000, "signedParams": "AP+AAQ=="}}	{"keyExchange": {"keys": ["AP+AAQ==", "AP+AAQ=="], "version": 4000000000, "signedParams": "AP+AAQ=="}}
+RendezvousMessage:hc	d2010f0a0d68c3a96c6c6f20e6a18ce99da2	{"hc": {"token": "héllo 桌面"}}	{"hc": {"token": "héllo 桌面"}}
+RendezvousMessage:http_proxy_request	da01640a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a1e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a1e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2220400ff8001	{"httpProxyRequest": {"method": "héllo 桌面", "path": "héllo 桌面", "headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}], "body": "AP+AAQ=="}}	{"httpProxyRequest": {"method": "héllo 桌面", "path": "héllo 桌面", "headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}], "body": "AP+AAQ=="}}
+RendezvousMessage:http_proxy_response	e2016008b3ffffffffffffffff01121e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da2121e0a0d68c3a96c6c6f20e6a18ce99da2120d68c3a96c6c6f20e6a18ce99da21a0400ff8001220d68c3a96c6c6f20e6a18ce99da2	{"httpProxyResponse": {"status": -77, "headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}], "body": "AP+AAQ==", "error": "héllo 桌面"}}	{"httpProxyResponse": {"status": -77, "headers": [{"name": "héllo 桌面", "value": "héllo 桌面"}, {"name": "héllo 桌面", "value": "héllo 桌面"}], "body": "AP+AAQ==", "error": "héllo 桌面"}}
+RendezvousMessage:ice_candidate	ea01330a0d68c3a96c6c6f20e6a18ce99da2120400ff80011a0d68c3a96c6c6f20e6a18ce99da2220d68c3a96c6c6f20e6a18ce99da2	{"iceCandidate": {"id": "héllo 桌面", "socketAddr": "AP+AAQ==", "sessionKey": "héllo 桌面", "candidate": "héllo 桌面"}}	{"iceCandidate": {"id": "héllo 桌面", "socketAddr": "AP+AAQ==", "sessionKey": "héllo 桌面", "candidate": "héllo 桌面"}}

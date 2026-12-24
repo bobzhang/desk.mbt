@@ -1,0 +1,2447 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/protobuf/google/protobuf"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Any {
+  mut type_url : String
+  mut value : Bytes
+}
+#alias(new, deprecated)
+pub fn Any::Any(String, Bytes) -> Self
+pub fn Any::default() -> Self
+#deprecated
+pub fn Any::equal(Self, Self) -> Bool
+pub fn Any::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Any::not_equal(Self, Self) -> Bool
+pub fn Any::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Any::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Any::size_of(Self) -> UInt32
+pub fn Any::to_json(Self) -> @json.Json
+pub fn Any::to_repr(Self) -> @debug.Repr
+pub fn Any::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Any
+pub impl @json.FromJson for Any
+pub impl @json.ToJson for Any
+pub impl @moonbitlang/protobuf.AsyncRead for Any
+pub impl @moonbitlang/protobuf.AsyncWrite for Any
+pub impl @moonbitlang/protobuf.Read for Any
+pub impl @moonbitlang/protobuf.Sized for Any
+pub impl @moonbitlang/protobuf.Write for Any
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Api {
+  mut name : String
+  mut methods : Array[Method]
+  mut options : Array[Option_]
+  mut version : String
+  mut source_context : SourceContext?
+  mut mixins : Array[Mixin]
+  mut syntax : Syntax
+  mut edition : String
+}
+#alias(new, deprecated)
+pub fn Api::Api(String, Array[Method], Array[Option_], String, source_context? : SourceContext, Array[Mixin], Syntax, String) -> Self
+pub fn Api::default() -> Self
+#deprecated
+pub fn Api::equal(Self, Self) -> Bool
+pub fn Api::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Api::not_equal(Self, Self) -> Bool
+pub fn Api::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Api::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Api::size_of(Self) -> UInt32
+pub fn Api::to_json(Self) -> @json.Json
+pub fn Api::to_repr(Self) -> @debug.Repr
+pub fn Api::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Api
+pub impl @json.FromJson for Api
+pub impl @json.ToJson for Api
+pub impl @moonbitlang/protobuf.AsyncRead for Api
+pub impl @moonbitlang/protobuf.AsyncWrite for Api
+pub impl @moonbitlang/protobuf.Read for Api
+pub impl @moonbitlang/protobuf.Sized for Api
+pub impl @moonbitlang/protobuf.Write for Api
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BoolValue {
+  mut value : Bool
+}
+#alias(new, deprecated)
+pub fn BoolValue::BoolValue(Bool) -> Self
+pub fn BoolValue::default() -> Self
+#deprecated
+pub fn BoolValue::equal(Self, Self) -> Bool
+pub fn BoolValue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn BoolValue::not_equal(Self, Self) -> Bool
+pub fn BoolValue::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn BoolValue::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn BoolValue::size_of(Self) -> UInt32
+pub fn BoolValue::to_json(Self) -> @json.Json
+pub fn BoolValue::to_repr(Self) -> @debug.Repr
+pub fn BoolValue::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for BoolValue
+pub impl @json.FromJson for BoolValue
+pub impl @json.ToJson for BoolValue
+pub impl @moonbitlang/protobuf.AsyncRead for BoolValue
+pub impl @moonbitlang/protobuf.AsyncWrite for BoolValue
+pub impl @moonbitlang/protobuf.Read for BoolValue
+pub impl @moonbitlang/protobuf.Sized for BoolValue
+pub impl @moonbitlang/protobuf.Write for BoolValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BytesValue {
+  mut value : Bytes
+}
+#alias(new, deprecated)
+pub fn BytesValue::BytesValue(Bytes) -> Self
+pub fn BytesValue::default() -> Self
+#deprecated
+pub fn BytesValue::equal(Self, Self) -> Bool
+pub fn BytesValue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn BytesValue::not_equal(Self, Self) -> Bool
+pub fn BytesValue::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn BytesValue::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn BytesValue::size_of(Self) -> UInt32
+pub fn BytesValue::to_json(Self) -> @json.Json
+pub fn BytesValue::to_repr(Self) -> @debug.Repr
+pub fn BytesValue::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for BytesValue
+pub impl @json.FromJson for BytesValue
+pub impl @json.ToJson for BytesValue
+pub impl @moonbitlang/protobuf.AsyncRead for BytesValue
+pub impl @moonbitlang/protobuf.AsyncWrite for BytesValue
+pub impl @moonbitlang/protobuf.Read for BytesValue
+pub impl @moonbitlang/protobuf.Sized for BytesValue
+pub impl @moonbitlang/protobuf.Write for BytesValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DescriptorProto {
+  mut name : String?
+  mut field : Array[FieldDescriptorProto]
+  mut extension : Array[FieldDescriptorProto]
+  mut nested_type : Array[DescriptorProto]
+  mut enum_type : Array[EnumDescriptorProto]
+  mut extension_range : Array[DescriptorProto_ExtensionRange]
+  mut oneof_decl : Array[OneofDescriptorProto]
+  mut options : MessageOptions?
+  mut reserved_range : Array[DescriptorProto_ReservedRange]
+  mut reserved_name : Array[String]
+  mut visibility : SymbolVisibility?
+}
+#alias(new, deprecated)
+pub fn DescriptorProto::DescriptorProto(name? : String, Array[FieldDescriptorProto], Array[FieldDescriptorProto], Array[Self], Array[EnumDescriptorProto], Array[DescriptorProto_ExtensionRange], Array[OneofDescriptorProto], options? : MessageOptions, Array[DescriptorProto_ReservedRange], Array[String], visibility? : SymbolVisibility) -> Self
+pub fn DescriptorProto::default() -> Self
+#deprecated
+pub fn DescriptorProto::equal(Self, Self) -> Bool
+pub fn DescriptorProto::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn DescriptorProto::not_equal(Self, Self) -> Bool
+pub fn DescriptorProto::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn DescriptorProto::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn DescriptorProto::size_of(Self) -> UInt32
+pub fn DescriptorProto::to_json(Self) -> @json.Json
+pub fn DescriptorProto::to_repr(Self) -> @debug.Repr
+pub fn DescriptorProto::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for DescriptorProto
+pub impl @json.FromJson for DescriptorProto
+pub impl @json.ToJson for DescriptorProto
+pub impl @moonbitlang/protobuf.AsyncRead for DescriptorProto
+pub impl @moonbitlang/protobuf.AsyncWrite for DescriptorProto
+pub impl @moonbitlang/protobuf.Read for DescriptorProto
+pub impl @moonbitlang/protobuf.Sized for DescriptorProto
+pub impl @moonbitlang/protobuf.Write for DescriptorProto
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DescriptorProto_ExtensionRange {
+  mut start : Int32?
+  mut end : Int32?
+  mut options : ExtensionRangeOptions?
+}
+#alias(new, deprecated)
+pub fn DescriptorProto_ExtensionRange::DescriptorProto_ExtensionRange(start? : Int32, end? : Int32, options? : ExtensionRangeOptions) -> Self
+pub fn DescriptorProto_ExtensionRange::default() -> Self
+#deprecated
+pub fn DescriptorProto_ExtensionRange::equal(Self, Self) -> Bool
+pub fn DescriptorProto_ExtensionRange::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn DescriptorProto_ExtensionRange::not_equal(Self, Self) -> Bool
+pub fn DescriptorProto_ExtensionRange::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn DescriptorProto_ExtensionRange::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn DescriptorProto_ExtensionRange::size_of(Self) -> UInt32
+pub fn DescriptorProto_ExtensionRange::to_json(Self) -> @json.Json
+pub fn DescriptorProto_ExtensionRange::to_repr(Self) -> @debug.Repr
+pub fn DescriptorProto_ExtensionRange::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for DescriptorProto_ExtensionRange
+pub impl @json.FromJson for DescriptorProto_ExtensionRange
+pub impl @json.ToJson for DescriptorProto_ExtensionRange
+pub impl @moonbitlang/protobuf.AsyncRead for DescriptorProto_ExtensionRange
+pub impl @moonbitlang/protobuf.AsyncWrite for DescriptorProto_ExtensionRange
+pub impl @moonbitlang/protobuf.Read for DescriptorProto_ExtensionRange
+pub impl @moonbitlang/protobuf.Sized for DescriptorProto_ExtensionRange
+pub impl @moonbitlang/protobuf.Write for DescriptorProto_ExtensionRange
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DescriptorProto_ReservedRange {
+  mut start : Int32?
+  mut end : Int32?
+}
+#alias(new, deprecated)
+pub fn DescriptorProto_ReservedRange::DescriptorProto_ReservedRange(start? : Int32, end? : Int32) -> Self
+pub fn DescriptorProto_ReservedRange::default() -> Self
+#deprecated
+pub fn DescriptorProto_ReservedRange::equal(Self, Self) -> Bool
+pub fn DescriptorProto_ReservedRange::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn DescriptorProto_ReservedRange::not_equal(Self, Self) -> Bool
+pub fn DescriptorProto_ReservedRange::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn DescriptorProto_ReservedRange::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn DescriptorProto_ReservedRange::size_of(Self) -> UInt32
+pub fn DescriptorProto_ReservedRange::to_json(Self) -> @json.Json
+pub fn DescriptorProto_ReservedRange::to_repr(Self) -> @debug.Repr
+pub fn DescriptorProto_ReservedRange::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for DescriptorProto_ReservedRange
+pub impl @json.FromJson for DescriptorProto_ReservedRange
+pub impl @json.ToJson for DescriptorProto_ReservedRange
+pub impl @moonbitlang/protobuf.AsyncRead for DescriptorProto_ReservedRange
+pub impl @moonbitlang/protobuf.AsyncWrite for DescriptorProto_ReservedRange
+pub impl @moonbitlang/protobuf.Read for DescriptorProto_ReservedRange
+pub impl @moonbitlang/protobuf.Sized for DescriptorProto_ReservedRange
+pub impl @moonbitlang/protobuf.Write for DescriptorProto_ReservedRange
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DoubleValue {
+  mut value : Double
+}
+#alias(new, deprecated)
+pub fn DoubleValue::DoubleValue(Double) -> Self
+pub fn DoubleValue::default() -> Self
+#deprecated
+pub fn DoubleValue::equal(Self, Self) -> Bool
+pub fn DoubleValue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn DoubleValue::not_equal(Self, Self) -> Bool
+pub fn DoubleValue::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn DoubleValue::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn DoubleValue::size_of(Self) -> UInt32
+pub fn DoubleValue::to_json(Self) -> @json.Json
+pub fn DoubleValue::to_repr(Self) -> @debug.Repr
+pub fn DoubleValue::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for DoubleValue
+pub impl @json.FromJson for DoubleValue
+pub impl @json.ToJson for DoubleValue
+pub impl @moonbitlang/protobuf.AsyncRead for DoubleValue
+pub impl @moonbitlang/protobuf.AsyncWrite for DoubleValue
+pub impl @moonbitlang/protobuf.Read for DoubleValue
+pub impl @moonbitlang/protobuf.Sized for DoubleValue
+pub impl @moonbitlang/protobuf.Write for DoubleValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Duration {
+  mut seconds : Int64
+  mut nanos : Int32
+}
+#alias(new, deprecated)
+pub fn Duration::Duration(Int64, Int32) -> Self
+pub fn Duration::default() -> Self
+#deprecated
+pub fn Duration::equal(Self, Self) -> Bool
+pub fn Duration::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Duration::not_equal(Self, Self) -> Bool
+pub fn Duration::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Duration::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Duration::size_of(Self) -> UInt32
+pub fn Duration::to_json(Self) -> @json.Json
+pub fn Duration::to_repr(Self) -> @debug.Repr
+pub fn Duration::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Duration
+pub impl @json.FromJson for Duration
+pub impl @json.ToJson for Duration
+pub impl @moonbitlang/protobuf.AsyncRead for Duration
+pub impl @moonbitlang/protobuf.AsyncWrite for Duration
+pub impl @moonbitlang/protobuf.Read for Duration
+pub impl @moonbitlang/protobuf.Sized for Duration
+pub impl @moonbitlang/protobuf.Write for Duration
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Edition {
+  EDITION_UNKNOWN
+  EDITION_LEGACY
+  EDITION_PROTO2
+  EDITION_PROTO3
+  EDITION_2023
+  EDITION_2024
+  EDITION_1_TEST_ONLY
+  EDITION_2_TEST_ONLY
+  EDITION_99997_TEST_ONLY
+  EDITION_99998_TEST_ONLY
+  EDITION_99999_TEST_ONLY
+  EDITION_MAX
+}
+pub fn Edition::default() -> Self
+#deprecated
+pub fn Edition::equal(Self, Self) -> Bool
+pub fn Edition::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn Edition::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Edition::not_equal(Self, Self) -> Bool
+pub fn Edition::size_of(Self) -> UInt32
+pub fn Edition::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn Edition::to_json(Self) -> @json.Json
+pub fn Edition::to_repr(Self) -> @debug.Repr
+pub impl Default for Edition
+pub impl @json.FromJson for Edition
+pub impl @json.ToJson for Edition
+pub impl @moonbitlang/protobuf.Sized for Edition
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Empty {
+}
+#alias(new, deprecated)
+pub fn Empty::Empty() -> Self
+pub fn Empty::default() -> Self
+#deprecated
+pub fn Empty::equal(Self, Self) -> Bool
+pub fn Empty::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Empty::not_equal(Self, Self) -> Bool
+pub fn Empty::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Empty::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Empty::size_of(Self) -> UInt32
+pub fn Empty::to_json(Self) -> @json.Json
+pub fn Empty::to_repr(Self) -> @debug.Repr
+pub fn Empty::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Empty
+pub impl @json.FromJson for Empty
+pub impl @json.ToJson for Empty
+pub impl @moonbitlang/protobuf.AsyncRead for Empty
+pub impl @moonbitlang/protobuf.AsyncWrite for Empty
+pub impl @moonbitlang/protobuf.Read for Empty
+pub impl @moonbitlang/protobuf.Sized for Empty
+pub impl @moonbitlang/protobuf.Write for Empty
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Enum {
+  mut name : String
+  mut enumvalue : Array[EnumValue]
+  mut options : Array[Option_]
+  mut source_context : SourceContext?
+  mut syntax : Syntax
+  mut edition : String
+}
+#alias(new, deprecated)
+pub fn Enum::Enum(String, Array[EnumValue], Array[Option_], source_context? : SourceContext, Syntax, String) -> Self
+pub fn Enum::default() -> Self
+#deprecated
+pub fn Enum::equal(Self, Self) -> Bool
+pub fn Enum::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Enum::not_equal(Self, Self) -> Bool
+pub fn Enum::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Enum::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Enum::size_of(Self) -> UInt32
+pub fn Enum::to_json(Self) -> @json.Json
+pub fn Enum::to_repr(Self) -> @debug.Repr
+pub fn Enum::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Enum
+pub impl @json.FromJson for Enum
+pub impl @json.ToJson for Enum
+pub impl @moonbitlang/protobuf.AsyncRead for Enum
+pub impl @moonbitlang/protobuf.AsyncWrite for Enum
+pub impl @moonbitlang/protobuf.Read for Enum
+pub impl @moonbitlang/protobuf.Sized for Enum
+pub impl @moonbitlang/protobuf.Write for Enum
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EnumDescriptorProto {
+  mut name : String?
+  mut value : Array[EnumValueDescriptorProto]
+  mut options : EnumOptions?
+  mut reserved_range : Array[EnumDescriptorProto_EnumReservedRange]
+  mut reserved_name : Array[String]
+  mut visibility : SymbolVisibility?
+}
+#alias(new, deprecated)
+pub fn EnumDescriptorProto::EnumDescriptorProto(name? : String, Array[EnumValueDescriptorProto], options? : EnumOptions, Array[EnumDescriptorProto_EnumReservedRange], Array[String], visibility? : SymbolVisibility) -> Self
+pub fn EnumDescriptorProto::default() -> Self
+#deprecated
+pub fn EnumDescriptorProto::equal(Self, Self) -> Bool
+pub fn EnumDescriptorProto::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn EnumDescriptorProto::not_equal(Self, Self) -> Bool
+pub fn EnumDescriptorProto::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn EnumDescriptorProto::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn EnumDescriptorProto::size_of(Self) -> UInt32
+pub fn EnumDescriptorProto::to_json(Self) -> @json.Json
+pub fn EnumDescriptorProto::to_repr(Self) -> @debug.Repr
+pub fn EnumDescriptorProto::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for EnumDescriptorProto
+pub impl @json.FromJson for EnumDescriptorProto
+pub impl @json.ToJson for EnumDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncRead for EnumDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncWrite for EnumDescriptorProto
+pub impl @moonbitlang/protobuf.Read for EnumDescriptorProto
+pub impl @moonbitlang/protobuf.Sized for EnumDescriptorProto
+pub impl @moonbitlang/protobuf.Write for EnumDescriptorProto
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EnumDescriptorProto_EnumReservedRange {
+  mut start : Int32?
+  mut end : Int32?
+}
+#alias(new, deprecated)
+pub fn EnumDescriptorProto_EnumReservedRange::EnumDescriptorProto_EnumReservedRange(start? : Int32, end? : Int32) -> Self
+pub fn EnumDescriptorProto_EnumReservedRange::default() -> Self
+#deprecated
+pub fn EnumDescriptorProto_EnumReservedRange::equal(Self, Self) -> Bool
+pub fn EnumDescriptorProto_EnumReservedRange::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn EnumDescriptorProto_EnumReservedRange::not_equal(Self, Self) -> Bool
+pub fn EnumDescriptorProto_EnumReservedRange::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn EnumDescriptorProto_EnumReservedRange::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn EnumDescriptorProto_EnumReservedRange::size_of(Self) -> UInt32
+pub fn EnumDescriptorProto_EnumReservedRange::to_json(Self) -> @json.Json
+pub fn EnumDescriptorProto_EnumReservedRange::to_repr(Self) -> @debug.Repr
+pub fn EnumDescriptorProto_EnumReservedRange::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for EnumDescriptorProto_EnumReservedRange
+pub impl @json.FromJson for EnumDescriptorProto_EnumReservedRange
+pub impl @json.ToJson for EnumDescriptorProto_EnumReservedRange
+pub impl @moonbitlang/protobuf.AsyncRead for EnumDescriptorProto_EnumReservedRange
+pub impl @moonbitlang/protobuf.AsyncWrite for EnumDescriptorProto_EnumReservedRange
+pub impl @moonbitlang/protobuf.Read for EnumDescriptorProto_EnumReservedRange
+pub impl @moonbitlang/protobuf.Sized for EnumDescriptorProto_EnumReservedRange
+pub impl @moonbitlang/protobuf.Write for EnumDescriptorProto_EnumReservedRange
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EnumOptions {
+  mut allow_alias : Bool?
+  mut deprecated : Bool?
+  mut deprecated_legacy_json_field_conflicts : Bool?
+  mut features : FeatureSet?
+  mut uninterpreted_option : Array[UninterpretedOption]
+}
+#alias(new, deprecated)
+pub fn EnumOptions::EnumOptions(allow_alias? : Bool, deprecated? : Bool, deprecated_legacy_json_field_conflicts? : Bool, features? : FeatureSet, Array[UninterpretedOption]) -> Self
+pub fn EnumOptions::default() -> Self
+#deprecated
+pub fn EnumOptions::equal(Self, Self) -> Bool
+pub fn EnumOptions::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn EnumOptions::not_equal(Self, Self) -> Bool
+pub fn EnumOptions::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn EnumOptions::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn EnumOptions::size_of(Self) -> UInt32
+pub fn EnumOptions::to_json(Self) -> @json.Json
+pub fn EnumOptions::to_repr(Self) -> @debug.Repr
+pub fn EnumOptions::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for EnumOptions
+pub impl @json.FromJson for EnumOptions
+pub impl @json.ToJson for EnumOptions
+pub impl @moonbitlang/protobuf.AsyncRead for EnumOptions
+pub impl @moonbitlang/protobuf.AsyncWrite for EnumOptions
+pub impl @moonbitlang/protobuf.Read for EnumOptions
+pub impl @moonbitlang/protobuf.Sized for EnumOptions
+pub impl @moonbitlang/protobuf.Write for EnumOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EnumValue {
+  mut name : String
+  mut number : Int32
+  mut options : Array[Option_]
+}
+#alias(new, deprecated)
+pub fn EnumValue::EnumValue(String, Int32, Array[Option_]) -> Self
+pub fn EnumValue::default() -> Self
+#deprecated
+pub fn EnumValue::equal(Self, Self) -> Bool
+pub fn EnumValue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn EnumValue::not_equal(Self, Self) -> Bool
+pub fn EnumValue::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn EnumValue::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn EnumValue::size_of(Self) -> UInt32
+pub fn EnumValue::to_json(Self) -> @json.Json
+pub fn EnumValue::to_repr(Self) -> @debug.Repr
+pub fn EnumValue::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for EnumValue
+pub impl @json.FromJson for EnumValue
+pub impl @json.ToJson for EnumValue
+pub impl @moonbitlang/protobuf.AsyncRead for EnumValue
+pub impl @moonbitlang/protobuf.AsyncWrite for EnumValue
+pub impl @moonbitlang/protobuf.Read for EnumValue
+pub impl @moonbitlang/protobuf.Sized for EnumValue
+pub impl @moonbitlang/protobuf.Write for EnumValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EnumValueDescriptorProto {
+  mut name : String?
+  mut number : Int32?
+  mut options : EnumValueOptions?
+}
+#alias(new, deprecated)
+pub fn EnumValueDescriptorProto::EnumValueDescriptorProto(name? : String, number? : Int32, options? : EnumValueOptions) -> Self
+pub fn EnumValueDescriptorProto::default() -> Self
+#deprecated
+pub fn EnumValueDescriptorProto::equal(Self, Self) -> Bool
+pub fn EnumValueDescriptorProto::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn EnumValueDescriptorProto::not_equal(Self, Self) -> Bool
+pub fn EnumValueDescriptorProto::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn EnumValueDescriptorProto::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn EnumValueDescriptorProto::size_of(Self) -> UInt32
+pub fn EnumValueDescriptorProto::to_json(Self) -> @json.Json
+pub fn EnumValueDescriptorProto::to_repr(Self) -> @debug.Repr
+pub fn EnumValueDescriptorProto::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for EnumValueDescriptorProto
+pub impl @json.FromJson for EnumValueDescriptorProto
+pub impl @json.ToJson for EnumValueDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncRead for EnumValueDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncWrite for EnumValueDescriptorProto
+pub impl @moonbitlang/protobuf.Read for EnumValueDescriptorProto
+pub impl @moonbitlang/protobuf.Sized for EnumValueDescriptorProto
+pub impl @moonbitlang/protobuf.Write for EnumValueDescriptorProto
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EnumValueOptions {
+  mut deprecated : Bool?
+  mut features : FeatureSet?
+  mut debug_redact : Bool?
+  mut feature_support : FieldOptions_FeatureSupport?
+  mut uninterpreted_option : Array[UninterpretedOption]
+}
+#alias(new, deprecated)
+pub fn EnumValueOptions::EnumValueOptions(deprecated? : Bool, features? : FeatureSet, debug_redact? : Bool, feature_support? : FieldOptions_FeatureSupport, Array[UninterpretedOption]) -> Self
+pub fn EnumValueOptions::default() -> Self
+#deprecated
+pub fn EnumValueOptions::equal(Self, Self) -> Bool
+pub fn EnumValueOptions::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn EnumValueOptions::not_equal(Self, Self) -> Bool
+pub fn EnumValueOptions::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn EnumValueOptions::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn EnumValueOptions::size_of(Self) -> UInt32
+pub fn EnumValueOptions::to_json(Self) -> @json.Json
+pub fn EnumValueOptions::to_repr(Self) -> @debug.Repr
+pub fn EnumValueOptions::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for EnumValueOptions
+pub impl @json.FromJson for EnumValueOptions
+pub impl @json.ToJson for EnumValueOptions
+pub impl @moonbitlang/protobuf.AsyncRead for EnumValueOptions
+pub impl @moonbitlang/protobuf.AsyncWrite for EnumValueOptions
+pub impl @moonbitlang/protobuf.Read for EnumValueOptions
+pub impl @moonbitlang/protobuf.Sized for EnumValueOptions
+pub impl @moonbitlang/protobuf.Write for EnumValueOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ExtensionRangeOptions {
+  mut uninterpreted_option : Array[UninterpretedOption]
+  mut declaration : Array[ExtensionRangeOptions_Declaration]
+  mut features : FeatureSet?
+  mut verification : ExtensionRangeOptions_VerificationState?
+}
+#alias(new, deprecated)
+pub fn ExtensionRangeOptions::ExtensionRangeOptions(Array[UninterpretedOption], Array[ExtensionRangeOptions_Declaration], features? : FeatureSet, verification? : ExtensionRangeOptions_VerificationState) -> Self
+pub fn ExtensionRangeOptions::default() -> Self
+#deprecated
+pub fn ExtensionRangeOptions::equal(Self, Self) -> Bool
+pub fn ExtensionRangeOptions::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn ExtensionRangeOptions::not_equal(Self, Self) -> Bool
+pub fn ExtensionRangeOptions::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn ExtensionRangeOptions::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn ExtensionRangeOptions::size_of(Self) -> UInt32
+pub fn ExtensionRangeOptions::to_json(Self) -> @json.Json
+pub fn ExtensionRangeOptions::to_repr(Self) -> @debug.Repr
+pub fn ExtensionRangeOptions::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for ExtensionRangeOptions
+pub impl @json.FromJson for ExtensionRangeOptions
+pub impl @json.ToJson for ExtensionRangeOptions
+pub impl @moonbitlang/protobuf.AsyncRead for ExtensionRangeOptions
+pub impl @moonbitlang/protobuf.AsyncWrite for ExtensionRangeOptions
+pub impl @moonbitlang/protobuf.Read for ExtensionRangeOptions
+pub impl @moonbitlang/protobuf.Sized for ExtensionRangeOptions
+pub impl @moonbitlang/protobuf.Write for ExtensionRangeOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ExtensionRangeOptions_Declaration {
+  mut number : Int32?
+  mut full_name : String?
+  mut type_ : String?
+  mut reserved : Bool?
+  mut repeated : Bool?
+}
+#alias(new, deprecated)
+pub fn ExtensionRangeOptions_Declaration::ExtensionRangeOptions_Declaration(number? : Int32, full_name? : String, type_? : String, reserved? : Bool, repeated? : Bool) -> Self
+pub fn ExtensionRangeOptions_Declaration::default() -> Self
+#deprecated
+pub fn ExtensionRangeOptions_Declaration::equal(Self, Self) -> Bool
+pub fn ExtensionRangeOptions_Declaration::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn ExtensionRangeOptions_Declaration::not_equal(Self, Self) -> Bool
+pub fn ExtensionRangeOptions_Declaration::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn ExtensionRangeOptions_Declaration::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn ExtensionRangeOptions_Declaration::size_of(Self) -> UInt32
+pub fn ExtensionRangeOptions_Declaration::to_json(Self) -> @json.Json
+pub fn ExtensionRangeOptions_Declaration::to_repr(Self) -> @debug.Repr
+pub fn ExtensionRangeOptions_Declaration::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for ExtensionRangeOptions_Declaration
+pub impl @json.FromJson for ExtensionRangeOptions_Declaration
+pub impl @json.ToJson for ExtensionRangeOptions_Declaration
+pub impl @moonbitlang/protobuf.AsyncRead for ExtensionRangeOptions_Declaration
+pub impl @moonbitlang/protobuf.AsyncWrite for ExtensionRangeOptions_Declaration
+pub impl @moonbitlang/protobuf.Read for ExtensionRangeOptions_Declaration
+pub impl @moonbitlang/protobuf.Sized for ExtensionRangeOptions_Declaration
+pub impl @moonbitlang/protobuf.Write for ExtensionRangeOptions_Declaration
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ExtensionRangeOptions_VerificationState {
+  DECLARATION
+  UNVERIFIED
+}
+pub fn ExtensionRangeOptions_VerificationState::default() -> Self
+#deprecated
+pub fn ExtensionRangeOptions_VerificationState::equal(Self, Self) -> Bool
+pub fn ExtensionRangeOptions_VerificationState::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn ExtensionRangeOptions_VerificationState::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn ExtensionRangeOptions_VerificationState::not_equal(Self, Self) -> Bool
+pub fn ExtensionRangeOptions_VerificationState::size_of(Self) -> UInt32
+pub fn ExtensionRangeOptions_VerificationState::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn ExtensionRangeOptions_VerificationState::to_json(Self) -> @json.Json
+pub fn ExtensionRangeOptions_VerificationState::to_repr(Self) -> @debug.Repr
+pub impl Default for ExtensionRangeOptions_VerificationState
+pub impl @json.FromJson for ExtensionRangeOptions_VerificationState
+pub impl @json.ToJson for ExtensionRangeOptions_VerificationState
+pub impl @moonbitlang/protobuf.Sized for ExtensionRangeOptions_VerificationState
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FeatureSet {
+  mut field_presence : FeatureSet_FieldPresence?
+  mut enum_type : FeatureSet_EnumType?
+  mut repeated_field_encoding : FeatureSet_RepeatedFieldEncoding?
+  mut utf8_validation : FeatureSet_Utf8Validation?
+  mut message_encoding : FeatureSet_MessageEncoding?
+  mut json_format : FeatureSet_JsonFormat?
+  mut enforce_naming_style : FeatureSet_EnforceNamingStyle?
+  mut default_symbol_visibility : FeatureSet_VisibilityFeature_DefaultSymbolVisibility?
+}
+#alias(new, deprecated)
+pub fn FeatureSet::FeatureSet(field_presence? : FeatureSet_FieldPresence, enum_type? : FeatureSet_EnumType, repeated_field_encoding? : FeatureSet_RepeatedFieldEncoding, utf8_validation? : FeatureSet_Utf8Validation, message_encoding? : FeatureSet_MessageEncoding, json_format? : FeatureSet_JsonFormat, enforce_naming_style? : FeatureSet_EnforceNamingStyle, default_symbol_visibility? : FeatureSet_VisibilityFeature_DefaultSymbolVisibility) -> Self
+pub fn FeatureSet::default() -> Self
+#deprecated
+pub fn FeatureSet::equal(Self, Self) -> Bool
+pub fn FeatureSet::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet::not_equal(Self, Self) -> Bool
+pub fn FeatureSet::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FeatureSet::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FeatureSet::size_of(Self) -> UInt32
+pub fn FeatureSet::to_json(Self) -> @json.Json
+pub fn FeatureSet::to_repr(Self) -> @debug.Repr
+pub fn FeatureSet::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FeatureSet
+pub impl @json.FromJson for FeatureSet
+pub impl @json.ToJson for FeatureSet
+pub impl @moonbitlang/protobuf.AsyncRead for FeatureSet
+pub impl @moonbitlang/protobuf.AsyncWrite for FeatureSet
+pub impl @moonbitlang/protobuf.Read for FeatureSet
+pub impl @moonbitlang/protobuf.Sized for FeatureSet
+pub impl @moonbitlang/protobuf.Write for FeatureSet
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FeatureSetDefaults {
+  mut defaults : Array[FeatureSetDefaults_FeatureSetEditionDefault]
+  mut minimum_edition : Edition?
+  mut maximum_edition : Edition?
+}
+#alias(new, deprecated)
+pub fn FeatureSetDefaults::FeatureSetDefaults(Array[FeatureSetDefaults_FeatureSetEditionDefault], minimum_edition? : Edition, maximum_edition? : Edition) -> Self
+pub fn FeatureSetDefaults::default() -> Self
+#deprecated
+pub fn FeatureSetDefaults::equal(Self, Self) -> Bool
+pub fn FeatureSetDefaults::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSetDefaults::not_equal(Self, Self) -> Bool
+pub fn FeatureSetDefaults::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FeatureSetDefaults::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FeatureSetDefaults::size_of(Self) -> UInt32
+pub fn FeatureSetDefaults::to_json(Self) -> @json.Json
+pub fn FeatureSetDefaults::to_repr(Self) -> @debug.Repr
+pub fn FeatureSetDefaults::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FeatureSetDefaults
+pub impl @json.FromJson for FeatureSetDefaults
+pub impl @json.ToJson for FeatureSetDefaults
+pub impl @moonbitlang/protobuf.AsyncRead for FeatureSetDefaults
+pub impl @moonbitlang/protobuf.AsyncWrite for FeatureSetDefaults
+pub impl @moonbitlang/protobuf.Read for FeatureSetDefaults
+pub impl @moonbitlang/protobuf.Sized for FeatureSetDefaults
+pub impl @moonbitlang/protobuf.Write for FeatureSetDefaults
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FeatureSetDefaults_FeatureSetEditionDefault {
+  mut edition : Edition?
+  mut overridable_features : FeatureSet?
+  mut fixed_features : FeatureSet?
+}
+#alias(new, deprecated)
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::FeatureSetDefaults_FeatureSetEditionDefault(edition? : Edition, overridable_features? : FeatureSet, fixed_features? : FeatureSet) -> Self
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::default() -> Self
+#deprecated
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::equal(Self, Self) -> Bool
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::not_equal(Self, Self) -> Bool
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::size_of(Self) -> UInt32
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::to_json(Self) -> @json.Json
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::to_repr(Self) -> @debug.Repr
+pub fn FeatureSetDefaults_FeatureSetEditionDefault::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FeatureSetDefaults_FeatureSetEditionDefault
+pub impl @json.FromJson for FeatureSetDefaults_FeatureSetEditionDefault
+pub impl @json.ToJson for FeatureSetDefaults_FeatureSetEditionDefault
+pub impl @moonbitlang/protobuf.AsyncRead for FeatureSetDefaults_FeatureSetEditionDefault
+pub impl @moonbitlang/protobuf.AsyncWrite for FeatureSetDefaults_FeatureSetEditionDefault
+pub impl @moonbitlang/protobuf.Read for FeatureSetDefaults_FeatureSetEditionDefault
+pub impl @moonbitlang/protobuf.Sized for FeatureSetDefaults_FeatureSetEditionDefault
+pub impl @moonbitlang/protobuf.Write for FeatureSetDefaults_FeatureSetEditionDefault
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FeatureSet_EnforceNamingStyle {
+  ENFORCE_NAMING_STYLE_UNKNOWN
+  STYLE2024
+  STYLE_LEGACY
+}
+pub fn FeatureSet_EnforceNamingStyle::default() -> Self
+#deprecated
+pub fn FeatureSet_EnforceNamingStyle::equal(Self, Self) -> Bool
+pub fn FeatureSet_EnforceNamingStyle::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FeatureSet_EnforceNamingStyle::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet_EnforceNamingStyle::not_equal(Self, Self) -> Bool
+pub fn FeatureSet_EnforceNamingStyle::size_of(Self) -> UInt32
+pub fn FeatureSet_EnforceNamingStyle::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FeatureSet_EnforceNamingStyle::to_json(Self) -> @json.Json
+pub fn FeatureSet_EnforceNamingStyle::to_repr(Self) -> @debug.Repr
+pub impl Default for FeatureSet_EnforceNamingStyle
+pub impl @json.FromJson for FeatureSet_EnforceNamingStyle
+pub impl @json.ToJson for FeatureSet_EnforceNamingStyle
+pub impl @moonbitlang/protobuf.Sized for FeatureSet_EnforceNamingStyle
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FeatureSet_EnumType {
+  ENUM_TYPE_UNKNOWN
+  OPEN
+  CLOSED
+}
+pub fn FeatureSet_EnumType::default() -> Self
+#deprecated
+pub fn FeatureSet_EnumType::equal(Self, Self) -> Bool
+pub fn FeatureSet_EnumType::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FeatureSet_EnumType::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet_EnumType::not_equal(Self, Self) -> Bool
+pub fn FeatureSet_EnumType::size_of(Self) -> UInt32
+pub fn FeatureSet_EnumType::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FeatureSet_EnumType::to_json(Self) -> @json.Json
+pub fn FeatureSet_EnumType::to_repr(Self) -> @debug.Repr
+pub impl Default for FeatureSet_EnumType
+pub impl @json.FromJson for FeatureSet_EnumType
+pub impl @json.ToJson for FeatureSet_EnumType
+pub impl @moonbitlang/protobuf.Sized for FeatureSet_EnumType
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FeatureSet_FieldPresence {
+  FIELD_PRESENCE_UNKNOWN
+  EXPLICIT
+  IMPLICIT
+  LEGACY_REQUIRED
+}
+pub fn FeatureSet_FieldPresence::default() -> Self
+#deprecated
+pub fn FeatureSet_FieldPresence::equal(Self, Self) -> Bool
+pub fn FeatureSet_FieldPresence::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FeatureSet_FieldPresence::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet_FieldPresence::not_equal(Self, Self) -> Bool
+pub fn FeatureSet_FieldPresence::size_of(Self) -> UInt32
+pub fn FeatureSet_FieldPresence::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FeatureSet_FieldPresence::to_json(Self) -> @json.Json
+pub fn FeatureSet_FieldPresence::to_repr(Self) -> @debug.Repr
+pub impl Default for FeatureSet_FieldPresence
+pub impl @json.FromJson for FeatureSet_FieldPresence
+pub impl @json.ToJson for FeatureSet_FieldPresence
+pub impl @moonbitlang/protobuf.Sized for FeatureSet_FieldPresence
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FeatureSet_JsonFormat {
+  JSON_FORMAT_UNKNOWN
+  ALLOW
+  LEGACY_BEST_EFFORT
+}
+pub fn FeatureSet_JsonFormat::default() -> Self
+#deprecated
+pub fn FeatureSet_JsonFormat::equal(Self, Self) -> Bool
+pub fn FeatureSet_JsonFormat::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FeatureSet_JsonFormat::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet_JsonFormat::not_equal(Self, Self) -> Bool
+pub fn FeatureSet_JsonFormat::size_of(Self) -> UInt32
+pub fn FeatureSet_JsonFormat::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FeatureSet_JsonFormat::to_json(Self) -> @json.Json
+pub fn FeatureSet_JsonFormat::to_repr(Self) -> @debug.Repr
+pub impl Default for FeatureSet_JsonFormat
+pub impl @json.FromJson for FeatureSet_JsonFormat
+pub impl @json.ToJson for FeatureSet_JsonFormat
+pub impl @moonbitlang/protobuf.Sized for FeatureSet_JsonFormat
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FeatureSet_MessageEncoding {
+  MESSAGE_ENCODING_UNKNOWN
+  LENGTH_PREFIXED
+  DELIMITED
+}
+pub fn FeatureSet_MessageEncoding::default() -> Self
+#deprecated
+pub fn FeatureSet_MessageEncoding::equal(Self, Self) -> Bool
+pub fn FeatureSet_MessageEncoding::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FeatureSet_MessageEncoding::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet_MessageEncoding::not_equal(Self, Self) -> Bool
+pub fn FeatureSet_MessageEncoding::size_of(Self) -> UInt32
+pub fn FeatureSet_MessageEncoding::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FeatureSet_MessageEncoding::to_json(Self) -> @json.Json
+pub fn FeatureSet_MessageEncoding::to_repr(Self) -> @debug.Repr
+pub impl Default for FeatureSet_MessageEncoding
+pub impl @json.FromJson for FeatureSet_MessageEncoding
+pub impl @json.ToJson for FeatureSet_MessageEncoding
+pub impl @moonbitlang/protobuf.Sized for FeatureSet_MessageEncoding
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FeatureSet_RepeatedFieldEncoding {
+  REPEATED_FIELD_ENCODING_UNKNOWN
+  PACKED
+  EXPANDED
+}
+pub fn FeatureSet_RepeatedFieldEncoding::default() -> Self
+#deprecated
+pub fn FeatureSet_RepeatedFieldEncoding::equal(Self, Self) -> Bool
+pub fn FeatureSet_RepeatedFieldEncoding::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FeatureSet_RepeatedFieldEncoding::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet_RepeatedFieldEncoding::not_equal(Self, Self) -> Bool
+pub fn FeatureSet_RepeatedFieldEncoding::size_of(Self) -> UInt32
+pub fn FeatureSet_RepeatedFieldEncoding::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FeatureSet_RepeatedFieldEncoding::to_json(Self) -> @json.Json
+pub fn FeatureSet_RepeatedFieldEncoding::to_repr(Self) -> @debug.Repr
+pub impl Default for FeatureSet_RepeatedFieldEncoding
+pub impl @json.FromJson for FeatureSet_RepeatedFieldEncoding
+pub impl @json.ToJson for FeatureSet_RepeatedFieldEncoding
+pub impl @moonbitlang/protobuf.Sized for FeatureSet_RepeatedFieldEncoding
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FeatureSet_Utf8Validation {
+  UTF8_VALIDATION_UNKNOWN
+  VERIFY
+  NONE
+}
+pub fn FeatureSet_Utf8Validation::default() -> Self
+#deprecated
+pub fn FeatureSet_Utf8Validation::equal(Self, Self) -> Bool
+pub fn FeatureSet_Utf8Validation::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FeatureSet_Utf8Validation::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet_Utf8Validation::not_equal(Self, Self) -> Bool
+pub fn FeatureSet_Utf8Validation::size_of(Self) -> UInt32
+pub fn FeatureSet_Utf8Validation::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FeatureSet_Utf8Validation::to_json(Self) -> @json.Json
+pub fn FeatureSet_Utf8Validation::to_repr(Self) -> @debug.Repr
+pub impl Default for FeatureSet_Utf8Validation
+pub impl @json.FromJson for FeatureSet_Utf8Validation
+pub impl @json.ToJson for FeatureSet_Utf8Validation
+pub impl @moonbitlang/protobuf.Sized for FeatureSet_Utf8Validation
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FeatureSet_VisibilityFeature {
+}
+#alias(new, deprecated)
+pub fn FeatureSet_VisibilityFeature::FeatureSet_VisibilityFeature() -> Self
+pub fn FeatureSet_VisibilityFeature::default() -> Self
+#deprecated
+pub fn FeatureSet_VisibilityFeature::equal(Self, Self) -> Bool
+pub fn FeatureSet_VisibilityFeature::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet_VisibilityFeature::not_equal(Self, Self) -> Bool
+pub fn FeatureSet_VisibilityFeature::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FeatureSet_VisibilityFeature::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FeatureSet_VisibilityFeature::size_of(Self) -> UInt32
+pub fn FeatureSet_VisibilityFeature::to_json(Self) -> @json.Json
+pub fn FeatureSet_VisibilityFeature::to_repr(Self) -> @debug.Repr
+pub fn FeatureSet_VisibilityFeature::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FeatureSet_VisibilityFeature
+pub impl @json.FromJson for FeatureSet_VisibilityFeature
+pub impl @json.ToJson for FeatureSet_VisibilityFeature
+pub impl @moonbitlang/protobuf.AsyncRead for FeatureSet_VisibilityFeature
+pub impl @moonbitlang/protobuf.AsyncWrite for FeatureSet_VisibilityFeature
+pub impl @moonbitlang/protobuf.Read for FeatureSet_VisibilityFeature
+pub impl @moonbitlang/protobuf.Sized for FeatureSet_VisibilityFeature
+pub impl @moonbitlang/protobuf.Write for FeatureSet_VisibilityFeature
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FeatureSet_VisibilityFeature_DefaultSymbolVisibility {
+  DEFAULT_SYMBOL_VISIBILITY_UNKNOWN
+  EXPORT_ALL
+  EXPORT_TOP_LEVEL
+  LOCAL_ALL
+  STRICT
+}
+pub fn FeatureSet_VisibilityFeature_DefaultSymbolVisibility::default() -> Self
+#deprecated
+pub fn FeatureSet_VisibilityFeature_DefaultSymbolVisibility::equal(Self, Self) -> Bool
+pub fn FeatureSet_VisibilityFeature_DefaultSymbolVisibility::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FeatureSet_VisibilityFeature_DefaultSymbolVisibility::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FeatureSet_VisibilityFeature_DefaultSymbolVisibility::not_equal(Self, Self) -> Bool
+pub fn FeatureSet_VisibilityFeature_DefaultSymbolVisibility::size_of(Self) -> UInt32
+pub fn FeatureSet_VisibilityFeature_DefaultSymbolVisibility::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FeatureSet_VisibilityFeature_DefaultSymbolVisibility::to_json(Self) -> @json.Json
+pub fn FeatureSet_VisibilityFeature_DefaultSymbolVisibility::to_repr(Self) -> @debug.Repr
+pub impl Default for FeatureSet_VisibilityFeature_DefaultSymbolVisibility
+pub impl @json.FromJson for FeatureSet_VisibilityFeature_DefaultSymbolVisibility
+pub impl @json.ToJson for FeatureSet_VisibilityFeature_DefaultSymbolVisibility
+pub impl @moonbitlang/protobuf.Sized for FeatureSet_VisibilityFeature_DefaultSymbolVisibility
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Field {
+  mut kind : Field_Kind
+  mut cardinality : Field_Cardinality
+  mut number : Int32
+  mut name : String
+  mut type_url : String
+  mut oneof_index : Int32
+  mut packed : Bool
+  mut options : Array[Option_]
+  mut json_name : String
+  mut default_value : String
+}
+#alias(new, deprecated)
+pub fn Field::Field(Field_Kind, Field_Cardinality, Int32, String, String, Int32, Bool, Array[Option_], String, String) -> Self
+pub fn Field::default() -> Self
+#deprecated
+pub fn Field::equal(Self, Self) -> Bool
+pub fn Field::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Field::not_equal(Self, Self) -> Bool
+pub fn Field::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Field::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Field::size_of(Self) -> UInt32
+pub fn Field::to_json(Self) -> @json.Json
+pub fn Field::to_repr(Self) -> @debug.Repr
+pub fn Field::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Field
+pub impl @json.FromJson for Field
+pub impl @json.ToJson for Field
+pub impl @moonbitlang/protobuf.AsyncRead for Field
+pub impl @moonbitlang/protobuf.AsyncWrite for Field
+pub impl @moonbitlang/protobuf.Read for Field
+pub impl @moonbitlang/protobuf.Sized for Field
+pub impl @moonbitlang/protobuf.Write for Field
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldDescriptorProto {
+  mut name : String?
+  mut number : Int32?
+  mut label : FieldDescriptorProto_Label?
+  mut type_ : FieldDescriptorProto_Type?
+  mut type_name : String?
+  mut extendee : String?
+  mut default_value : String?
+  mut oneof_index : Int32?
+  mut json_name : String?
+  mut options : FieldOptions?
+  mut proto3_optional : Bool?
+}
+#alias(new, deprecated)
+pub fn FieldDescriptorProto::FieldDescriptorProto(name? : String, number? : Int32, label? : FieldDescriptorProto_Label, type_? : FieldDescriptorProto_Type, type_name? : String, extendee? : String, default_value? : String, oneof_index? : Int32, json_name? : String, options? : FieldOptions, proto3_optional? : Bool) -> Self
+pub fn FieldDescriptorProto::default() -> Self
+#deprecated
+pub fn FieldDescriptorProto::equal(Self, Self) -> Bool
+pub fn FieldDescriptorProto::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldDescriptorProto::not_equal(Self, Self) -> Bool
+pub fn FieldDescriptorProto::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FieldDescriptorProto::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FieldDescriptorProto::size_of(Self) -> UInt32
+pub fn FieldDescriptorProto::to_json(Self) -> @json.Json
+pub fn FieldDescriptorProto::to_repr(Self) -> @debug.Repr
+pub fn FieldDescriptorProto::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FieldDescriptorProto
+pub impl @json.FromJson for FieldDescriptorProto
+pub impl @json.ToJson for FieldDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncRead for FieldDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncWrite for FieldDescriptorProto
+pub impl @moonbitlang/protobuf.Read for FieldDescriptorProto
+pub impl @moonbitlang/protobuf.Sized for FieldDescriptorProto
+pub impl @moonbitlang/protobuf.Write for FieldDescriptorProto
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldDescriptorProto_Label {
+  LABEL_OPTIONAL
+  LABEL_REPEATED
+  LABEL_REQUIRED
+}
+pub fn FieldDescriptorProto_Label::default() -> Self
+#deprecated
+pub fn FieldDescriptorProto_Label::equal(Self, Self) -> Bool
+pub fn FieldDescriptorProto_Label::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FieldDescriptorProto_Label::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldDescriptorProto_Label::not_equal(Self, Self) -> Bool
+pub fn FieldDescriptorProto_Label::size_of(Self) -> UInt32
+pub fn FieldDescriptorProto_Label::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FieldDescriptorProto_Label::to_json(Self) -> @json.Json
+pub fn FieldDescriptorProto_Label::to_repr(Self) -> @debug.Repr
+pub impl Default for FieldDescriptorProto_Label
+pub impl @json.FromJson for FieldDescriptorProto_Label
+pub impl @json.ToJson for FieldDescriptorProto_Label
+pub impl @moonbitlang/protobuf.Sized for FieldDescriptorProto_Label
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldDescriptorProto_Type {
+  TYPE_DOUBLE
+  TYPE_FLOAT
+  TYPE_INT64
+  TYPE_UINT64
+  TYPE_INT32
+  TYPE_FIXED64
+  TYPE_FIXED32
+  TYPE_BOOL
+  TYPE_STRING
+  TYPE_GROUP
+  TYPE_MESSAGE
+  TYPE_BYTES
+  TYPE_UINT32
+  TYPE_ENUM
+  TYPE_SFIXED32
+  TYPE_SFIXED64
+  TYPE_SINT32
+  TYPE_SINT64
+}
+pub fn FieldDescriptorProto_Type::default() -> Self
+#deprecated
+pub fn FieldDescriptorProto_Type::equal(Self, Self) -> Bool
+pub fn FieldDescriptorProto_Type::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FieldDescriptorProto_Type::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldDescriptorProto_Type::not_equal(Self, Self) -> Bool
+pub fn FieldDescriptorProto_Type::size_of(Self) -> UInt32
+pub fn FieldDescriptorProto_Type::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FieldDescriptorProto_Type::to_json(Self) -> @json.Json
+pub fn FieldDescriptorProto_Type::to_repr(Self) -> @debug.Repr
+pub impl Default for FieldDescriptorProto_Type
+pub impl @json.FromJson for FieldDescriptorProto_Type
+pub impl @json.ToJson for FieldDescriptorProto_Type
+pub impl @moonbitlang/protobuf.Sized for FieldDescriptorProto_Type
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldMask {
+  mut paths : Array[String]
+}
+#alias(new, deprecated)
+pub fn FieldMask::FieldMask(Array[String]) -> Self
+pub fn FieldMask::default() -> Self
+#deprecated
+pub fn FieldMask::equal(Self, Self) -> Bool
+pub fn FieldMask::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldMask::not_equal(Self, Self) -> Bool
+pub fn FieldMask::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FieldMask::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FieldMask::size_of(Self) -> UInt32
+pub fn FieldMask::to_json(Self) -> @json.Json
+pub fn FieldMask::to_repr(Self) -> @debug.Repr
+pub fn FieldMask::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FieldMask
+pub impl @json.FromJson for FieldMask
+pub impl @json.ToJson for FieldMask
+pub impl @moonbitlang/protobuf.AsyncRead for FieldMask
+pub impl @moonbitlang/protobuf.AsyncWrite for FieldMask
+pub impl @moonbitlang/protobuf.Read for FieldMask
+pub impl @moonbitlang/protobuf.Sized for FieldMask
+pub impl @moonbitlang/protobuf.Write for FieldMask
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldOptions {
+  mut ctype : FieldOptions_CType?
+  mut packed : Bool?
+  mut jstype : FieldOptions_JSType?
+  mut lazy_ : Bool?
+  mut unverified_lazy : Bool?
+  mut deprecated : Bool?
+  mut weak : Bool?
+  mut debug_redact : Bool?
+  mut retention : FieldOptions_OptionRetention?
+  mut targets : Array[FieldOptions_OptionTargetType]
+  mut edition_defaults : Array[FieldOptions_EditionDefault]
+  mut features : FeatureSet?
+  mut feature_support : FieldOptions_FeatureSupport?
+  mut uninterpreted_option : Array[UninterpretedOption]
+}
+#alias(new, deprecated)
+pub fn FieldOptions::FieldOptions(ctype? : FieldOptions_CType, packed? : Bool, jstype? : FieldOptions_JSType, lazy_? : Bool, unverified_lazy? : Bool, deprecated? : Bool, weak? : Bool, debug_redact? : Bool, retention? : FieldOptions_OptionRetention, Array[FieldOptions_OptionTargetType], Array[FieldOptions_EditionDefault], features? : FeatureSet, feature_support? : FieldOptions_FeatureSupport, Array[UninterpretedOption]) -> Self
+pub fn FieldOptions::default() -> Self
+#deprecated
+pub fn FieldOptions::equal(Self, Self) -> Bool
+pub fn FieldOptions::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldOptions::not_equal(Self, Self) -> Bool
+pub fn FieldOptions::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FieldOptions::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FieldOptions::size_of(Self) -> UInt32
+pub fn FieldOptions::to_json(Self) -> @json.Json
+pub fn FieldOptions::to_repr(Self) -> @debug.Repr
+pub fn FieldOptions::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FieldOptions
+pub impl @json.FromJson for FieldOptions
+pub impl @json.ToJson for FieldOptions
+pub impl @moonbitlang/protobuf.AsyncRead for FieldOptions
+pub impl @moonbitlang/protobuf.AsyncWrite for FieldOptions
+pub impl @moonbitlang/protobuf.Read for FieldOptions
+pub impl @moonbitlang/protobuf.Sized for FieldOptions
+pub impl @moonbitlang/protobuf.Write for FieldOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldOptions_CType {
+  STRING
+  CORD
+  STRING_PIECE
+}
+pub fn FieldOptions_CType::default() -> Self
+#deprecated
+pub fn FieldOptions_CType::equal(Self, Self) -> Bool
+pub fn FieldOptions_CType::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FieldOptions_CType::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldOptions_CType::not_equal(Self, Self) -> Bool
+pub fn FieldOptions_CType::size_of(Self) -> UInt32
+pub fn FieldOptions_CType::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FieldOptions_CType::to_json(Self) -> @json.Json
+pub fn FieldOptions_CType::to_repr(Self) -> @debug.Repr
+pub impl Default for FieldOptions_CType
+pub impl @json.FromJson for FieldOptions_CType
+pub impl @json.ToJson for FieldOptions_CType
+pub impl @moonbitlang/protobuf.Sized for FieldOptions_CType
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldOptions_EditionDefault {
+  mut edition : Edition?
+  mut value : String?
+}
+#alias(new, deprecated)
+pub fn FieldOptions_EditionDefault::FieldOptions_EditionDefault(edition? : Edition, value? : String) -> Self
+pub fn FieldOptions_EditionDefault::default() -> Self
+#deprecated
+pub fn FieldOptions_EditionDefault::equal(Self, Self) -> Bool
+pub fn FieldOptions_EditionDefault::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldOptions_EditionDefault::not_equal(Self, Self) -> Bool
+pub fn FieldOptions_EditionDefault::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FieldOptions_EditionDefault::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FieldOptions_EditionDefault::size_of(Self) -> UInt32
+pub fn FieldOptions_EditionDefault::to_json(Self) -> @json.Json
+pub fn FieldOptions_EditionDefault::to_repr(Self) -> @debug.Repr
+pub fn FieldOptions_EditionDefault::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FieldOptions_EditionDefault
+pub impl @json.FromJson for FieldOptions_EditionDefault
+pub impl @json.ToJson for FieldOptions_EditionDefault
+pub impl @moonbitlang/protobuf.AsyncRead for FieldOptions_EditionDefault
+pub impl @moonbitlang/protobuf.AsyncWrite for FieldOptions_EditionDefault
+pub impl @moonbitlang/protobuf.Read for FieldOptions_EditionDefault
+pub impl @moonbitlang/protobuf.Sized for FieldOptions_EditionDefault
+pub impl @moonbitlang/protobuf.Write for FieldOptions_EditionDefault
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldOptions_FeatureSupport {
+  mut edition_introduced : Edition?
+  mut edition_deprecated : Edition?
+  mut deprecation_warning : String?
+  mut edition_removed : Edition?
+}
+#alias(new, deprecated)
+pub fn FieldOptions_FeatureSupport::FieldOptions_FeatureSupport(edition_introduced? : Edition, edition_deprecated? : Edition, deprecation_warning? : String, edition_removed? : Edition) -> Self
+pub fn FieldOptions_FeatureSupport::default() -> Self
+#deprecated
+pub fn FieldOptions_FeatureSupport::equal(Self, Self) -> Bool
+pub fn FieldOptions_FeatureSupport::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldOptions_FeatureSupport::not_equal(Self, Self) -> Bool
+pub fn FieldOptions_FeatureSupport::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FieldOptions_FeatureSupport::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FieldOptions_FeatureSupport::size_of(Self) -> UInt32
+pub fn FieldOptions_FeatureSupport::to_json(Self) -> @json.Json
+pub fn FieldOptions_FeatureSupport::to_repr(Self) -> @debug.Repr
+pub fn FieldOptions_FeatureSupport::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FieldOptions_FeatureSupport
+pub impl @json.FromJson for FieldOptions_FeatureSupport
+pub impl @json.ToJson for FieldOptions_FeatureSupport
+pub impl @moonbitlang/protobuf.AsyncRead for FieldOptions_FeatureSupport
+pub impl @moonbitlang/protobuf.AsyncWrite for FieldOptions_FeatureSupport
+pub impl @moonbitlang/protobuf.Read for FieldOptions_FeatureSupport
+pub impl @moonbitlang/protobuf.Sized for FieldOptions_FeatureSupport
+pub impl @moonbitlang/protobuf.Write for FieldOptions_FeatureSupport
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldOptions_JSType {
+  JS_NORMAL
+  JS_STRING
+  JS_NUMBER
+}
+pub fn FieldOptions_JSType::default() -> Self
+#deprecated
+pub fn FieldOptions_JSType::equal(Self, Self) -> Bool
+pub fn FieldOptions_JSType::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FieldOptions_JSType::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldOptions_JSType::not_equal(Self, Self) -> Bool
+pub fn FieldOptions_JSType::size_of(Self) -> UInt32
+pub fn FieldOptions_JSType::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FieldOptions_JSType::to_json(Self) -> @json.Json
+pub fn FieldOptions_JSType::to_repr(Self) -> @debug.Repr
+pub impl Default for FieldOptions_JSType
+pub impl @json.FromJson for FieldOptions_JSType
+pub impl @json.ToJson for FieldOptions_JSType
+pub impl @moonbitlang/protobuf.Sized for FieldOptions_JSType
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldOptions_OptionRetention {
+  RETENTION_UNKNOWN
+  RETENTION_RUNTIME
+  RETENTION_SOURCE
+}
+pub fn FieldOptions_OptionRetention::default() -> Self
+#deprecated
+pub fn FieldOptions_OptionRetention::equal(Self, Self) -> Bool
+pub fn FieldOptions_OptionRetention::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FieldOptions_OptionRetention::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldOptions_OptionRetention::not_equal(Self, Self) -> Bool
+pub fn FieldOptions_OptionRetention::size_of(Self) -> UInt32
+pub fn FieldOptions_OptionRetention::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FieldOptions_OptionRetention::to_json(Self) -> @json.Json
+pub fn FieldOptions_OptionRetention::to_repr(Self) -> @debug.Repr
+pub impl Default for FieldOptions_OptionRetention
+pub impl @json.FromJson for FieldOptions_OptionRetention
+pub impl @json.ToJson for FieldOptions_OptionRetention
+pub impl @moonbitlang/protobuf.Sized for FieldOptions_OptionRetention
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FieldOptions_OptionTargetType {
+  TARGET_TYPE_UNKNOWN
+  TARGET_TYPE_FILE
+  TARGET_TYPE_EXTENSION_RANGE
+  TARGET_TYPE_MESSAGE
+  TARGET_TYPE_FIELD
+  TARGET_TYPE_ONEOF
+  TARGET_TYPE_ENUM
+  TARGET_TYPE_ENUM_ENTRY
+  TARGET_TYPE_SERVICE
+  TARGET_TYPE_METHOD
+}
+pub fn FieldOptions_OptionTargetType::default() -> Self
+#deprecated
+pub fn FieldOptions_OptionTargetType::equal(Self, Self) -> Bool
+pub fn FieldOptions_OptionTargetType::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FieldOptions_OptionTargetType::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FieldOptions_OptionTargetType::not_equal(Self, Self) -> Bool
+pub fn FieldOptions_OptionTargetType::size_of(Self) -> UInt32
+pub fn FieldOptions_OptionTargetType::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FieldOptions_OptionTargetType::to_json(Self) -> @json.Json
+pub fn FieldOptions_OptionTargetType::to_repr(Self) -> @debug.Repr
+pub impl Default for FieldOptions_OptionTargetType
+pub impl @json.FromJson for FieldOptions_OptionTargetType
+pub impl @json.ToJson for FieldOptions_OptionTargetType
+pub impl @moonbitlang/protobuf.Sized for FieldOptions_OptionTargetType
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Field_Cardinality {
+  CARDINALITY_UNKNOWN
+  CARDINALITY_OPTIONAL
+  CARDINALITY_REQUIRED
+  CARDINALITY_REPEATED
+  Unknown(@moonbitlang/protobuf.Enum)
+}
+pub fn Field_Cardinality::default() -> Self
+#deprecated
+pub fn Field_Cardinality::equal(Self, Self) -> Bool
+pub fn Field_Cardinality::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn Field_Cardinality::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Field_Cardinality::not_equal(Self, Self) -> Bool
+pub fn Field_Cardinality::size_of(Self) -> UInt32
+pub fn Field_Cardinality::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn Field_Cardinality::to_json(Self) -> @json.Json
+pub fn Field_Cardinality::to_repr(Self) -> @debug.Repr
+pub impl Default for Field_Cardinality
+pub impl @json.FromJson for Field_Cardinality
+pub impl @json.ToJson for Field_Cardinality
+pub impl @moonbitlang/protobuf.Sized for Field_Cardinality
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Field_Kind {
+  TYPE_UNKNOWN
+  TYPE_DOUBLE
+  TYPE_FLOAT
+  TYPE_INT64
+  TYPE_UINT64
+  TYPE_INT32
+  TYPE_FIXED64
+  TYPE_FIXED32
+  TYPE_BOOL
+  TYPE_STRING
+  TYPE_GROUP
+  TYPE_MESSAGE
+  TYPE_BYTES
+  TYPE_UINT32
+  TYPE_ENUM
+  TYPE_SFIXED32
+  TYPE_SFIXED64
+  TYPE_SINT32
+  TYPE_SINT64
+  Unknown(@moonbitlang/protobuf.Enum)
+}
+pub fn Field_Kind::default() -> Self
+#deprecated
+pub fn Field_Kind::equal(Self, Self) -> Bool
+pub fn Field_Kind::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn Field_Kind::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Field_Kind::not_equal(Self, Self) -> Bool
+pub fn Field_Kind::size_of(Self) -> UInt32
+pub fn Field_Kind::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn Field_Kind::to_json(Self) -> @json.Json
+pub fn Field_Kind::to_repr(Self) -> @debug.Repr
+pub impl Default for Field_Kind
+pub impl @json.FromJson for Field_Kind
+pub impl @json.ToJson for Field_Kind
+pub impl @moonbitlang/protobuf.Sized for Field_Kind
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileDescriptorProto {
+  mut name : String?
+  mut package_ : String?
+  mut dependency : Array[String]
+  mut public_dependency : Array[Int32]
+  mut weak_dependency : Array[Int32]
+  mut option_dependency : Array[String]
+  mut message_type : Array[DescriptorProto]
+  mut enum_type : Array[EnumDescriptorProto]
+  mut service : Array[ServiceDescriptorProto]
+  mut extension : Array[FieldDescriptorProto]
+  mut options : FileOptions?
+  mut source_code_info : SourceCodeInfo?
+  mut syntax : String?
+  mut edition : Edition?
+}
+#alias(new, deprecated)
+pub fn FileDescriptorProto::FileDescriptorProto(name? : String, package_? : String, Array[String], Array[Int32], Array[Int32], Array[String], Array[DescriptorProto], Array[EnumDescriptorProto], Array[ServiceDescriptorProto], Array[FieldDescriptorProto], options? : FileOptions, source_code_info? : SourceCodeInfo, syntax? : String, edition? : Edition) -> Self
+pub fn FileDescriptorProto::default() -> Self
+#deprecated
+pub fn FileDescriptorProto::equal(Self, Self) -> Bool
+pub fn FileDescriptorProto::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FileDescriptorProto::not_equal(Self, Self) -> Bool
+pub fn FileDescriptorProto::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FileDescriptorProto::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FileDescriptorProto::size_of(Self) -> UInt32
+pub fn FileDescriptorProto::to_json(Self) -> @json.Json
+pub fn FileDescriptorProto::to_repr(Self) -> @debug.Repr
+pub fn FileDescriptorProto::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FileDescriptorProto
+pub impl @json.FromJson for FileDescriptorProto
+pub impl @json.ToJson for FileDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncRead for FileDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncWrite for FileDescriptorProto
+pub impl @moonbitlang/protobuf.Read for FileDescriptorProto
+pub impl @moonbitlang/protobuf.Sized for FileDescriptorProto
+pub impl @moonbitlang/protobuf.Write for FileDescriptorProto
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileDescriptorSet {
+  mut file : Array[FileDescriptorProto]
+}
+#alias(new, deprecated)
+pub fn FileDescriptorSet::FileDescriptorSet(Array[FileDescriptorProto]) -> Self
+pub fn FileDescriptorSet::default() -> Self
+#deprecated
+pub fn FileDescriptorSet::equal(Self, Self) -> Bool
+pub fn FileDescriptorSet::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FileDescriptorSet::not_equal(Self, Self) -> Bool
+pub fn FileDescriptorSet::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FileDescriptorSet::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FileDescriptorSet::size_of(Self) -> UInt32
+pub fn FileDescriptorSet::to_json(Self) -> @json.Json
+pub fn FileDescriptorSet::to_repr(Self) -> @debug.Repr
+pub fn FileDescriptorSet::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FileDescriptorSet
+pub impl @json.FromJson for FileDescriptorSet
+pub impl @json.ToJson for FileDescriptorSet
+pub impl @moonbitlang/protobuf.AsyncRead for FileDescriptorSet
+pub impl @moonbitlang/protobuf.AsyncWrite for FileDescriptorSet
+pub impl @moonbitlang/protobuf.Read for FileDescriptorSet
+pub impl @moonbitlang/protobuf.Sized for FileDescriptorSet
+pub impl @moonbitlang/protobuf.Write for FileDescriptorSet
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileOptions {
+  mut java_package : String?
+  mut java_outer_classname : String?
+  mut java_multiple_files : Bool?
+  mut java_generate_equals_and_hash : Bool?
+  mut java_string_check_utf8 : Bool?
+  mut optimize_for : FileOptions_OptimizeMode?
+  mut go_package : String?
+  mut cc_generic_services : Bool?
+  mut java_generic_services : Bool?
+  mut py_generic_services : Bool?
+  mut deprecated : Bool?
+  mut cc_enable_arenas : Bool?
+  mut objc_class_prefix : String?
+  mut csharp_namespace : String?
+  mut swift_prefix : String?
+  mut php_class_prefix : String?
+  mut php_namespace : String?
+  mut php_metadata_namespace : String?
+  mut ruby_package : String?
+  mut features : FeatureSet?
+  mut uninterpreted_option : Array[UninterpretedOption]
+}
+#alias(new, deprecated)
+pub fn FileOptions::FileOptions(java_package? : String, java_outer_classname? : String, java_multiple_files? : Bool, java_generate_equals_and_hash? : Bool, java_string_check_utf8? : Bool, optimize_for? : FileOptions_OptimizeMode, go_package? : String, cc_generic_services? : Bool, java_generic_services? : Bool, py_generic_services? : Bool, deprecated? : Bool, cc_enable_arenas? : Bool, objc_class_prefix? : String, csharp_namespace? : String, swift_prefix? : String, php_class_prefix? : String, php_namespace? : String, php_metadata_namespace? : String, ruby_package? : String, features? : FeatureSet, Array[UninterpretedOption]) -> Self
+pub fn FileOptions::default() -> Self
+#deprecated
+pub fn FileOptions::equal(Self, Self) -> Bool
+pub fn FileOptions::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FileOptions::not_equal(Self, Self) -> Bool
+pub fn FileOptions::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FileOptions::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FileOptions::size_of(Self) -> UInt32
+pub fn FileOptions::to_json(Self) -> @json.Json
+pub fn FileOptions::to_repr(Self) -> @debug.Repr
+pub fn FileOptions::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FileOptions
+pub impl @json.FromJson for FileOptions
+pub impl @json.ToJson for FileOptions
+pub impl @moonbitlang/protobuf.AsyncRead for FileOptions
+pub impl @moonbitlang/protobuf.AsyncWrite for FileOptions
+pub impl @moonbitlang/protobuf.Read for FileOptions
+pub impl @moonbitlang/protobuf.Sized for FileOptions
+pub impl @moonbitlang/protobuf.Write for FileOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FileOptions_OptimizeMode {
+  SPEED
+  CODE_SIZE
+  LITE_RUNTIME
+}
+pub fn FileOptions_OptimizeMode::default() -> Self
+#deprecated
+pub fn FileOptions_OptimizeMode::equal(Self, Self) -> Bool
+pub fn FileOptions_OptimizeMode::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn FileOptions_OptimizeMode::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FileOptions_OptimizeMode::not_equal(Self, Self) -> Bool
+pub fn FileOptions_OptimizeMode::size_of(Self) -> UInt32
+pub fn FileOptions_OptimizeMode::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn FileOptions_OptimizeMode::to_json(Self) -> @json.Json
+pub fn FileOptions_OptimizeMode::to_repr(Self) -> @debug.Repr
+pub impl Default for FileOptions_OptimizeMode
+pub impl @json.FromJson for FileOptions_OptimizeMode
+pub impl @json.ToJson for FileOptions_OptimizeMode
+pub impl @moonbitlang/protobuf.Sized for FileOptions_OptimizeMode
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FloatValue {
+  mut value : Float
+}
+#alias(new, deprecated)
+pub fn FloatValue::FloatValue(Float) -> Self
+pub fn FloatValue::default() -> Self
+#deprecated
+pub fn FloatValue::equal(Self, Self) -> Bool
+pub fn FloatValue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn FloatValue::not_equal(Self, Self) -> Bool
+pub fn FloatValue::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn FloatValue::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn FloatValue::size_of(Self) -> UInt32
+pub fn FloatValue::to_json(Self) -> @json.Json
+pub fn FloatValue::to_repr(Self) -> @debug.Repr
+pub fn FloatValue::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for FloatValue
+pub impl @json.FromJson for FloatValue
+pub impl @json.ToJson for FloatValue
+pub impl @moonbitlang/protobuf.AsyncRead for FloatValue
+pub impl @moonbitlang/protobuf.AsyncWrite for FloatValue
+pub impl @moonbitlang/protobuf.Read for FloatValue
+pub impl @moonbitlang/protobuf.Sized for FloatValue
+pub impl @moonbitlang/protobuf.Write for FloatValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GeneratedCodeInfo {
+  mut annotation : Array[GeneratedCodeInfo_Annotation]
+}
+#alias(new, deprecated)
+pub fn GeneratedCodeInfo::GeneratedCodeInfo(Array[GeneratedCodeInfo_Annotation]) -> Self
+pub fn GeneratedCodeInfo::default() -> Self
+#deprecated
+pub fn GeneratedCodeInfo::equal(Self, Self) -> Bool
+pub fn GeneratedCodeInfo::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn GeneratedCodeInfo::not_equal(Self, Self) -> Bool
+pub fn GeneratedCodeInfo::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn GeneratedCodeInfo::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn GeneratedCodeInfo::size_of(Self) -> UInt32
+pub fn GeneratedCodeInfo::to_json(Self) -> @json.Json
+pub fn GeneratedCodeInfo::to_repr(Self) -> @debug.Repr
+pub fn GeneratedCodeInfo::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for GeneratedCodeInfo
+pub impl @json.FromJson for GeneratedCodeInfo
+pub impl @json.ToJson for GeneratedCodeInfo
+pub impl @moonbitlang/protobuf.AsyncRead for GeneratedCodeInfo
+pub impl @moonbitlang/protobuf.AsyncWrite for GeneratedCodeInfo
+pub impl @moonbitlang/protobuf.Read for GeneratedCodeInfo
+pub impl @moonbitlang/protobuf.Sized for GeneratedCodeInfo
+pub impl @moonbitlang/protobuf.Write for GeneratedCodeInfo
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GeneratedCodeInfo_Annotation {
+  mut path : Array[Int32]
+  mut source_file : String?
+  mut begin : Int32?
+  mut end : Int32?
+  mut semantic : GeneratedCodeInfo_Annotation_Semantic?
+}
+#alias(new, deprecated)
+pub fn GeneratedCodeInfo_Annotation::GeneratedCodeInfo_Annotation(Array[Int32], source_file? : String, begin? : Int32, end? : Int32, semantic? : GeneratedCodeInfo_Annotation_Semantic) -> Self
+pub fn GeneratedCodeInfo_Annotation::default() -> Self
+#deprecated
+pub fn GeneratedCodeInfo_Annotation::equal(Self, Self) -> Bool
+pub fn GeneratedCodeInfo_Annotation::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn GeneratedCodeInfo_Annotation::not_equal(Self, Self) -> Bool
+pub fn GeneratedCodeInfo_Annotation::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn GeneratedCodeInfo_Annotation::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn GeneratedCodeInfo_Annotation::size_of(Self) -> UInt32
+pub fn GeneratedCodeInfo_Annotation::to_json(Self) -> @json.Json
+pub fn GeneratedCodeInfo_Annotation::to_repr(Self) -> @debug.Repr
+pub fn GeneratedCodeInfo_Annotation::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for GeneratedCodeInfo_Annotation
+pub impl @json.FromJson for GeneratedCodeInfo_Annotation
+pub impl @json.ToJson for GeneratedCodeInfo_Annotation
+pub impl @moonbitlang/protobuf.AsyncRead for GeneratedCodeInfo_Annotation
+pub impl @moonbitlang/protobuf.AsyncWrite for GeneratedCodeInfo_Annotation
+pub impl @moonbitlang/protobuf.Read for GeneratedCodeInfo_Annotation
+pub impl @moonbitlang/protobuf.Sized for GeneratedCodeInfo_Annotation
+pub impl @moonbitlang/protobuf.Write for GeneratedCodeInfo_Annotation
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GeneratedCodeInfo_Annotation_Semantic {
+  NONE
+  SET
+  ALIAS
+}
+pub fn GeneratedCodeInfo_Annotation_Semantic::default() -> Self
+#deprecated
+pub fn GeneratedCodeInfo_Annotation_Semantic::equal(Self, Self) -> Bool
+pub fn GeneratedCodeInfo_Annotation_Semantic::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn GeneratedCodeInfo_Annotation_Semantic::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn GeneratedCodeInfo_Annotation_Semantic::not_equal(Self, Self) -> Bool
+pub fn GeneratedCodeInfo_Annotation_Semantic::size_of(Self) -> UInt32
+pub fn GeneratedCodeInfo_Annotation_Semantic::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn GeneratedCodeInfo_Annotation_Semantic::to_json(Self) -> @json.Json
+pub fn GeneratedCodeInfo_Annotation_Semantic::to_repr(Self) -> @debug.Repr
+pub impl Default for GeneratedCodeInfo_Annotation_Semantic
+pub impl @json.FromJson for GeneratedCodeInfo_Annotation_Semantic
+pub impl @json.ToJson for GeneratedCodeInfo_Annotation_Semantic
+pub impl @moonbitlang/protobuf.Sized for GeneratedCodeInfo_Annotation_Semantic
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Int32Value {
+  mut value : Int32
+}
+#alias(new, deprecated)
+pub fn Int32Value::Int32Value(Int32) -> Self
+pub fn Int32Value::default() -> Self
+#deprecated
+pub fn Int32Value::equal(Self, Self) -> Bool
+pub fn Int32Value::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Int32Value::not_equal(Self, Self) -> Bool
+pub fn Int32Value::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Int32Value::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Int32Value::size_of(Self) -> UInt32
+pub fn Int32Value::to_json(Self) -> @json.Json
+pub fn Int32Value::to_repr(Self) -> @debug.Repr
+pub fn Int32Value::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Int32Value
+pub impl @json.FromJson for Int32Value
+pub impl @json.ToJson for Int32Value
+pub impl @moonbitlang/protobuf.AsyncRead for Int32Value
+pub impl @moonbitlang/protobuf.AsyncWrite for Int32Value
+pub impl @moonbitlang/protobuf.Read for Int32Value
+pub impl @moonbitlang/protobuf.Sized for Int32Value
+pub impl @moonbitlang/protobuf.Write for Int32Value
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Int64Value {
+  mut value : Int64
+}
+#alias(new, deprecated)
+pub fn Int64Value::Int64Value(Int64) -> Self
+pub fn Int64Value::default() -> Self
+#deprecated
+pub fn Int64Value::equal(Self, Self) -> Bool
+pub fn Int64Value::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Int64Value::not_equal(Self, Self) -> Bool
+pub fn Int64Value::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Int64Value::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Int64Value::size_of(Self) -> UInt32
+pub fn Int64Value::to_json(Self) -> @json.Json
+pub fn Int64Value::to_repr(Self) -> @debug.Repr
+pub fn Int64Value::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Int64Value
+pub impl @json.FromJson for Int64Value
+pub impl @json.ToJson for Int64Value
+pub impl @moonbitlang/protobuf.AsyncRead for Int64Value
+pub impl @moonbitlang/protobuf.AsyncWrite for Int64Value
+pub impl @moonbitlang/protobuf.Read for Int64Value
+pub impl @moonbitlang/protobuf.Sized for Int64Value
+pub impl @moonbitlang/protobuf.Write for Int64Value
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ListValue {
+  mut values : Array[Value]
+}
+#alias(new, deprecated)
+pub fn ListValue::ListValue(Array[Value]) -> Self
+pub fn ListValue::default() -> Self
+#deprecated
+pub fn ListValue::equal(Self, Self) -> Bool
+pub fn ListValue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn ListValue::not_equal(Self, Self) -> Bool
+pub fn ListValue::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn ListValue::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn ListValue::size_of(Self) -> UInt32
+pub fn ListValue::to_json(Self) -> @json.Json
+pub fn ListValue::to_repr(Self) -> @debug.Repr
+pub fn ListValue::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for ListValue
+pub impl @json.FromJson for ListValue
+pub impl @json.ToJson for ListValue
+pub impl @moonbitlang/protobuf.AsyncRead for ListValue
+pub impl @moonbitlang/protobuf.AsyncWrite for ListValue
+pub impl @moonbitlang/protobuf.Read for ListValue
+pub impl @moonbitlang/protobuf.Sized for ListValue
+pub impl @moonbitlang/protobuf.Write for ListValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MessageOptions {
+  mut message_set_wire_format : Bool?
+  mut no_standard_descriptor_accessor : Bool?
+  mut deprecated : Bool?
+  mut map_entry : Bool?
+  mut deprecated_legacy_json_field_conflicts : Bool?
+  mut features : FeatureSet?
+  mut uninterpreted_option : Array[UninterpretedOption]
+}
+#alias(new, deprecated)
+pub fn MessageOptions::MessageOptions(message_set_wire_format? : Bool, no_standard_descriptor_accessor? : Bool, deprecated? : Bool, map_entry? : Bool, deprecated_legacy_json_field_conflicts? : Bool, features? : FeatureSet, Array[UninterpretedOption]) -> Self
+pub fn MessageOptions::default() -> Self
+#deprecated
+pub fn MessageOptions::equal(Self, Self) -> Bool
+pub fn MessageOptions::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn MessageOptions::not_equal(Self, Self) -> Bool
+pub fn MessageOptions::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn MessageOptions::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn MessageOptions::size_of(Self) -> UInt32
+pub fn MessageOptions::to_json(Self) -> @json.Json
+pub fn MessageOptions::to_repr(Self) -> @debug.Repr
+pub fn MessageOptions::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for MessageOptions
+pub impl @json.FromJson for MessageOptions
+pub impl @json.ToJson for MessageOptions
+pub impl @moonbitlang/protobuf.AsyncRead for MessageOptions
+pub impl @moonbitlang/protobuf.AsyncWrite for MessageOptions
+pub impl @moonbitlang/protobuf.Read for MessageOptions
+pub impl @moonbitlang/protobuf.Sized for MessageOptions
+pub impl @moonbitlang/protobuf.Write for MessageOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Method {
+  mut name : String
+  mut request_type_url : String
+  mut request_streaming : Bool
+  mut response_type_url : String
+  mut response_streaming : Bool
+  mut options : Array[Option_]
+  mut syntax : Syntax
+  mut edition : String
+}
+#alias(new, deprecated)
+pub fn Method::Method(String, String, Bool, String, Bool, Array[Option_], Syntax, String) -> Self
+pub fn Method::default() -> Self
+#deprecated
+pub fn Method::equal(Self, Self) -> Bool
+pub fn Method::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Method::not_equal(Self, Self) -> Bool
+pub fn Method::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Method::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Method::size_of(Self) -> UInt32
+pub fn Method::to_json(Self) -> @json.Json
+pub fn Method::to_repr(Self) -> @debug.Repr
+pub fn Method::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Method
+pub impl @json.FromJson for Method
+pub impl @json.ToJson for Method
+pub impl @moonbitlang/protobuf.AsyncRead for Method
+pub impl @moonbitlang/protobuf.AsyncWrite for Method
+pub impl @moonbitlang/protobuf.Read for Method
+pub impl @moonbitlang/protobuf.Sized for Method
+pub impl @moonbitlang/protobuf.Write for Method
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MethodDescriptorProto {
+  mut name : String?
+  mut input_type : String?
+  mut output_type : String?
+  mut options : MethodOptions?
+  mut client_streaming : Bool?
+  mut server_streaming : Bool?
+}
+#alias(new, deprecated)
+pub fn MethodDescriptorProto::MethodDescriptorProto(name? : String, input_type? : String, output_type? : String, options? : MethodOptions, client_streaming? : Bool, server_streaming? : Bool) -> Self
+pub fn MethodDescriptorProto::default() -> Self
+#deprecated
+pub fn MethodDescriptorProto::equal(Self, Self) -> Bool
+pub fn MethodDescriptorProto::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn MethodDescriptorProto::not_equal(Self, Self) -> Bool
+pub fn MethodDescriptorProto::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn MethodDescriptorProto::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn MethodDescriptorProto::size_of(Self) -> UInt32
+pub fn MethodDescriptorProto::to_json(Self) -> @json.Json
+pub fn MethodDescriptorProto::to_repr(Self) -> @debug.Repr
+pub fn MethodDescriptorProto::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for MethodDescriptorProto
+pub impl @json.FromJson for MethodDescriptorProto
+pub impl @json.ToJson for MethodDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncRead for MethodDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncWrite for MethodDescriptorProto
+pub impl @moonbitlang/protobuf.Read for MethodDescriptorProto
+pub impl @moonbitlang/protobuf.Sized for MethodDescriptorProto
+pub impl @moonbitlang/protobuf.Write for MethodDescriptorProto
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MethodOptions {
+  mut deprecated : Bool?
+  mut idempotency_level : MethodOptions_IdempotencyLevel?
+  mut features : FeatureSet?
+  mut uninterpreted_option : Array[UninterpretedOption]
+}
+#alias(new, deprecated)
+pub fn MethodOptions::MethodOptions(deprecated? : Bool, idempotency_level? : MethodOptions_IdempotencyLevel, features? : FeatureSet, Array[UninterpretedOption]) -> Self
+pub fn MethodOptions::default() -> Self
+#deprecated
+pub fn MethodOptions::equal(Self, Self) -> Bool
+pub fn MethodOptions::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn MethodOptions::not_equal(Self, Self) -> Bool
+pub fn MethodOptions::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn MethodOptions::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn MethodOptions::size_of(Self) -> UInt32
+pub fn MethodOptions::to_json(Self) -> @json.Json
+pub fn MethodOptions::to_repr(Self) -> @debug.Repr
+pub fn MethodOptions::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for MethodOptions
+pub impl @json.FromJson for MethodOptions
+pub impl @json.ToJson for MethodOptions
+pub impl @moonbitlang/protobuf.AsyncRead for MethodOptions
+pub impl @moonbitlang/protobuf.AsyncWrite for MethodOptions
+pub impl @moonbitlang/protobuf.Read for MethodOptions
+pub impl @moonbitlang/protobuf.Sized for MethodOptions
+pub impl @moonbitlang/protobuf.Write for MethodOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MethodOptions_IdempotencyLevel {
+  IDEMPOTENCY_UNKNOWN
+  NO_SIDE_EFFECTS
+  IDEMPOTENT
+}
+pub fn MethodOptions_IdempotencyLevel::default() -> Self
+#deprecated
+pub fn MethodOptions_IdempotencyLevel::equal(Self, Self) -> Bool
+pub fn MethodOptions_IdempotencyLevel::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn MethodOptions_IdempotencyLevel::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn MethodOptions_IdempotencyLevel::not_equal(Self, Self) -> Bool
+pub fn MethodOptions_IdempotencyLevel::size_of(Self) -> UInt32
+pub fn MethodOptions_IdempotencyLevel::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn MethodOptions_IdempotencyLevel::to_json(Self) -> @json.Json
+pub fn MethodOptions_IdempotencyLevel::to_repr(Self) -> @debug.Repr
+pub impl Default for MethodOptions_IdempotencyLevel
+pub impl @json.FromJson for MethodOptions_IdempotencyLevel
+pub impl @json.ToJson for MethodOptions_IdempotencyLevel
+pub impl @moonbitlang/protobuf.Sized for MethodOptions_IdempotencyLevel
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Mixin {
+  mut name : String
+  mut root : String
+}
+#alias(new, deprecated)
+pub fn Mixin::Mixin(String, String) -> Self
+pub fn Mixin::default() -> Self
+#deprecated
+pub fn Mixin::equal(Self, Self) -> Bool
+pub fn Mixin::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Mixin::not_equal(Self, Self) -> Bool
+pub fn Mixin::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Mixin::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Mixin::size_of(Self) -> UInt32
+pub fn Mixin::to_json(Self) -> @json.Json
+pub fn Mixin::to_repr(Self) -> @debug.Repr
+pub fn Mixin::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Mixin
+pub impl @json.FromJson for Mixin
+pub impl @json.ToJson for Mixin
+pub impl @moonbitlang/protobuf.AsyncRead for Mixin
+pub impl @moonbitlang/protobuf.AsyncWrite for Mixin
+pub impl @moonbitlang/protobuf.Read for Mixin
+pub impl @moonbitlang/protobuf.Sized for Mixin
+pub impl @moonbitlang/protobuf.Write for Mixin
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NullValue {
+  NULL_VALUE
+  Unknown(@moonbitlang/protobuf.Enum)
+}
+pub fn NullValue::default() -> Self
+#deprecated
+pub fn NullValue::equal(Self, Self) -> Bool
+pub fn NullValue::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn NullValue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn NullValue::not_equal(Self, Self) -> Bool
+pub fn NullValue::size_of(Self) -> UInt32
+pub fn NullValue::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn NullValue::to_json(Self) -> @json.Json
+pub fn NullValue::to_repr(Self) -> @debug.Repr
+pub impl Default for NullValue
+pub impl @json.FromJson for NullValue
+pub impl @json.ToJson for NullValue
+pub impl @moonbitlang/protobuf.Sized for NullValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OneofDescriptorProto {
+  mut name : String?
+  mut options : OneofOptions?
+}
+#alias(new, deprecated)
+pub fn OneofDescriptorProto::OneofDescriptorProto(name? : String, options? : OneofOptions) -> Self
+pub fn OneofDescriptorProto::default() -> Self
+#deprecated
+pub fn OneofDescriptorProto::equal(Self, Self) -> Bool
+pub fn OneofDescriptorProto::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn OneofDescriptorProto::not_equal(Self, Self) -> Bool
+pub fn OneofDescriptorProto::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn OneofDescriptorProto::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn OneofDescriptorProto::size_of(Self) -> UInt32
+pub fn OneofDescriptorProto::to_json(Self) -> @json.Json
+pub fn OneofDescriptorProto::to_repr(Self) -> @debug.Repr
+pub fn OneofDescriptorProto::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for OneofDescriptorProto
+pub impl @json.FromJson for OneofDescriptorProto
+pub impl @json.ToJson for OneofDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncRead for OneofDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncWrite for OneofDescriptorProto
+pub impl @moonbitlang/protobuf.Read for OneofDescriptorProto
+pub impl @moonbitlang/protobuf.Sized for OneofDescriptorProto
+pub impl @moonbitlang/protobuf.Write for OneofDescriptorProto
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OneofOptions {
+  mut features : FeatureSet?
+  mut uninterpreted_option : Array[UninterpretedOption]
+}
+#alias(new, deprecated)
+pub fn OneofOptions::OneofOptions(features? : FeatureSet, Array[UninterpretedOption]) -> Self
+pub fn OneofOptions::default() -> Self
+#deprecated
+pub fn OneofOptions::equal(Self, Self) -> Bool
+pub fn OneofOptions::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn OneofOptions::not_equal(Self, Self) -> Bool
+pub fn OneofOptions::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn OneofOptions::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn OneofOptions::size_of(Self) -> UInt32
+pub fn OneofOptions::to_json(Self) -> @json.Json
+pub fn OneofOptions::to_repr(Self) -> @debug.Repr
+pub fn OneofOptions::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for OneofOptions
+pub impl @json.FromJson for OneofOptions
+pub impl @json.ToJson for OneofOptions
+pub impl @moonbitlang/protobuf.AsyncRead for OneofOptions
+pub impl @moonbitlang/protobuf.AsyncWrite for OneofOptions
+pub impl @moonbitlang/protobuf.Read for OneofOptions
+pub impl @moonbitlang/protobuf.Sized for OneofOptions
+pub impl @moonbitlang/protobuf.Write for OneofOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Option_ {
+  mut name : String
+  mut value : Any?
+}
+#alias(new, deprecated)
+pub fn Option_::Option_(String, value? : Any) -> Self
+pub fn Option_::default() -> Self
+#deprecated
+pub fn Option_::equal(Self, Self) -> Bool
+pub fn Option_::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Option_::not_equal(Self, Self) -> Bool
+pub fn Option_::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Option_::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Option_::size_of(Self) -> UInt32
+pub fn Option_::to_json(Self) -> @json.Json
+pub fn Option_::to_repr(Self) -> @debug.Repr
+pub fn Option_::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Option_
+pub impl @json.FromJson for Option_
+pub impl @json.ToJson for Option_
+pub impl @moonbitlang/protobuf.AsyncRead for Option_
+pub impl @moonbitlang/protobuf.AsyncWrite for Option_
+pub impl @moonbitlang/protobuf.Read for Option_
+pub impl @moonbitlang/protobuf.Sized for Option_
+pub impl @moonbitlang/protobuf.Write for Option_
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ServiceDescriptorProto {
+  mut name : String?
+  mut method_ : Array[MethodDescriptorProto]
+  mut options : ServiceOptions?
+}
+#alias(new, deprecated)
+pub fn ServiceDescriptorProto::ServiceDescriptorProto(name? : String, Array[MethodDescriptorProto], options? : ServiceOptions) -> Self
+pub fn ServiceDescriptorProto::default() -> Self
+#deprecated
+pub fn ServiceDescriptorProto::equal(Self, Self) -> Bool
+pub fn ServiceDescriptorProto::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn ServiceDescriptorProto::not_equal(Self, Self) -> Bool
+pub fn ServiceDescriptorProto::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn ServiceDescriptorProto::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn ServiceDescriptorProto::size_of(Self) -> UInt32
+pub fn ServiceDescriptorProto::to_json(Self) -> @json.Json
+pub fn ServiceDescriptorProto::to_repr(Self) -> @debug.Repr
+pub fn ServiceDescriptorProto::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for ServiceDescriptorProto
+pub impl @json.FromJson for ServiceDescriptorProto
+pub impl @json.ToJson for ServiceDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncRead for ServiceDescriptorProto
+pub impl @moonbitlang/protobuf.AsyncWrite for ServiceDescriptorProto
+pub impl @moonbitlang/protobuf.Read for ServiceDescriptorProto
+pub impl @moonbitlang/protobuf.Sized for ServiceDescriptorProto
+pub impl @moonbitlang/protobuf.Write for ServiceDescriptorProto
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ServiceOptions {
+  mut features : FeatureSet?
+  mut deprecated : Bool?
+  mut uninterpreted_option : Array[UninterpretedOption]
+}
+#alias(new, deprecated)
+pub fn ServiceOptions::ServiceOptions(features? : FeatureSet, deprecated? : Bool, Array[UninterpretedOption]) -> Self
+pub fn ServiceOptions::default() -> Self
+#deprecated
+pub fn ServiceOptions::equal(Self, Self) -> Bool
+pub fn ServiceOptions::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn ServiceOptions::not_equal(Self, Self) -> Bool
+pub fn ServiceOptions::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn ServiceOptions::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn ServiceOptions::size_of(Self) -> UInt32
+pub fn ServiceOptions::to_json(Self) -> @json.Json
+pub fn ServiceOptions::to_repr(Self) -> @debug.Repr
+pub fn ServiceOptions::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for ServiceOptions
+pub impl @json.FromJson for ServiceOptions
+pub impl @json.ToJson for ServiceOptions
+pub impl @moonbitlang/protobuf.AsyncRead for ServiceOptions
+pub impl @moonbitlang/protobuf.AsyncWrite for ServiceOptions
+pub impl @moonbitlang/protobuf.Read for ServiceOptions
+pub impl @moonbitlang/protobuf.Sized for ServiceOptions
+pub impl @moonbitlang/protobuf.Write for ServiceOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SourceCodeInfo {
+  mut location : Array[SourceCodeInfo_Location]
+}
+#alias(new, deprecated)
+pub fn SourceCodeInfo::SourceCodeInfo(Array[SourceCodeInfo_Location]) -> Self
+pub fn SourceCodeInfo::default() -> Self
+#deprecated
+pub fn SourceCodeInfo::equal(Self, Self) -> Bool
+pub fn SourceCodeInfo::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn SourceCodeInfo::not_equal(Self, Self) -> Bool
+pub fn SourceCodeInfo::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn SourceCodeInfo::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn SourceCodeInfo::size_of(Self) -> UInt32
+pub fn SourceCodeInfo::to_json(Self) -> @json.Json
+pub fn SourceCodeInfo::to_repr(Self) -> @debug.Repr
+pub fn SourceCodeInfo::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for SourceCodeInfo
+pub impl @json.FromJson for SourceCodeInfo
+pub impl @json.ToJson for SourceCodeInfo
+pub impl @moonbitlang/protobuf.AsyncRead for SourceCodeInfo
+pub impl @moonbitlang/protobuf.AsyncWrite for SourceCodeInfo
+pub impl @moonbitlang/protobuf.Read for SourceCodeInfo
+pub impl @moonbitlang/protobuf.Sized for SourceCodeInfo
+pub impl @moonbitlang/protobuf.Write for SourceCodeInfo
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SourceCodeInfo_Location {
+  mut path : Array[Int32]
+  mut span : Array[Int32]
+  mut leading_comments : String?
+  mut trailing_comments : String?
+  mut leading_detached_comments : Array[String]
+}
+#alias(new, deprecated)
+pub fn SourceCodeInfo_Location::SourceCodeInfo_Location(Array[Int32], Array[Int32], leading_comments? : String, trailing_comments? : String, Array[String]) -> Self
+pub fn SourceCodeInfo_Location::default() -> Self
+#deprecated
+pub fn SourceCodeInfo_Location::equal(Self, Self) -> Bool
+pub fn SourceCodeInfo_Location::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn SourceCodeInfo_Location::not_equal(Self, Self) -> Bool
+pub fn SourceCodeInfo_Location::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn SourceCodeInfo_Location::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn SourceCodeInfo_Location::size_of(Self) -> UInt32
+pub fn SourceCodeInfo_Location::to_json(Self) -> @json.Json
+pub fn SourceCodeInfo_Location::to_repr(Self) -> @debug.Repr
+pub fn SourceCodeInfo_Location::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for SourceCodeInfo_Location
+pub impl @json.FromJson for SourceCodeInfo_Location
+pub impl @json.ToJson for SourceCodeInfo_Location
+pub impl @moonbitlang/protobuf.AsyncRead for SourceCodeInfo_Location
+pub impl @moonbitlang/protobuf.AsyncWrite for SourceCodeInfo_Location
+pub impl @moonbitlang/protobuf.Read for SourceCodeInfo_Location
+pub impl @moonbitlang/protobuf.Sized for SourceCodeInfo_Location
+pub impl @moonbitlang/protobuf.Write for SourceCodeInfo_Location
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SourceContext {
+  mut file_name : String
+}
+#alias(new, deprecated)
+pub fn SourceContext::SourceContext(String) -> Self
+pub fn SourceContext::default() -> Self
+#deprecated
+pub fn SourceContext::equal(Self, Self) -> Bool
+pub fn SourceContext::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn SourceContext::not_equal(Self, Self) -> Bool
+pub fn SourceContext::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn SourceContext::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn SourceContext::size_of(Self) -> UInt32
+pub fn SourceContext::to_json(Self) -> @json.Json
+pub fn SourceContext::to_repr(Self) -> @debug.Repr
+pub fn SourceContext::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for SourceContext
+pub impl @json.FromJson for SourceContext
+pub impl @json.ToJson for SourceContext
+pub impl @moonbitlang/protobuf.AsyncRead for SourceContext
+pub impl @moonbitlang/protobuf.AsyncWrite for SourceContext
+pub impl @moonbitlang/protobuf.Read for SourceContext
+pub impl @moonbitlang/protobuf.Sized for SourceContext
+pub impl @moonbitlang/protobuf.Write for SourceContext
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StringValue {
+  mut value : String
+}
+#alias(new, deprecated)
+pub fn StringValue::StringValue(String) -> Self
+pub fn StringValue::default() -> Self
+#deprecated
+pub fn StringValue::equal(Self, Self) -> Bool
+pub fn StringValue::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn StringValue::not_equal(Self, Self) -> Bool
+pub fn StringValue::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn StringValue::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn StringValue::size_of(Self) -> UInt32
+pub fn StringValue::to_json(Self) -> @json.Json
+pub fn StringValue::to_repr(Self) -> @debug.Repr
+pub fn StringValue::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for StringValue
+pub impl @json.FromJson for StringValue
+pub impl @json.ToJson for StringValue
+pub impl @moonbitlang/protobuf.AsyncRead for StringValue
+pub impl @moonbitlang/protobuf.AsyncWrite for StringValue
+pub impl @moonbitlang/protobuf.Read for StringValue
+pub impl @moonbitlang/protobuf.Sized for StringValue
+pub impl @moonbitlang/protobuf.Write for StringValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Struct {
+  mut fields : Map[String, Value]
+}
+#alias(new, deprecated)
+pub fn Struct::Struct(Map[String, Value]) -> Self
+pub fn Struct::default() -> Self
+#deprecated
+pub fn Struct::equal(Self, Self) -> Bool
+pub fn Struct::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Struct::not_equal(Self, Self) -> Bool
+pub fn Struct::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Struct::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Struct::size_of(Self) -> UInt32
+pub fn Struct::to_json(Self) -> @json.Json
+pub fn Struct::to_repr(Self) -> @debug.Repr
+pub fn Struct::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Struct
+pub impl @json.FromJson for Struct
+pub impl @json.ToJson for Struct
+pub impl @moonbitlang/protobuf.AsyncRead for Struct
+pub impl @moonbitlang/protobuf.AsyncWrite for Struct
+pub impl @moonbitlang/protobuf.Read for Struct
+pub impl @moonbitlang/protobuf.Sized for Struct
+pub impl @moonbitlang/protobuf.Write for Struct
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Struct_FieldsEntry {
+  mut key : String
+  mut value : Value
+}
+#alias(new, deprecated)
+pub fn Struct_FieldsEntry::Struct_FieldsEntry(String, Value) -> Self
+pub fn Struct_FieldsEntry::default() -> Self
+#deprecated
+pub fn Struct_FieldsEntry::equal(Self, Self) -> Bool
+pub fn Struct_FieldsEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Struct_FieldsEntry::not_equal(Self, Self) -> Bool
+pub fn Struct_FieldsEntry::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Struct_FieldsEntry::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Struct_FieldsEntry::size_of(Self) -> UInt32
+pub fn Struct_FieldsEntry::to_json(Self) -> @json.Json
+pub fn Struct_FieldsEntry::to_repr(Self) -> @debug.Repr
+pub fn Struct_FieldsEntry::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Struct_FieldsEntry
+pub impl @json.FromJson for Struct_FieldsEntry
+pub impl @json.ToJson for Struct_FieldsEntry
+pub impl @moonbitlang/protobuf.AsyncRead for Struct_FieldsEntry
+pub impl @moonbitlang/protobuf.AsyncWrite for Struct_FieldsEntry
+pub impl @moonbitlang/protobuf.Read for Struct_FieldsEntry
+pub impl @moonbitlang/protobuf.Sized for Struct_FieldsEntry
+pub impl @moonbitlang/protobuf.Write for Struct_FieldsEntry
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SymbolVisibility {
+  VISIBILITY_UNSET
+  VISIBILITY_LOCAL
+  VISIBILITY_EXPORT
+}
+pub fn SymbolVisibility::default() -> Self
+#deprecated
+pub fn SymbolVisibility::equal(Self, Self) -> Bool
+pub fn SymbolVisibility::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn SymbolVisibility::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn SymbolVisibility::not_equal(Self, Self) -> Bool
+pub fn SymbolVisibility::size_of(Self) -> UInt32
+pub fn SymbolVisibility::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn SymbolVisibility::to_json(Self) -> @json.Json
+pub fn SymbolVisibility::to_repr(Self) -> @debug.Repr
+pub impl Default for SymbolVisibility
+pub impl @json.FromJson for SymbolVisibility
+pub impl @json.ToJson for SymbolVisibility
+pub impl @moonbitlang/protobuf.Sized for SymbolVisibility
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Syntax {
+  SYNTAX_PROTO2
+  SYNTAX_PROTO3
+  SYNTAX_EDITIONS
+  Unknown(@moonbitlang/protobuf.Enum)
+}
+pub fn Syntax::default() -> Self
+#deprecated
+pub fn Syntax::equal(Self, Self) -> Bool
+pub fn Syntax::from_enum(@moonbitlang/protobuf.Enum) -> Self
+pub fn Syntax::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Syntax::not_equal(Self, Self) -> Bool
+pub fn Syntax::size_of(Self) -> UInt32
+pub fn Syntax::to_enum(Self) -> @moonbitlang/protobuf.Enum
+pub fn Syntax::to_json(Self) -> @json.Json
+pub fn Syntax::to_repr(Self) -> @debug.Repr
+pub impl Default for Syntax
+pub impl @json.FromJson for Syntax
+pub impl @json.ToJson for Syntax
+pub impl @moonbitlang/protobuf.Sized for Syntax
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Timestamp {
+  mut seconds : Int64
+  mut nanos : Int32
+}
+#alias(new, deprecated)
+pub fn Timestamp::Timestamp(Int64, Int32) -> Self
+pub fn Timestamp::default() -> Self
+#deprecated
+pub fn Timestamp::equal(Self, Self) -> Bool
+pub fn Timestamp::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Timestamp::not_equal(Self, Self) -> Bool
+pub fn Timestamp::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Timestamp::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Timestamp::size_of(Self) -> UInt32
+pub fn Timestamp::to_json(Self) -> @json.Json
+pub fn Timestamp::to_repr(Self) -> @debug.Repr
+pub fn Timestamp::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Timestamp
+pub impl @json.FromJson for Timestamp
+pub impl @json.ToJson for Timestamp
+pub impl @moonbitlang/protobuf.AsyncRead for Timestamp
+pub impl @moonbitlang/protobuf.AsyncWrite for Timestamp
+pub impl @moonbitlang/protobuf.Read for Timestamp
+pub impl @moonbitlang/protobuf.Sized for Timestamp
+pub impl @moonbitlang/protobuf.Write for Timestamp
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Type {
+  mut name : String
+  mut fields : Array[Field]
+  mut oneofs : Array[String]
+  mut options : Array[Option_]
+  mut source_context : SourceContext?
+  mut syntax : Syntax
+  mut edition : String
+}
+#alias(new, deprecated)
+pub fn Type::Type(String, Array[Field], Array[String], Array[Option_], source_context? : SourceContext, Syntax, String) -> Self
+pub fn Type::default() -> Self
+#deprecated
+pub fn Type::equal(Self, Self) -> Bool
+pub fn Type::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Type::not_equal(Self, Self) -> Bool
+pub fn Type::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Type::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Type::size_of(Self) -> UInt32
+pub fn Type::to_json(Self) -> @json.Json
+pub fn Type::to_repr(Self) -> @debug.Repr
+pub fn Type::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Type
+pub impl @json.FromJson for Type
+pub impl @json.ToJson for Type
+pub impl @moonbitlang/protobuf.AsyncRead for Type
+pub impl @moonbitlang/protobuf.AsyncWrite for Type
+pub impl @moonbitlang/protobuf.Read for Type
+pub impl @moonbitlang/protobuf.Sized for Type
+pub impl @moonbitlang/protobuf.Write for Type
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UInt32Value {
+  mut value : UInt32
+}
+#alias(new, deprecated)
+pub fn UInt32Value::UInt32Value(UInt32) -> Self
+pub fn UInt32Value::default() -> Self
+#deprecated
+pub fn UInt32Value::equal(Self, Self) -> Bool
+pub fn UInt32Value::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn UInt32Value::not_equal(Self, Self) -> Bool
+pub fn UInt32Value::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn UInt32Value::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn UInt32Value::size_of(Self) -> UInt32
+pub fn UInt32Value::to_json(Self) -> @json.Json
+pub fn UInt32Value::to_repr(Self) -> @debug.Repr
+pub fn UInt32Value::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for UInt32Value
+pub impl @json.FromJson for UInt32Value
+pub impl @json.ToJson for UInt32Value
+pub impl @moonbitlang/protobuf.AsyncRead for UInt32Value
+pub impl @moonbitlang/protobuf.AsyncWrite for UInt32Value
+pub impl @moonbitlang/protobuf.Read for UInt32Value
+pub impl @moonbitlang/protobuf.Sized for UInt32Value
+pub impl @moonbitlang/protobuf.Write for UInt32Value
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UInt64Value {
+  mut value : UInt64
+}
+#alias(new, deprecated)
+pub fn UInt64Value::UInt64Value(UInt64) -> Self
+pub fn UInt64Value::default() -> Self
+#deprecated
+pub fn UInt64Value::equal(Self, Self) -> Bool
+pub fn UInt64Value::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn UInt64Value::not_equal(Self, Self) -> Bool
+pub fn UInt64Value::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn UInt64Value::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn UInt64Value::size_of(Self) -> UInt32
+pub fn UInt64Value::to_json(Self) -> @json.Json
+pub fn UInt64Value::to_repr(Self) -> @debug.Repr
+pub fn UInt64Value::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for UInt64Value
+pub impl @json.FromJson for UInt64Value
+pub impl @json.ToJson for UInt64Value
+pub impl @moonbitlang/protobuf.AsyncRead for UInt64Value
+pub impl @moonbitlang/protobuf.AsyncWrite for UInt64Value
+pub impl @moonbitlang/protobuf.Read for UInt64Value
+pub impl @moonbitlang/protobuf.Sized for UInt64Value
+pub impl @moonbitlang/protobuf.Write for UInt64Value
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UninterpretedOption {
+  mut name : Array[UninterpretedOption_NamePart]
+  mut identifier_value : String?
+  mut positive_int_value : UInt64?
+  mut negative_int_value : Int64?
+  mut double_value : Double?
+  mut string_value : Bytes?
+  mut aggregate_value : String?
+}
+#alias(new, deprecated)
+pub fn UninterpretedOption::UninterpretedOption(Array[UninterpretedOption_NamePart], identifier_value? : String, positive_int_value? : UInt64, negative_int_value? : Int64, double_value? : Double, string_value? : Bytes, aggregate_value? : String) -> Self
+pub fn UninterpretedOption::default() -> Self
+#deprecated
+pub fn UninterpretedOption::equal(Self, Self) -> Bool
+pub fn UninterpretedOption::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn UninterpretedOption::not_equal(Self, Self) -> Bool
+pub fn UninterpretedOption::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn UninterpretedOption::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn UninterpretedOption::size_of(Self) -> UInt32
+pub fn UninterpretedOption::to_json(Self) -> @json.Json
+pub fn UninterpretedOption::to_repr(Self) -> @debug.Repr
+pub fn UninterpretedOption::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for UninterpretedOption
+pub impl @json.FromJson for UninterpretedOption
+pub impl @json.ToJson for UninterpretedOption
+pub impl @moonbitlang/protobuf.AsyncRead for UninterpretedOption
+pub impl @moonbitlang/protobuf.AsyncWrite for UninterpretedOption
+pub impl @moonbitlang/protobuf.Read for UninterpretedOption
+pub impl @moonbitlang/protobuf.Sized for UninterpretedOption
+pub impl @moonbitlang/protobuf.Write for UninterpretedOption
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UninterpretedOption_NamePart {
+  mut name_part : String
+  mut is_extension : Bool
+}
+#alias(new, deprecated)
+pub fn UninterpretedOption_NamePart::UninterpretedOption_NamePart(String, Bool) -> Self
+pub fn UninterpretedOption_NamePart::default() -> Self
+#deprecated
+pub fn UninterpretedOption_NamePart::equal(Self, Self) -> Bool
+pub fn UninterpretedOption_NamePart::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn UninterpretedOption_NamePart::not_equal(Self, Self) -> Bool
+pub fn UninterpretedOption_NamePart::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn UninterpretedOption_NamePart::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn UninterpretedOption_NamePart::size_of(Self) -> UInt32
+pub fn UninterpretedOption_NamePart::to_json(Self) -> @json.Json
+pub fn UninterpretedOption_NamePart::to_repr(Self) -> @debug.Repr
+pub fn UninterpretedOption_NamePart::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for UninterpretedOption_NamePart
+pub impl @json.FromJson for UninterpretedOption_NamePart
+pub impl @json.ToJson for UninterpretedOption_NamePart
+pub impl @moonbitlang/protobuf.AsyncRead for UninterpretedOption_NamePart
+pub impl @moonbitlang/protobuf.AsyncWrite for UninterpretedOption_NamePart
+pub impl @moonbitlang/protobuf.Read for UninterpretedOption_NamePart
+pub impl @moonbitlang/protobuf.Sized for UninterpretedOption_NamePart
+pub impl @moonbitlang/protobuf.Write for UninterpretedOption_NamePart
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Value {
+  mut kind : Value_Kind
+}
+#alias(new, deprecated)
+pub fn Value::Value(kind? : Value_Kind) -> Self
+pub fn Value::default() -> Self
+#deprecated
+pub fn Value::equal(Self, Self) -> Bool
+pub fn Value::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Value::not_equal(Self, Self) -> Bool
+pub fn Value::read(&@moonbitlang/protobuf.Reader) -> Self raise
+pub fn Value::read_with_limit(@moonbitlang/protobuf.LimitedReader[&@moonbitlang/protobuf.Reader]) -> Self raise
+pub fn Value::size_of(Self) -> UInt32
+pub fn Value::to_json(Self) -> @json.Json
+pub fn Value::to_repr(Self) -> @debug.Repr
+pub fn Value::write(Self, &@moonbitlang/protobuf.Writer) -> Unit raise
+pub impl Default for Value
+pub impl @json.FromJson for Value
+pub impl @json.ToJson for Value
+pub impl @moonbitlang/protobuf.AsyncRead for Value
+pub impl @moonbitlang/protobuf.AsyncWrite for Value
+pub impl @moonbitlang/protobuf.Read for Value
+pub impl @moonbitlang/protobuf.Sized for Value
+pub impl @moonbitlang/protobuf.Write for Value
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Value_Kind {
+  NullValue(NullValue)
+  NumberValue(Double)
+  StringValue(String)
+  BoolValue(Bool)
+  StructValue(Struct)
+  ListValue(ListValue)
+  NotSet
+}
+pub fn Value_Kind::default() -> Self
+#deprecated
+pub fn Value_Kind::equal(Self, Self) -> Bool
+pub fn Value_Kind::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+#deprecated
+pub fn Value_Kind::not_equal(Self, Self) -> Bool
+pub fn Value_Kind::to_json(Self) -> @json.Json
+pub fn Value_Kind::to_repr(Self) -> @debug.Repr
+pub impl Default for Value_Kind
+pub impl @json.FromJson for Value_Kind
+pub impl @json.ToJson for Value_Kind
+
+// Type aliases
+
+// Traits

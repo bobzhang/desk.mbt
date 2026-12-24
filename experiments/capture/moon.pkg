@@ -1,0 +1,22 @@
+import {
+  "desk_experiments/capture/ffi",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/raw_fd",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
+
+options(
+  "allow-experimental-packages": true,
+  link: {
+    "native": {
+      "cc-link-flags": "/opt/homebrew/lib/libvpx.a -framework Foundation -framework CoreMedia -framework CoreVideo -framework CoreText -framework CoreGraphics -framework ScreenCaptureKit",
+    },
+  },
+)

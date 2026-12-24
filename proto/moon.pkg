@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/protobuf" @lib,
+}
+
+import {
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/random",
+} for "test"

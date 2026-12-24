@@ -1,0 +1,7 @@
+/vendor/protoc-gen-mbt/** linguist-vendored
+/proto/message.mbt linguist-generated
+/proto/rendezvous.mbt linguist-generated
+/proto/vectors_test.mbt linguist-generated
+/handshake/vectors_test.mbt linguist-generated
+/experiments/protobuf/**/hbb/** linguist-generated
+*.patch -whitespace

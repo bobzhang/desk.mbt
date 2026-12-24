@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned because the SIMD package is experimental and may change between releases.
+  MOONBIT_INSTALL_VERSION: 1.0.0-rc3+59b6157b9
+
+jobs:
+  test:
+    # Apple silicon: the native tests link /opt/homebrew/lib/libsodium.a.
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: brew install libsodium
+      # Not a plain `moon fmt`, which would also check vendor/.
+      - run: moon fmt --check proto crypto wire handshake interop
+      - run: moon test --target all
+
+  interop:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: brew install libsodium pkgconf
+      - run: oracle/fetch-rustdesk.sh
+      - run: cargo build --locked --manifest-path oracle/Cargo.toml
+        env:
+          SODIUM_USE_PKG_CONFIG: 1
+      - run: moon run --release interop
