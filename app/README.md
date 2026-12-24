@@ -71,6 +71,11 @@ On that machine, switch on **Enable direct IP access** under Settings → Securi
 | A second display, if there is one | Clicks land on the display shown |
 | Lock, and Ctrl+Alt+Del on Windows | The screen locks; the security screen opens |
 | Files: a large folder each way, and pull the network cable in the middle | "Continue" completes it; the files are the same |
+| Copy text and a picture on each side and paste it on the other | The same content; macOS may first ask whether this app may paste |
+| Copy a password in a password manager here, then paste there | It does not arrive |
+| Play a video with sound there | The sound is clean and fits the picture; "Sound" turns it off |
+| Switch Wi-Fi off here for 20 seconds, then on | The picture comes back by itself, by ID without a password |
+| Put this computer to sleep for a minute | The same |
 | View only | Nothing gets through until it is off again |
 | Turn off the keyboard and mouse permission there | The toolbar says "View only" and nothing gets through |
 | Leave it connected for 30 minutes | Still smooth, still in control |
@@ -88,7 +93,7 @@ The app connects again by itself, after 1, 2, 4 seconds and so on up to 30, for 
 
 ## Sound
 
-The machine's sound plays about 60 ms after it arrives, so that packets may come unevenly. That delay adapts: it grows when the network needs more, and shrinks by playing one percent faster when sound piles up. The button "Sound" turns it off, and then the machine stops sending. For the machine the app runs on, sound starts off, because it would echo. After reloading the page, Chromium keeps it silent until the first click or key.
+The machine's sound waits about 60 ms before it plays, so that packets may come unevenly. With what the system adds, it reaches the speakers about 80 ms after it is decoded. That delay adapts: it grows when the network needs more, and shrinks by playing one percent faster when sound piles up. The button "Sound" turns it off, and then the machine stops sending. For the machine the app runs on, sound starts off, because it would echo. After reloading the page, Chromium keeps it silent until the first click or key.
 
 `app/run.sh --test` checks the sound without making a noise: it starts the app with `DESK_MUTE=1`, which mutes the window but not what the page measures.
 

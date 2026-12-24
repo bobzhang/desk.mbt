@@ -2,7 +2,7 @@
 
 A remote desktop client in [MoonBit](https://www.moonbitlang.com) that speaks RustDesk's protocol. It is not affiliated with RustDesk.
 
-The viewer works: its window finds a machine through a rendezvous server, connects through the relay, logs in, shows the screen, sends mouse and keyboard input, and copies files both ways. It can also connect straight to a machine's address, unencrypted, where RustDesk allows that. It has been tested on macOS against a small Rust program built from RustDesk's source. With a real RustDesk server and a Mac running RustDesk behind it, login, video, mouse and typing work; the finer points of control are still to be tried there. [app/README.md](app/README.md) says how to run it, and [PLAN.md](PLAN.md) has the design and the next phases.
+The viewer works: its window finds a machine through a rendezvous server, connects through the relay, logs in, shows the screen, plays the sound, sends mouse and keyboard input, shares the clipboard and copies files both ways. When the connection is lost, it comes back by itself. It can also connect straight to a machine's address, unencrypted, where RustDesk allows that. It has been tested on macOS against a small Rust program built from RustDesk's source. With a real RustDesk server and a Mac running RustDesk behind it, login, video, mouse and typing work; the finer points of control, sound, the clipboard, files and reconnecting are still to be tried there. [app/README.md](app/README.md) says how to run it, and [PLAN.md](PLAN.md) has the design and the next phases.
 
 | Directory | Contents |
 |---|---|
