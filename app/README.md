@@ -27,6 +27,12 @@ In a session, all keys go to the machine. Ctrl+Alt+Shift+Escape moves the keyboa
 
 What is copied on one side can be pasted on the other: text, HTML, RTF and images. What the machine copies is put on this computer's clipboard. What is on this computer's clipboard goes to the machine only while the picture has the keyboard, which includes the moment a session starts. Copied files, and what password managers mark as secret, never go. "Share clipboard" in the toolbar turns this off, and "View only" does too. It works on macOS only so far, which may ask whether the app may paste from other apps.
 
+## Files
+
+"Files" in the toolbar opens this computer's folders next to the machine's; the picture stays below. Select with the mouse or the keyboard, with Shift and Command as usual, then "Send" or "Receive". Enter opens a folder and Backspace leaves it. A file that is already there is never replaced without asking. A file shows up under its name only once it is complete.
+
+This uses a second connection to the same machine. It logs in with a hash of the password that the session already holds in memory, so nobody has to type it again. If someone accepted the session instead, the panel asks. Hiding the panel lets transfers go on; the connection ends with the last one. If it is lost, the session stays, and "Continue" picks up unfinished files where they stopped. Nothing can be removed or renamed from here yet.
+
 ## Testing
 
 ```bash
@@ -43,7 +49,7 @@ With the test machine built (see [oracle/README.md](../oracle/README.md)), this 
 app/run.sh --test
 ```
 
-The test uses a clipboard of its own, which `--clipboard <name>` selects, and never the user's.
+The test uses a clipboard of its own, which `--clipboard <name>` selects, and never the user's. It also copies files between temporary folders only: `--files <folder>` shows that folder instead of the user's own.
 
 ## Testing control on a second machine
 
@@ -64,6 +70,7 @@ On that machine, switch on **Enable direct IP access** under Settings → Securi
 | Hold Shift, switch to another app here, come back and type | Lower case: Shift was let go |
 | A second display, if there is one | Clicks land on the display shown |
 | Lock, and Ctrl+Alt+Del on Windows | The screen locks; the security screen opens |
+| Files: a large folder each way, and pull the network cable in the middle | "Continue" completes it; the files are the same |
 | View only | Nothing gets through until it is off again |
 | Turn off the keyboard and mouse permission there | The toolbar says "View only" and nothing gets through |
 | Leave it connected for 30 minutes | Still smooth, still in control |
@@ -78,4 +85,4 @@ The machine's sound plays about 60 ms after it arrives, so that packets may come
 
 ## Not there yet
 
-File transfer and reconnecting after a drop. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
+Removing and renaming files, and reconnecting after a drop. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.

@@ -19,6 +19,7 @@ priv struct Control {
   shared : Shared
   mut status : @link.Status
   mut session : Session?
+  mut files : Files
   /// The machine we last connected to and the session number we gave it. The
   /// same number lets it skip the second factor after a drop.
   mut last : (String, UInt64)?
@@ -33,11 +34,28 @@ priv enum Way {
 }
 
 ///|
+/// Connects by this way. With `identity` it has to be the machine that had this
+/// key; by address nobody can tell.
+async fn Way::connect(
+  self : Way,
+  config : @session.Config,
+  identity? : Bytes,
+) -> @viewer.Remote {
+  match self {
+    Server(address=server, key=server_key) =>
+      @viewer.Remote::connect(server~, server_key~, config~, identity?)
+    Direct(address) =>
+      @viewer.Remote::connect_direct(address, config~, allow_unencrypted=true)
+  }
+}
+
+///|
 async fn Control::Control(
   settings_path : String,
   group : @async.TaskGroup,
   ask_full_screen : (Bool) -> Unit,
   clipboard : @clipboard.Clipboard?,
+  files_start : String?,
 ) -> Control {
   {
     settings_path,
@@ -56,6 +74,7 @@ async fn Control::Control(
     shared: { clipboard, received: None, },
     status: Idle(error=""),
     session: None,
+    files: Files(files_start),
     last: None,
   }
 }
@@ -104,6 +123,7 @@ async fn Control::set_status(self : Control, status : @link.Status) -> Unit {
 /// Leaves the session if there is one, without waiting for it to end.
 fn Control::leave(self : Control) -> Session? {
   guard self.session is Some(session) else { return None }
+  self.close_files()
   self.session = None
   self.status = Idle(error="")
   session.leave(self.group)
@@ -113,9 +133,16 @@ fn Control::leave(self : Control) -> Session? {
 ///|
 /// Says goodbye, which takes at most about a second.
 async fn Control::shut_down(self : Control) -> Unit {
+  let line = self.files.line
   if self.leave() is Some(session) {
     // A task that never started does not finish either.
-    @async.with_timeout_opt(GOODBYE + 500, () => session.wait()) |> ignore
+    @async.with_timeout_opt(GOODBYE + 500, () => {
+      session.wait()
+      if line is Some(line) {
+        line.wait()
+      }
+    })
+    |> ignore
   }
 }
 
@@ -342,6 +369,7 @@ async fn Control::welcome(
   if session.cursor is Some(id) {
     self.show_cursor(session, id)
   }
+  self.show_files()
 }
 
 ///|
@@ -447,7 +475,11 @@ async fn Control::connect(
   }
   let session_id = match self.last {
     Some((last, id)) if last == target => id
-    _ => random_id()
+    _ => {
+      // Unfinished files can only go on with the same machine.
+      self.files = Files(self.files.start)
+      random_id()
+    }
   }
   self.last = Some((target, session_id))
   let config = @session.Config(
@@ -475,6 +507,7 @@ async fn Control::connect(
     ],
   )
   let session = Session(with_password=password != "")
+  session.route = Some((way, { ..config, password: "", }))
   self.session = Some(session)
   self.status = Connecting
   session.task = Some(
@@ -513,6 +546,9 @@ async fn Control::run(
   config : @session.Config,
 ) -> Unit {
   defer {
+    if self.is_current(session) {
+      self.close_files()
+    }
     session.done = true
     session.finished.broadcast()
   }
@@ -547,13 +583,9 @@ async fn Control::watch(
   way : Way,
   config : @session.Config,
 ) -> Unit {
-  let remote = match way {
-    Server(address=server, key=server_key) =>
-      @viewer.Remote::connect(server~, server_key~, config~)
-    Direct(address) =>
-      @viewer.Remote::connect_direct(address, config~, allow_unencrypted=true)
-  }
+  let remote = way.connect(config)
   defer remote.abort()
+  session.remote = Some(remote)
   session.encrypted = remote.is_encrypted()
   session.to_self = way is Direct(_) && remote.is_local()
   session.connected = true
@@ -689,6 +721,7 @@ async fn Control::on_event(
       self.tell(CanControl(true))
       self.tell(desktop.allowed())
       self.tell(Sound(self.sound))
+      self.show_files()
     }
     _ =>
       if session.desktop is Some(desktop) {
@@ -763,6 +796,12 @@ async fn Control::on_desktop(
     }
     PermissionChanged(File, on) => {
       desktop.may_transfer = on
+      // RustDesk does not end the other connection itself, but whoever takes this
+      // back there means it.
+      if !on && self.files.line is Some(_) {
+        self.close_files(error=NO_FILES)
+        self.show_files()
+      }
       self.tell(desktop.allowed())
     }
     PermissionChanged(Keyboard, on) => {

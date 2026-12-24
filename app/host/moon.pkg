@@ -1,10 +1,13 @@
 import {
   "desk/clipboard",
+  "desk/files",
   "desk/input",
   "desk/net",
   "desk/proto",
   "desk/session",
+  "desk/transfer",
   "desk/viewer",
+  "desk/zstd",
   "desk_app/link",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
@@ -27,6 +30,7 @@ import {
   "moonbitlang/core/async/io",
   "moonbitlang/core/crypto/ed25519",
   "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/int",
 } for "wbtest"
 
 supported_targets = "native"

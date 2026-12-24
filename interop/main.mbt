@@ -142,6 +142,11 @@ async fn run_case(
 /// Runs every handshake against the Rust oracle. See oracle/README.md.
 async fn main {
   let mut failed = 0
+  let folder = @fs.tmpdir(prefix="desk-interop")
+  defer @fs.remove(folder, recursive=true)
+  let (here, there) = ("\{folder}/here", "\{folder}/there")
+  @fs.mkdir(here)
+  @fs.mkdir(there)
   @async.with_task_group(group => {
     let (output, stdout) = @process.read_from_process()
     let (stdin, input) = @process.write_to_process()
@@ -151,6 +156,7 @@ async fn main {
       @process.run(
         "oracle/target/debug/oracle",
         ["serve"],
+        extra_env={ "ORACLE_FILES": there },
         stdin=Shared(stdin),
         stdout=Shared(stdout),
       )
@@ -176,7 +182,7 @@ async fn main {
       let (name, handshake, expected) = case
       check(name, () => run_case(ports[name], handshake, expected))
     }
-    let world = { ports, reports: { output, }, }
+    let world = { ports, reports: { output, }, here, there, }
     for case in world_cases {
       let (name, run) = case
       check(name, () => run(world))
@@ -185,6 +191,8 @@ async fn main {
   let total = cases.length() + world_cases.length()
   println("\{total - failed} of \{total} cases passed")
   if failed > 0 {
+    // This runs no `defer`.
+    @fs.remove(folder, recursive=true)
     @env.exit(1)
   }
 }

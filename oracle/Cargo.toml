@@ -9,7 +9,7 @@ publish = false
 
 [dependencies]
 protobuf = { version = "3.7", features = ["with-bytes"] }
-tokio = { version = "1.44", features = ["net", "rt", "macros", "time", "io-util"] }
+tokio = { version = "1.44", features = ["net", "rt", "macros", "time", "io-util", "fs", "sync"] }
 tokio-util = { version = "0.7", features = ["codec"] }
 futures = { version = "0.3", default-features = false, features = ["std"] }
 bytes = "1.10"
@@ -21,3 +21,4 @@ regex = "1"
 
 [build-dependencies]
 protobuf-codegen = "3.7"
+pkg-config = "0.3"

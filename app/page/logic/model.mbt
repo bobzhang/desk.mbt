@@ -34,6 +34,7 @@ pub(all) struct Model {
   /// Kilobits per second.
   bitrate : Int32
   full_screen : Bool
+  files : Files
 }
 
 ///|
@@ -65,6 +66,7 @@ pub fn Model::Model() -> Model {
     delay: None,
     bitrate: 0,
     full_screen: false,
+    files: Files(),
   }
 }
 
@@ -95,6 +97,7 @@ pub(all) enum Msg {
   LockPressed
   NoticeDismissed(Int32)
   FullScreenPressed
+  Files(FilesMsg)
 }
 
 ///|
@@ -113,6 +116,8 @@ pub(all) enum Action {
   /// Whether to play the machine's sound.
   Hear(Bool)
   Cursor(@link.ToPage)
+  /// Scroll a list of files until this row is in sight.
+  Reveal(@link.Side, Int32)
 }
 
 ///|
@@ -218,7 +223,16 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
       )
     FullScreenPressed =>
       (self, [Send(FullScreen(!self.full_screen)), Focus("picture")])
+    Files(msg) => self.with_files(self.files.update(msg))
   }
+}
+
+///|
+fn Model::with_files(
+  self : Model,
+  next : (Files, Array[Action]),
+) -> (Model, Array[Action]) {
+  ({ ..self, files: next.0, }, next.1)
 }
 
 ///|
@@ -384,11 +398,12 @@ fn Model::receive(
     }
     Network(delay~, bitrate~) => ({ ..self, delay: Some(delay), bitrate, }, [])
     Sound(sound) => self.follow_sound({ ..self, sound, })
-    Allowed(sound=can_hear, clipboard=may_share_clipboard, ..) =>
-      self.follow_sound({ ..self, can_hear, may_share_clipboard, })
+    Allowed(sound=can_hear, clipboard=may_share_clipboard, files=allowed) => {
+      let files = { ..self.files, allowed, }
+      self.follow_sound({ ..self, can_hear, may_share_clipboard, files, })
+    }
     ShareClipboard(share_clipboard) => ({ ..self, share_clipboard, }, [])
-    // Not shown yet.
-    Files(_) => (self, [])
+    Files(message) => self.with_files(self.files.receive(message))
     CursorShape(_) | CursorSelected(_) => (self, [Cursor(message)])
     // Only for showing where someone else points.
     CursorPosition(_) => (self, [])
@@ -408,7 +423,8 @@ fn Model::change_status(
         [Watch(display=current), Control({ ..self, status, }.controls())],
       )
     Watching(current~, ..) => {
-      let model = { ..self, status, delay: None, bitrate: 0, }
+      // The native side tells what is left of earlier transfers.
+      let model = { ..self, status, delay: None, bitrate: 0, files: Files(), }
       (
         model,
         [Watch(display=current), Control(model.controls()), Focus("picture")],

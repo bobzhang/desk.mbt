@@ -4,8 +4,9 @@
 //! The machine uses RustDesk's own identity handshake and password check. The servers and
 //! the order of messages after login are written from how RustDesk's client and host use them.
 use crate::{
-    base_key, host_keys, message::{option_message::BoolOption, *}, rendezvous::*, rustdesk, server, server_keys,
-    signed_id_pk, stream::Stream, tcp, ResultType, PEER_ID,
+    base_key, files::{Data, Files}, host_keys,
+    message::{option_message::BoolOption, *}, rendezvous::*, rustdesk, server,
+    server_keys, signed_id_pk, stream::Stream, tcp, ResultType, PEER_ID,
 };
 use anyhow::{anyhow, bail};
 use bytes::Bytes;
@@ -245,6 +246,10 @@ async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
     }
     let lr = login(&mut s, secure).await?;
     tell(&format!("login {}", hex(&lr.write_to_bytes()?)));
+    let files = match &lr.union {
+        Some(login_request::Union::FileTransfer(wanted)) => Some(wanted.clone()),
+        _ => None,
+    };
 
     let display = |x, width, height| DisplayInfo { x, width, height, online: true, scale: 1.0, ..Default::default() };
     let mut response = LoginResponse::new();
@@ -253,10 +258,17 @@ async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
         hostname: "machine".into(),
         platform: "Linux".into(),
         version: "1.5.5".into(),
-        displays: vec![display(0, 1920, 1080), display(1920, 1280, 720)],
+        // RustDesk names none in a session for files.
+        displays: match files {
+            Some(_) => vec![],
+            None => vec![display(0, 1920, 1080), display(1920, 1280, 720)],
+        },
         ..Default::default()
     });
     send(&mut s, |m| m.set_login_response(response)).await?;
+    if let Some(wanted) = files {
+        return serve_files(s, lr, wanted).await;
+    }
     send(&mut s, |m| m.set_test_delay(TestDelay { time: 12345, last_delay: 7, target_bitrate: 900, ..Default::default() })).await?;
     let colors = include_bytes!("../testdata/cursor.zst").to_vec().into();
     let cursor = CursorData { id: CURSOR_ID, hotx: 1, hoty: 2, width: 24, height: 24, colors, ..Default::default() };
@@ -319,6 +331,34 @@ async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
             }
             Some(misc::Union::RefreshVideo(_) | misc::Union::RefreshVideoDisplay(_)) => next = 0,
             _ => {}
+        }
+    }
+}
+
+/// A session for files, in the order of RustDesk's main loop.
+async fn serve_files(mut s: Stream, lr: LoginRequest, wanted: FileTransfer) -> ResultType<()> {
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let mut files = Files::new(&lr, tx);
+    files.open(&wanted).await?;
+    loop {
+        tokio::select! {
+            Some(data) = rx.recv() => {
+                if let Data::RawMessage(bytes) = data {
+                    s.send_raw(bytes).await?;
+                }
+            }
+            msg = receive(&mut s) => match msg?.union {
+                Some(message::Union::Misc(misc)) if misc.has_close_reason() => {
+                    tell("files closed");
+                    return Ok(());
+                }
+                Some(union) => files.receive(&mut s, union).await?,
+                None => {}
+            },
+            // RustDesk looks every millisecond.
+            _ = tokio::time::sleep(std::time::Duration::from_micros(100)), if files.is_reading() => {
+                files.read(&mut s).await?
+            }
         }
     }
 }

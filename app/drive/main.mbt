@@ -254,6 +254,7 @@ async fn drive(
   machine : Machine,
   clipboard : @clipboard.Clipboard,
   ports : Map[String, String],
+  files : (String, String),
 ) -> Unit {
   let server = "127.0.0.1:\{ports["rendezvous"]}"
   let watching = "globalThis.deskStats && deskStats.drawn > 20"
@@ -495,6 +496,7 @@ async fn drive(
     window.wait("sound while only watching", HEARING)
     window.click("view-only")
   })
+  drive_files(window, machine, files.0, files.1)
   check("disconnecting returns to the form", () => {
     window.click("disconnect")
     machine.expect("a goodbye", union => {
@@ -579,6 +581,11 @@ async fn main {
     println("usage: drive <app executable> <dist> <folder for pictures>")
     @env.exit(2)
   }
+  let folder = @fs.tmpdir(prefix="desk-window")
+  defer @fs.remove(folder, recursive=true)
+  // Never the user's own files.
+  let (here, there) = ("\{folder}/here", "\{folder}/there")
+  make_files(here, there)
   @async.with_task_group(group => {
     let (output, stdout) = @process.read_from_process()
     let (stdin, input) = @process.write_to_process()
@@ -587,6 +594,7 @@ async fn main {
       @process.run(
         "oracle/target/debug/oracle",
         ["serve"],
+        extra_env={ "ORACLE_FILES": there },
         stdin=Shared(stdin),
         stdout=Shared(stdout),
       )
@@ -613,7 +621,9 @@ async fn main {
     let running = @process.spawn(
       group,
       app,
-      ["--dist", dist, "--settings", settings, "--clipboard", name],
+      [
+        "--dist", dist, "--settings", settings, "--clipboard", name, "--files", here,
+      ],
       extra_env={
         "DESK_DEBUG": "1",
         "DESK_MUTE": "1",
@@ -650,7 +660,7 @@ async fn main {
     )
     // The rest must not depend on what else happens on this computer.
     window.send("Emulation.setFocusEmulationEnabled", { "enabled": true })
-    drive(window, { output, }, clipboard, ports)
+    drive(window, { output, }, clipboard, ports, (here, there))
     check("closing the window ends the app", () => {
       window.page.evaluate("setTimeout(() => window.close(), 0)") |> ignore
       println("  exit code \{running.wait()}")

@@ -3,6 +3,7 @@ import {
   "desk_app/page/logic",
   "moonbit-community/rabbita",
   "moonbit-community/rabbita/cmd",
+  "moonbit-community/rabbita/dom",
   "moonbit-community/rabbita/html",
 }
 

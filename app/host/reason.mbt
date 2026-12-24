@@ -23,6 +23,8 @@ fn reason(error : Error) -> String {
       "The other machine cannot be reached over an encrypted connection."
     @net.NetError::Unverified(_) =>
       "The other side could not prove who it is, so the connection was stopped. Check the server key."
+    @net.NetError::OtherIdentity =>
+      "Another machine answered under this ID, so the connection was stopped."
     @net.NetError::Protocol(stage, why) =>
       "\{stage_name(stage)} sent something unexpected: \{why}."
     @session.SessionError::Malformed | @session.SessionError::Unexpected =>

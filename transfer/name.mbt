@@ -146,6 +146,30 @@ pub fn join_path(path : String, name : String, system~ : System) -> String {
 }
 
 ///|
+/// The folder that `path` is in, or `None` at the top. RustDesk calls the list of
+/// drives on Windows "/".
+pub fn parent_path(path : String, system~ : System) -> String? {
+  let unified = unify(path, system).trim_end(chars="/")
+  if unified == "" {
+    return None
+  }
+  let above = match unified.rev_find("/") {
+    // As long as the original, whose separators it keeps.
+    Some(at) => path[:at].to_owned()
+    None => ""
+  }
+  match system {
+    Unix => Some(if above == "" { "/" } else { above })
+    Windows =>
+      match above {
+        "" | "\\" | "/" => Some("/")
+        [_, ':'] => Some("\{above}\\")
+        above => Some(above)
+      }
+  }
+}
+
+///|
 fn unify(path : String, system : System) -> String {
   if system is Windows {
     path.replace_all(old="\\", new="/")

@@ -17,14 +17,23 @@ pub mod stream;
 #[allow(dead_code)]
 pub mod tcp;
 
+mod files;
+/// RustDesk's own `fs.rs`: reads and writes files and folders, and keeps what is unfinished.
+#[allow(dead_code, unexpected_cfgs)]
+pub mod fs {
+    include!(concat!(env!("OUT_DIR"), "/fs.rs"));
+}
 mod rustdesk;
 mod shims;
 mod vectors;
 mod world;
 include!(concat!(env!("OUT_DIR"), "/protos/mod.rs"));
 
+pub extern crate anyhow;
 pub use anyhow::bail;
-pub use shims::{config, log, proxy, websocket};
+pub use message as message_proto;
+pub use shims::{compress, config, filetime, get_version_number, log, proxy, serde_json, websocket};
+pub use stream::Stream;
 /// Named by `tcp.rs` for its proxy support.
 pub trait IntoTargetAddr<'a> {}
 
@@ -33,7 +42,6 @@ use protobuf::Message as _;
 use rendezvous::{rendezvous_message, IdPk, KeyExchange, KxParams, RendezvousMessage};
 use rustdesk::*;
 use sodiumoxide::crypto::{box_, secretbox, sign};
-use stream::Stream;
 use tcp::{Encrypt, KxTranscript};
 
 pub type ResultType<F, E = anyhow::Error> = anyhow::Result<F, E>;

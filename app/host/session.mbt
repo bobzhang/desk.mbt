@@ -51,6 +51,10 @@ priv struct Desktop {
 ///|
 /// One attempt to reach a machine, and the session that follows.
 priv struct Session {
+  /// How we got there, for another connection to the same machine. Without the
+  /// password.
+  mut route : (Way, @session.Config)?
+  mut remote : @viewer.Remote?
   todo : @deque.Deque[Todo]
   wake : @async.Cond
   mut task : @async.Task[Unit]?
@@ -80,6 +84,8 @@ priv struct Session {
 ///|
 fn Session::Session(with_password~ : Bool) -> Session {
   {
+    route: None,
+    remote: None,
     todo: Deque([]),
     wake: @async.Cond(),
     task: None,

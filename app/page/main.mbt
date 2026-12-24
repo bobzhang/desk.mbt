@@ -113,6 +113,10 @@ fn Outside::run(self : Outside, action : @logic.Action) -> Unit {
           empty_field(id)
         }
       }
+      if message is Files(Login(_) | Code(_)) {
+        empty_field("files-password")
+        empty_field("files-code")
+      }
     }
     AskAgain(id) => {
       empty_field(id)
@@ -130,7 +134,15 @@ fn Outside::run(self : Outside, action : @logic.Action) -> Unit {
     Hear(on) => self.speaker.enable(on)
     Control(on) => self.input.enable(on)
     Cursor(message) => self.input.change_cursor(message)
+    Reveal(side, row) =>
+      reveal(@logic.list_id(side), row * ROW_HEIGHT, ROW_HEIGHT)
   }
+}
+
+///|
+/// Whether this needs what the next drawing brings.
+fn is_late(action : @logic.Action) -> Bool {
+  action is (AskAgain(_) | Focus(_) | Reveal(_))
 }
 
 ///|
@@ -138,8 +150,8 @@ fn main {
   let outside : Ref[Outside?] = { val: None, }
   fn perform(actions : Array[@logic.Action]) {
     let (later, soon) = (
-      actions.filter(action => action is (AskAgain(_) | Focus(_))),
-      actions.filter(action => !(action is (AskAgain(_) | Focus(_)))),
+      actions.filter(action => is_late(action)),
+      actions.filter(action => !is_late(action)),
     )
     let run = (actions : Array[@logic.Action]) => {
       (_ : &@cmd.Scheduler) => {

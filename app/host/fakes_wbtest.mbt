@@ -251,6 +251,7 @@ async fn with_bench(
         "<title>desk</title>",
         create_mode=CreateOrTruncate,
       )
+      @fs.mkdir("\{folder}/files")
       let asked_full_screen = []
       let host = Host::start(
         dist=folder,
@@ -258,6 +259,7 @@ async fn with_bench(
         group~,
         ask_full_screen=on => asked_full_screen.push(on),
         clipboard?,
+        files="\{folder}/files",
       )
       group.spawn_bg(no_wait=true, () => host.run())
       test_({ host, folder, machine, asked_full_screen, })

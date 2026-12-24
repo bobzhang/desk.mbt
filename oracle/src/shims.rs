@@ -64,8 +64,10 @@ macro_rules! quiet {
     ($($arg:tt)*) => {{ let _ = format!($($arg)*); }};
 }
 pub mod log {
+    pub use crate::quiet as debug;
     pub use crate::quiet as error;
     pub use crate::quiet as info;
+    pub use crate::quiet as warn;
 }
 
 /// The `sha2` interface RustDesk uses, over libsodium.
@@ -83,4 +85,118 @@ impl Sha256 {
 }
 pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     a.len() == b.len() && sodiumoxide::utils::memcmp(a, b)
+}
+
+/// Where a file login starts. The test names the folder in the environment, and `world` lets
+/// nobody out of it.
+impl config::Config {
+    pub fn get_home() -> std::path::PathBuf {
+        std::env::var_os("ORACLE_FILES").map(Into::into).expect("ORACLE_FILES is not set")
+    }
+}
+
+pub fn get_version_number(version: &str) -> i64 {
+    let (version, patch) = version.split_once('-').unwrap_or((version, "0"));
+    let parts: Vec<i64> = version.split('.').map(|part| part.parse().unwrap_or(0)).collect();
+    let last = parts.last().copied().unwrap_or(0);
+    parts.iter().fold(0, |n, part| n * 1000 + part) + last * 9 + patch.parse::<i64>().unwrap_or(0)
+}
+
+/// Sets a file's time through the standard library.
+pub mod filetime {
+    pub struct FileTime(std::time::SystemTime);
+    impl FileTime {
+        pub fn from_unix_time(seconds: i64, _: u32) -> Self {
+            Self(std::time::UNIX_EPOCH + std::time::Duration::from_secs(seconds.max(0) as u64))
+        }
+    }
+    pub fn set_file_mtime(path: impl AsRef<std::path::Path>, time: FileTime) -> std::io::Result<()> {
+        std::fs::File::options().write(true).open(path)?.set_modified(time.0)
+    }
+}
+
+/// The one JSON object that matters here: what RustDesk keeps beside an unfinished file.
+pub mod serde_json {
+    use crate::fs::FileDigest;
+    use anyhow::anyhow;
+    pub fn to_string(digest: &FileDigest) -> crate::ResultType<String> {
+        Ok(format!(r#"{{"size":{},"modified":{}}}"#, digest.size, digest.modified))
+    }
+    pub trait Read: Sized {
+        fn read(text: &str) -> crate::ResultType<Self>;
+    }
+    impl Read for FileDigest {
+        fn read(text: &str) -> crate::ResultType<Self> {
+            let field = |name: &str| -> crate::ResultType<u64> {
+                let (_, rest) = text.split_once(&format!("\"{name}\":")).ok_or_else(|| anyhow!("no {name}"))?;
+                Ok(rest.split([',', '}']).next().unwrap_or("").trim().parse()?)
+            };
+            Ok(Self { size: field("size")?, modified: field("modified")? })
+        }
+    }
+    pub fn from_str<T: Read>(text: &str) -> crate::ResultType<T> {
+        T::read(text)
+    }
+}
+#[macro_export]
+macro_rules! json {
+    ($digest:expr) => {
+        $crate::serde_json::to_string(&$digest).unwrap()
+    };
+}
+
+/// RustDesk's `compress.rs` over the same C library, which it reaches through a crate.
+pub mod compress {
+    use std::ffi::c_void;
+    const LEVEL: i32 = 3;
+    const MAX_DECOMPRESSED_SIZE: usize = 256 * 1024 * 1024;
+
+    #[repr(C)]
+    struct Buffer {
+        data: *mut c_void,
+        size: usize,
+        at: usize,
+    }
+    extern "C" {
+        fn ZSTD_compressBound(size: usize) -> usize;
+        fn ZSTD_compress(to: *mut c_void, room: usize, from: *const c_void, size: usize, level: i32) -> usize;
+        fn ZSTD_isError(code: usize) -> u32;
+        fn ZSTD_createDStream() -> *mut c_void;
+        fn ZSTD_freeDStream(stream: *mut c_void) -> usize;
+        fn ZSTD_decompressStream(stream: *mut c_void, out: *mut Buffer, input: *mut Buffer) -> usize;
+    }
+
+    pub fn compress(data: &[u8]) -> Vec<u8> {
+        unsafe {
+            let mut out = vec![0; ZSTD_compressBound(data.len())];
+            let size = ZSTD_compress(out.as_mut_ptr().cast(), out.len(), data.as_ptr().cast(), data.len(), LEVEL);
+            out.truncate(if ZSTD_isError(size) == 0 { size } else { 0 });
+            out
+        }
+    }
+
+    /// Nothing for damaged data, like RustDesk's.
+    pub fn decompress(data: &[u8]) -> Vec<u8> {
+        let mut all = Vec::new();
+        let mut part = vec![0u8; 128 * 1024];
+        let mut input = Buffer { data: data.as_ptr() as *mut _, size: data.len(), at: 0 };
+        unsafe {
+            let stream = ZSTD_createDStream();
+            loop {
+                let mut out = Buffer { data: part.as_mut_ptr().cast(), size: part.len(), at: 0 };
+                let left = ZSTD_decompressStream(stream, &mut out, &mut input);
+                all.extend_from_slice(&part[..out.at]);
+                let stuck = out.at == 0 && input.at == input.size;
+                if ZSTD_isError(left) != 0 || (left != 0 && stuck) || all.len() > MAX_DECOMPRESSED_SIZE {
+                    all.clear();
+                    break;
+                }
+                if left == 0 && input.at == input.size {
+                    break;
+                }
+            }
+            ZSTD_freeDStream(stream);
+        }
+        all
+    }
 }

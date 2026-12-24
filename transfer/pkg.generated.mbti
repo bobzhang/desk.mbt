@@ -13,6 +13,8 @@ pub fn last_name(String, peer~ : System, here~ : System) -> String raise Transfe
 
 pub fn login_request(folder? : String, hidden? : Bool) -> @proto.LoginRequest_Union
 
+pub fn parent_path(String, system~ : System) -> String?
+
 pub fn partial_name(String, size~ : UInt64, modified~ : UInt64) -> String
 
 pub fn split_name(String, peer~ : System, here~ : System) -> Array[String] raise TransferError

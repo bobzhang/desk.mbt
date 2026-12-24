@@ -261,6 +261,7 @@ dependencies = [
  "base64",
  "bytes",
  "futures",
+ "pkg-config",
  "protobuf",
  "protobuf-codegen",
  "regex",
