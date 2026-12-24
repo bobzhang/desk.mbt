@@ -410,6 +410,21 @@ fn toolbar(
       )
     },
   )
+  parts.push(
+    button(
+      id="sound",
+      type_="button",
+      title=if model.can_hear {
+        "Play the machine's sound here"
+      } else {
+        "The machine does not share its sound"
+      },
+      disabled=!model.can_hear,
+      on_click=emit(SoundPressed),
+      attrs=Attrs::build().aria_pressed(model.hears().to_string()),
+      "Sound",
+    ),
+  )
   if @logic.has_ctrl_alt_del(platform) {
     parts.push(
       button(

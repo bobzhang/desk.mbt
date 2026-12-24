@@ -220,6 +220,25 @@ async fn sign_in(window : Window, server : String, password : String) -> Unit {
 }
 
 ///|
+/// The tone is there, in the sound on its way to the speakers.
+const HEARING : String = "deskSound.level > 0.05"
+
+///|
+/// Whether a message turns the sound off or on.
+fn heard(
+  disabled : @proto.OptionMessage_BoolOption,
+) -> (@proto.Message_Union) -> Unit? {
+  union => {
+    if union is Misc({ union: Option(option), }) &&
+      option.disable_audio == disabled {
+      Some(())
+    } else {
+      None
+    }
+  }
+}
+
+///|
 /// The public half of the oracle's server key.
 const SERVER_KEY : String = "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w="
 
@@ -405,6 +424,37 @@ async fn drive(
     assert_true(drawn >= 140)
     assert_eq(window.number("deskStats.dropped"), dropped)
   })
+  check("sound plays, stops and comes back", () => {
+    // Reloading the page left it waiting for a click, which came since.
+    window.wait("sound", HEARING)
+    let before = window.number("deskSound.played")
+    let gaps = window.number("deskSound.gaps")
+    @async.sleep(3_000)
+    let played = window.number("deskSound.played") - before
+    println(
+      "  \{played} pieces of 10 ms in 3 s, \{window.number("deskSound.gaps") - gaps} gaps; \{window.text("JSON.stringify(deskSound)")}",
+    )
+    assert_true(played >= 280)
+    assert_eq(window.number("deskSound.errors"), 0)
+    // Time to decode and to render included.
+    assert_true(window.number("deskSound.delay") < 200)
+    window.click("sound")
+    machine.expect("no more sound wanted", heard(Yes))
+    window.wait("silence", "deskSound.level === 0")
+    // What was on its way has come by now.
+    @async.sleep(500)
+    let received = window.number("deskSound.received")
+    @async.sleep(500)
+    assert_eq(window.number("deskSound.received"), received)
+    window.click("sound")
+    machine.expect("sound wanted", heard(No))
+    window.wait("sound again", HEARING)
+    // It goes on while only watching.
+    window.click("view-only")
+    @async.sleep(500)
+    window.wait("sound while only watching", HEARING)
+    window.click("view-only")
+  })
   check("disconnecting returns to the form", () => {
     window.click("disconnect")
     machine.expect("a goodbye", union => {
@@ -415,6 +465,7 @@ async fn drive(
       }
     })
     window.shows("connect")
+    window.wait("silence", "deskSound.level === 0")
     assert_eq(
       window.text("document.getElementById('peer-id').value"),
       "123456789",
@@ -450,6 +501,13 @@ async fn drive(
     window.shows("not-encrypted")
     let pressed = "document.getElementById('view-only').getAttribute('aria-pressed')"
     assert_eq(window.text(pressed), "true")
+    // It would hear itself.
+    assert_eq(
+      window.text(
+        "document.getElementById('sound').getAttribute('aria-pressed')",
+      ),
+      "false",
+    )
     window.picture("8-this-machine")
     // Nothing may come of this one.
     let (x, y) = window.point("picture", 0.25, 0.25)
@@ -510,7 +568,11 @@ async fn main {
       group,
       app,
       ["--dist", dist, "--settings", settings],
-      extra_env={ "DESK_DEBUG": "1", "PROTON_REMOTE_DEBUGGING_PORT": "0" },
+      extra_env={
+        "DESK_DEBUG": "1",
+        "DESK_MUTE": "1",
+        "PROTON_REMOTE_DEBUGGING_PORT": "0",
+      },
       stdout=Discard,
       stderr=Shared(stderr),
       no_wait=true,

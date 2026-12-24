@@ -154,6 +154,16 @@ async fn main {
       app.debug()
     }
     app.on_window_created(window => screen.window = Some(window))
+    if @env.get_env_var("DESK_MUTE") is Some("1") {
+      // For tests, which must not make a noise. The page notices nothing.
+      app.on_web_contents_event((contents, event) => {
+        if event is DidStartLoading {
+          contents.set_audio_muted(true) catch {
+            _ => abort("cannot mute the window")
+          }
+        }
+      })
+    }
     app.on_window_event((_, event) => {
       let on = match event {
         EnterFullScreen => true

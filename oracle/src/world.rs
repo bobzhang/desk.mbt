@@ -4,8 +4,8 @@
 //! The machine uses RustDesk's own identity handshake and password check. The servers and
 //! the order of messages after login are written from how RustDesk's client and host use them.
 use crate::{
-    base_key, host_keys, message::*, rendezvous::*, rustdesk, server, server_keys, signed_id_pk,
-    stream::Stream, tcp, ResultType, PEER_ID,
+    base_key, host_keys, message::{option_message::BoolOption, *}, rendezvous::*, rustdesk, server, server_keys,
+    signed_id_pk, stream::Stream, tcp, ResultType, PEER_ID,
 };
 use anyhow::{anyhow, bail};
 use bytes::Bytes;
@@ -264,9 +264,16 @@ async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
 
     let clips = [clip(include_bytes!("../testdata/screen0.vp9")), clip(include_bytes!("../testdata/screen1.vp9"))];
     let (mut shown, mut next) = (0, 0);
+    let sound = packets(include_bytes!("../testdata/sound.opus"));
+    let mut heard = 0;
+    let mut hears = lr.option.disable_audio != BoolOption::Yes.into();
+    if hears {
+        send_sound_format(&mut s).await?;
+    }
     let started = tokio::time::Instant::now();
     let mut tick = tokio::time::interval(std::time::Duration::from_millis(33));
     tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    let mut sound_tick = tokio::time::interval(std::time::Duration::from_millis(10));
     loop {
         let msg = tokio::select! {
             // A dropped `next` loses nothing: RustDesk's own loops select on it too.
@@ -281,6 +288,12 @@ async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
                 send(&mut s, |m| m.set_video_frame(frame)).await?;
                 continue;
             }
+            _ = sound_tick.tick(), if hears => {
+                let data = sound[heard].clone();
+                heard = (heard + 1) % sound.len();
+                send(&mut s, |m| m.set_audio_frame(AudioFrame { data, ..Default::default() })).await?;
+                continue;
+            }
         };
         // Everything the viewer sends, for the test to compare.
         tell(&format!("received {}", hex(&msg.write_to_bytes()?)));
@@ -290,10 +303,36 @@ async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
             Some(misc::Union::SwitchDisplay(to)) if (to.display as usize) < clips.len() => {
                 (shown, next) = (to.display as usize, 0);
             }
+            // As in RustDesk, whoever turns the sound on hears about the format first.
+            Some(misc::Union::Option(option)) if option.disable_audio != BoolOption::NotSet.into() => {
+                let on = option.disable_audio != BoolOption::Yes.into();
+                if on && !hears {
+                    send_sound_format(&mut s).await?;
+                    sound_tick.reset();
+                }
+                hears = on;
+            }
             Some(misc::Union::RefreshVideo(_) | misc::Union::RefreshVideoDisplay(_)) => next = 0,
             _ => {}
         }
     }
+}
+
+async fn send_sound_format(s: &mut Stream) -> ResultType<()> {
+    let mut misc = Misc::new();
+    misc.set_audio_format(AudioFormat { sample_rate: 48000, channels: 2, ..Default::default() });
+    send(s, |m| m.set_misc(misc)).await
+}
+
+/// Splits what make_sound.js wrote into Opus packets.
+fn packets(mut file: &'static [u8]) -> Vec<Bytes> {
+    let mut packets = Vec::new();
+    while let Some((head, rest)) = file.split_first_chunk::<2>() {
+        let length = u16::from_le_bytes(*head) as usize;
+        packets.push(Bytes::from_static(&rest[..length]));
+        file = &rest[length..];
+    }
+    packets
 }
 
 /// Splits what make_clips.c wrote into key flags and frames. Only the first is a key frame.

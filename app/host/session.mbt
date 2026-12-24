@@ -41,6 +41,8 @@ priv struct Desktop {
   mut may_hear : Bool
   mut may_share_clipboard : Bool
   mut may_transfer : Bool
+  /// It named a sound format that makes sense.
+  mut plays : Bool
   /// Frames are useless until the next key frame.
   mut needs_key : Bool
   mut asked_at : Int64

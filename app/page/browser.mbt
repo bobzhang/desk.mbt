@@ -20,6 +20,20 @@ type Decoder
 type Frame
 
 ///|
+/// Where sound goes: an `AudioContext`, and what is about to play.
+#external
+type Output
+
+///|
+#external
+type SoundDecoder
+
+///|
+/// A piece of decoded sound.
+#external
+type Samples
+
+///|
 extern "js" fn now() -> Double = "() => performance.now()"
 
 ///|
@@ -224,6 +238,140 @@ extern "js" fn Element::draw(self : Element, frame : Frame) =
 extern "js" fn Element::wipe(self : Element) = "canvas => { canvas.width = canvas.height = 1 }"
 
 ///|
+/// Sound goes through a meter, so that tests can tell what plays.
+extern "js" fn open_output(rate : Int32) -> Output =
+  #|rate => {
+  #|  const context = new AudioContext({ sampleRate: rate, latencyHint: 'interactive' })
+  #|  const meter = context.createAnalyser()
+  #|  meter.connect(context.destination)
+  #|  return { context, meter, playing: new Set(), waking: false }
+  #|}
+
+///|
+/// Whether its clock runs. If not, tries to start it, which the browser only
+/// allows once the user has clicked or typed something in the page.
+extern "js" fn Output::wake(self : Output) -> Bool =
+  #|output => {
+  #|  if (output.context.state === 'running') return true
+  #|  if (!output.waking && navigator.userActivation.hasBeenActive) {
+  #|    output.waking = true
+  #|    const done = () => { output.waking = false }
+  #|    output.context.resume().then(done, done)
+  #|  }
+  #|  return false
+  #|}
+
+///|
+/// The sample it renders next.
+extern "js" fn Output::now(self : Output) -> Double = "output => output.context.currentTime * output.context.sampleRate"
+
+///|
+/// Plays the samples from `at` on, squeezed or stretched to `length`. The first
+/// and the last stay as they are, so that the pieces around it still join.
+extern "js" fn Output::play(
+  self : Output,
+  samples : Samples,
+  at : Double,
+  length : Int32,
+) =
+  #|({ context, meter, playing }, samples, at, length) => {
+  #|  const buffer = context.createBuffer(2, length, context.sampleRate)
+  #|  const count = samples.numberOfFrames
+  #|  const from = new Float32Array(count)
+  #|  for (let side = 0; side < 2; side++) {
+  #|    samples.copyTo(from, { planeIndex: side, format: 'f32-planar' })
+  #|    if (length === count) {
+  #|      buffer.copyToChannel(from, side)
+  #|      continue
+  #|    }
+  #|    const to = buffer.getChannelData(side)
+  #|    const step = (count - 1) / Math.max(length - 1, 1)
+  #|    for (let i = 0; i < length; i++) {
+  #|      const place = Math.floor(i * step), part = i * step - place
+  #|      const next = Math.min(place + 1, count - 1)
+  #|      to[i] = from[place] * (1 - part) + from[next] * part
+  #|    }
+  #|  }
+  #|  const source = context.createBufferSource()
+  #|  source.buffer = buffer
+  #|  source.connect(meter)
+  #|  source.onended = () => {
+  #|    source.disconnect()
+  #|    playing.delete(source)
+  #|  }
+  #|  playing.add(source)
+  #|  source.start(at / context.sampleRate)
+  #|}
+
+///|
+/// Forgets everything that was to play.
+extern "js" fn Output::clear(self : Output) =
+  #|output => {
+  #|  for (const source of output.playing) source.stop()
+  #|}
+
+///|
+extern "js" fn Output::close(self : Output) = "output => { output.context.close() }"
+
+///|
+/// Milliseconds from the output's clock to the speakers.
+extern "js" fn Output::delay(self : Output) -> Double = "output => (output.context.outputLatency || output.context.baseLatency) * 1000"
+
+///|
+/// The loudest sample of the last 40 ms, from 0 to 1.
+extern "js" fn Output::level(self : Output) -> Double =
+  #|({ context, meter }) => {
+  #|  if (context.state !== 'running') return 0
+  #|  const last = new Float32Array(meter.fftSize)
+  #|  meter.getFloatTimeDomainData(last)
+  #|  return last.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0)
+  #|}
+
+///|
+/// Decodes Opus, always to two sides.
+extern "js" fn new_sound_decoder(
+  rate : Int32,
+  output : (Samples) -> Unit,
+  error : () -> Unit,
+) -> SoundDecoder =
+  #|(rate, output, error) => {
+  #|  const decoder = new AudioDecoder({ output, error: () => error() })
+  #|  decoder.configure({ codec: 'opus', sampleRate: rate, numberOfChannels: 2 })
+  #|  return decoder
+  #|}
+
+///|
+/// Decodes what follows the first `skip` bytes. Returns whether the decoder took
+/// it.
+extern "js" fn SoundDecoder::decode(
+  self : SoundDecoder,
+  bytes : Bytes,
+  skip : Int32,
+) -> Bool =
+  #|(decoder, bytes, skip) => {
+  #|  try {
+  #|    // The time stamp comes back with the samples, and nobody looks at it.
+  #|    decoder.decode(new EncodedAudioChunk({
+  #|      type: 'key',
+  #|      timestamp: 0,
+  #|      data: bytes.subarray(skip),
+  #|    }))
+  #|    return true
+  #|  } catch {
+  #|    return false
+  #|  }
+  #|}
+
+///|
+extern "js" fn SoundDecoder::close(self : SoundDecoder) = "decoder => { if (decoder.state !== 'closed') decoder.close() }"
+
+///|
+extern "js" fn Samples::length(self : Samples) -> Int32 = "samples => samples.numberOfFrames"
+
+///|
+extern "js" fn Samples::close(self : Samples) = "samples => { samples.close() }"
+
+///|
 /// Turns a cursor's raw pixels into an image that CSS can use, or calls back
 /// with an empty string.
 extern "js" fn fetch_cursor(
@@ -251,13 +399,14 @@ extern "js" fn fetch_cursor(
 ///|
 /// Read-only counters for tests.
 extern "js" fn publish_stats(
+  global : String,
   names : FixedArray[String],
   read : (Int32) -> Double,
 ) =
-  #|(names, read) => {
+  #|(global, names, read) => {
   #|  const stats = {}
   #|  names.forEach((name, i) => {
   #|    Object.defineProperty(stats, name, { get: () => read(i), enumerable: true })
   #|  })
-  #|  Object.defineProperty(globalThis, 'deskStats', { value: Object.freeze(stats) })
+  #|  Object.defineProperty(globalThis, global, { value: Object.freeze(stats) })
   #|}
