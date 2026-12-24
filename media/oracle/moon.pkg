@@ -1,0 +1,13 @@
+supported_targets = "native"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  "native-stub": [ "decode.c" ],
+  link: {
+    "native": {
+      "stub-cc-flags": "-O2 -Wall -I/opt/homebrew/include",
+      "cc-link-flags": "/opt/homebrew/lib/libvpx.a",
+    },
+  },
+)

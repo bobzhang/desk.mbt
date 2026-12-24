@@ -1,0 +1,24 @@
+// Generated file, DON'T EDIT IT
+package "desk/media/oracle"
+
+// Values
+pub fn files() -> Int32
+
+pub fn memory() -> Int64
+
+pub fn threads() -> Int32
+
+// Errors
+
+// Types and methods
+type Decoder
+pub fn Decoder::Decoder() -> Self
+pub fn Decoder::colours(Self) -> Int32
+pub fn Decoder::compare(Self, Int64) -> (Double, Double, Double)
+pub fn Decoder::decode(Self, Bytes) -> Bool
+pub fn Decoder::height(Self) -> Int32
+pub fn Decoder::width(Self) -> Int32
+
+// Type aliases
+
+// Traits

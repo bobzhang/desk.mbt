@@ -1,0 +1,30 @@
+import {
+  "desk/hosting",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/raw_fd",
+  "moonbitlang/core/async/types",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "desk/media/oracle",
+} for "wbtest"
+
+supported_targets = "native"
+
+pkgtype(kind: "foreign_library")
+// Some tests count this process's threads and files.
+
+max_concurrent_tests = 1
+
+options(
+  "allow-experimental-packages": true,
+  "native-stub": [ "capture.c", "screen.c" ],
+  link: {
+    "native": {
+      "stub-cc-flags": "-ObjC -fobjc-arc -O2 -Wall -I/opt/homebrew/include",
+      // Not passed on: a program that uses this package must repeat them.
+      "cc-link-flags": "/opt/homebrew/lib/libvpx.a -framework Foundation -framework CoreGraphics -framework CoreMedia -framework CoreVideo -framework ScreenCaptureKit",
+    },
+  },
+)

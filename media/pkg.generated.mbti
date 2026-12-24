@@ -1,0 +1,59 @@
+// Generated file, DON'T EDIT IT
+package "desk/media"
+
+import {
+  "desk/hosting",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn ask_to_record() -> Bool
+
+pub fn displays(retina? : Bool) -> Array[ScreenDisplay]
+
+pub fn may_record() -> Bool
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror MediaError {
+  NotAllowed
+  NoDisplay
+  StoppedByUser
+  BadSize(Int32, Int32)
+  Failed(String)
+}
+
+// Types and methods
+type Capture
+pub fn Capture::bitrate(Self) -> Int32
+pub fn Capture::close(Self) -> Unit
+pub async fn Capture::next(Self) -> Frame? raise MediaError
+pub fn Capture::request_key_frame(Self) -> Unit
+pub fn Capture::set_fps(Self, Int32) -> Unit
+pub fn Capture::set_quality(Self, Float) -> Unit
+pub async fn Capture::start(Source, width~ : Int32, height~ : Int32, fps~ : Int32, ratio~ : Float) -> Self raise MediaError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Frame {
+  data : Bytes
+  key : Bool
+  repeated : Bool
+  pts : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScreenDisplay {
+  id : UInt32
+  primary : Bool
+  display : @hosting.Display
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Source {
+  Screen(UInt32)
+  Pattern(frames~ : Int32?)
+}
+
+// Type aliases
+
+// Traits
