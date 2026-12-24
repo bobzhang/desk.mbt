@@ -425,6 +425,20 @@ fn toolbar(
       "Sound",
     ),
   )
+  if model.may_share_clipboard {
+    parts.push(
+      button(
+        id="share-clipboard",
+        type_="button",
+        title="What is copied on one side can be pasted on the other",
+        // Nothing is shared while only watching.
+        disabled=model.view_only,
+        on_click=emit(ShareClipboardPressed),
+        attrs=Attrs::build().aria_pressed(model.share_clipboard.to_string()),
+        "Share clipboard",
+      ),
+    )
+  }
   if @logic.has_ctrl_alt_del(platform) {
     parts.push(
       button(

@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "desk/clipboard/system"
+
+import {
+  "desk/clipboard",
+}
+
+// Values
+pub fn clipboard(name? : String, marked? : Bool) -> @clipboard.Clipboard?
+
+pub fn remove_clipboard(String) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

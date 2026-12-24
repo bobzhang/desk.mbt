@@ -8,6 +8,8 @@ struct Input {
   keys : Keys
   cursors : Cursors
   mut enabled : Bool
+  /// The native side knows that the picture has the keyboard.
+  mut focused : Bool
   /// The DOM's mask of pressed buttons, as the machine knows it.
   mut buttons : Int32
   /// The size of the picture against the machine's screen.
@@ -25,6 +27,7 @@ fn Input::Input(send~ : (FromPage) -> Unit) -> Input {
     keys: Keys(mac=is_mac()),
     cursors: Cursors(),
     enabled: false,
+    focused: false,
     buttons: 0,
     scale: 1,
   }
@@ -46,10 +49,13 @@ fn Input::Input(send~ : (FromPage) -> Unit) -> Input {
   canvas.listen("wheel", event => input.scroll(event))
   canvas.listen("keydown", event => input.press(event))
   canvas.listen("keyup", event => input.release(event))
+  canvas.listen("focus", _ => input.focus())
   canvas.listen("blur", _ => input.lift())
   document_target().listen("visibilitychange", _ => {
     if is_hidden() {
       input.lift()
+    } else {
+      input.focus()
     }
   })
   input
@@ -58,12 +64,23 @@ fn Input::Input(send~ : (FromPage) -> Unit) -> Input {
 ///|
 fn Input::enable(self : Input, on : Bool) -> Unit {
   guard on != self.enabled else { return }
-  if !on && (self.buttons != 0 || self.keys.any()) {
+  if !on && (self.focused || self.buttons != 0 || self.keys.any()) {
     self.lift()
   }
   self.enabled = on
   self.moves.flush() |> ignore
   self.show_cursor()
+  self.focus()
+}
+
+///|
+/// Says that keys go to the machine now, if they do. Only then may what was
+/// copied here go there.
+fn Input::focus(self : Input) -> Unit {
+  if self.enabled && !self.focused && has_keyboard("picture") {
+    self.focused = true
+    (self.send)(Focus)
+  }
 }
 
 ///|
@@ -73,6 +90,7 @@ fn Input::lift(self : Input) -> Unit {
   self.flush()
   self.keys.clear()
   self.buttons = 0
+  self.focused = false
   (self.send)(Blur)
 }
 

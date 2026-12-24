@@ -161,12 +161,13 @@ async fn whole_session(world : World) -> String {
     clip = clip[5 + length:]
   }
   let controls = send_controls(remote, world.reports, peer)
+  share_clipboard(remote, world.reports, peer)
   remote.disconnect()
   let last : @proto.Message = @proto.decode(world.reports.next("received"))
   guard last.union is Misc({ union: CloseReason(_), }) else {
     fail("the machine was not told that we left")
   }
-  "logged in on the third try, 30 frames, \{controls} control messages"
+  "logged in on the third try, 30 frames, \{controls} control messages, the clipboard both ways"
 }
 
 ///|
@@ -197,6 +198,39 @@ async fn send_controls(
     fail("the old display was not turned off")
   }
   sent.length() + 2
+}
+
+///|
+/// The machine answers each clipboard with one of its own.
+async fn share_clipboard(
+  remote : @viewer.Remote,
+  reports : Reports,
+  peer : @session.Peer,
+) -> Unit {
+  let { version, platform, .. } = peer
+  let here = @utf8.encode("copied here ".repeat(20))
+  guard @clipboard.message([{ format: Text, data: here, }], version~, platform~)
+    is Some(message) else {
+    fail("nothing to send")
+  }
+  remote.act(session => session.send(message))
+  guard (@proto.decode(reports.next("received")) : @proto.Message).union
+    is MultiClipboards({ clipboards, }) &&
+    @clipboard.received(clipboards) is [{ format: Text, data, }] &&
+    data == here else {
+    fail("the machine got another clipboard")
+  }
+  let there = wait_for(remote, event => {
+    if event is Clipboard(all) {
+      Some(@clipboard.received(all))
+    } else {
+      None
+    }
+  })
+  guard there is [{ format: Text, data, }, { format: Html, .. }] &&
+    @utf8.decode(data).has_prefix("Copied on the machine: 桌面, héllo.\n") else {
+    fail("the machine's clipboard arrived changed")
+  }
 }
 
 ///|

@@ -60,6 +60,10 @@ priv struct Session {
   /// The other machine is the one we are on.
   mut to_self : Bool
   mut desktop : Desktop?
+  /// The page's picture has the keyboard.
+  mut focused : Bool
+  /// Our clipboard's count when both sides last had the same.
+  mut clipboard_count : Int64?
   /// Newest last.
   cursors : Map[UInt64, @session.Cursor]
   mut cursor_bytes : Int32
@@ -83,6 +87,8 @@ fn Session::Session(with_password~ : Bool) -> Session {
     encrypted: false,
     to_self: false,
     desktop: None,
+    focused: false,
+    clipboard_count: None,
     cursors: Map([]),
     cursor_bytes: 0,
     cursor: None,

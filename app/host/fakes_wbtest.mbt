@@ -238,6 +238,7 @@ priv struct Bench {
 async fn with_bench(
   script : async (Peer) -> Unit,
   test_ : async (Bench) -> Unit,
+  clipboard? : @clipboard.Clipboard,
 ) -> Unit {
   let folder = @fs.tmpdir(prefix="desk-host")
   defer @fs.remove(folder, recursive=true)
@@ -256,6 +257,7 @@ async fn with_bench(
         settings="\{folder}/data/settings.json",
         group~,
         ask_full_screen=on => asked_full_screen.push(on),
+        clipboard?,
       )
       group.spawn_bg(no_wait=true, () => host.run())
       test_({ host, folder, machine, asked_full_screen, })

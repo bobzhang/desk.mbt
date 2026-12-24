@@ -25,6 +25,8 @@ Everything but passwords is remembered in `settings.json` in the app's data fold
 
 In a session, all keys go to the machine. Ctrl+Alt+Shift+Escape moves the keyboard back to the toolbar.
 
+What is copied on one side can be pasted on the other: text, HTML, RTF and images. What the machine copies is put on this computer's clipboard. What is on this computer's clipboard goes to the machine only while the picture has the keyboard, which includes the moment a session starts. Copied files, and what password managers mark as secret, never go. "Share clipboard" in the toolbar turns this off, and "View only" does too. It works on macOS only so far, which may ask whether the app may paste from other apps.
+
 ## Testing
 
 ```bash
@@ -40,6 +42,8 @@ With the test machine built (see [oracle/README.md](../oracle/README.md)), this 
 ```bash
 app/run.sh --test
 ```
+
+The test uses a clipboard of its own, which `--clipboard <name>` selects, and never the user's.
 
 ## Testing control on a second machine
 
@@ -74,4 +78,4 @@ The machine's sound plays about 60 ms after it arrives, so that packets may come
 
 ## Not there yet
 
-Clipboard, file transfer and reconnecting after a drop. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
+File transfer and reconnecting after a drop. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.

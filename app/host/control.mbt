@@ -16,6 +16,7 @@ priv struct Control {
   mut view_only : Bool
   mut sound : Bool
   mut share_clipboard : Bool
+  shared : Shared
   mut status : @link.Status
   mut session : Session?
   /// The machine we last connected to and the session number we gave it. The
@@ -36,6 +37,7 @@ async fn Control::Control(
   settings_path : String,
   group : @async.TaskGroup,
   ask_full_screen : (Bool) -> Unit,
+  clipboard : @clipboard.Clipboard?,
 ) -> Control {
   {
     settings_path,
@@ -51,6 +53,7 @@ async fn Control::Control(
     view_only: false,
     sound: true,
     share_clipboard: true,
+    shared: { clipboard, received: None, },
     status: Idle(error=""),
     session: None,
     last: None,
@@ -63,6 +66,10 @@ fn Control::attach(self : Control, page : Page) -> Unit {
   if self.page is Some(old) {
     old.close()
   }
+  // It says so when its picture has the keyboard.
+  if self.session is Some(session) {
+    session.focused = false
+  }
   self.page = Some(page)
 }
 
@@ -70,6 +77,9 @@ fn Control::attach(self : Control, page : Page) -> Unit {
 fn Control::detach(self : Control, page : Page) -> Unit {
   if self.page is Some(current) && physical_equal(current, page) {
     self.page = None
+    if self.session is Some(session) {
+      session.focused = false
+    }
   }
   // Nobody is left to report a release.
   if self.session is Some(session) {
@@ -202,6 +212,10 @@ async fn Control::handle(
   message : @link.FromPage,
 ) -> Unit {
   let control = desktop.may_control && !self.view_only
+  // It may be a paste, whatever key or menu that takes there.
+  if message is (Key(down=true, ..) | Button(_, down=true, ..)) {
+    self.offer_clipboard(session)
+  }
   match message {
     ShowDisplay(index) =>
       if index != desktop.current && desktop.displays.get(index) is Some(_) {
@@ -218,7 +232,10 @@ async fn Control::handle(
           viewer.adjust_fps([{ display, fps, queued, }], direct=false)
         })
       }
-    Blur => session.lift()
+    Blur => {
+      session.focused = false
+      session.lift()
+    }
     Focus => self.on_focus(session)
     CtrlAltDel if control =>
       session.keys([@input.ctrl_alt_del(desktop.platform)])
@@ -309,6 +326,9 @@ async fn Control::welcome(
   // The page takes it for off until told.
   if self.full_screen {
     page.send(FullScreen(true))
+  }
+  if !self.share_clipboard {
+    page.send(ShareClipboard(false))
   }
   guard self.session is Some(session) else { return }
   let decoders = self.decoders
@@ -445,14 +465,13 @@ async fn Control::connect(
     i444=self.full_colour,
     prefer?=self.decoders.get(0),
     quality=self.quality,
-    // The clipboard is not handled yet, so nobody should send it.
     toggles=[
-      DisableClipboard,
       ..if self.sound {
         []
       } else {
         [@session.Toggle::DisableAudio]
       },
+      ..self.clipboard_toggles(),
     ],
   )
   let session = Session(with_password=password != "")
@@ -566,6 +585,7 @@ async fn Control::watch(
         }
       }
     })
+    group.spawn_bg(no_wait=true, () => self.watch_clipboard(session))
     while remote.next() is Some(events) {
       for event in events {
         if self.is_current(session) {
@@ -644,7 +664,7 @@ async fn Control::on_event(
         current: peer.current_display,
         may_control: true,
         may_hear: true,
-        may_share_clipboard: true,
+        may_share_clipboard: self.shared.clipboard is Some(_),
         may_transfer: true,
         plays: false,
         needs_key: true,
@@ -738,7 +758,7 @@ async fn Control::on_desktop(
       self.tell(desktop.allowed())
     }
     PermissionChanged(Clipboard, on) => {
-      desktop.may_share_clipboard = on
+      desktop.may_share_clipboard = on && self.shared.clipboard is Some(_)
       self.tell(desktop.allowed())
     }
     PermissionChanged(File, on) => {

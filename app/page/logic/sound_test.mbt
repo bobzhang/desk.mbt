@@ -149,7 +149,7 @@ test "no sound from a machine that does not share it" {
   // It comes back by itself, unless it was off.
   assert_eq(play(model, [allowed(true)]).1, [Hear(true)])
   let (model, _) = play(session(), [SoundPressed, allowed(false)])
-  assert_eq(play(model, [allowed(true)]).1, [Hear(false)])
+  assert_eq(play(model, [allowed(true)]).1, [])
 }
 
 ///|
@@ -157,6 +157,8 @@ test "the native side knows whether sound is on" {
   let (model, actions) = play(session(), [Received(Sound(false))])
   assert_false(model.sound)
   assert_eq(actions, [Hear(false)])
-  let (model, _) = play(model, [Received(Sound(true))])
+  let (model, actions) = play(model, [Received(Sound(true))])
   assert_true(model.sound)
+  assert_eq(actions, [Hear(true)])
+  assert_eq(play(model, [Received(Sound(true))]).1, [])
 }

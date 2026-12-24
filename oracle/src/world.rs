@@ -297,6 +297,11 @@ async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
         };
         // Everything the viewer sends, for the test to compare.
         tell(&format!("received {}", hex(&msg.write_to_bytes()?)));
+        // Copies something of its own for each clipboard it gets.
+        if let Some(message::Union::Clipboard(_) | message::Union::MultiClipboards(_)) = msg.union {
+            send(&mut s, |m| m.set_multi_clipboards(copy())).await?;
+            continue;
+        }
         let Some(message::Union::Misc(misc)) = msg.union else { continue };
         match misc.union {
             Some(misc::Union::CloseReason(_)) => return Ok(()),
@@ -333,6 +338,21 @@ fn packets(mut file: &'static [u8]) -> Vec<Bytes> {
         file = &rest[length..];
     }
     packets
+}
+
+/// A copy in several formats, packed and not, with one that only Windows has.
+fn copy() -> MultiClipboards {
+    let clip = |format: ClipboardFormat, compress, content: &'static [u8]| Clipboard {
+        format: format.into(),
+        compress,
+        content: Bytes::from_static(content),
+        ..Default::default()
+    };
+    let mut special = clip(ClipboardFormat::Special, false, b"<Workbook/>");
+    special.special_name = "XML Spreadsheet".into();
+    let text = clip(ClipboardFormat::Text, true, include_bytes!("../testdata/copy.zst"));
+    let html = clip(ClipboardFormat::Html, false, b"<b>copied</b>");
+    MultiClipboards { clipboards: vec![text, html, special], ..Default::default() }
 }
 
 /// Splits what make_clips.c wrote into key flags and frames. Only the first is a key frame.

@@ -1,0 +1,48 @@
+// Generated file, DON'T EDIT IT
+package "desk/clipboard"
+
+import {
+  "desk/proto",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const MAX_CONTENT : Int32 = 67108864
+
+pub const OWNER_TYPE : String = "dyn.com.rustdesk.owner"
+
+pub fn may_share(Array[String], relayed~ : Bool) -> Bool
+
+pub fn message(Array[Item], version~ : String, platform~ : String) -> @proto.Message?
+
+pub fn received(Array[@proto.Clipboard]) -> Array[Item]
+
+// Errors
+
+// Types and methods
+pub(all) struct Clipboard {
+  count : () -> Int64
+  types : () -> Array[String]
+  get : (Format) -> Bytes?
+  put : (Array[Item]) -> Int64
+}
+pub fn Clipboard::read(Self, relayed~ : Bool) -> Array[Item]?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Format {
+  Text
+  Html
+  Rtf
+  Png
+  Tiff
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Item {
+  format : Format
+  data : Bytes
+}
+
+// Type aliases
+
+// Traits
