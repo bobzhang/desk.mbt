@@ -1,0 +1,7 @@
+import {
+  "desk/zstd",
+  "desk/zstd/samples",
+  "moonbitlang/core/bench" @clock,
+}
+
+pkgtype(kind: "executable")

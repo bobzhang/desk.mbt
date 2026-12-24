@@ -1,0 +1,23 @@
+// Generated file, DON'T EDIT IT
+package "desk/zstd/samples"
+
+import {
+  "moonbitlang/core/random",
+}
+
+// Values
+pub fn generator(Bytes) -> @random.Rand
+
+pub fn mixed(@random.Rand, Int32) -> Bytes
+
+pub fn picture(Int32) -> Bytes
+
+pub fn text(Int32) -> Bytes
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
