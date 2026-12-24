@@ -1,0 +1,269 @@
+///|
+/// Gives the messages one after another and returns what was asked for since the
+/// first of `watch`.
+fn play(
+  model : @logic.Model,
+  messages : Array[@logic.Msg],
+) -> (@logic.Model, Array[@logic.Action]) {
+  let mut model = model
+  let all = []
+  for message in messages {
+    let (next, actions) = model.update(message)
+    model = next
+    all.append(actions)
+  }
+  (model, all)
+}
+
+///|
+let linked : @logic.Msg = Linked(decoders=["VP9"], full_colour=true)
+
+///|
+fn watching(current~ : Int32 = 0) -> @logic.Msg {
+  let screen : @link.Screen = { name: "", width: 1920, height: 1080, }
+  Received(
+    Status(
+      Watching(
+        hostname="studio",
+        username="ada",
+        platform="Windows",
+        screens=[screen, screen],
+        current~,
+      ),
+    ),
+  )
+}
+
+///|
+fn filled() -> @logic.Model {
+  play(@logic.Model(), [
+    linked,
+    Received(Saved(server="s.example", key="k=", peer_id="123456789")),
+  ]).0
+}
+
+///|
+fn session() -> @logic.Model {
+  play(filled(), [ConnectPressed(password=""), watching()]).0
+}
+
+///|
+test "says what it decodes as soon as it is linked" {
+  let (model, actions) = play(@logic.Model(), [linked])
+  assert_true(model.linked)
+  debug_inspect(
+    actions,
+    content=(
+      #|[Send(Ready(decoders=["VP9"], full_colour=true))]
+    ),
+  )
+}
+
+///|
+test "saved values fill the form and the first empty field gets the focus" {
+  let (model, actions) = play(@logic.Model(), [
+    Received(Saved(server="s.example", key="", peer_id="1")),
+  ])
+  assert_eq(model.server, "s.example")
+  assert_eq(actions, [Focus("key")])
+}
+
+///|
+test "a lost connection does not undo what was typed" {
+  let (model, _) = play(filled(), [
+    PeerTyped("42"),
+    Unlinked,
+    linked,
+    Received(Saved(server="s.example", key="k=", peer_id="123456789")),
+  ])
+  assert_eq(model.peer_id, "42")
+}
+
+///|
+test "connecting trims what was typed" {
+  let (model, actions) = play(filled(), [
+    ServerTyped(" s.example\t"),
+    PeerTyped("123 456 789 "),
+    ConnectPressed(password=" p "),
+  ])
+  assert_eq(model.status, Connecting)
+  assert_eq(actions, [
+    Send(
+      Connect(server="s.example", key="k=", peer_id="123456789", password=" p "),
+    ),
+    Focus("progress"),
+  ])
+}
+
+///|
+test "an incomplete form is not sent" {
+  let (model, actions) = play(filled(), [
+    KeyTyped("  "),
+    ConnectPressed(password="p"),
+  ])
+  assert_eq(actions, [Focus("key")])
+  assert_true(model.mistake is Some(("key", _)))
+  assert_eq(model.status, Idle(error=""))
+  // It goes away with the next change.
+  assert_eq(play(model, [KeyTyped("k")]).0.mistake, None)
+}
+
+///|
+test "a wrong password empties the field again" {
+  let (model, actions) = play(filled(), [
+    ConnectPressed(password="x"),
+    Received(Status(NeedPassword(wrong=true))),
+    LoginPressed(password="y"),
+    Received(Status(NeedPassword(wrong=true))),
+  ])
+  assert_eq(model.status, NeedPassword(wrong=true))
+  assert_eq(actions[2:].to_owned(), [
+    AskAgain("login-password"),
+    Send(Login(password="y")),
+    Focus("progress"),
+    AskAgain("login-password"),
+  ])
+}
+
+///|
+test "an empty password is not taken for asking to accept" {
+  let (model, _) = play(filled(), [Received(Status(NeedPassword(wrong=false)))])
+  let (same, actions) = play(model, [LoginPressed(password="")])
+  assert_eq(same.status, NeedPassword(wrong=false))
+  assert_eq(actions, [Focus("login-password")])
+  let (asked, actions) = play(model, [AskPressed])
+  assert_eq(asked.status, WaitingForApproval)
+  assert_eq(actions, [Send(Login(password="")), Focus("progress")])
+}
+
+///|
+test "codes" {
+  let (model, actions) = play(filled(), [
+    Received(Status(NeedCode(wrong=false))),
+    CodePressed(code=" "),
+    CodePressed(code="123 456"),
+  ])
+  assert_eq(model.status, LoggingIn)
+  assert_eq(actions, [
+    AskAgain("code"),
+    Focus("code"),
+    Send(Code(code="123456")),
+    Focus("progress"),
+  ])
+}
+
+///|
+test "a session begins and ends" {
+  let (model, actions) = play(filled(), [watching(current=1)])
+  assert_true(model.controls())
+  assert_eq(actions, [Watch(display=1), Control(true), Focus("picture")])
+  let (model, actions) = play(model, [
+    Received(Status(Idle(error="It hung up."))),
+  ])
+  assert_false(model.controls())
+  assert_eq(actions, [Control(false), StopWatching, Focus("peer-id")])
+}
+
+///|
+test "switching displays" {
+  let (_, actions) = play(session(), [
+    DisplayPicked(0),
+    DisplayPicked(1),
+    watching(current=1),
+  ])
+  assert_eq(actions, [
+    Watch(display=1),
+    Send(ShowDisplay(1)),
+    Focus("picture"),
+    Watch(display=1),
+    Control(true),
+  ])
+}
+
+///|
+test "view-only stops input before saying so, and starts it after" {
+  let (model, actions) = play(session(), [ViewOnlyPressed])
+  assert_eq(actions, [Control(false), Send(ViewOnly(true))])
+  let (_, actions) = play(model, [ViewOnlyPressed])
+  assert_eq(actions, [Send(ViewOnly(false)), Control(true), Focus("picture")])
+}
+
+///|
+test "a machine that takes no input gets none" {
+  let (model, actions) = play(session(), [
+    Received(CanControl(false)),
+    ViewOnlyPressed,
+    ViewOnlyPressed,
+    Received(CanControl(true)),
+  ])
+  assert_eq(actions.filter(action => action is Control(_)), [
+    Control(false),
+    Control(false),
+    Control(false),
+    Control(true),
+  ])
+  assert_true(model.controls())
+}
+
+///|
+test "input waits while the link is down" {
+  let (model, actions) = play(session(), [Unlinked])
+  assert_eq(actions, [Control(false)])
+  let (model, actions) = play(model, [linked, watching()])
+  assert_true(model.controls())
+  assert_eq(actions[1:].to_owned(), [Watch(display=0), Control(true)])
+}
+
+///|
+test "few notices at once, and none twice" {
+  let notice = (text : String) => @logic.Msg::Received(Notice(title="", text~))
+  let (model, _) = play(filled(), [
+    notice("a"),
+    notice("b"),
+    notice("a"),
+    notice("c"),
+    notice("d"),
+    NoticeDismissed(1),
+  ])
+  assert_eq(model.notices.map(notice => notice.text), ["a", "d"])
+}
+
+///|
+test "cursors do not redraw the page" {
+  let model = session()
+  let shape : @link.ToPage = CursorSelected(id="7")
+  let (same, actions) = play(model, [Received(shape)])
+  assert_eq(same, model)
+  assert_eq(actions, [Cursor(shape)])
+}
+
+///|
+test "words" {
+  assert_eq(@logic.group_id("1234567890"), "1 234 567 890")
+  assert_eq(@logic.group_id("123456"), "123 456")
+  assert_eq(@logic.group_id("studio-mac"), "studio-mac")
+  assert_eq(
+    @logic.describe_machine("studio", "ada", "Linux"),
+    "ada on studio, Linux",
+  )
+  assert_eq(@logic.describe_machine("studio", "", ""), "studio")
+  assert_true(@logic.has_lock("Mac OS"))
+  assert_false(@logic.has_ctrl_alt_del("Mac OS"))
+  assert_false(@logic.has_lock("Android"))
+}
+
+///|
+test "full screen changes when the window says so" {
+  let (model, actions) = play(session(), [FullScreenPressed])
+  assert_false(model.full_screen)
+  assert_eq(actions, [Send(FullScreen(true)), Focus("picture")])
+  let (model, _) = play(model, [Received(FullScreen(true))])
+  assert_true(model.full_screen)
+  assert_eq(play(model, [FullScreenPressed]).1, [
+    Send(FullScreen(false)),
+    Focus("picture"),
+  ])
+  // The form has no button to leave it.
+  let (_, actions) = play(model, [Received(Status(Idle(error="")))])
+  assert_true(actions.contains(Send(FullScreen(false))))
+}

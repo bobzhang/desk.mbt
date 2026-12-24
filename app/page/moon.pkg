@@ -1,0 +1,11 @@
+import {
+  "desk_app/link",
+  "desk_app/page/logic",
+  "moonbit-community/rabbita",
+  "moonbit-community/rabbita/cmd",
+  "moonbit-community/rabbita/html",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

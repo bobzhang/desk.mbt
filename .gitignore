@@ -10,3 +10,6 @@ target/
 
 # Working copies made by Claude Code
 /.claude/worktrees/
+
+# The app's page, built by app/build.sh
+/app/dist/

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>desk</title>
+    <link rel="stylesheet" href="page.css">
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <!-- Not drawn by the app, so that nothing it redraws touches the picture. -->
+    <main id="stage">
+      <p id="no-picture">Waiting for the picture…</p>
+      <canvas
+        id="picture"
+        width="1"
+        height="1"
+        tabindex="0"
+        role="application"
+        aria-label="The machine's screen"
+        aria-description="Keys go to the machine. Press Control, Alt, Shift and Escape together to return to the toolbar."
+      ></canvas>
+    </main>
+  </body>
+</html>

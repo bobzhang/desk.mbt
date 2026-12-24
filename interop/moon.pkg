@@ -7,6 +7,7 @@ import {
   "desk/viewer",
   "desk/wire",
   "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
   "moonbitlang/core/async/process",
   "moonbitlang/core/async/socket",
   "moonbitlang/core/crypto/ed25519",

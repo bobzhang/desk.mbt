@@ -1,0 +1,203 @@
+///|
+/// What the page and the native side say to each other over their WebSocket.
+/// Everything is JSON text, except video, which is binary: see `VideoHead`.
+///
+/// The page opens the socket at `/ws?<token>`, taking the token from its own
+/// address, and sends `Ready` first. The native side answers with `Saved` and
+/// with `Status` every time that changes.
+
+///|
+/// Modifier keys, as on a DOM event.
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) struct Held {
+  alt : Bool
+  ctrl : Bool
+  shift : Bool
+  meta : Bool
+}
+
+///|
+/// A place on the picture, as a fraction from 0 to 1 of the shown display. A
+/// drag may leave the picture, so it can be outside that range.
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) struct Place {
+  x : Double
+  y : Double
+  /// The size the picture has on screen, in CSS pixels.
+  width : Double
+  height : Double
+}
+
+///|
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) enum FromPage {
+  /// The codecs the page decodes, in order of preference: "VP8", "VP9", "AV1".
+  Ready(decoders~ : Array[String], full_colour~ : Bool)
+  Connect(
+    server~ : String,
+    key~ : String,
+    peer_id~ : String,
+    password~ : String,
+  )
+  /// An empty password asks the other side to accept.
+  Login(password~ : String)
+  Code(code~ : String)
+  /// Leaves the session, or stops connecting.
+  Leave
+  ShowDisplay(Int32)
+  /// "low", "balanced" or "best".
+  Quality(String)
+  ViewOnly(Bool)
+  CtrlAltDel
+  LockScreen
+  /// The fields of a DOM `KeyboardEvent`; the last three are from
+  /// `getModifierState`.
+  Key(
+    code~ : String,
+    key~ : String,
+    down~ : Bool,
+    held~ : Held,
+    alt_graph~ : Bool,
+    caps_lock~ : Bool,
+    num_lock~ : Bool,
+  )
+  Move(Place, held~ : Held)
+  /// `button` is the DOM's number.
+  Button(Place, button~ : Int32, down~ : Bool, held~ : Held)
+  /// The DOM's deltas and `deltaMode`. `trackpad` is the page's guess.
+  Wheel(
+    dx~ : Double,
+    dy~ : Double,
+    mode~ : Int32,
+    trackpad~ : Bool,
+    held~ : Held,
+  )
+  /// Makes the window fill the screen, or stop doing so.
+  FullScreen(Bool)
+  /// The picture lost the keyboard: lift every key and button.
+  Blur
+  /// Once a second while video plays. `fps` is how many frames it could decode
+  /// in a second, and `queued` how many wait.
+  Decoding(display~ : Int32, fps~ : Int32?, queued~ : Int32)
+  /// The decoder failed or lost track, and needs a key frame.
+  NeedKeyFrame(display~ : Int32)
+}
+
+///|
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) struct Screen {
+  name : String
+  width : Int32
+  height : Int32
+}
+
+///|
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) enum Status {
+  /// `error` says why the last attempt or session ended, or is empty.
+  Idle(error~ : String)
+  Connecting
+  /// Someone at the other machine can accept, too, while this shows.
+  NeedPassword(wrong~ : Bool)
+  NeedCode(wrong~ : Bool)
+  WaitingForApproval
+  /// Checking a password or a code.
+  LoggingIn
+  Watching(
+    hostname~ : String,
+    username~ : String,
+    platform~ : String,
+    screens~ : Array[Screen],
+    current~ : Int32,
+  )
+}
+
+///|
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) enum ToPage {
+  /// What was typed last time, to fill the form. Never a password.
+  Saved(server~ : String, key~ : String, peer_id~ : String)
+  Status(Status)
+  /// Something the other machine wants shown.
+  Notice(title~ : String, text~ : String)
+  /// Whether the window fills the screen. The system can change it, too.
+  FullScreen(Bool)
+  /// Whether it accepts mouse and keyboard.
+  CanControl(Bool)
+  Network(delay~ : Int32, bitrate~ : Int32)
+  /// A new cursor. Its RGBA pixels are at `/cursor/<id>?<token>`.
+  CursorShape(
+    id~ : String,
+    width~ : Int32,
+    height~ : Int32,
+    hot_x~ : Int32,
+    hot_y~ : Int32,
+  )
+  /// Show the cursor sent earlier under this ID.
+  CursorSelected(id~ : String)
+  /// Where the other machine's own user moved it, in pixels of the display.
+  CursorPosition(x~ : Int32, y~ : Int32)
+}
+
+///|
+/// The first bytes of a video message; the encoded frame follows.
+#derive(Eq, Debug)
+pub(all) struct VideoHead {
+  display : Int32
+  /// 0 is VP8, 1 is VP9 and 2 is AV1.
+  codec : Int32
+  key : Bool
+  /// Milliseconds.
+  pts : Int64
+}
+
+///|
+pub const VIDEO_HEAD_LENGTH : Int32 = 12
+
+///|
+pub fn VideoHead::write(self : VideoHead) -> Bytes {
+  Bytes::makei(VIDEO_HEAD_LENGTH, i => {
+    match i {
+      0 => self.display.to_byte()
+      1 => self.codec.to_byte()
+      2 => if self.key { b'\x01' } else { b'\x00' }
+      3 => b'\x00'
+      _ => (self.pts >> (8 * (i - 4))).to_byte()
+    }
+  })
+}
+
+///|
+pub fn VideoHead::read(bytes : BytesView) -> VideoHead? {
+  guard bytes.length() >= VIDEO_HEAD_LENGTH else { return None }
+  let mut pts = 0L
+  for i in 0..<8 {
+    pts = pts | (bytes[4 + i].to_int64() << (8 * i))
+  }
+  Some({
+    display: bytes[0].to_int(),
+    codec: bytes[1].to_int(),
+    key: bytes[2] != b'\x00',
+    pts,
+  })
+}
+
+///|
+pub fn FromPage::encode(self : FromPage) -> String {
+  ToJson::to_json(self).stringify()
+}
+
+///|
+pub fn FromPage::decode(text : String) -> FromPage raise {
+  @json.from_json(@json.parse(text))
+}
+
+///|
+pub fn ToPage::encode(self : ToPage) -> String {
+  ToJson::to_json(self).stringify()
+}
+
+///|
+pub fn ToPage::decode(text : String) -> ToPage raise {
+  @json.from_json(@json.parse(text))
+}
