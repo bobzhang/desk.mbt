@@ -7,3 +7,6 @@ target/
 .mooncakes/
 
 .DS_Store
+
+# Working copies made by Claude Code
+/.claude/worktrees/

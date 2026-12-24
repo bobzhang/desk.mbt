@@ -67,3 +67,20 @@ pub mod log {
     pub use crate::quiet as error;
     pub use crate::quiet as info;
 }
+
+/// The `sha2` interface RustDesk uses, over libsodium.
+pub struct Sha256(sodiumoxide::crypto::hash::sha256::State);
+impl Sha256 {
+    pub fn new() -> Self {
+        Self(sodiumoxide::crypto::hash::sha256::State::new())
+    }
+    pub fn update(&mut self, data: impl AsRef<[u8]>) {
+        self.0.update(data.as_ref())
+    }
+    pub fn finalize(self) -> [u8; 32] {
+        self.0.finalize().0
+    }
+}
+pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    a.len() == b.len() && sodiumoxide::utils::memcmp(a, b)
+}

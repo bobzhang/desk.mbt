@@ -14,6 +14,8 @@ Then build:
 SODIUM_USE_PKG_CONFIG=1 cargo build --manifest-path oracle/Cargo.toml
 ```
 
+`oracle serve` also runs a rendezvous server, a relay and a controlled machine (`src/world.rs`). The machine uses RustDesk's identity handshake and password check; the servers are ours, written from how RustDesk's client and host talk to them.
+
 Run every handshake live over loopback:
 
 ```bash

@@ -48,6 +48,12 @@ fn main() {
     }
     out += &function(&client, "async fn secure_connection(");
     out += &function(&server, "async fn identity_handshake(");
+    let connection = read("src/server/connection.rs");
+    out += "impl Connection {\n";
+    for signature in ["fn verify_h1(", "fn validate_password_plain("] {
+        out += &function(&connection, signature);
+    }
+    out += "}\n";
     let dir = env::var("OUT_DIR").unwrap();
     fs::write(Path::new(&dir).join("rustdesk.rs"), out).unwrap();
     for file in ["bytes_codec", "tcp", "stream"] {
