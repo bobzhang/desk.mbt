@@ -17,6 +17,8 @@ const PASSWORD: &str = "oracle-password";
 const PASSWORD_WITH_2FA: &str = "oracle-password-2fa";
 const CODE_2FA: &str = "123456";
 const OFFLINE_ID: &str = "222222222";
+/// Too large for a JavaScript number, as RustDesk's hashed IDs are.
+const CURSOR_ID: u64 = 0xfedc_ba98_7654_3211;
 
 pub async fn serve() {
     let relay = tcp::new_listener("127.0.0.1:0", false).await.unwrap();
@@ -233,23 +235,53 @@ async fn machine(relay: String, uuid: String) -> ResultType<()> {
     });
     send(&mut s, |m| m.set_login_response(response)).await?;
     send(&mut s, |m| m.set_test_delay(TestDelay { time: 12345, last_delay: 7, target_bitrate: 900, ..Default::default() })).await?;
-    for n in 0..30u8 {
-        let mut frame = VideoFrame::new();
-        let data = vec![n; if n == 0 { 200_000 } else { 5_000 }].into();
-        let frames = vec![EncodedVideoFrame { data, key: n == 0, pts: n as i64 * 33, ..Default::default() }];
-        frame.set_vp9s(EncodedVideoFrames { frames, ..Default::default() });
-        send(&mut s, |m| m.set_video_frame(frame)).await?;
-    }
-    // Everything the viewer sends from here on, for the test to compare.
+    let colors = include_bytes!("../testdata/cursor.zst").to_vec().into();
+    let cursor = CursorData { id: CURSOR_ID, hotx: 1, hoty: 2, width: 24, height: 24, colors, ..Default::default() };
+    send(&mut s, |m| m.set_cursor_data(cursor)).await?;
+
+    let clips = [clip(include_bytes!("../testdata/screen0.vp9")), clip(include_bytes!("../testdata/screen1.vp9"))];
+    let (mut shown, mut next) = (0, 0);
+    let started = tokio::time::Instant::now();
+    let mut tick = tokio::time::interval(std::time::Duration::from_millis(33));
+    tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
-        let msg = receive(&mut s).await?;
-        tell(&format!("received {}", hex(&msg.write_to_bytes()?)));
-        if let Some(message::Union::Misc(misc)) = &msg.union {
-            if misc.has_close_reason() {
-                return Ok(());
+        let msg = tokio::select! {
+            // A dropped `next` loses nothing: RustDesk's own loops select on it too.
+            msg = receive(&mut s) => msg?,
+            _ = tick.tick() => {
+                let (key, data) = &clips[shown][next];
+                next = (next + 1) % clips[shown].len();
+                let mut frame = VideoFrame { display: shown as i32, ..Default::default() };
+                let pts = started.elapsed().as_millis() as i64;
+                let frames = vec![EncodedVideoFrame { data: data.clone(), key: *key, pts, ..Default::default() }];
+                frame.set_vp9s(EncodedVideoFrames { frames, ..Default::default() });
+                send(&mut s, |m| m.set_video_frame(frame)).await?;
+                continue;
             }
+        };
+        // Everything the viewer sends, for the test to compare.
+        tell(&format!("received {}", hex(&msg.write_to_bytes()?)));
+        let Some(message::Union::Misc(misc)) = msg.union else { continue };
+        match misc.union {
+            Some(misc::Union::CloseReason(_)) => return Ok(()),
+            Some(misc::Union::SwitchDisplay(to)) if (to.display as usize) < clips.len() => {
+                (shown, next) = (to.display as usize, 0);
+            }
+            Some(misc::Union::RefreshVideo(_) | misc::Union::RefreshVideoDisplay(_)) => next = 0,
+            _ => {}
         }
     }
+}
+
+/// Splits what make_clips.c wrote into key flags and frames. Only the first is a key frame.
+fn clip(mut file: &'static [u8]) -> Vec<(bool, Bytes)> {
+    let mut frames = Vec::new();
+    while let Some((head, rest)) = file.split_first_chunk::<5>() {
+        let length = u32::from_le_bytes([head[0], head[1], head[2], head[3]]) as usize;
+        frames.push((head[4] == 1, Bytes::from_static(&rest[..length])));
+        file = &rest[length..];
+    }
+    frames
 }
 
 fn hex(bytes: &[u8]) -> String {
