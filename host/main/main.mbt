@@ -1,0 +1,257 @@
+///|
+const USAGE : String =
+  #|Shares this Mac's screen, mouse and keyboard with people who have its ID and
+  #|its password.
+  #|
+  #|  --server <address>   the RustDesk server, needed the first time
+  #|  --key <key>          its public key, needed the first time
+  #|  --settings <file>    instead of the one in Application Support
+  #|  --ask                has macOS ask you about the permissions that are missing
+  #|  --pattern            shows a moving pattern instead of the screen, and only
+  #|                       prints what viewers do; needs no permission of macOS
+  #|
+  #|While it runs, type:
+  #|
+  #|  yes <n>   let viewer n in without the password
+  #|  no <n>    turn viewer n away, or end its session
+  #|  quit      stop sharing
+  #|
+
+///|
+priv struct Options {
+  mut server : String?
+  mut key : String?
+  mut settings : String?
+  mut pattern : Bool
+  mut ask : Bool
+}
+
+///|
+/// `None` for something it does not know.
+fn Options::parse(args : ArrayView[String]) -> Options? {
+  let options = {
+    server: None,
+    key: None,
+    settings: None,
+    pattern: false,
+    ask: false,
+  }
+  for rest = args {
+    match rest {
+      [] => return Some(options)
+      ["--server", value, .. rest] => {
+        options.server = Some(value)
+        continue rest
+      }
+      ["--key", value, .. rest] => {
+        options.key = Some(value)
+        continue rest
+      }
+      ["--settings", value, .. rest] => {
+        options.settings = Some(value)
+        continue rest
+      }
+      ["--pattern", .. rest] => {
+        options.pattern = true
+        continue rest
+      }
+      ["--ask", .. rest] => {
+        options.ask = true
+        continue rest
+      }
+      _ => return None
+    }
+  }
+}
+
+///|
+/// What someone typed.
+#derive(Eq, Debug)
+priv enum Command {
+  Accept(Int32)
+  Disconnect(Int32)
+  Quit
+  Unknown
+}
+
+///|
+fn Command::parse(line : StringView) -> Command {
+  let words = line
+    .trim()
+    .split(" ")
+    .filter(word => word != "")
+    .map(word => word.to_owned())
+    .to_array()
+  match words {
+    ["yes" | "y", number] => with_number(number, id => Accept(id))
+    ["no" | "n", number] => with_number(number, id => Disconnect(id))
+    ["quit" | "exit"] => Quit
+    _ => Unknown
+  }
+}
+
+///|
+fn with_number(text : String, command : (Int32) -> Command) -> Command {
+  command(@string.parse_int(text)) catch {
+    _ => Unknown
+  }
+}
+
+///|
+/// What to print for the people at this machine.
+fn tell(notice : @host.Notice) -> String {
+  let who = (caller : @hosting.Caller) => {
+    let name = if caller.name == "" { "someone" } else { caller.name }
+    "\{name} (ID \{caller.id}, from \{caller.address})"
+  }
+  match notice {
+    Asking(id, caller) =>
+      "Viewer \{id}, \{who(caller)}, asks to control this computer without the password.\nType \"yes \{id}\" to let it in, or \"no \{id}\"."
+    LoggedIn(id, caller) =>
+      "Viewer \{id}, \{who(caller)}, now sees and controls this computer. Type \"no \{id}\" to end that."
+    Refused(id, reason) => "Viewer \{id} was refused: \{reason}"
+    Left(id, reason) => "Viewer \{id} left: \{reason}"
+    TemporaryPasswordSpent => "The password was used, or guessed at too often."
+    Chat(id, text) => "Viewer \{id} says: \{text}"
+    CaptureFailed(reason) => "The screen cannot be shown: \{reason}"
+  }
+}
+
+///|
+extern "c" fn flush_lines() = "desk_host_flush_lines"
+
+///|
+async fn main {
+  flush_lines()
+  guard Options::parse(@env.args()[1:]) is Some(options) else {
+    println(USAGE)
+    @env.exit(2)
+  }
+  let path = match options.settings {
+    Some(path) => path
+    None => {
+      guard @env.get_env_var("HOME") is Some(home) else { fail("no HOME") }
+      "\{home}/Library/Application Support/desk/host.json"
+    }
+  }
+  let settings = Settings::load(path) catch {
+    error if @async.is_being_cancelled() => raise error
+    error => {
+      println("\{path} cannot be read: \{error}")
+      println("Restore it, or move it away to start with a new ID.")
+      @env.exit(1)
+    }
+  }
+  let mut settings = settings.unwrap_or_else(() => Settings::fresh())
+  settings = {
+    ..settings,
+    server: options.server.unwrap_or(settings.server),
+    key: options.key.unwrap_or(settings.key),
+  }
+  if settings.server == "" || settings.key == "" {
+    println("Name the server and its key the first time.\n\n\{USAGE}")
+    @env.exit(2)
+  }
+  settings.save(path)
+  guard open_desktop(pattern=options.pattern, ask=options.ask)
+    is Some((desktop, permissions)) else {
+    @env.exit(1)
+  }
+  while share(settings, desktop, permissions) is IdTaken {
+    println("Another machine has the ID \{settings.id}. Taking a new one.")
+    settings = { ..settings, id: @net.Identity::random().id, }
+    settings.save(path)
+  }
+}
+
+///|
+priv enum End {
+  IdTaken
+  Stopped
+}
+
+///|
+/// Until someone types `quit`, or the ID turns out to be another machine's.
+async fn share(
+  settings : Settings,
+  desktop : &@host.Desktop,
+  permissions : @hosting.Permissions,
+) -> End {
+  let machine = describe()
+  let access = @hosting.Access(id=settings.id, salt=settings.salt)
+  let new_password = () => {
+    let password = random_text(8)
+    access.set_temporary_password(password)
+    println("ID \{settings.id}, one-time password \{password}")
+  }
+  let mut end = Stopped
+  @async.with_task_group(group => {
+    let service = @host.Service(
+      group,
+      desktop,
+      machine~,
+      access~,
+      permissions~,
+      on_notice=notice => {
+        println(tell(notice))
+        if notice is TemporaryPasswordSpent {
+          new_password() catch {
+            error => println("There is no new password: \{error}")
+          }
+        }
+      },
+    )
+    group.spawn_bg(no_wait=true, () => {
+      let typed = @io.Utf8Reader(@stdio.stdin)
+      while typed.read_line() is Some(line) {
+        match Command::parse(line) {
+          Accept(id) => service.accept(id)
+          Disconnect(id) => service.disconnect(id)
+          Quit => {
+            service.close()
+            group.return_immediately()
+          }
+          Unknown => println("Type \"yes <n>\", \"no <n>\" or \"quit\".")
+        }
+      }
+    })
+    new_password()
+    @net.serve(
+      server=settings.server,
+      server_key=settings.key,
+      identity=settings.identity(),
+      on_status=status => {
+        println(
+          match status {
+            Online => "Viewers can connect."
+            Offline => "The server does not answer. Trying again."
+            Refused(why) => "The server refuses this machine: \{why}"
+          },
+        )
+      },
+      (connection, address) => service.serve(connection, address),
+    ) catch {
+      @net.NetError::IdTaken => end = IdTaken
+      error => raise error
+    }
+    group.return_immediately()
+  })
+  end
+}
+
+///|
+/// How viewers see this Mac.
+async fn describe() -> @hosting.Machine {
+  let name = output_of("/bin/hostname", ["-s"])
+  @hosting.Machine(
+    username=@env.get_env_var("USER").unwrap_or("user"),
+    hostname=if name == "" { "Mac" } else { name },
+    platform="Mac OS",
+  )
+}
+
+///|
+/// Without the space around it.
+async fn output_of(program : String, args : Array[String]) -> String {
+  @process.run(program, args, stdout=Collect).stdout_text().trim().to_owned()
+}

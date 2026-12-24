@@ -32,7 +32,7 @@ jobs:
       # The zstd command checks our own Zstandard.
       - run: brew install libsodium libvpx zstd
       # Not a plain `moon fmt`, which would also check vendor/.
-      - run: moon fmt --check proto crypto zstd zstd/samples zstd/bench zstd/oracle wire handshake session hosting transfer files clipboard clipboard/system input media media/oracle net viewer interop
+      - run: moon fmt --check proto crypto zstd zstd/samples zstd/bench zstd/oracle wire handshake session hosting transfer files clipboard clipboard/system input input/system media media/oracle host host/main net viewer interop
       - run: moon test --target all
 
   app:
@@ -67,9 +67,11 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - run: brew install libsodium pkgconf zstd
+      - run: brew install libsodium libvpx pkgconf zstd
       - run: oracle/fetch-rustdesk.sh
       - run: cargo build --locked --manifest-path oracle/Cargo.toml
         env:
           SODIUM_USE_PKG_CONFIG: 1
+      # One case runs this program.
+      - run: moon build --release --target native host/main
       - run: moon run --release interop

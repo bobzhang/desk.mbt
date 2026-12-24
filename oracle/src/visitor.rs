@@ -69,18 +69,12 @@ pub async fn serve() {
     tokio::spawn(async move { report("registry", register(udp_in, on_registered).await) });
     // The machine answers a viewer through a connection of its own.
     let (answers_in, mut answers) = mpsc::unbounded_channel();
+    let (udp_out, relay_out) = (udp.clone(), relay_name.clone());
     tokio::spawn(async move {
         while let Ok((stream, address)) = listener.accept().await {
-            let answers = answers_in.clone();
+            let (answers, udp, relay) = (answers_in.clone(), udp_out.clone(), relay_out.clone());
             tokio::spawn(async move {
-                let mut s = Stream::from(stream, address);
-                while let Some(Ok(bytes)) = s.next().await {
-                    if let Ok(message) = RendezvousMessage::parse_from_bytes(&bytes) {
-                        if let Some(rendezvous_message::Union::RelayResponse(rr)) = message.union {
-                            let _ = answers.send(rr);
-                        }
-                    }
-                }
+                report("registry", client(Stream::from(stream, address), address, &udp, &relay, answers).await)
             });
         }
     });
@@ -96,6 +90,60 @@ pub async fn serve() {
             }
         }
     });
+}
+
+/// The viewers that wait here for an answer of the machine, by their address.
+static ASKING: Mutex<Vec<(SocketAddr, mpsc::UnboundedSender<RelayResponse>)>> = Mutex::new(Vec::new());
+
+/// Someone who connects by TCP: the machine with an answer, or a viewer that asks for it.
+/// Always goes through the relay.
+async fn client(
+    mut s: Stream,
+    address: SocketAddr,
+    udp: &UdpSocket,
+    relay: &str,
+    answers: mpsc::UnboundedSender<RelayResponse>,
+) -> ResultType<()> {
+    while let Some(bytes) = s.next().await {
+        match RendezvousMessage::parse_from_bytes(&bytes?)?.union {
+            Some(rendezvous_message::Union::RelayResponse(rr)) => {
+                let viewer = AddrMangle::decode(&rr.socket_addr);
+                let asking = {
+                    let mut all = ASKING.lock().unwrap();
+                    all.iter().position(|(who, _)| *who == viewer).map(|i| all.remove(i).1)
+                };
+                let _ = asking.unwrap_or_else(|| answers.clone()).send(rr);
+            }
+            Some(rendezvous_message::Union::PunchHoleRequest(ph)) => {
+                let (id, pk, machine) = {
+                    let machine = MACHINE.lock().unwrap();
+                    let machine = machine.as_ref().ok_or_else(|| anyhow!("no machine"))?;
+                    (machine.id.clone(), machine.pk.clone(), machine.address.unwrap())
+                };
+                if ph.id != id || ph.licence_key != base_key() {
+                    bail!("a viewer asks for {}", ph.id);
+                }
+                let (answer_in, mut answer) = mpsc::unbounded_channel();
+                ASKING.lock().unwrap().push((address, answer_in));
+                let mut request = RendezvousMessage::new();
+                request.set_punch_hole(PunchHole {
+                    socket_addr: AddrMangle::encode(address).into(),
+                    relay_server: relay.into(),
+                    nat_type: NatType::ASYMMETRIC.into(),
+                    ..Default::default()
+                });
+                udp.send_to(&request.write_to_bytes()?, machine).await?;
+                let mut rr = answer.recv().await.ok_or_else(|| anyhow!("no answer"))?;
+                rr.socket_addr = Default::default();
+                rr.set_pk(signed_id_pk(&id, &pk, 0, &server_keys().1).into());
+                let mut reply = RendezvousMessage::new();
+                reply.set_relay_response(rr);
+                s.send(&reply).await?;
+            }
+            other => bail!("unexpected {other:?}"),
+        }
+    }
+    Ok(())
 }
 
 /// Takes the key of a machine first and then its ID, and forgets the key once, so that the

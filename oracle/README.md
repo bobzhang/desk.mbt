@@ -20,9 +20,10 @@ The lines `cut`, `offline` and `online` on its standard input take the machine a
 
 The other way round, `src/visitor.rs` lets a machine of ours register and then visits it. The viewer uses RustDesk's `secure_connection`, and the server its way of packing addresses; what the viewer sends after the handshake is ours, written from RustDesk's client.
 
-Run every case live over loopback, or name the ones to run:
+That server also takes our own viewer to our machine. One case does this with the host program, which has to be built first. Run every case live over loopback, or name the ones to run:
 
 ```bash
+moon build --release --target native host/main
 moon run interop
 moon run interop -- hosting session
 ```

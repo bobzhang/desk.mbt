@@ -1,0 +1,32 @@
+import {
+  "desk/handshake",
+  "desk/host",
+  "desk/hosting",
+  "desk/input/system",
+  "desk/media",
+  "desk/net",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+  "moonbitlang/core/string",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
+
+options(
+  "allow-experimental-packages": true,
+  "native-stub": [ "terminal.c" ],
+  link: {
+    "native": {
+      "cc-link-flags": "/opt/homebrew/lib/libvpx.a -framework Foundation -framework CoreGraphics -framework CoreMedia -framework CoreVideo -framework ScreenCaptureKit",
+    },
+  },
+)

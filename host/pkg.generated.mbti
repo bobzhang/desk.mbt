@@ -13,11 +13,13 @@ import {
 // Values
 
 // Errors
+pub(all) suberror SharingEnded
 
 // Types and methods
 pub(all) struct Frame {
   data : Bytes
   key : Bool
+  repeated : Bool
   pts : Int64
 }
 

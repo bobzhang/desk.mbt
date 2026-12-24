@@ -176,7 +176,10 @@ The clipboard is in `clipboard/`. A local copy is sent only while the picture ha
 
 ID registration, incoming connections, approval window, passwords with attempt limits, permissions, capture, input injection, audio, adaptive quality.
 Use ScreenCaptureKit; RustDesk's `CGDisplayStream` is deprecated.
-The session logic is in `hosting/`: passwords, attempt limits, second factor, approval, permissions and adaptive quality, without I/O. It has 89 tests, among them our viewer against it and a step-by-step match with RustDesk's quality control. Left: registration, listening, capture, input injection, audio and the approval window.
+The session logic is in `hosting/`, without I/O: passwords, attempt limits, second factor, approval, permissions and adaptive quality. `net/` registers an ID and meets viewers at the relay, `media/` captures and encodes, `input/system/` moves the mouse, types and reads the cursor, and `host/` joins them, with a command-line program in `host/main`.
+`interop` starts that program with a generated picture. RustDesk's own `secure_connection` checks who it is, and our viewer logs in, decodes the picture and is let in without a password.
+**Never run yet:** capturing a real screen, posting real mouse and keyboard events, locking, and a stock RustDesk viewer. The first two need the user to allow Screen Recording and Accessibility.
+Left: audio, clipboard, files, a permanent password, the approval window, direct access, and noticing a permission that is withdrawn. RustDesk's rate settings, which we use, stall when everything on the screen moves: 1 frame a second at 1280 x 720 with the default quality. Allowing a coarser picture then could do better than RustDesk.
 **Done when** a stock RustDesk viewer controls the Mac for an hour, and denying each macOS permission gives a clear message.
 
 ### Phase 5: direct connections

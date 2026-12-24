@@ -5,6 +5,7 @@ import {
   "desk/host",
   "desk/hosting",
   "desk/input",
+  "desk/media/oracle",
   "desk/net",
   "desk/proto",
   "desk/session",
@@ -32,4 +33,5 @@ pkgtype(kind: "executable")
 
 options(
   "allow-experimental-packages": true,
+  link: { "native": { "cc-link-flags": "/opt/homebrew/lib/libvpx.a" } },
 )
