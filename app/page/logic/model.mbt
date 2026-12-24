@@ -20,6 +20,10 @@ pub(all) struct Model {
   notices : Array[Notice]
   can_control : Bool
   view_only : Bool
+  /// Whether the machine lets us share the clipboard, and whether the user wants
+  /// to.
+  may_share_clipboard : Bool
+  share_clipboard : Bool
   quality : String
   /// Round trip in milliseconds.
   delay : Int32?
@@ -49,6 +53,8 @@ pub fn Model::Model() -> Model {
     notices: [],
     can_control: true,
     view_only: false,
+    may_share_clipboard: false,
+    share_clipboard: true,
     quality: "balanced",
     delay: None,
     bitrate: 0,
@@ -77,6 +83,7 @@ pub(all) enum Msg {
   DisplayPicked(Int32)
   QualityPicked(String)
   ViewOnlyPressed
+  ShareClipboardPressed
   CtrlAltDelPressed
   LockPressed
   NoticeDismissed(Int32)
@@ -173,6 +180,13 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
       }
       (model, actions)
     }
+    ShareClipboardPressed => {
+      let share_clipboard = !self.share_clipboard
+      (
+        { ..self, share_clipboard, },
+        [Send(ShareClipboard(share_clipboard)), Focus("picture")],
+      )
+    }
     CtrlAltDelPressed => (self, [Send(CtrlAltDel), Focus("picture")])
     LockPressed => (self, [Send(LockScreen), Focus("picture")])
     NoticeDismissed(index) =>
@@ -241,6 +255,7 @@ fn Model::connect(self : Model, password : String) -> (Model, Array[Action]) {
       status: Connecting,
       // The native side does the same.
       view_only: false,
+      share_clipboard: true,
       quality: "balanced",
     },
     [
@@ -339,8 +354,10 @@ fn Model::receive(
       (model, [Control(model.controls())])
     }
     Network(delay~, bitrate~) => ({ ..self, delay: Some(delay), bitrate, }, [])
+    Allowed(clipboard~, ..) => ({ ..self, may_share_clipboard: clipboard, }, [])
+    ShareClipboard(share_clipboard) => ({ ..self, share_clipboard, }, [])
     // Not shown yet.
-    SoundFormat(_) | Allowed(_) | Files(_) => (self, [])
+    SoundFormat(_) | Files(_) => (self, [])
     CursorShape(_) | CursorSelected(_) => (self, [Cursor(message)])
     // Only for showing where someone else points.
     CursorPosition(_) => (self, [])

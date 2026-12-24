@@ -150,6 +150,8 @@ pub(all) enum ToPage {
   Notice(title~ : String, text~ : String)
   /// Whether the window fills the screen. The system can change it, too.
   FullScreen(Bool)
+  /// Whether the clipboard is shared, if the page did not choose that itself.
+  ShareClipboard(Bool)
   /// Whether it accepts mouse and keyboard.
   CanControl(Bool)
   Network(delay~ : Int32, bitrate~ : Int32)

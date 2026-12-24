@@ -233,6 +233,7 @@ async fn check(name : String, run : async () -> Unit) -> Unit {
 async fn drive(
   window : Window,
   machine : Machine,
+  clipboard : @clipboard.Clipboard,
   ports : Map[String, String],
 ) -> Unit {
   let server = "127.0.0.1:\{ports["rendezvous"]}"
@@ -331,6 +332,45 @@ async fn drive(
     window.key("ArrowUp", "ArrowUp", 38)
     key(111, true)
     assert_eq(window.text("document.activeElement?.id"), "picture")
+  })
+  check("the clipboard goes both ways", () => {
+    let copy = text => {
+      (clipboard.put)([{ format: Text, data: @utf8.encode(text), }]) |> ignore
+    }
+    let arrives : async (String) -> Unit = text => {
+      let got = machine.expect("a clipboard", union => {
+        guard union is MultiClipboards({ clipboards, }) else { return None }
+        Some(@clipboard.received(clipboards))
+      })
+      assert_true(got == [{ format: Text, data: @utf8.encode(text), }])
+    }
+    let pressed = "document.getElementById('share-clipboard').getAttribute('aria-pressed')"
+    copy("copied here: 桌面")
+    arrives("copied here: 桌面")
+    // It answers with a copy of its own.
+    @async.with_timeout(5_000, () => {
+      while !((clipboard.get)(Text) is Some(data) &&
+            @utf8.decode_lossy(data).has_prefix("Copied on the machine: 桌面")) {
+        @async.sleep(20)
+      }
+    })
+    assert_true((clipboard.get)(Html) is Some(_))
+    window.click("share-clipboard")
+    window.wait("not sharing", "\{pressed} === 'false'")
+    copy("private")
+    @async.sleep(1_000)
+    window.key("KeyB", "b", 66)
+    let kept = machine.expect("a key", union => {
+      match union {
+        KeyEvent({ union: Chr(56), down: true, .. }) => Some(true)
+        Clipboard(_) | MultiClipboards(_) => Some(false)
+        _ => None
+      }
+    })
+    assert_true(kept)
+    window.click("share-clipboard")
+    window.wait("sharing", "\{pressed} === 'true'")
+    arrives("private")
   })
   check("losing focus lifts a held key", () => {
     window.send("Input.dispatchKeyEvent", {
@@ -506,10 +546,16 @@ async fn main {
     if @fs.exists(settings) {
       @fs.remove(settings)
     }
+    // Not the user's own clipboard, which is none of a test's business.
+    let name = "dev.desk.window-test.\{@hex.encode(@env.rand(16).unwrap())}"
+    guard @system.clipboard(name~, marked=false) is Some(clipboard) else {
+      fail("no clipboard")
+    }
+    defer @system.remove_clipboard(name)
     let running = @process.spawn(
       group,
       app,
-      ["--dist", dist, "--settings", settings],
+      ["--dist", dist, "--settings", settings, "--clipboard", name],
       extra_env={ "DESK_DEBUG": "1", "PROTON_REMOTE_DEBUGGING_PORT": "0" },
       stdout=Discard,
       stderr=Shared(stderr),
@@ -537,7 +583,12 @@ async fn main {
       client: @client.connect_cdp_page_target(group, target),
       pictures,
     }
-    drive(window, { output, }, ports)
+    println(
+      "the window has the keyboard: \{window.text("document.hasFocus()")}",
+    )
+    // The rest must not depend on what else happens on this computer.
+    window.send("Emulation.setFocusEmulationEnabled", { "enabled": true })
+    drive(window, { output, }, clipboard, ports)
     check("closing the window ends the app", () => {
       window.page.evaluate("setTimeout(() => window.close(), 0)") |> ignore
       println("  exit code \{running.wait()}")

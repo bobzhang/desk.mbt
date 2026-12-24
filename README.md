@@ -15,6 +15,7 @@ The viewer works: its window finds a machine through a rendezvous server, connec
 | `hosting/` | The controlled machine's side of a session: login, permissions, quality; no capture yet |
 | `transfer/` | File transfer from both sides, without I/O; not in the app yet |
 | `files/` | Reads and writes files for `transfer/` |
+| `clipboard/` | What of a clipboard is shared, and how; `system/` has the one of macOS |
 | `input/` | Mouse and keyboard events for each kind of machine |
 | `net/` | Rendezvous server, relay and encrypted connection |
 | `viewer/` | Joins a connection and a session |

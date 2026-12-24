@@ -14,7 +14,7 @@ Then build:
 SODIUM_USE_PKG_CONFIG=1 cargo build --manifest-path oracle/Cargo.toml
 ```
 
-`oracle serve` also runs a rendezvous server, a relay and a controlled machine (`src/world.rs`). The machine shows two displays with the clips in `testdata/`, made by `make_clips.c`. It also takes connections by address, unencrypted. It uses RustDesk's identity handshake and password check; the servers are ours, written from how RustDesk's client and host talk to them.
+`oracle serve` also runs a rendezvous server, a relay and a controlled machine (`src/world.rs`). The machine shows two displays with the clips in `testdata/`, made by `make_clips.c`. It answers each clipboard with one of its own, whose text `testdata/copy.zst` was packed by the `zstd` command. It also takes connections by address, unencrypted. It uses RustDesk's identity handshake and password check; the servers are ours, written from how RustDesk's client and host talk to them.
 
 Run every handshake live over loopback:
 

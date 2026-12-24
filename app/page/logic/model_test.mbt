@@ -334,3 +334,28 @@ test "the native side can start in view only" {
   ])
   assert_true(model.controls())
 }
+
+///|
+test "sharing the clipboard" {
+  let model = session()
+  // Nothing to choose until the machine agrees.
+  assert_false(model.may_share_clipboard)
+  let (model, actions) = play(model, [
+    Received(Allowed(sound=false, clipboard=true, files=false)),
+    ShareClipboardPressed,
+  ])
+  assert_true(model.may_share_clipboard)
+  assert_false(model.share_clipboard)
+  assert_eq(actions, [Send(ShareClipboard(false)), Focus("picture")])
+  let (_, actions) = play(model, [ShareClipboardPressed])
+  assert_eq(actions, [Send(ShareClipboard(true)), Focus("picture")])
+  // The next connection starts afresh, a page that loads again does not.
+  let (model, _) = play(model, [
+    LeavePressed,
+    Received(Status(Idle(error=""))),
+    ConnectPressed(password=""),
+  ])
+  assert_true(model.share_clipboard)
+  let (model, _) = play(model, [Received(ShareClipboard(false))])
+  assert_false(model.share_clipboard)
+}

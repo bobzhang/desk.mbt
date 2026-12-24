@@ -1,4 +1,5 @@
 import {
+  "desk/clipboard/system",
   "desk_app/host",
   "moonbit-community/proton",
   "moonbitlang/core/async",

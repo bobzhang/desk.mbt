@@ -1,4 +1,6 @@
 import {
+  "desk/clipboard",
+  "desk/clipboard/system",
   "desk/proto",
   "moonbit-community/proton_cdp/client",
   "moonbit-community/proton_cdp/page",
@@ -7,6 +9,7 @@ import {
   "moonbitlang/core/async/process",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
 }

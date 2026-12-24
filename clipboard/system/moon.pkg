@@ -1,0 +1,16 @@
+import {
+  "desk/clipboard",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "desk/proto",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/env",
+} for "test"
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "pasteboard.c" ],
+)
