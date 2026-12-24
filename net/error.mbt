@@ -35,6 +35,8 @@ pub(all) suberror NetError {
   NotEncrypted
   /// The server or the peer could not prove who it is.
   Unverified(@handshake.HandshakeError)
+  /// This is not the machine that had the ID before.
+  OtherIdentity
   /// A message that does not parse or decrypt, or that is too long.
   Protocol(Stage, String)
 }

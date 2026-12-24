@@ -74,6 +74,9 @@ priv struct Route {
 /// peer. `server` is a host with an optional port, and `server_key` its public
 /// key in base64. The caller closes the connection.
 ///
+/// With `identity`, from an earlier connection, only the same machine will do:
+/// the server could name another one for this ID by now.
+///
 /// Raises `NetError`, or the runtime's signal when cancelled; no socket stays
 /// open in either case.
 pub async fn connect(
@@ -82,6 +85,7 @@ pub async fn connect(
   peer_id~ : String,
   token~ : String = "",
   conn_type~ : @proto.ConnType = DEFAULT_CONN,
+  identity? : Bytes,
   timeouts~ : Timeouts = Timeouts(),
 ) -> Connection {
   let request = {
@@ -103,6 +107,9 @@ pub async fn connect(
   ) catch {
     error => raise Unverified(error)
   }
+  guard identity is None || identity == Some(peer_key) else {
+    raise OtherIdentity
+  }
   let uuid = match route.uuid {
     Some(uuid) => uuid
     None => request.request_relay(route.relay)
@@ -110,6 +117,7 @@ pub async fn connect(
   let connection = request.join_relay(route.relay, uuid)
   errdefer connection.close()
   connection.secure(peer_id~, peer_key~, timeouts)
+  connection.identity = Some(peer_key)
   connection
 }
 
