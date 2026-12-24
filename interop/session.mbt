@@ -121,6 +121,20 @@ async fn whole_session(world : World) -> String {
   guard echo.union is TestDelay({ time: 12345, .. }) else {
     fail("the delay probe came back changed")
   }
+  let cursor = wait_for(remote, event => {
+    if event is CursorShape(cursor) {
+      Some(cursor)
+    } else {
+      None
+    }
+  })
+  assert_eq(cursor.id, 0xfedcba9876543211UL)
+  assert_true(
+    cursor.compressed_rgba == @fs.read_binary("oracle/testdata/cursor.zst"),
+  )
+  // The clip as make_clips.c wrote it: length, key flag and data of each frame.
+  let mut clip = @fs.read_binary("oracle/testdata/screen0.vp9")[:]
+  let mut pts = -1L
   for n in 0..<30 {
     let video = wait_for(remote, event => {
       if event is Video(video) {
@@ -132,10 +146,15 @@ async fn whole_session(world : World) -> String {
     guard video.codec == VP9 && video.frames is [frame] else {
       fail("frame \{n} is not one VP9 frame")
     }
-    let size = if n == 0 { 200_000 } else { 5_000 }
+    let length = clip[0].to_int() |
+      (clip[1].to_int() << 8) |
+      (clip[2].to_int() << 16) |
+      (clip[3].to_int() << 24)
     assert_eq(frame.key, n == 0)
-    assert_eq(frame.pts, n.to_int64() * 33)
-    assert_true(frame.data == Bytes::make(size, n.to_byte()))
+    assert_true(frame.pts > pts)
+    assert_true(frame.data[:] == clip[5:5 + length])
+    pts = frame.pts
+    clip = clip[5 + length:]
   }
   let controls = send_controls(remote, world.reports, peer)
   remote.disconnect()
