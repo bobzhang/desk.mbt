@@ -91,9 +91,6 @@ fn start(tell : (Msg) -> Unit) -> Outside {
     decoders.val = @logic.offer(codec => supported.contains(codec))
     link.open()
   })
-  document_target().listen("fullscreenchange", _ => {
-    tell(FullScreenChanged(is_full_screen()))
-  })
   { link, player, input, }
 }
 
@@ -118,7 +115,6 @@ fn Outside::run(self : Outside, action : @logic.Action) -> Unit {
     StopWatching => self.player.stop()
     Control(on) => self.input.enable(on)
     Cursor(message) => self.input.change_cursor(message)
-    ToggleFullScreen => toggle_full_screen()
   }
 }
 

@@ -251,3 +251,19 @@ test "words" {
   assert_false(@logic.has_ctrl_alt_del("Mac OS"))
   assert_false(@logic.has_lock("Android"))
 }
+
+///|
+test "full screen changes when the window says so" {
+  let (model, actions) = play(session(), [FullScreenPressed])
+  assert_false(model.full_screen)
+  assert_eq(actions, [Send(FullScreen(true)), Focus("picture")])
+  let (model, _) = play(model, [Received(FullScreen(true))])
+  assert_true(model.full_screen)
+  assert_eq(play(model, [FullScreenPressed]).1, [
+    Send(FullScreen(false)),
+    Focus("picture"),
+  ])
+  // The form has no button to leave it.
+  let (_, actions) = play(model, [Received(Status(Idle(error="")))])
+  assert_true(actions.contains(Send(FullScreen(false))))
+}

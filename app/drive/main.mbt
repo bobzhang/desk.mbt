@@ -379,6 +379,20 @@ async fn drive(
     window.wait("video", watching)
     window.quarters("display 0 after reload", ["F00", "0F0", "00F", "FFF"])
   })
+  check("full screen and back", () => {
+    let height = window.number("innerHeight")
+    window.click("full-screen")
+    window.wait(
+      "full screen",
+      "innerHeight > \{height} && document.getElementById('full-screen').textContent === 'Leave full screen'",
+    )
+    println("  \{window.text("innerWidth + 'x' + innerHeight")}")
+    window.click("full-screen")
+    window.wait(
+      "the window again",
+      "innerHeight == \{height} && document.getElementById('full-screen').textContent === 'Full screen'",
+    )
+  })
   check("video keeps up", () => {
     let before = window.number("deskStats.drawn")
     let dropped = window.number("deskStats.dropped")

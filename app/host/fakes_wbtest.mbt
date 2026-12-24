@@ -207,6 +207,8 @@ priv struct Bench {
   host : Host
   folder : String
   machine : Machine
+  /// What the page asked of the window.
+  asked_full_screen : Array[Bool]
 }
 
 ///|
@@ -224,13 +226,15 @@ async fn with_bench(
         "<title>desk</title>",
         create_mode=CreateOrTruncate,
       )
+      let asked_full_screen = []
       let host = Host::start(
         dist=folder,
         settings="\{folder}/data/settings.json",
         group~,
+        ask_full_screen=on => asked_full_screen.push(on),
       )
       group.spawn_bg(no_wait=true, () => host.run())
-      test_({ host, folder, machine, })
+      test_({ host, folder, machine, asked_full_screen, })
       group.return_immediately()
     })
   })

@@ -6,6 +6,9 @@ priv struct Control {
   mut settings : Settings
   saving : @async.Mutex
   group : @async.TaskGroup
+  /// Asks the window to fill the screen or to stop.
+  ask_full_screen : (Bool) -> Unit
+  mut full_screen : Bool
   mut page : Page?
   mut decoders : Array[@session.Codec]
   mut full_colour : Bool
@@ -22,12 +25,15 @@ priv struct Control {
 async fn Control::Control(
   settings_path : String,
   group : @async.TaskGroup,
+  ask_full_screen : (Bool) -> Unit,
 ) -> Control {
   {
     settings_path,
     settings: Settings::load(settings_path),
     saving: @async.Mutex(),
     group,
+    ask_full_screen,
+    full_screen: false,
     page: None,
     decoders: [VP9],
     full_colour: false,
@@ -92,6 +98,13 @@ async fn Control::shut_down(self : Control) -> Unit {
 }
 
 ///|
+/// The window began or stopped filling the screen, whoever wanted it.
+async fn Control::full_screen_changed(self : Control, on : Bool) -> Unit {
+  self.full_screen = on
+  self.tell(FullScreen(on))
+}
+
+///|
 /// Handles one message from the page.
 async fn Control::receive(
   self : Control,
@@ -120,6 +133,10 @@ async fn Control::receive(
       return
     }
     ViewOnly(on) => return self.set_view_only(on)
+    FullScreen(on) => {
+      (self.ask_full_screen)(on)
+      return
+    }
     _ => ()
   }
   guard self.session is Some(session) else { return }
@@ -271,6 +288,10 @@ async fn Control::welcome(
   let { server, key, peer_id, .. } = self.settings
   page.send(Saved(server~, key~, peer_id~))
   page.send(Status(self.status))
+  // The page takes it for off until told.
+  if self.full_screen {
+    page.send(FullScreen(true))
+  }
   guard self.session is Some(session) else { return }
   let decoders = self.decoders
   session.act(viewer => {

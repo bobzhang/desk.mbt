@@ -24,11 +24,13 @@ struct Host {
 }
 
 ///|
-/// Listens on a free port of this computer. The sessions run in `group`.
+/// Listens on a free port of this computer. The sessions run in `group`. The page
+/// asks with `ask_full_screen` that the window fill the screen, or stop.
 pub async fn Host::start(
   dist~ : String,
   settings~ : String,
   group~ : @async.TaskGroup,
+  ask_full_screen~ : (Bool) -> Unit = _ => (),
 ) -> Host {
   let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
   errdefer server.close()
@@ -37,7 +39,7 @@ pub async fn Host::start(
     authority: server.local_addr().to_string(),
     token: @hex.encode(random(32)),
     dist,
-    control: Control(settings, group),
+    control: Control(settings, group, ask_full_screen),
   }
 }
 
@@ -60,6 +62,12 @@ pub async fn Host::run(self : Host) -> Unit {
     allow_failure=true,
     max_connections=MAX_CONNECTIONS,
   )
+}
+
+///|
+/// Tell this whenever the window begins or stops filling the screen.
+pub async fn Host::full_screen_changed(self : Host, on : Bool) -> Unit {
+  self.control.full_screen_changed(on)
 }
 
 ///|

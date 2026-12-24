@@ -2,7 +2,7 @@
 
 A remote desktop client in [MoonBit](https://www.moonbitlang.com) that speaks RustDesk's protocol. It is not affiliated with RustDesk.
 
-The core of the viewer works: it finds a machine through a rendezvous server, connects through the relay, logs in, receives video and sends mouse and keyboard input. It has been tested against a small Rust program built from RustDesk's source, not yet against a real RustDesk machine. There is no app to run yet. [PLAN.md](PLAN.md) has the design and the next phases.
+The viewer works: its window finds a machine through a rendezvous server, connects through the relay, logs in, shows the screen and sends mouse and keyboard input. It has been tested on macOS against a small Rust program built from RustDesk's source, not yet against a real RustDesk machine. [app/README.md](app/README.md) says how to run it, and [PLAN.md](PLAN.md) has the design and the next phases.
 
 | Directory | Contents |
 |---|---|
@@ -14,6 +14,7 @@ The core of the viewer works: it finds a machine through a rendezvous server, co
 | `input/` | Mouse and keyboard events for each kind of machine |
 | `net/` | Rendezvous server, relay and encrypted connection |
 | `viewer/` | Joins a connection and a session |
+| `app/` | The app: window, page and settings |
 | `oracle/`, `interop/` | Live tests against RustDesk's source |
 | `vendor/` | The protobuf generator and runtime, with fixes |
 | `experiments/` | Throwaway code that settled questions in the plan |
@@ -32,7 +33,7 @@ For a quick run while editing:
 moon test --target wasm
 ```
 
-The live tests need Rust as well; see [oracle/README.md](oracle/README.md).
+The app has [its own tests](app/README.md). The live tests need Rust as well; see [oracle/README.md](oracle/README.md).
 
 ## Licence
 

@@ -82,6 +82,36 @@ async fn say_goodbye(host : @host.Host) -> Unit noraise {
 }
 
 ///|
+/// The window's full screen.
+priv struct FullScreen {
+  mut window : @proton.WindowHandle?
+  mut wanted : Bool
+}
+
+///|
+/// Brings the window to what the page asked for last. macOS ignores requests
+/// while it still animates the previous change, which takes about a second.
+async fn FullScreen::follow(self : FullScreen, on : Bool) -> Unit {
+  for _ in 0..<12 {
+    guard self.wanted == on && self.window is Some(window) else { return }
+    // Fails when the window is closing.
+    let done = (() => {
+      let done = window.is_fullscreen() == on
+      if !done {
+        window.set_fullscreen(on)
+      }
+      done
+    })() catch {
+      _ => return
+    }
+    if done {
+      return
+    }
+    @async.sleep(250)
+  }
+}
+
+///|
 /// Where the settings are unless told otherwise. The folder may not exist yet.
 fn default_settings() -> String raise {
   let app = @proton.url("desk", "about:blank")
@@ -105,7 +135,11 @@ async fn main {
     None => default_settings()
   }
   @async.with_task_group(group => {
-    let host = @host.Host::start(dist~, settings~, group~)
+    let screen = { window: None, wanted: false, }
+    let host = @host.Host::start(dist~, settings~, group~, ask_full_screen=on => {
+      screen.wanted = on
+      group.spawn_bg(no_wait=true, () => screen.follow(on))
+    })
     if options.serve {
       // `println` keeps it back when nobody watches.
       @stdio.stdout.write(@utf8.encode("\{host.url()}\n"))
@@ -119,6 +153,17 @@ async fn main {
       // Lets PROTON_REMOTE_DEBUGGING_PORT open the window to other programs.
       app.debug()
     }
+    app.on_window_created(window => screen.window = Some(window))
+    app.on_window_event((_, event) => {
+      let on = match event {
+        EnterFullScreen => true
+        LeaveFullScreen => false
+        _ => return
+      }
+      host.full_screen_changed(on) catch {
+        _ => ()
+      }
+    })
     // Quitting from the menu does not ask the window.
     app.set_will_quit_handler(_ => {
       say_goodbye(host)

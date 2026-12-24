@@ -807,3 +807,25 @@ test "the store of cursors is bounded" {
   assert_true(session.cursor_bytes <= MAX_CURSOR_BYTES)
   assert_true(session.cursors.get(2039) is Some(_))
 }
+
+///|
+async test "full screen is the window's to change" {
+  with_bench(silent, bench => {
+    let page = bench.page()
+    assert_true(page.next() is Message(Status(Idle(error=""))))
+    page.send(FullScreen(true))
+    // Nothing is said until the window really did it.
+    @async.sleep(50)
+    assert_eq(bench.asked_full_screen, [true])
+    bench.host.full_screen_changed(true)
+    assert_true(page.next() is Message(FullScreen(true)))
+    // A page that loads again has to know.
+    let again = bench.open()
+    again.send(Ready(decoders=["VP9"], full_colour=false))
+    assert_true(again.next() is Message(Saved(_)))
+    assert_true(again.next() is Message(Status(_)))
+    assert_true(again.next() is Message(FullScreen(true)))
+    bench.host.full_screen_changed(false)
+    assert_true(again.next() is Message(FullScreen(false)))
+  })
+}

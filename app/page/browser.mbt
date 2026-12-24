@@ -119,23 +119,6 @@ extern "js" fn empty_field(id : String) =
   #|}
 
 ///|
-extern "js" fn is_full_screen() -> Bool = "() => !!document.fullscreenElement"
-
-///|
-/// Full screen also hands us keys that otherwise stay with the browser, such as
-/// Escape.
-extern "js" fn toggle_full_screen() =
-  #|() => {
-  #|  if (document.fullscreenElement) {
-  #|    document.exitFullscreen().catch(() => {})
-  #|  } else {
-  #|    document.documentElement.requestFullscreen()
-  #|      .then(() => navigator.keyboard?.lock?.())
-  #|      .catch(() => {})
-  #|  }
-  #|}
-
-///|
 /// Opens a socket to the native side. `closed` runs once, whether it could be
 /// opened or not.
 extern "js" fn open_socket(

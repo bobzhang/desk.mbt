@@ -72,6 +72,8 @@ pub(all) enum FromPage {
     trackpad~ : Bool,
     held~ : Held,
   )
+  /// Makes the window fill the screen, or stop doing so.
+  FullScreen(Bool)
   /// The picture lost the keyboard: lift every key and button.
   Blur
   /// Once a second while video plays. `fps` is how many frames it could decode
@@ -118,6 +120,8 @@ pub(all) enum ToPage {
   Status(Status)
   /// Something the other machine wants shown.
   Notice(title~ : String, text~ : String)
+  /// Whether the window fills the screen. The system can change it, too.
+  FullScreen(Bool)
   /// Whether it accepts mouse and keyboard.
   CanControl(Bool)
   Network(delay~ : Int32, bitrate~ : Int32)

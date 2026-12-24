@@ -73,7 +73,6 @@ pub(all) enum Msg {
   LockPressed
   NoticeDismissed(Int32)
   FullScreenPressed
-  FullScreenChanged(Bool)
 }
 
 ///|
@@ -90,7 +89,6 @@ pub(all) enum Action {
   /// Whether mouse and keyboard go to the machine.
   Control(Bool)
   Cursor(@link.ToPage)
-  ToggleFullScreen
 }
 
 ///|
@@ -103,7 +101,8 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
     Linked(decoders~, full_colour~) =>
       ({ ..self, linked: true, }, [Send(Ready(decoders~, full_colour~))])
     // A session may go on without us; its status comes when we are back.
-    Unlinked => ({ ..self, linked: false, }, [Control(false)])
+    Unlinked =>
+      ({ ..self, linked: false, full_screen: false, }, [Control(false)])
     Received(message) => self.receive(message)
     ServerTyped(server) => ({ ..self, server, mistake: None, }, [])
     KeyTyped(key) => ({ ..self, key, mistake: None, }, [])
@@ -166,8 +165,8 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
           []
         },
       )
-    FullScreenPressed => (self, [ToggleFullScreen, Focus("picture")])
-    FullScreenChanged(full_screen) => ({ ..self, full_screen, }, [])
+    FullScreenPressed =>
+      (self, [Send(FullScreen(!self.full_screen)), Focus("picture")])
   }
 }
 
@@ -269,6 +268,7 @@ fn Model::receive(
       let notices = if extra > 0 { notices[extra:].to_owned() } else { notices }
       ({ ..self, notices, }, [])
     }
+    FullScreen(full_screen) => ({ ..self, full_screen, }, [])
     CanControl(can_control) => {
       let model = { ..self, can_control, }
       (model, [Control(model.controls())])
@@ -311,6 +311,10 @@ fn Model::change_status(
       if was_watching {
         actions.push(Control(false))
         actions.push(StopWatching)
+        // Only the toolbar has the button to leave it.
+        if self.full_screen {
+          actions.push(Send(FullScreen(false)))
+        }
       }
       match status {
         NeedPassword(_) => actions.push(AskAgain("login-password"))

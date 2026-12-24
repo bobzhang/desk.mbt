@@ -142,18 +142,21 @@ Still to do: the ScreenCaptureKit run. The repository is public at `bobzhang/des
 
 The oracle compiles RustDesk's framing, stream and handshake source, not the whole of `hbb_common`.
 
-### Phase 2: viewer — core done, app next
+### Phase 2: viewer — built, real machine next
 
 Rendezvous lookup, relay connection, login, VP9 display, mouse, keyboard, cursor, multiple displays and quality settings.
 **Done when** the app controls an unmodified RustDesk 1.5.5 machine through a self-hosted server for 30 minutes.
 
-The core is in `session/`, `input/`, `net/` and `viewer/`. `moon run interop` runs whole sessions against the oracle: lookup, relay, login with a wrong and a right password, a second factor, 30 video frames, display switching, mouse and keyboard. The oracle's machine uses RustDesk's identity handshake and password check; its servers and the messages after login are ours.
+The core is in `session/`, `input/`, `net/` and `viewer/`. `moon run interop` runs whole sessions against the oracle: lookup, relay, login with a wrong and a right password, a second factor, a cursor, 30 video frames, display switching, mouse and keyboard. The oracle's machine uses RustDesk's identity handshake and password check; its servers and the messages after login are ours.
 
 - We report version 1.3.8 to the host, because from 1.3.9 Windows hosts may send print jobs.
 - Only the first password challenge is answered, so that a hostile host cannot collect more hashes.
-- Cursor images arrive compressed with Zstandard, which still needs a decoder, in the page or natively.
+- Cursor images arrive compressed with Zstandard. Chromium unpacks them, because the app serves them with `Content-Encoding: zstd`.
+- The page asks the app for full screen: Chromium's own does not resize Proton's window.
 
-Left: the Proton app, and the test against a real RustDesk machine.
+The app is in `app/`. `app/run.sh --test` drives its real window against the oracle's machine: unknown ID, wrong password, second factor, the colours of both displays, where clicks land, scrolling, keys, full screen, reloading and leaving. A 1080p clip at 30 frames a second played without a dropped frame.
+
+Left: the test against a real RustDesk machine.
 
 ### Phase 3: everyday viewer features
 
