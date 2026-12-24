@@ -1,0 +1,181 @@
+// Generated file, DON'T EDIT IT
+package "desk/transfer"
+
+import {
+  "desk/proto",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn join_path(String, String, system~ : System) -> String
+
+pub fn last_name(String, peer~ : System, here~ : System) -> String raise TransferError
+
+pub fn login_request(folder? : String, hidden? : Bool) -> @proto.LoginRequest_Union
+
+pub fn partial_name(String, size~ : UInt64, modified~ : UInt64) -> String
+
+pub fn split_name(String, peer~ : System, here~ : System) -> Array[String] raise TransferError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror TransferError {
+  PeerTooOld
+  BadName(String)
+  BadPath(String)
+  NotAsked
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Conflict {
+  id : Int32
+  file : Int32
+  name : String
+  upload : Bool
+  source : Stat
+  existing : Stat
+  identical : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Entry {
+  kind : Kind
+  name : String
+  hidden : Bool
+  size : UInt64
+  modified : UInt64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Event {
+  Folder(path~ : String, entries~ : Array[Entry])
+  ListingFailed(String)
+  Started(id~ : Int32, files~ : Int32, bytes~ : UInt64)
+  Conflict(Conflict)
+  FileDone(id~ : Int32, file~ : Int32, name~ : String)
+  FileSkipped(id~ : Int32, file~ : Int32, name~ : String)
+  FileFailed(id~ : Int32, file~ : Int32, name~ : String, reason~ : String)
+  FolderFailed(path~ : String, reason~ : String)
+  Finished(id~ : Int32, Totals)
+  Failed(id~ : Int32, reason~ : String)
+  Completed(id~ : Int32)
+  Refused(String)
+}
+
+type Host
+pub fn Host::Host(viewer_version~ : String, viewer_platform~ : String, here~ : System, compress~ : (BytesView) -> Bytes, decompress~ : (BytesView, Int32) -> Bytes raise, root? : String, one_way? : Bool, limits? : Limits) -> Self raise TransferError
+pub fn Host::cancel(Self, Int32, String) -> Unit
+pub fn Host::complete(Self, Int32, Reply) -> Array[Event]
+pub fn Host::is_idle(Self) -> Bool
+pub fn Host::next_operation(Self, read? : Bool) -> (Int32, Operation)?
+pub fn Host::open_folder(Self, String, hidden~ : Bool) -> Unit
+pub fn Host::progress(Self, now~ : Int64) -> Array[Progress]
+pub fn Host::receive(Self, @proto.Message) -> Array[Event]
+pub fn Host::stop(Self) -> Unit
+pub fn Host::take_outgoing(Self) -> Array[@proto.Message]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Kind {
+  File
+  Folder
+  FileLink
+  FolderLink
+  Drive
+}
+
+pub(all) struct Limits {
+  files : Int32
+  jobs : Int32
+}
+pub fn Limits::Limits(files? : Int32, jobs? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Operation {
+  ListFolder(Place, hidden~ : Bool)
+  ListTree(Place, hidden~ : Bool, special~ : Bool, limit~ : Int32)
+  CreateFolder(Place)
+  RemoveFile(Place)
+  RemoveFolder(Place, recursive~ : Bool)
+  Rename(Place, name~ : String)
+  OpenSource(slot~ : Int32, Place)
+  ReadSource(slot~ : Int32, offset~ : UInt64, length~ : Int32)
+  Inspect(Place, partial~ : String)
+  OpenTarget(slot~ : Int32, Place, partial~ : String, offset~ : UInt64)
+  WriteTarget(slot~ : Int32, offset~ : UInt64, data~ : BytesView)
+  Commit(slot~ : Int32, modified~ : UInt64, replace~ : Bool)
+  Close(slot~ : Int32, discard~ : Bool)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Place {
+  folder : String
+  parts : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Progress {
+  id : Int32
+  file : Int32
+  name : String
+  files : Int32
+  bytes : UInt64
+  total : UInt64
+  transferred : UInt64
+  speed : UInt64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Reply {
+  Finished
+  Failed(String)
+  Folder(path~ : String, entries~ : Array[Entry])
+  Tree(files~ : Array[Entry], folders~ : Array[String], unreadable~ : Array[(String, String)])
+  Opened(Stat)
+  Data(Bytes)
+  Found(existing~ : Stat?, partial~ : UInt64?)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Stat {
+  size : UInt64
+  modified : UInt64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum System {
+  Unix
+  Windows
+}
+pub fn System::parse(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Totals {
+  done : Int32
+  skipped : Int32
+  failed : Int32
+}
+
+type Viewer
+pub fn Viewer::Viewer(peer_version~ : String, peer_platform~ : String, here~ : System, compress~ : (BytesView) -> Bytes, decompress~ : (BytesView, Int32) -> Bytes raise, limits? : Limits) -> Self
+pub fn Viewer::answer(Self, Int32, Int32, overwrite~ : Bool, remember? : Bool) -> Array[Event] raise TransferError
+pub fn Viewer::can_resume(Self) -> Bool
+pub fn Viewer::cancel(Self, Int32) -> Unit
+pub fn Viewer::complete(Self, Int32, Reply) -> Array[Event]
+pub fn Viewer::create_folder(Self, String) -> Int32 raise TransferError
+pub fn Viewer::download(Self, String, into~ : String, name? : String, hidden? : Bool, resuming? : Bool, overwrite? : Bool) -> Int32 raise TransferError
+pub fn Viewer::is_idle(Self) -> Bool
+pub fn Viewer::list_folder(Self, String, hidden? : Bool) -> Unit
+pub fn Viewer::next_operation(Self, read? : Bool) -> (Int32, Operation)?
+pub fn Viewer::progress(Self, now~ : Int64) -> Array[Progress]
+pub fn Viewer::receive(Self, @proto.Message) -> Array[Event]
+pub fn Viewer::remove_file(Self, String) -> Int32 raise TransferError
+pub fn Viewer::remove_folder(Self, String) -> Int32 raise TransferError
+pub fn Viewer::rename(Self, String, String) -> Int32 raise TransferError
+pub fn Viewer::stop(Self) -> Unit
+pub fn Viewer::take_outgoing(Self) -> Array[@proto.Message]
+pub fn Viewer::upload(Self, String, target~ : String, hidden? : Bool, resuming? : Bool, overwrite? : Bool) -> Int32 raise TransferError
+
+// Type aliases
+
+// Traits
