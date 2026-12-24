@@ -159,7 +159,9 @@ The app is in `app/`. `app/run.sh --test` drives its real window against the ora
 
 On 24 December 2026 the app reached a Mac running RustDesk by ID, through a self-hosted server and its relay, encrypted. It logged in and showed the screen. The person trying it found that the mouse and typing work.
 
-Left, against RustDesk itself: the rest of [the list for control](app/README.md#testing-control-on-a-second-machine), such as symbols, Caps Lock, held keys, shortcuts, dragging, trackpad scrolling and 30 minutes of use, and connecting by address. On this side, real macOS key events posted to the app's window came out right, with Shift and with Command, and none set off the app's own menu.
+That session then stayed connected overnight for more than seven hours, mostly idle. All 228,264 frames were decoded and none was dropped, and the app used about 100 MB. Afterwards the pointer still landed on the icon it was aimed at, and with "View only" on it did not move there.
+
+Left, against RustDesk itself: the rest of [the list for control](app/README.md#testing-control-on-a-second-machine), such as symbols, Caps Lock, held keys, shortcuts, dragging, trackpad scrolling and 30 minutes of active use, and connecting by address. On this side, real macOS key events posted to the app's window came out right, with Shift and with Command, and none set off the app's own menu.
 
 ### Phase 3: everyday viewer features
 
