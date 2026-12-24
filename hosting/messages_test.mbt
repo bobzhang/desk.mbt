@@ -583,6 +583,50 @@ test "cursors" {
 }
 
 ///|
+test "a Retina display is counted in pixels" {
+  // 1440 x 900 points, right of another display.
+  let displays = [
+    display(0, 1920, 1080),
+    @hosting.Display(x=1920, y=-100, width=2880, height=1800, scale=2),
+  ]
+  let viewer = () => viewer_config(toggles=[ShowRemoteCursor])
+  let pair = logged_in(
+    viewer=viewer(),
+    host=host_config(platform="Mac OS", displays~),
+  )
+  let at = (mask, x, y) => {
+    guard pair.force(mouse(mask, x, y)) is [Mouse(event)] else {
+      fail("not a mouse event")
+    }
+    (event.x, event.y)
+  }
+  for kind in [0, 1 | (1 << 3), 2 | (1 << 3)] {
+    assert_eq(at(kind, 1920, -100), (1920, -100))
+    assert_eq(at(kind, 4799, 1699), (3359, 799))
+    // On another display, where one pixel is one point.
+    assert_eq(at(kind, 100, 200), (100, 200))
+  }
+  // How far, not where.
+  for kind in [3, 4, 5] {
+    assert_eq(at(kind, 2000, 40), (2000, 40))
+  }
+  pair.host.send_cursor_position(3359, 799)
+  pair.host.send_cursor_position(100, 200)
+  pair.run()
+  assert_true(
+    pair.viewer_saw() is [CursorPosition(4798, 1698), CursorPosition(100, 200)],
+  )
+  pair.did(pair.host.set_displays([]))
+  assert_eq(at(0, 2000, 40), (2000, 40))
+  // Viewers divide by the scale of a Linux machine themselves.
+  let linux = logged_in(viewer=viewer(), host=host_config(displays~))
+  assert_true(linux.force(mouse(0, 4799, 1699)) is [Mouse({ x: 4799, .. })])
+  linux.host.send_cursor_position(3359, 799)
+  linux.run()
+  assert_true(linux.viewer_saw() is [CursorPosition(3359, 799)])
+}
+
+///|
 test "following the cursor and the window in front" {
   let pair = logged_in(
     viewer=viewer_config(toggles=[FollowRemoteCursor, FollowRemoteWindow]),

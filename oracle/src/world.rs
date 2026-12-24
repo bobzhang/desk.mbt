@@ -49,6 +49,7 @@ pub fn command(line: &str) {
             CUT.notify_waiters();
         }
         "online" => OFFLINE.store(false, Ordering::SeqCst),
+        line if line.starts_with("visit ") => crate::visitor::command(line),
         other => eprintln!("unknown command: {other}"),
     }
 }
@@ -104,14 +105,14 @@ pub async fn serve() {
     }
 }
 
-fn report(name: &str, result: ResultType<()>) {
+pub fn report(name: &str, result: ResultType<()>) {
     if let Err(e) = result {
         eprintln!("{name}: {e}");
     }
 }
 
 /// One line on standard output for the test to read.
-fn tell(line: &str) {
+pub fn tell(line: &str) {
     let mut out = std::io::stdout().lock();
     let _ = writeln!(out, "{line}").and_then(|_| out.flush());
 }
@@ -182,10 +183,10 @@ fn start_machine(relay: String, uuid: String) {
     tokio::spawn(async move { report("machine", machine(relay, uuid).await) });
 }
 
-type Waiting = std::sync::Arc<std::sync::Mutex<HashMap<String, TcpStream>>>;
+pub type Waiting = std::sync::Arc<std::sync::Mutex<HashMap<String, TcpStream>>>;
 
 /// Joins the two connections that name the same uuid and passes bytes between them.
-async fn pair(mut stream: TcpStream, waiting: Waiting) -> ResultType<()> {
+pub async fn pair(mut stream: TcpStream, waiting: Waiting) -> ResultType<()> {
     // Reads exactly one frame; what follows belongs to the other side.
     let first = stream.read_u8().await?;
     let mut length = first as usize;
@@ -212,13 +213,13 @@ async fn pair(mut stream: TcpStream, waiting: Waiting) -> ResultType<()> {
     Ok(())
 }
 
-async fn send(s: &mut Stream, fill: impl FnOnce(&mut Message)) -> ResultType<()> {
+pub async fn send(s: &mut Stream, fill: impl FnOnce(&mut Message)) -> ResultType<()> {
     let mut msg = Message::new();
     fill(&mut msg);
     s.send(&msg).await
 }
 
-async fn receive(s: &mut Stream) -> ResultType<Message> {
+pub async fn receive(s: &mut Stream) -> ResultType<Message> {
     let bytes = s.next().await.ok_or_else(|| anyhow!("viewer left"))??;
     Ok(Message::parse_from_bytes(&bytes)?)
 }

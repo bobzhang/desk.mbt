@@ -6,6 +6,10 @@ use anyhow::{anyhow, bail, Context};
 use bytes::Bytes;
 use protobuf::Message as _;
 use sodiumoxide::crypto::{box_, secretbox, sign};
+use std::{
+    net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4},
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 const READ_TIMEOUT: u64 = 18_000;
 const CONNECT_TIMEOUT: u64 = 18_000;
@@ -15,5 +19,8 @@ pub struct Connection {
     pub hash: Hash,
     pub lr: LoginRequest,
 }
+
+/// Addresses as rendezvous servers pass them on.
+pub struct AddrMangle;
 
 include!(concat!(env!("OUT_DIR"), "/rustdesk.rs"));

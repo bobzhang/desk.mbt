@@ -1,0 +1,263 @@
+//! The other way round: a machine of ours registers here, and a viewer visits it.
+//!
+//! The server takes registrations by UDP and answers by TCP on the same port, as RustDesk's
+//! servers do. The viewer checks who the machine is with RustDesk's `secure_connection`. What
+//! it sends after that is written from RustDesk's client.
+//!
+//! `visit <how> <password> <frames>` on standard input starts a visit. `how` is `punch`, where
+//! the machine picks the relay ID, or `relay`, where the viewer does. The lines that begin with
+//! `visit` on standard output say how it goes.
+use crate::{
+    base_key,
+    message::*,
+    rendezvous::*,
+    rustdesk::{secure_connection, AddrMangle},
+    server_keys,
+    shims::Sha256,
+    signed_id_pk,
+    stream::Stream,
+    tcp,
+    world::{pair, receive, report, send, tell, Waiting},
+    ResultType,
+};
+use anyhow::{anyhow, bail};
+use protobuf::Message as _;
+use std::{
+    net::SocketAddr,
+    sync::{Arc, Mutex, OnceLock},
+};
+use tokio::{
+    net::{TcpStream, UdpSocket},
+    sync::{mpsc, Notify},
+};
+
+/// A viewer somewhere on the Internet, as the server would see it.
+const VIEWER: ([u8; 4], u16) = ([203, 0, 113, 9], 50_000);
+
+#[derive(Default)]
+struct Machine {
+    id: String,
+    pk: Vec<u8>,
+    address: Option<SocketAddr>,
+}
+
+static MACHINE: Mutex<Option<Machine>> = Mutex::new(None);
+static VISITS: OnceLock<mpsc::UnboundedSender<String>> = OnceLock::new();
+
+pub fn command(line: &str) {
+    if let Some(visits) = VISITS.get() {
+        let _ = visits.send(line.to_owned());
+    }
+}
+
+pub async fn serve() {
+    let relay = tcp::new_listener("127.0.0.1:0", false).await.unwrap();
+    let relay_name = relay.local_addr().unwrap().to_string();
+    tokio::spawn(async move {
+        let waiting: Waiting = Default::default();
+        while let Ok((stream, _)) = relay.accept().await {
+            let waiting = waiting.clone();
+            tokio::spawn(async move { report("relay", pair(stream, waiting).await) });
+        }
+    });
+    let listener = tcp::new_listener("127.0.0.1:0", false).await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let udp = Arc::new(UdpSocket::bind(("127.0.0.1", port)).await.unwrap());
+    println!("registry {port}");
+    let registered = Arc::new(Notify::new());
+    let (udp_in, on_registered) = (udp.clone(), registered.clone());
+    tokio::spawn(async move { report("registry", register(udp_in, on_registered).await) });
+    // The machine answers a viewer through a connection of its own.
+    let (answers_in, mut answers) = mpsc::unbounded_channel();
+    tokio::spawn(async move {
+        while let Ok((stream, address)) = listener.accept().await {
+            let answers = answers_in.clone();
+            tokio::spawn(async move {
+                let mut s = Stream::from(stream, address);
+                while let Some(Ok(bytes)) = s.next().await {
+                    if let Ok(message) = RendezvousMessage::parse_from_bytes(&bytes) {
+                        if let Some(rendezvous_message::Union::RelayResponse(rr)) = message.union {
+                            let _ = answers.send(rr);
+                        }
+                    }
+                }
+            });
+        }
+    });
+    let (visits_in, mut visits) = mpsc::unbounded_channel::<String>();
+    let _ = VISITS.set(visits_in);
+    tokio::spawn(async move {
+        while let Some(line) = visits.recv().await {
+            while MACHINE.lock().unwrap().is_none() {
+                registered.notified().await;
+            }
+            if let Err(e) = visit(&line, &udp, &relay_name, &mut answers).await {
+                tell(&format!("visit failed: {e}"));
+            }
+        }
+    });
+}
+
+/// Takes the key of a machine first and then its ID, and forgets the key once, so that the
+/// machine has to send it again.
+async fn register(udp: Arc<UdpSocket>, registered: Arc<Notify>) -> ResultType<()> {
+    let mut buffer = [0; 2048];
+    let mut known = Machine::default();
+    let mut forgot = false;
+    loop {
+        let (length, from) = udp.recv_from(&mut buffer).await?;
+        let mut reply = RendezvousMessage::new();
+        match RendezvousMessage::parse_from_bytes(&buffer[..length])?.union {
+            Some(rendezvous_message::Union::RegisterPk(rk)) => {
+                if rk.pk.len() != 32 || rk.uuid.is_empty() {
+                    bail!("bad key message");
+                }
+                known = Machine { id: rk.id, pk: rk.pk.to_vec(), address: None };
+                let result = register_pk_response::Result::OK.into();
+                reply.set_register_pk_response(RegisterPkResponse { result, ..Default::default() });
+            }
+            Some(rendezvous_message::Union::RegisterPeer(rp)) => {
+                let request_pk = rp.id != known.id || !forgot;
+                forgot = true;
+                if !request_pk {
+                    let machine = Machine { id: rp.id, pk: known.pk.clone(), address: Some(from) };
+                    *MACHINE.lock().unwrap() = Some(machine);
+                    registered.notify_waiters();
+                }
+                reply.set_register_peer_response(RegisterPeerResponse { request_pk, ..Default::default() });
+            }
+            other => bail!("unexpected {other:?}"),
+        }
+        udp.send_to(&reply.write_to_bytes()?, from).await?;
+    }
+}
+
+async fn visit(
+    line: &str,
+    udp: &UdpSocket,
+    relay: &str,
+    answers: &mut mpsc::UnboundedReceiver<RelayResponse>,
+) -> ResultType<()> {
+    let [_, how, password, frames] = line.split(' ').collect::<Vec<_>>()[..] else { bail!("bad command") };
+    let frames: usize = frames.parse()?;
+    let (id, pk, address) = {
+        let machine = MACHINE.lock().unwrap();
+        let machine = machine.as_ref().ok_or_else(|| anyhow!("no machine"))?;
+        (machine.id.clone(), machine.pk.clone(), machine.address.unwrap())
+    };
+    let viewer = SocketAddr::from(VIEWER);
+    let socket_addr = AddrMangle::encode(viewer).into();
+    let mut request = RendezvousMessage::new();
+    let ours = "visitor-0123";
+    if how == "punch" {
+        let nat_type = NatType::ASYMMETRIC.into();
+        request.set_punch_hole(PunchHole { socket_addr, relay_server: relay.into(), nat_type, ..Default::default() });
+    } else {
+        let (uuid, relay_server) = (ours.into(), relay.into());
+        // The machine goes only where a server sent it before.
+        request.set_request_relay(RequestRelay { socket_addr, uuid, relay_server, secure: true, ..Default::default() });
+    }
+    udp.send_to(&request.write_to_bytes()?, address).await?;
+    let answer = answers.recv().await.ok_or_else(|| anyhow!("no answer"))?;
+    if !answer.refuse_reason.is_empty() {
+        bail!("refused: {}", answer.refuse_reason);
+    }
+    if AddrMangle::decode(&answer.socket_addr) != viewer {
+        bail!("the answer is for another viewer");
+    }
+    let uuid = if how == "punch" {
+        if answer.relay_server != relay || answer.id() != id {
+            bail!("wrong answer: {answer:?}");
+        }
+        answer.uuid
+    } else {
+        ours.to_owned()
+    };
+
+    let mut s = Stream::from(TcpStream::connect(relay).await?, relay.parse()?);
+    let mut request = RendezvousMessage::new();
+    request.set_request_relay(RequestRelay { licence_key: base_key(), id: id.clone(), uuid, ..Default::default() });
+    s.send(&request).await?;
+    let known = signed_id_pk(&id, &pk, 0, &server_keys().1);
+    secure_connection(&id, known, &base_key(), &mut s).await?;
+    if !s.is_secured() {
+        bail!("not encrypted");
+    }
+    session(&mut s, &id, password, frames).await
+}
+
+fn sha256(parts: &[&[u8]]) -> Vec<u8> {
+    let mut hasher = Sha256::new();
+    parts.iter().for_each(|part| hasher.update(part));
+    hasher.finalize().to_vec()
+}
+
+/// Logs in, watches some frames, moves the mouse, presses a key and leaves.
+async fn session(s: &mut Stream, id: &str, password: &str, frames: usize) -> ResultType<()> {
+    let (mut seen, mut bytes, mut probes) = (0, 0, 0);
+    let mut last_pts = -1;
+    loop {
+        match receive(s).await?.union {
+            Some(message::Union::Hash(hash)) => {
+                let hashed = sha256(&[password.as_bytes(), hash.salt.as_bytes()]);
+                let supported_decoding = Some(SupportedDecoding { ability_vp9: 1, ability_av1: 1, ..Default::default() });
+                let option = OptionMessage { supported_decoding: supported_decoding.into(), ..Default::default() };
+                let request = LoginRequest {
+                    username: id.into(),
+                    password: sha256(&[&hashed, hash.challenge.as_bytes()]).into(),
+                    my_id: "987654321".into(),
+                    my_name: "visitor".into(),
+                    my_platform: "Linux".into(),
+                    session_id: 7,
+                    version: "1.5.5".into(),
+                    option: Some(option).into(),
+                    ..Default::default()
+                };
+                send(s, |m| m.set_login_request(request)).await?;
+            }
+            Some(message::Union::LoginResponse(response)) => match response.union {
+                Some(login_response::Union::PeerInfo(info)) => {
+                    let sizes: Vec<_> = info.displays.iter().map(|d| format!("{}x{}", d.width, d.height)).collect();
+                    tell(&format!("visit login {} {} {}", info.platform.replace(' ', "_"), info.version, sizes.join(",")));
+                }
+                Some(login_response::Union::Error(error)) => {
+                    tell(&format!("visit refused {error}"));
+                    return Ok(());
+                }
+                _ => bail!("empty login response"),
+            },
+            Some(message::Union::TestDelay(probe)) if !probe.from_client => {
+                probes += 1;
+                send(s, |m| m.set_test_delay(probe)).await?;
+            }
+            Some(message::Union::VideoFrame(frame)) => {
+                let Some(video_frame::Union::Vp9s(vp9s)) = frame.union else { bail!("not VP9") };
+                for frame in vp9s.frames {
+                    if seen == 0 && !frame.key {
+                        bail!("the first frame is no key frame");
+                    }
+                    if frame.pts <= last_pts {
+                        bail!("time goes back at {seen}");
+                    }
+                    last_pts = frame.pts;
+                    bytes += frame.data.len();
+                    seen += 1;
+                }
+                if seen == 1 {
+                    send(s, |m| m.set_mouse_event(MouseEvent { x: 11, y: 22, ..Default::default() })).await?;
+                    let mut key = KeyEvent { press: true, ..Default::default() };
+                    key.set_unicode('ö' as u32);
+                    send(s, |m| m.set_key_event(key)).await?;
+                }
+                if seen >= frames && probes > 0 {
+                    let mut misc = Misc::new();
+                    misc.set_close_reason("Closed manually by the peer".into());
+                    send(s, |m| m.set_misc(misc)).await?;
+                    tell(&format!("visit done {seen} {bytes}"));
+                    return Ok(());
+                }
+            }
+            _ => {}
+        }
+    }
+}

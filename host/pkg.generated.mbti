@@ -1,0 +1,75 @@
+// Generated file, DON'T EDIT IT
+package "desk/host"
+
+import {
+  "desk/hosting",
+  "desk/net",
+  "desk/proto",
+  "desk/session",
+  "moonbitlang/core/async",
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct Frame {
+  data : Bytes
+  key : Bool
+  pts : Int64
+}
+
+#derive(@debug.Debug)
+pub(all) enum Notice {
+  Asking(Int32, @hosting.Caller)
+  LoggedIn(Int32, @hosting.Caller)
+  Refused(Int32, String)
+  Left(Int32, String)
+  TemporaryPasswordSpent
+  Chat(Int32, String)
+  CaptureFailed(String)
+}
+
+type Service
+pub fn Service::Service(@async.TaskGroup, &Desktop, machine~ : @hosting.Machine, access~ : @hosting.Access, permissions? : @hosting.Permissions, on_notice? : (Notice) -> Unit) -> Self
+pub fn Service::accept(Self, Int32) -> Unit
+pub async fn Service::close(Self) -> Unit
+pub fn Service::disconnect(Self, Int32) -> Unit
+pub async fn Service::serve(Self, &Link, String) -> Unit
+pub fn Service::viewers(Self) -> Int32
+
+// Type aliases
+
+// Traits
+pub(open) trait Desktop {
+  fn displays(Self) -> (Array[@hosting.Display], Int32)
+  async fn show(Self, Int32, fps~ : Int32, ratio~ : Float) -> &Video
+  fn input(Self) -> &Input
+  fn cursor(Self) -> @session.Cursor?
+  fn cursor_position(Self) -> (Int32, Int32)?
+  fn lock(Self) -> Unit
+}
+
+pub(open) trait Input {
+  fn mouse(Self, @proto.MouseEvent) -> Unit
+  fn pointer(Self, @proto.PointerDeviceEvent) -> Unit
+  fn key(Self, @proto.KeyEvent) -> Unit
+  fn release_all(Self) -> Unit
+}
+
+pub(open) trait Link {
+  async fn receive(Self) -> Bytes?
+  async fn send(Self, BytesView) -> Unit
+  fn set_max_length(Self, Int32) -> Unit
+  fn close(Self) -> Unit
+}
+pub impl Link for @net.Connection
+
+pub(open) trait Video {
+  async fn next(Self) -> Frame?
+  fn request_key_frame(Self) -> Unit
+  fn set_rate(Self, fps~ : Int32, ratio~ : Float) -> Unit
+  fn close(Self) -> Unit
+}

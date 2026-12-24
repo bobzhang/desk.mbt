@@ -30,6 +30,8 @@ async fn Reports::next(self : Reports, word : String) -> Bytes {
 priv struct World {
   ports : Map[String, UInt16]
   reports : Reports
+  /// Commands for the oracle.
+  input : @process.WriteToProcess
   /// Folders for the files of this side and of the machine.
   here : String
   there : String
@@ -435,6 +437,7 @@ let world_cases : Array[(String, async (World) -> String)] = [
   ("session_2fa", two_factor),
   ("session_again", logged_in_again),
   ("direct", by_address),
+  ("hosting", visited),
   ("files_list", files_list),
   ("files_download", files_download),
   ("files_upload", files_upload),

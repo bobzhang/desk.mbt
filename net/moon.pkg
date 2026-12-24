@@ -6,6 +6,7 @@ import {
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/socket",
+  "moonbitlang/core/crypto/ed25519",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/encoding/hex",
   "moonbitlang/core/string",
@@ -14,7 +15,7 @@ import {
 import {
   "desk/crypto",
   "moonbitlang/core/crypto/ecdh",
-  "moonbitlang/core/crypto/ed25519",
+  "moonbitlang/core/debug",
 } for "wbtest"
 
 supported_targets = "native"

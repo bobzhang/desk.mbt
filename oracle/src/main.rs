@@ -26,6 +26,7 @@ pub mod fs {
 mod rustdesk;
 mod shims;
 mod vectors;
+mod visitor;
 mod world;
 include!(concat!(env!("OUT_DIR"), "/protos/mod.rs"));
 
@@ -237,6 +238,7 @@ async fn main() {
         });
     }
     world::serve().await;
+    visitor::serve().await;
     println!("ready");
     // Lives as long as the test that started it: ends when standard input closes.
     let _ = tokio::task::spawn_blocking(|| std::io::stdin().lines().map_while(Result::ok).for_each(|line| world::command(&line))).await;

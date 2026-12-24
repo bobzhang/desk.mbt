@@ -17,8 +17,14 @@ fn Host::on_session_message(
   now : Int64,
 ) -> Array[Event] {
   match message {
-    MouseEvent(event) if self.allows_input() && check_mouse(event) =>
+    MouseEvent(event) if self.allows_input() && check_mouse(event) => {
+      if (event.mask & 7) <= 2 {
+        let (x, y) = self.from_pixels(event.x, event.y)
+        event.x = x
+        event.y = y
+      }
       self.on_input(Mouse(event), now)
+    }
     PointerDeviceEvent(event) if self.allows_input() && is_pointer(event) =>
       self.on_input(Pointer(event), now)
     KeyEvent(event) if self.allows_input() && is_key(event) =>
@@ -73,6 +79,54 @@ fn check_mouse(event : @proto.MouseEvent) -> Bool {
     }
     _ => false
   }
+}
+
+///|
+/// The display the viewer shows, if it counts several pixels for a point. Only
+/// for a Mac: viewers divide by the scale of a Linux machine themselves.
+fn Host::dense_display(self : Host) -> Display? {
+  guard self.machine.platform == "Mac OS" &&
+    self.displays.get(self.current) is Some(display) &&
+    display.scale > 1 else {
+    return None
+  }
+  Some(display)
+}
+
+///|
+/// A Mac places its displays and its pointer in points, but viewers count the
+/// pixels of the display they show, from its origin.
+fn Host::from_pixels(self : Host, x : Int32, y : Int32) -> (Int32, Int32) {
+  guard self.dense_display()
+    is Some({ x: left, y: top, width, height, scale, .. }) &&
+    is_within(x, left, width.to_double()) &&
+    is_within(y, top, height.to_double()) else {
+    return (x, y)
+  }
+  (
+    left + ((x - left).to_double() / scale).to_int(),
+    top + ((y - top).to_double() / scale).to_int(),
+  )
+}
+
+///|
+/// The other way, for the position of the cursor.
+fn Host::to_pixels(self : Host, x : Int32, y : Int32) -> (Int32, Int32) {
+  guard self.dense_display()
+    is Some({ x: left, y: top, width, height, scale, .. }) &&
+    is_within(x, left, width.to_double() / scale) &&
+    is_within(y, top, height.to_double() / scale) else {
+    return (x, y)
+  }
+  (
+    left + ((x - left).to_double() * scale).to_int(),
+    top + ((y - top).to_double() * scale).to_int(),
+  )
+}
+
+///|
+fn is_within(at : Int32, from : Int32, size : Double) -> Bool {
+  at >= from && at.to_double() - from.to_double() < size
 }
 
 ///|
