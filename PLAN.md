@@ -142,7 +142,7 @@ Still to do: the ScreenCaptureKit run. The repository is public at `bobzhang/des
 
 The oracle compiles RustDesk's framing, stream and handshake source, not the whole of `hbb_common`.
 
-### Phase 2: viewer — built, control of a real machine next
+### Phase 2: viewer — built, works with a real machine
 
 Rendezvous lookup, relay connection, login, VP9 display, mouse, keyboard, cursor, multiple displays and quality settings.
 **Done when** the app controls an unmodified RustDesk 1.5.5 machine through a self-hosted server for 30 minutes.
@@ -156,9 +156,9 @@ The core is in `session/`, `input/`, `net/` and `viewer/`. `moon run interop` ru
 
 The app is in `app/`. `app/run.sh --test` drives its real window against the oracle's machine: unknown ID, wrong password, second factor, the colours of both displays, where clicks land, scrolling, keys, full screen, reloading, leaving and connecting by address. A 1080p clip at 30 frames a second played without a dropped frame.
 
-On 24 December 2026 the app reached a Mac running RustDesk by ID, through a self-hosted server and its relay, encrypted. It logged in and showed the screen.
+On 24 December 2026 the app reached a Mac running RustDesk by ID, through a self-hosted server and its relay, encrypted. It logged in, both with a password and by approval, and showed the screen. The person trying it found that the mouse and typing work.
 
-Left, against RustDesk itself: [control of a second machine](app/README.md#testing-control-on-a-second-machine), the 30 minutes, and connecting by address.
+Left, against RustDesk itself: the rest of [the list for control](app/README.md#testing-control-on-a-second-machine), such as symbols, Caps Lock, held keys, shortcuts, dragging, trackpad scrolling and 30 minutes of use, and connecting by address. On this side, real macOS key events posted to the app's window came out right, with Shift and with Command, and none set off the app's own menu.
 
 ### Phase 3: everyday viewer features
 
