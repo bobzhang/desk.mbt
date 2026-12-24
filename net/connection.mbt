@@ -47,6 +47,13 @@ pub fn Connection::is_encrypted(self : Connection) -> Bool {
 }
 
 ///|
+/// Whether both ends of the connection are at this machine.
+pub fn Connection::is_local(self : Connection) -> Bool {
+  // Whatever address leads here, the system uses the same one for our end.
+  self.tcp.local_addr().ip == self.tcp.remote_addr().ip
+}
+
+///|
 /// The longest message to accept. `connect` sets `MAX_BEFORE_LOGIN`; raise it
 /// after the login, since a video frame can be longer.
 pub fn Connection::set_max_length(self : Connection, n : Int32) -> Unit {

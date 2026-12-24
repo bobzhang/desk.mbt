@@ -33,6 +33,7 @@ fn main() {
         fs::read_to_string(path).unwrap()
     };
     let (common, client, server) = (read("src/common.rs"), read("src/client.rs"), read("src/server.rs"));
+    let library = read("libs/hbb_common/src/lib.rs");
     let mut out = String::new();
     for signature in [
         "async fn key_exchange(",
@@ -48,6 +49,9 @@ fn main() {
     }
     out += &function(&client, "async fn secure_connection(");
     out += &function(&server, "async fn identity_handshake(");
+    for signature in ["pub fn is_ipv4_str(", "pub fn is_ipv6_str(", "pub fn is_ip_str(", "pub fn is_domain_port_str("] {
+        out += &function(&library, signature);
+    }
     let connection = read("src/server/connection.rs");
     out += "impl Connection {\n";
     for signature in ["fn verify_h1(", "fn validate_password_plain("] {

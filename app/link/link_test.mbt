@@ -5,6 +5,7 @@ test "messages survive the trip" {
   let from_page : Array[@link.FromPage] = [
     Ready(decoders=["VP9"], full_colour=true),
     Connect(server="a", key="b", peer_id="c", password="d"),
+    ConnectDirect(address="a", password="d"),
     Leave,
     ShowDisplay(1),
     Key(
@@ -33,6 +34,7 @@ test "messages survive the trip" {
         platform="Linux",
         screens=[{ name: "", width: 1920, height: 1080, }],
         current=0,
+        encrypted=true,
       ),
     ),
     CursorShape(id="18446744073709551615", width=1, height=2, hot_x=3, hot_y=4),

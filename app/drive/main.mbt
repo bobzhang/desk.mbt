@@ -436,6 +436,43 @@ async fn drive(
     window.click("disconnect")
     window.shows("connect")
   })
+  check("by address, unencrypted, and view only on this machine", () => {
+    window.click("by-address")
+    window.shows("unencrypted")
+    window.wait("focus", "document.activeElement?.id === 'address'")
+    window.fill("address", "127.0.0.1:\{ports["direct"]}")
+    window.fill("password", "oracle-password")
+    window.picture("7-by-address")
+    window.click("connect")
+    window.shows("picture")
+    window.wait("video", watching)
+    window.quarters("display 0", ["F00", "0F0", "00F", "FFF"])
+    window.shows("not-encrypted")
+    let pressed = "document.getElementById('view-only').getAttribute('aria-pressed')"
+    assert_eq(window.text(pressed), "true")
+    window.picture("8-this-machine")
+    // Nothing may come of this one.
+    let (x, y) = window.point("picture", 0.25, 0.25)
+    window.mouse("mousePressed", x, y, button="left")
+    window.mouse("mouseReleased", x, y, button="left")
+    window.click("view-only")
+    window.wait("control", "\{pressed} === 'false'")
+    let (x, y) = window.point("picture", 0.75, 0.25)
+    window.mouse("mousePressed", x, y, button="left")
+    window.mouse("mouseReleased", x, y, button="left")
+    let x = machine.expect("a press", union => {
+      if union is MouseEvent(event) && event.mask == 9 {
+        Some(event.x)
+      } else {
+        None
+      }
+    })
+    assert_true((x - 1440).abs() <= 4)
+    window.click("disconnect")
+    window.shows("address")
+    window.click("by-id")
+    window.shows("server")
+  })
 }
 
 ///|

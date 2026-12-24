@@ -39,6 +39,8 @@ pub(all) enum FromPage {
     peer_id~ : String,
     password~ : String,
   )
+  /// Goes to the machine's own address, unencrypted. The page says so first.
+  ConnectDirect(address~ : String, password~ : String)
   /// An empty password asks the other side to accept.
   Login(password~ : String)
   Code(code~ : String)
@@ -109,14 +111,25 @@ pub(all) enum Status {
     platform~ : String,
     screens~ : Array[Screen],
     current~ : Int32,
+    encrypted~ : Bool,
   )
 }
 
 ///|
 #derive(Eq, Debug, ToJson, FromJson)
 pub(all) enum ToPage {
-  /// What was typed last time, to fill the form. Never a password.
-  Saved(server~ : String, key~ : String, peer_id~ : String)
+  /// What was typed last time, to fill the form. Never a password. `direct` is
+  /// whether that was a connection by address.
+  Saved(
+    server~ : String,
+    key~ : String,
+    peer_id~ : String,
+    address~ : String,
+    direct~ : Bool,
+  )
+  /// How it is being watched, if the page did not choose that itself. The names
+  /// are those of `FromPage`. A new connection starts balanced, with control.
+  Watch(quality~ : String, view_only~ : Bool)
   Status(Status)
   /// Something the other machine wants shown.
   Notice(title~ : String, text~ : String)

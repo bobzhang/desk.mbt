@@ -29,17 +29,25 @@ fn watching(current~ : Int32 = 0) -> @logic.Msg {
         platform="Windows",
         screens=[screen, screen],
         current~,
+        encrypted=true,
       ),
     ),
   )
 }
 
 ///|
+fn saved(
+  key~ : String = "k=",
+  peer_id~ : String = "123456789",
+  address~ : String = "",
+  direct~ : Bool = false,
+) -> @link.ToPage {
+  Saved(server="s.example", key~, peer_id~, address~, direct~)
+}
+
+///|
 fn filled() -> @logic.Model {
-  play(@logic.Model(), [
-    linked,
-    Received(Saved(server="s.example", key="k=", peer_id="123456789")),
-  ]).0
+  play(@logic.Model(), [linked, Received(saved())]).0
 }
 
 ///|
@@ -62,7 +70,7 @@ test "says what it decodes as soon as it is linked" {
 ///|
 test "saved values fill the form and the first empty field gets the focus" {
   let (model, actions) = play(@logic.Model(), [
-    Received(Saved(server="s.example", key="", peer_id="1")),
+    Received(saved(key="", peer_id="1")),
   ])
   assert_eq(model.server, "s.example")
   assert_eq(actions, [Focus("key")])
@@ -74,7 +82,7 @@ test "a lost connection does not undo what was typed" {
     PeerTyped("42"),
     Unlinked,
     linked,
-    Received(Saved(server="s.example", key="k=", peer_id="123456789")),
+    Received(saved()),
   ])
   assert_eq(model.peer_id, "42")
 }
@@ -266,4 +274,63 @@ test "full screen changes when the window says so" {
   // The form has no button to leave it.
   let (_, actions) = play(model, [Received(Status(Idle(error="")))])
   assert_true(actions.contains(Send(FullScreen(false))))
+}
+
+///|
+test "by address, only the address is needed and sent" {
+  let (model, actions) = play(@logic.Model(), [
+    linked,
+    WayPicked(direct=true),
+    ConnectPressed(password="p"),
+  ])
+  assert_true(model.mistake is Some(("address", _)))
+  assert_eq(actions[1:].to_owned(), [Focus("address"), Focus("address")])
+  let (model, actions) = play(model, [
+    AddressTyped(" 192.168.1.20 "),
+    ConnectPressed(password="p"),
+  ])
+  assert_eq(model.status, Connecting)
+  assert_eq(actions, [
+    Send(ConnectDirect(address="192.168.1.20", password="p")),
+    Focus("progress"),
+  ])
+}
+
+///|
+test "the way last used is back, unless something was typed" {
+  let last = saved(address="10.0.0.2", direct=true)
+  let (model, actions) = play(@logic.Model(), [linked, Received(last)])
+  assert_true(model.direct)
+  assert_eq(actions[1:].to_owned(), [Focus("address")])
+  let (model, _) = play(filled(), [Unlinked, linked, Received(last)])
+  assert_false(model.direct)
+}
+
+///|
+test "choosing the other way drops the old error" {
+  let (model, _) = play(filled(), [
+    ConnectPressed(password=""),
+    Received(Status(Idle(error="Offline"))),
+    WayPicked(direct=true),
+  ])
+  assert_eq(model.status, Idle(error=""))
+}
+
+///|
+test "the native side can start in view only" {
+  let (model, actions) = play(filled(), [
+    ConnectPressed(password=""),
+    Received(Watch(quality="balanced", view_only=true)),
+    watching(),
+  ])
+  assert_true(model.view_only)
+  assert_eq(actions.filter(action => action is Control(_)), [Control(false)])
+  // The next connection starts afresh.
+  let (model, _) = play(model, [
+    LeavePressed,
+    Received(Status(Idle(error=""))),
+    ConnectPressed(password=""),
+    watching(),
+  ])
+  assert_true(model.controls())
 }

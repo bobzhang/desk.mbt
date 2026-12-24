@@ -7,6 +7,8 @@ const PEER : String = "123456789"
 priv struct Machine {
   rendezvous : @socket.TcpServer
   relay : @socket.TcpServer
+  /// For connections by address.
+  direct : @socket.TcpServer
 }
 
 ///|
@@ -36,7 +38,7 @@ async fn Machine::start(
   group : @async.TaskGroup,
   script : async (Peer) -> Unit,
 ) -> Machine {
-  let machine = { rendezvous: listen(), relay: listen(), }
+  let machine = { rendezvous: listen(), relay: listen(), direct: listen(), }
   accept_all(group, machine.rendezvous, peer => {
     peer.receive() |> ignore
     let identity = @proto.encode(
@@ -61,6 +63,7 @@ async fn Machine::start(
     peer.channel.secure(host.finish(reply))
     script(peer)
   })
+  accept_all(group, machine.direct, script)
   machine
 }
 
@@ -274,6 +277,7 @@ async fn Bench::page(self : Bench) -> Client {
   let page = self.open()
   page.send(Ready(decoders=["VP9", "AV1"], full_colour=false))
   guard page.next() is Message(Saved(..)) else { fail("no saved settings") }
+  guard page.next() is Message(Watch(..)) else { fail("not how to watch") }
   page
 }
 
@@ -291,6 +295,12 @@ async fn Bench::connect(
       password~,
     ),
   )
+}
+
+///|
+async fn Bench::connect_directly(self : Bench, page : Client) -> Unit {
+  let port = self.machine.direct.local_addr().port
+  page.send(ConnectDirect(address=" localhost:\{port}", password="secret"))
 }
 
 ///|

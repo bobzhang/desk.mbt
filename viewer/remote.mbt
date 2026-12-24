@@ -4,6 +4,12 @@
 const MAX_AFTER_LOGIN : Int32 = 1 << 26
 
 ///|
+/// What a direct login names instead of an ID. Hosts take anything of this form
+/// for a login by address, but not every name that leads to them: RustDesk
+/// refuses `localhost` and `::1`, for example.
+const DIRECT_PEER_ID : String = "127.0.0.1"
+
+///|
 /// A session with a remote machine: the connection and what goes over it.
 ///
 /// One task calls `next` in a loop. Any task may call `act`.
@@ -34,6 +40,33 @@ pub async fn Remote::connect(
     timeouts~,
   )
   { connection, session, flushing: @async.Mutex(), }
+}
+
+///|
+/// Reaches a machine by its address, without a server, if it allows that. Such
+/// a connection is **not encrypted**; see `@net.connect_direct`. The ID in
+/// `config` is not used.
+pub async fn Remote::connect_direct(
+  address : String,
+  config~ : @session.Config,
+  allow_unencrypted~ : Bool = false,
+  timeouts~ : @net.Timeouts = @net.Timeouts(),
+) -> Remote {
+  let session = @session.Viewer({ ..config, peer_id: DIRECT_PEER_ID, })
+  let connection = @net.connect_direct(address, allow_unencrypted~, timeouts~)
+  { connection, session, flushing: @async.Mutex(), }
+}
+
+///|
+pub fn Remote::is_encrypted(self : Remote) -> Bool {
+  self.connection.is_encrypted()
+}
+
+///|
+/// Whether the connection leads to the machine we are on, or to a tunnel there.
+/// Not for connections through a relay, which can be local, too.
+pub fn Remote::is_local(self : Remote) -> Bool {
+  self.connection.is_local()
 }
 
 ///|

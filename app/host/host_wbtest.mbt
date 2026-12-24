@@ -196,6 +196,7 @@ async test "a password, the picture and another display" {
           platform="Linux",
           screens~,
           current=0,
+          encrypted=true,
         ) else {
         fail("not watching")
       }
@@ -607,6 +608,9 @@ async test "a page that loads again finds everything" {
       }
       assert_eq(peer_id, PEER)
       assert_eq(server, bench.machine.address())
+      assert_true(
+        again.next() is Message(Watch(quality="balanced", view_only=false)),
+      )
       assert_true(again.next() is Message(Status(Watching(current=0, ..))))
       assert_true(again.next() is Message(CanControl(true)))
       assert_eq(again.until(shape), "77")
@@ -801,6 +805,103 @@ async test "settings are kept, without the password" {
 }
 
 ///|
+async test "settings from before connections by address still count" {
+  with_bench(silent, bench => {
+    let path = "\{bench.folder}/old.json"
+    @fs.write_text(
+      path,
+      "{\"server\": \"s\", \"key\": \"k\", \"peer_id\": \"1\", \"my_id\": \"desk-01234567\"}",
+      create_mode=CreateOrTruncate,
+    )
+    assert_eq(Settings::load(path), {
+      server: "s",
+      key: "k",
+      peer_id: "1",
+      address: "",
+      direct: false,
+      my_id: "desk-01234567",
+    })
+  })
+}
+
+///|
+async test "by address: unencrypted, and view only on our own machine" {
+  let seen = @async.Queue(kind=Unbounded)
+  let logins = []
+  with_bench(
+    peer => {
+      logins.push(peer.ask_login())
+      peer.accept()
+      while peer.next() is Some(union) {
+        seen.put(union)
+      }
+    },
+    bench => {
+      let page = bench.page()
+      assert_true(page.status() is Idle(error=""))
+      page.send(ConnectDirect(address=" ", password="x"))
+      assert_eq(page.ended(), "Enter the address of the other machine.")
+      // An ID in the wrong place must not go to whoever has that address.
+      page.send(ConnectDirect(address="123 456 789", password="x"))
+      assert_true(page.ended().contains("is not an address"))
+      page.send(ConnectDirect(address="host:x", password="x"))
+      assert_true(page.ended().contains("is not a valid address"))
+      bench.connect_directly(page)
+      page.until(got => {
+        match got {
+          Message(Watch(view_only=true, ..)) => Some(())
+          _ => None
+        }
+      })
+      assert_true(page.next() is Message(Notice(title="View only", ..)))
+      assert_true(page.status() is Watching(encrypted=false, ..))
+      page.send(key("KeyA", "a", true))
+      page.send(key("KeyA", "a", false))
+      page.send(ViewOnly(false))
+      page.send(Button(place, button=0, down=true, held=no_keys))
+      assert_eq(inputs(seen, 2), ["mouse 0 960,540", "mouse 9 960,540"])
+      let { address, direct, .. } = bench.host.control.settings
+      assert_true(direct && address.has_prefix("localhost:"))
+    },
+  )
+  // Hosts refuse a login for an ID that is not theirs, unless it is an address.
+  assert_eq(logins.map(login => login.username), ["127.0.0.1"])
+}
+
+///|
+async test "view only and quality do not carry over to the next connection" {
+  let seen = @async.Queue(kind=Unbounded)
+  with_bench(
+    peer => {
+      peer.ask_login() |> ignore
+      peer.accept()
+      while peer.next() is Some(union) {
+        seen.put(union)
+      }
+    },
+    bench => {
+      let page = bench.watching()
+      page.send(ViewOnly(true))
+      page.send(Quality("best"))
+      while !(seen.get()
+            is Misc({ union: Option({ image_quality: Best, .. }), })) {
+
+      }
+      // A page that loads again learns both.
+      let page = bench.open()
+      page.send(Ready(decoders=["VP9"], full_colour=false))
+      assert_true(page.next() is Message(Saved(_)))
+      assert_true(page.next() is Message(Watch(quality="best", view_only=true)))
+      bench.connect(page)
+      page.status_is(status => status is Connecting)
+      page.status_is(status => status is Watching(..))
+      page.send(Button(place, button=0, down=true, held=no_keys))
+      assert_eq(inputs(seen, 2), ["mouse 0 960,540", "mouse 9 960,540"])
+    },
+  )
+}
+
+///|
 test "the store of cursors is bounded" {
   let session = Session(with_password=false)
   let cursor = (id : UInt64, size : Int32) => {
@@ -845,6 +946,7 @@ async test "full screen is the window's to change" {
     let again = bench.open()
     again.send(Ready(decoders=["VP9"], full_colour=false))
     assert_true(again.next() is Message(Saved(_)))
+    assert_true(again.next() is Message(Watch(_)))
     assert_true(again.next() is Message(Status(_)))
     assert_true(again.next() is Message(FullScreen(true)))
     bench.host.full_screen_changed(false)

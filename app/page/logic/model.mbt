@@ -12,6 +12,9 @@ pub(all) struct Model {
   server : String
   key : String
   peer_id : String
+  address : String
+  /// Whether to connect by address, or by ID through a server.
+  direct : Bool
   /// The field to correct in the form, and why.
   mistake : (String, String)?
   notices : Array[Notice]
@@ -40,6 +43,8 @@ pub fn Model::Model() -> Model {
     server: "",
     key: "",
     peer_id: "",
+    address: "",
+    direct: false,
     mistake: None,
     notices: [],
     can_control: true,
@@ -60,6 +65,9 @@ pub(all) enum Msg {
   ServerTyped(String)
   KeyTyped(String)
   PeerTyped(String)
+  AddressTyped(String)
+  /// By address, or else by ID.
+  WayPicked(direct~ : Bool)
   /// Submitted forms bring the secret along, straight from the field.
   ConnectPressed(password~ : String)
   LoginPressed(password~ : String)
@@ -107,6 +115,22 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
     ServerTyped(server) => ({ ..self, server, mistake: None, }, [])
     KeyTyped(key) => ({ ..self, key, mistake: None, }, [])
     PeerTyped(peer_id) => ({ ..self, peer_id, mistake: None, }, [])
+    AddressTyped(address) => ({ ..self, address, mistake: None, }, [])
+    WayPicked(direct~) if direct != self.direct => {
+      // An old error is about the other way.
+      let model = {
+        ..self,
+        direct,
+        mistake: None,
+        status: if self.status is Idle(_) {
+          Idle(error="")
+        } else {
+          self.status
+        },
+      }
+      (model, [Focus(model.first_field())])
+    }
+    WayPicked(_) => (self, [])
     ConnectPressed(password~) => self.connect(password)
     LoginPressed(password="") => (self, [Focus("login-password")])
     LoginPressed(password~) =>
@@ -186,7 +210,14 @@ fn Model::connect(self : Model, password : String) -> (Model, Array[Action]) {
   let server = self.server.trim().to_owned()
   let key = self.key.trim().to_owned()
   let peer_id = without_spaces(self.peer_id)
-  let missing = if server == "" {
+  let address = self.address.trim().to_owned()
+  let missing = if self.direct {
+    if address == "" {
+      Some(("address", "Enter the address of the machine to connect to."))
+    } else {
+      None
+    }
+  } else if server == "" {
     Some(("server", "Enter the address of your RustDesk server."))
   } else if key == "" {
     Some(("key", "Enter the server's public key."))
@@ -204,18 +235,33 @@ fn Model::connect(self : Model, password : String) -> (Model, Array[Action]) {
       server,
       key,
       peer_id,
+      address,
       mistake: None,
       notices: [],
       status: Connecting,
+      // The native side does the same.
+      view_only: false,
+      quality: "balanced",
     },
-    [Send(Connect(server~, key~, peer_id~, password~)), Focus("progress")],
+    [
+      Send(
+        if self.direct {
+          ConnectDirect(address~, password~)
+        } else {
+          Connect(server~, key~, peer_id~, password~)
+        },
+      ),
+      Focus("progress"),
+    ],
   )
 }
 
 ///|
 /// Where typing most likely goes on in the form.
 fn Model::first_field(self : Model) -> String {
-  if self.server == "" {
+  if self.direct {
+    "address"
+  } else if self.server == "" {
     "server"
   } else if self.key == "" {
     "key"
@@ -236,7 +282,11 @@ fn Model::receive(
   message : @link.ToPage,
 ) -> (Model, Array[Action]) {
   match message {
-    Saved(server~, key~, peer_id~) => {
+    Saved(server~, key~, peer_id~, address~, direct~) => {
+      let untouched = self.server == "" &&
+        self.key == "" &&
+        self.peer_id == "" &&
+        self.address == ""
       // It comes again after a lost connection; what was typed since stays.
       let keep = (typed : String, saved) => {
         if typed == "" {
@@ -250,9 +300,24 @@ fn Model::receive(
         server: keep(self.server, server),
         key: keep(self.key, key),
         peer_id: keep(self.peer_id, peer_id),
+        address: keep(self.address, address),
+        direct: if untouched {
+          direct
+        } else {
+          self.direct
+        },
       }
       let actions = if model.status is Idle(_) {
         [Focus(model.first_field())]
+      } else {
+        []
+      }
+      (model, actions)
+    }
+    Watch(quality~, view_only~) => {
+      let model = { ..self, quality, view_only, }
+      let actions = if view_only != self.view_only && self.is_watching() {
+        [Control(model.controls())]
       } else {
         []
       }
@@ -293,14 +358,7 @@ fn Model::change_status(
         [Watch(display=current), Control({ ..self, status, }.controls())],
       )
     Watching(current~, ..) => {
-      let model = {
-        ..self,
-        status,
-        view_only: false,
-        quality: "balanced",
-        delay: None,
-        bitrate: 0,
-      }
+      let model = { ..self, status, delay: None, bitrate: 0, }
       (
         model,
         [Watch(display=current), Control(model.controls()), Focus("picture")],

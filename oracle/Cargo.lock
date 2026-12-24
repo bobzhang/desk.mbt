@@ -263,6 +263,7 @@ dependencies = [
  "futures",
  "protobuf",
  "protobuf-codegen",
+ "regex",
  "socket2",
  "sodiumoxide",
  "tokio",

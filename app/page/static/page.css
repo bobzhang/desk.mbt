@@ -12,6 +12,7 @@
   --accent-hover: light-dark(#1955b8, #3d7ce6);
   --focus: light-dark(#1f63d1, #7fb0ff);
   --danger: light-dark(#b3261e, #ff9b92);
+  --warning: light-dark(#8a5300, #f0b75a);
   --selected: light-dark(#dce7fb, #29446f);
   font: 13px/1.45 system-ui, sans-serif;
   color: var(--text);
@@ -188,6 +189,18 @@ input[aria-invalid="true"] {
   display: none;
 }
 
+.warning {
+  padding: 8px 10px;
+  border: 1px solid var(--warning);
+  border-radius: 6px;
+}
+
+#not-encrypted {
+  color: var(--warning);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -308,7 +321,7 @@ button:disabled {
   white-space: nowrap;
 }
 
-#toolbar button[aria-pressed="true"] {
+button[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--selected);
 }
@@ -324,6 +337,10 @@ button:disabled {
 
 .group button + button {
   margin-left: -1px;
+}
+
+.way button {
+  flex: 1;
 }
 
 .group button:first-child {

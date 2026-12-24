@@ -100,7 +100,7 @@ fn Outside::run(self : Outside, action : @logic.Action) -> Unit {
   match action {
     Send(message) => {
       self.link.send(message)
-      if message is (Connect(_) | Login(_) | Code(_)) {
+      if message is (Connect(_) | ConnectDirect(_) | Login(_) | Code(_)) {
         for id in ["password", "login-password", "code"] {
           empty_field(id)
         }

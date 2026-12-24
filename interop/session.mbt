@@ -275,6 +275,39 @@ async fn two_factor(world : World) -> String {
 }
 
 ///|
+/// Straight to the machine, by a name that RustDesk does not take for one.
+async fn by_address(world : World) -> String {
+  let address = "localhost:\{world.ports["direct"]}"
+  let config = viewer_config(password=PASSWORD)
+  let refused = try {
+    @viewer.Remote::connect_direct(address, config~).abort()
+    false
+  } catch {
+    @net.NetError::NotEncrypted => true
+    error => raise error
+  }
+  assert_true(refused)
+  let remote = @viewer.Remote::connect_direct(
+    address,
+    config~,
+    allow_unencrypted=true,
+  )
+  defer remote.abort()
+  assert_false(remote.is_encrypted())
+  assert_true(remote.is_local())
+  wait_for(remote, event => if event is LoggedIn(_) { Some(()) } else { None })
+  world.reports.next("login") |> ignore
+  wait_for(remote, event => if event is Video(_) { Some(()) } else { None })
+  remote.disconnect()
+  for ;; {
+    let message : @proto.Message = @proto.decode(world.reports.next("received"))
+    if message.union is Misc({ union: CloseReason(_), }) {
+      return "logged in without a server, unencrypted and only when allowed"
+    }
+  }
+}
+
+///|
 async fn refused(
   world : World,
   server_key : String,
@@ -305,6 +338,7 @@ async fn refused(
 let world_cases : Array[(String, async (World) -> String)] = [
   ("session", whole_session),
   ("session_2fa", two_factor),
+  ("direct", by_address),
   ("unknown_id", w => refused(w, server_key(), "999999999", IdNotFound)),
   ("offline_id", w => refused(w, server_key(), "222222222", Offline)),
   (

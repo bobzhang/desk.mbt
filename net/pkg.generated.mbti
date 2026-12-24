@@ -38,6 +38,7 @@ pub(all) suberror NetError {
 type Connection
 pub fn Connection::close(Self) -> Unit
 pub fn Connection::is_encrypted(Self) -> Bool
+pub fn Connection::is_local(Self) -> Bool
 pub async fn Connection::receive(Self) -> Bytes?
 pub async fn Connection::send(Self, BytesView) -> Unit
 pub fn Connection::set_max_length(Self, Int32) -> Unit

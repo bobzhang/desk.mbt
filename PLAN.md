@@ -154,7 +154,7 @@ The core is in `session/`, `input/`, `net/` and `viewer/`. `moon run interop` ru
 - Cursor images arrive compressed with Zstandard. Chromium unpacks them, because the app serves them with `Content-Encoding: zstd`.
 - The page asks the app for full screen: Chromium's own does not resize Proton's window.
 
-The app is in `app/`. `app/run.sh --test` drives its real window against the oracle's machine: unknown ID, wrong password, second factor, the colours of both displays, where clicks land, scrolling, keys, full screen, reloading and leaving. A 1080p clip at 30 frames a second played without a dropped frame.
+The app is in `app/`. `app/run.sh --test` drives its real window against the oracle's machine: unknown ID, wrong password, second factor, the colours of both displays, where clicks land, scrolling, keys, full screen, reloading, leaving and connecting by address. A 1080p clip at 30 frames a second played without a dropped frame.
 
 Left: the test against a real RustDesk machine.
 

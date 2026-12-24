@@ -32,6 +32,7 @@ priv enum Todo {
 priv struct Desktop {
   peer : @session.Peer
   platform : @input.Platform
+  encrypted : Bool
   keyboard : @input.Keyboard
   mouse : @input.Mouse
   mut displays : Array[@session.Display]
@@ -49,6 +50,10 @@ priv struct Session {
   wake : @async.Cond
   mut task : @async.Task[Unit]?
   mut connected : Bool
+  /// Known once connected.
+  mut encrypted : Bool
+  /// The other machine is the one we are on.
+  mut to_self : Bool
   mut desktop : Desktop?
   /// Newest last.
   cursors : Map[UInt64, @session.Cursor]
@@ -70,6 +75,8 @@ fn Session::Session(with_password~ : Bool) -> Session {
     wake: @async.Cond(),
     task: None,
     connected: false,
+    encrypted: false,
+    to_self: false,
     desktop: None,
     cursors: Map([]),
     cursor_bytes: 0,
@@ -263,6 +270,7 @@ fn Desktop::status(self : Desktop) -> @link.Status {
       screen
     }),
     current=self.current,
+    encrypted=self.encrypted,
   )
 }
 

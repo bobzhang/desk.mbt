@@ -1,4 +1,5 @@
-//! A rendezvous server, a relay and one controlled machine, on loopback ports.
+//! A rendezvous server, a relay and one controlled machine, on loopback ports. The machine
+//! also takes connections by address, as RustDesk does when allowed to.
 //!
 //! The machine uses RustDesk's own identity handshake and password check. The servers and
 //! the order of messages after login are written from how RustDesk's client and host use them.
@@ -29,6 +30,13 @@ pub async fn serve() {
         while let Ok((stream, _)) = relay.accept().await {
             let waiting = waiting.clone();
             tokio::spawn(async move { report("relay", pair(stream, waiting).await) });
+        }
+    });
+    let direct = tcp::new_listener("127.0.0.1:0", false).await.unwrap();
+    println!("direct {}", direct.local_addr().unwrap().port());
+    tokio::spawn(async move {
+        while let Ok((stream, addr)) = direct.accept().await {
+            tokio::spawn(async move { report("direct", controlled(Stream::from(stream, addr), false).await) });
         }
     });
     // `rendezvous_kx` offers encryption as soon as a client connects, as newer servers do.
@@ -174,7 +182,7 @@ async fn login_error(s: &mut Stream, error: &str) -> ResultType<()> {
 }
 
 /// Waits for a login that RustDesk's check accepts.
-async fn login(s: &mut Stream) -> ResultType<LoginRequest> {
+async fn login(s: &mut Stream, secure: bool) -> ResultType<LoginRequest> {
     let hash = Hash { salt: "s4lt".into(), challenge: hex(&sodiumoxide::randombytes::randombytes(3)), ..Default::default() };
     send(s, |m| m.set_hash(hash.clone())).await?;
     // RustDesk says what it denies right after, before anybody logs in.
@@ -188,7 +196,13 @@ async fn login(s: &mut Stream) -> ResultType<LoginRequest> {
         match receive(s).await?.union {
             Some(message::Union::LoginRequest(lr)) => {
                 connection.lr = lr;
-                if connection.lr.username != PEER_ID {
+                let name = &connection.lr.username;
+                // RustDesk takes an address from anybody; we want it only where it belongs.
+                let expected = match secure {
+                    true => name == PEER_ID,
+                    false => rustdesk::is_ip_str(name) || rustdesk::is_domain_port_str(name),
+                };
+                if !expected {
                     login_error(s, "Offline").await?;
                 } else if connection.lr.password.is_empty() {
                     login_error(s, "Empty Password").await?;
@@ -221,11 +235,15 @@ async fn machine(relay: String, uuid: String) -> ResultType<()> {
     let mut request = RendezvousMessage::new();
     request.set_request_relay(RequestRelay { licence_key: base_key(), uuid, ..Default::default() });
     s.send(&request).await?;
-    rustdesk::identity_handshake(&mut s, true).await?;
-    if !s.is_secured() {
+    controlled(s, true).await
+}
+
+async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
+    rustdesk::identity_handshake(&mut s, secure).await?;
+    if s.is_secured() != secure {
         bail!("viewer declined encryption");
     }
-    let lr = login(&mut s).await?;
+    let lr = login(&mut s, secure).await?;
     tell(&format!("login {}", hex(&lr.write_to_bytes()?)));
 
     let display = |x, width, height| DisplayInfo { x, width, height, online: true, scale: 1.0, ..Default::default() };

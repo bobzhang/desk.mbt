@@ -5,6 +5,10 @@ struct Settings {
   server : String
   key : String
   peer_id : String
+  /// For connections without a server.
+  address : String
+  /// Whether the last connection was one of those.
+  direct : Bool
   /// How we name ourselves to other machines. RustDesk IDs are numbers, so this
   /// cannot be mistaken for one.
   my_id : String
@@ -13,9 +17,7 @@ struct Settings {
 ///|
 /// Reads the settings, or starts anew if there are none or they are broken.
 async fn Settings::load(path : String) -> Settings {
-  let saved : Settings? = Some(
-    @json.from_json(@json.parse(@fs.read_text(path))),
-  ) catch {
+  let saved : Settings? = Some(Settings::parse(@fs.read_text(path))) catch {
     error if @async.is_being_cancelled() => raise error
     _ => None
   }
@@ -26,9 +28,26 @@ async fn Settings::load(path : String) -> Settings {
         server: saved.map_or("", saved => saved.server),
         key: saved.map_or("", saved => saved.key),
         peer_id: saved.map_or("", saved => saved.peer_id),
+        address: saved.map_or("", saved => saved.address),
+        direct: saved.map_or(false, saved => saved.direct),
         my_id: "desk-\{@hex.encode(random(4))}",
       }
   }
+}
+
+///|
+/// Files from before connections by address lack those fields.
+fn Settings::parse(text : String) -> Settings raise {
+  let json = @json.parse(text)
+  if json is Object(fields) {
+    if !fields.contains("address") {
+      fields["address"] = ""
+    }
+    if !fields.contains("direct") {
+      fields["direct"] = false
+    }
+  }
+  @json.from_json(json)
 }
 
 ///|

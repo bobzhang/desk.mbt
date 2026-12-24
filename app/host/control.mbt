@@ -22,6 +22,14 @@ priv struct Control {
 }
 
 ///|
+/// Where to find the other machine.
+priv enum Way {
+  Server(address~ : String, key~ : String)
+  /// At this address itself, unencrypted.
+  Direct(String)
+}
+
+///|
 async fn Control::Control(
   settings_path : String,
   group : @async.TaskGroup,
@@ -118,7 +126,9 @@ async fn Control::receive(
     Ready(decoders~, full_colour~) =>
       return self.welcome(page, decoders, full_colour)
     Connect(server~, key~, peer_id~, password~) =>
-      return self.connect(server, key, peer_id, password)
+      return self.connect_by_id(server, key, peer_id, password)
+    ConnectDirect(address~, password~) =>
+      return self.connect_by_address(address, password)
     Quality(name) => {
       self.quality = match name {
         "low" => Low
@@ -259,8 +269,7 @@ fn modifiers(held : @link.Held) -> @input.Modifiers {
 }
 
 ///|
-/// Tells a page that just loaded where things stand. It starts with its own
-/// defaults for quality and view-only, so those apply again.
+/// Tells a page that just loaded where things stand.
 async fn Control::welcome(
   self : Control,
   page : Page,
@@ -281,12 +290,9 @@ async fn Control::welcome(
     }
   })
   self.full_colour = full_colour
-  self.quality = Balanced
-  if self.view_only {
-    self.set_view_only(false)
-  }
-  let { server, key, peer_id, .. } = self.settings
-  page.send(Saved(server~, key~, peer_id~))
+  let { server, key, peer_id, address, direct, .. } = self.settings
+  page.send(Saved(server~, key~, peer_id~, address~, direct~))
+  page.send(self.watch_state())
   page.send(Status(self.status))
   // The page takes it for off until told.
   if self.full_screen {
@@ -294,10 +300,7 @@ async fn Control::welcome(
   }
   guard self.session is Some(session) else { return }
   let decoders = self.decoders
-  session.act(viewer => {
-    viewer.set_decoders(decoders)
-    viewer.set_quality(Balanced)
-  })
+  session.act(viewer => viewer.set_decoders(decoders))
   guard session.desktop is Some(desktop) else { return }
   desktop.asked_at = 0
   session.ask_key(desktop)
@@ -305,6 +308,16 @@ async fn Control::welcome(
   if session.cursor is Some(id) {
     self.show_cursor(session, id)
   }
+}
+
+///|
+fn Control::watch_state(self : Control) -> @link.ToPage {
+  let quality = match self.quality {
+    Low => "low"
+    Best => "best"
+    _ => "balanced"
+  }
+  Watch(quality~, view_only=self.view_only)
 }
 
 ///|
@@ -321,18 +334,40 @@ fn Control::set_view_only(self : Control, on : Bool) -> Unit {
 }
 
 ///|
-async fn Control::connect(
+/// Leaves the session there may be, and says what is missing for a new one.
+async fn Control::refuse(self : Control, why : String) -> Unit {
+  self.leave() |> ignore
+  self.set_status(Idle(error=why))
+}
+
+///|
+async fn Control::connect_by_address(
+  self : Control,
+  address : String,
+  password : String,
+) -> Unit {
+  let address = address.trim().to_owned()
+  if address == "" {
+    return self.refuse("Enter the address of the other machine.")
+  }
+  // The system would take a number for an IPv4 address, some stranger's.
+  if address.iter().all(c => c is (' ' | '0'..<='9')) {
+    return self.refuse(
+      "“\{address}” is not an address. To use a machine's ID, choose “By ID”.",
+    )
+  }
+  let settings = { ..self.settings, address, direct: true, }
+  self.connect(Direct(address), "", password, settings)
+}
+
+///|
+async fn Control::connect_by_id(
   self : Control,
   server : String,
   key : String,
   peer_id : String,
   password : String,
 ) -> Unit {
-  self.leave() |> ignore
-  if self.page is Some(page) {
-    // Another machine may use the same IDs for other cursors.
-    page.cursors.clear()
-  }
   let server = server.trim().to_owned()
   let key = key.trim().to_owned()
   // RustDesk shows IDs in groups of three.
@@ -347,10 +382,33 @@ async fn Control::connect(
     ""
   }
   if missing != "" {
-    self.set_status(Idle(error=missing))
-    return
+    return self.refuse(missing)
   }
-  let target = "\{server} \{peer_id}"
+  let settings = { ..self.settings, server, key, peer_id, direct: false, }
+  self.connect(Server(address=server, key~), peer_id, password, settings)
+}
+
+///|
+/// Starts a session and keeps `settings`, which led there.
+async fn Control::connect(
+  self : Control,
+  way : Way,
+  peer_id : String,
+  password : String,
+  settings : Settings,
+) -> Unit {
+  self.leave() |> ignore
+  // The page does the same.
+  self.quality = Balanced
+  self.view_only = false
+  if self.page is Some(page) {
+    // Another machine may use the same IDs for other cursors.
+    page.cursors.clear()
+  }
+  let target = match way {
+    Server(address~, ..) => "\{address} \{peer_id}"
+    Direct(address) => "direct \{address}"
+  }
   let session_id = match self.last {
     Some((last, id)) if last == target => id
     _ => random_id()
@@ -372,22 +430,18 @@ async fn Control::connect(
     prefer?=self.decoders.get(0),
     quality=self.quality,
     // Sound and clipboard are not handled yet, so nobody should send them.
-    toggles=if self.view_only {
-      [DisableAudio, DisableClipboard, ViewOnly, ShowRemoteCursor]
-    } else {
-      [DisableAudio, DisableClipboard]
-    },
+    toggles=[DisableAudio, DisableClipboard],
   )
   let session = Session(with_password=password != "")
   self.session = Some(session)
   self.status = Connecting
   session.task = Some(
     self.group.spawn(no_wait=true, allow_failure=true, () => {
-      self.run(session, server, key, config)
+      self.run(session, way, config)
     }),
   )
   self.tell(Status(Connecting))
-  self.settings = { ..self.settings, server, key, peer_id, }
+  self.settings = settings
   self.save()
 }
 
@@ -413,15 +467,14 @@ fn Control::is_current(self : Control, session : Session) -> Bool {
 async fn Control::run(
   self : Control,
   session : Session,
-  server : String,
-  server_key : String,
+  way : Way,
   config : @session.Config,
 ) -> Unit {
   defer {
     session.done = true
     session.finished.broadcast()
   }
-  self.watch(session, server, server_key, config) catch {
+  self.watch(session, way, config) catch {
     error =>
       if @async.is_being_cancelled() {
         // Unless we gave up on it, somebody left, and the page knows.
@@ -449,12 +502,18 @@ async fn Control::run(
 async fn Control::watch(
   self : Control,
   session : Session,
-  server : String,
-  server_key : String,
+  way : Way,
   config : @session.Config,
 ) -> Unit {
-  let remote = @viewer.Remote::connect(server~, server_key~, config~)
+  let remote = match way {
+    Server(address=server, key=server_key) =>
+      @viewer.Remote::connect(server~, server_key~, config~)
+    Direct(address) =>
+      @viewer.Remote::connect_direct(address, config~, allow_unencrypted=true)
+  }
   defer remote.abort()
+  session.encrypted = remote.is_encrypted()
+  session.to_self = way is Direct(_) && remote.is_local()
   session.connected = true
   if session.with_password && self.is_current(session) {
     self.set_status(LoggingIn)
@@ -551,6 +610,7 @@ async fn Control::on_event(
       let desktop : Desktop = {
         peer,
         platform,
+        encrypted: session.encrypted,
         keyboard: @input.Keyboard(
           platform~,
           mode=@input.Mode::for_peer(peer.version, platform),
@@ -565,6 +625,17 @@ async fn Control::on_event(
         asked_at: @async.now(),
       }
       session.desktop = Some(desktop)
+      if session.to_self {
+        // Moving the pointer over its own picture moves it away again.
+        self.set_view_only(true)
+        self.tell(self.watch_state())
+        self.tell(
+          Notice(
+            title="View only",
+            text="This is the machine you are using. With control, the pointer would run away from you.",
+          ),
+        )
+      }
       self.set_status(desktop.status())
       self.tell(CanControl(true))
     }

@@ -17,7 +17,15 @@ fn view(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
   // One key for each kind of screen, or a field would keep what was typed into
   // the one it replaces.
   let (name, screen) = match model.status {
-    Idle(error~) => ("connect", connect_form(model, error, emit))
+    Idle(error~) =>
+      (
+        if model.direct {
+          "connect-direct"
+        } else {
+          "connect"
+        },
+        connect_form(model, error, emit),
+      )
     Connecting =>
       ("connecting", progress("Connecting to \{shown_id(model)}…", "", emit))
     LoggingIn => ("logging-in", progress("Logging in…", "", emit))
@@ -32,10 +40,12 @@ fn view(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
       )
     NeedPassword(wrong~) => ("password", password_form(model, wrong, emit))
     NeedCode(wrong~) => ("code", code_form(wrong, emit))
-    Watching(hostname~, username~, platform~, screens~, current~) =>
+    Watching(hostname~, username~, platform~, screens~, current~, encrypted~) =>
       (
         "toolbar",
-        toolbar(model, hostname, username, platform, screens, current, emit),
+        toolbar(
+          model, hostname, username, platform, screens, current, encrypted, emit,
+        ),
       )
   }
   if model.is_watching() {
@@ -51,7 +61,9 @@ fn view(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
 ///|
 /// Machine IDs are read in groups of three.
 fn shown_id(model : Model) -> String {
-  if model.peer_id == "" {
+  if model.direct && model.address != "" {
+    model.address
+  } else if model.peer_id == "" {
     "the machine"
   } else {
     @logic.group_id(model.peer_id)
@@ -123,12 +135,28 @@ fn connect_form(
       ),
     ])
   }
-  @html.form(
-    class="card",
-    on_submit=on_submit(emit, () => ConnectPressed(password=field("password"))),
-    attrs=Attrs::build().novalidate(true),
+  let way = (id, direct, name : String) => {
+    button(
+      id~,
+      type_="button",
+      on_click=emit(WayPicked(direct~)),
+      attrs=Attrs::build().aria_pressed((model.direct == direct).to_string()),
+      name,
+    )
+  }
+  let where_ = if model.direct {
     [
-      @html.h1("Connect to a machine"),
+      text_field("address", "Address", model.address, "192.168.1.20", value => {
+        AddressTyped(value)
+      }),
+      p(
+        id="unencrypted",
+        class="warning",
+        "Not encrypted: anyone on the network in between can see the screen and everything you type. Use it only on a network you trust.",
+      ),
+    ]
+  } else {
+    [
       text_field("server", "Server", model.server, "rustdesk.example.com", value => {
         ServerTyped(value)
       }),
@@ -138,6 +166,20 @@ fn connect_form(
       text_field("peer-id", "Machine ID", model.peer_id, "123 456 789", value => {
         PeerTyped(value)
       }),
+    ]
+  }
+  @html.form(
+    class="card",
+    on_submit=on_submit(emit, () => ConnectPressed(password=field("password"))),
+    attrs=Attrs::build().novalidate(true),
+    [
+      @html.h1("Connect to a machine"),
+      div(
+        class="group way",
+        attrs=Attrs::build().role("group").aria_label("How to connect"),
+        [way("by-id", false, "By ID"), way("by-address", true, "By address")],
+      ),
+      ..where_,
       div(class="field", [
         label(for_="password", [@html.text("Password "), span("optional")]),
         @html.input(
@@ -164,7 +206,11 @@ fn connect_form(
           class="primary",
           type_="submit",
           disabled=!model.linked,
-          "Connect",
+          if model.direct {
+            "Connect without encryption"
+          } else {
+            "Connect"
+          },
         ),
       ]),
     ],
@@ -281,6 +327,7 @@ fn toolbar(
   platform : String,
   screens : Array[@link.Screen],
   current : Int32,
+  encrypted : Bool,
   emit : @rabbita.Emit[Msg],
 ) -> Html {
   let controls = model.controls()
@@ -295,6 +342,15 @@ fn toolbar(
       },
     ),
   ]
+  if !encrypted {
+    parts.push(
+      span(
+        id="not-encrypted",
+        title="Anyone on the network in between can see the screen and everything you type",
+        "Not encrypted",
+      ),
+    )
+  }
   if screens.length() > 1 {
     parts.push(
       div(

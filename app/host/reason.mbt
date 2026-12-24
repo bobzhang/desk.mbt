@@ -3,7 +3,7 @@
 fn reason(error : Error) -> String {
   match error {
     @net.NetError::BadAddress(address) =>
-      "“\{address}” is not a valid server address."
+      "“\{address}” is not a valid address."
     @net.NetError::BadServerKey =>
       "The server key is not valid. Copy it from the server again."
     @net.NetError::IdNotFound => "The server does not know this ID."

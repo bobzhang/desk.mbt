@@ -19,7 +19,9 @@ This needs Homebrew's `libsodium` and the runtime of Proton 0.12.0, which `proto
 app/run.sh
 ```
 
-The form asks for the address and public key of a RustDesk server and the ID of the machine. Without a password, the app asks for one later, or someone at the machine can accept. Everything but passwords is remembered in `settings.json` in the app's data folder.
+The form asks for the address and public key of a RustDesk server and the ID of the machine. Without a password, the app asks for one later, or someone at the machine can accept. "By address" connects straight to a machine that allows direct IP access, without a server. RustDesk does not encrypt such connections, and the form says so. A connection to the machine the app runs on starts in view only, because with control the pointer would chase its own picture.
+
+Everything but passwords is remembered in `settings.json` in the app's data folder.
 
 In a session, all keys go to the machine. Ctrl+Alt+Shift+Escape moves the keyboard back to the toolbar.
 
@@ -33,7 +35,7 @@ moon -C app test page/logic link --target js
 moon -C app test host link --target native
 ```
 
-With the test machine built (see [oracle/README.md](../oracle/README.md)), this opens the window for about 15 seconds and drives it with Chromium's own mouse and keyboard events:
+With the test machine built (see [oracle/README.md](../oracle/README.md)), this opens the window for about 20 seconds and drives it with Chromium's own mouse and keyboard events:
 
 ```bash
 app/run.sh --test
