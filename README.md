@@ -2,7 +2,7 @@
 
 A remote desktop client in [MoonBit](https://www.moonbitlang.com) that speaks RustDesk's protocol. It is not affiliated with RustDesk.
 
-The protocol core works: messages, encryption, framing and handshakes, checked against RustDesk's own code. There is no viewer or host to run yet. [PLAN.md](PLAN.md) has the design and the next phases.
+The core of the viewer works: it finds a machine through a rendezvous server, connects through the relay, logs in, receives video and sends mouse and keyboard input. It has been tested against a small Rust program built from RustDesk's source, not yet against a real RustDesk machine. There is no app to run yet. [PLAN.md](PLAN.md) has the design and the next phases.
 
 | Directory | Contents |
 |---|---|
@@ -10,6 +10,10 @@ The protocol core works: messages, encryption, framing and handshakes, checked a
 | `crypto/` | XSalsa20-Poly1305 and keyed BLAKE2b |
 | `wire/` | Frames and the encrypted stream |
 | `handshake/` | Key exchange as viewer, host and server client |
+| `session/` | The viewer's login, displays, video and settings, without I/O |
+| `input/` | Mouse and keyboard events for each kind of machine |
+| `net/` | Rendezvous server, relay and encrypted connection |
+| `viewer/` | Joins a connection and a session |
 | `oracle/`, `interop/` | Live tests against RustDesk's source |
 | `vendor/` | The protobuf generator and runtime, with fixes |
 | `experiments/` | Throwaway code that settled questions in the plan |

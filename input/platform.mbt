@@ -32,29 +32,6 @@ pub(all) enum Mode {
 }
 
 ///|
-/// RustDesk's version number: "1.2.3" is 1002030, and "1.2.3-4" is 1002034.
-pub fn version_number(version : String) -> Int64 {
-  fn number(part : StringView) -> Int64 {
-    @string.parse_int64(part) catch {
-      _ => 0
-    }
-  }
-
-  let parts = version.split("-").to_array()
-  let mut n = 0L
-  let mut last = 0L
-  for part in parts[0].split(".") {
-    last = number(part)
-    n = n * 1000 + last
-  }
-  n += last * 9
-  if parts.length() > 1 {
-    n += number(parts[1])
-  }
-  n
-}
-
-///|
 pub fn Mode::is_supported(
   self : Mode,
   version : String,
@@ -65,7 +42,8 @@ pub fn Mode::is_supported(
     // RustDesk also offers Translate to Android, but its fallback needs Android
     // key codes, which this package does not have.
     Map | Translate =>
-      platform != Android && version_number(version) >= version_number("1.2.0")
+      platform != Android &&
+      @session.version_number(version) >= @session.version_number("1.2.0")
   }
 }
 

@@ -300,7 +300,7 @@ pub fn Mouse::move_by(
 
 ///|
 pub fn supports_relative_mouse(version : String) -> Bool {
-  version_number(version) >= version_number("1.4.5")
+  @session.version_number(version) >= @session.version_number("1.4.5")
 }
 
 ///|

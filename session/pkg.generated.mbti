@@ -9,6 +9,8 @@ import {
 // Values
 pub const REPORTED_VERSION : String = "1.3.8"
 
+pub fn version_number(String) -> Int64
+
 // Errors
 #derive(Eq, @debug.Debug)
 pub(all) suberror SessionError {

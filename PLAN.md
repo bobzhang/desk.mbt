@@ -54,8 +54,10 @@ desk.mbt/
   proto/       generated from rendezvous.proto and message.proto   all targets
   crypto/      secretbox, box, BLAKE2b                             all targets
   wire/        frame codec, encrypted stream state                 all targets
-  session/     viewer and host state machines, no I/O              all targets
-  net/         TCP, UDP, WebSocket, relay, rendezvous              native
+  session/     viewer state machine, no I/O                        all targets
+  input/       mouse and keyboard events per platform              all targets
+  net/         rendezvous, relay and connection over TCP           native
+  viewer/      joins connection and session                        native
   media/       capture, encode, audio stubs                        native, C/ObjC
   platform/    input, permissions, clipboard, per OS               native, C/ObjC
   host/        host service                                        native
@@ -127,7 +129,7 @@ Run on 24 December 2026. Code and measurements are in `experiments/`, described 
 3. **Crypto: passed.** Matches libsodium, at about 700 MB/s native on large messages. The target was 100 MB/s.
 4. **Protobuf: passed with a patch.** All 878 test messages match Rust's bytes once the generator's output is patched.
 
-Still to do: the ScreenCaptureKit run. The repository, licence and CI workflow exist; the workflow has not run on GitHub yet.
+Still to do: the ScreenCaptureKit run. The repository is public at `bobzhang/desk.mbt`, with CI on every push.
 
 ### Phase 1: protocol core — done
 
@@ -140,10 +142,18 @@ Still to do: the ScreenCaptureKit run. The repository, licence and CI workflow e
 
 The oracle compiles RustDesk's framing, stream and handshake source, not the whole of `hbb_common`.
 
-### Phase 2: viewer
+### Phase 2: viewer — core done, app next
 
 Rendezvous lookup, relay connection, login, VP9 display, mouse, keyboard, cursor, multiple displays and quality settings.
 **Done when** the app controls an unmodified RustDesk 1.5.5 machine through a self-hosted server for 30 minutes.
+
+The core is in `session/`, `input/`, `net/` and `viewer/`. `moon run interop` runs whole sessions against the oracle: lookup, relay, login with a wrong and a right password, a second factor, 30 video frames, display switching, mouse and keyboard. The oracle's machine uses RustDesk's identity handshake and password check; its servers and the messages after login are ours.
+
+- We report version 1.3.8 to the host, because from 1.3.9 Windows hosts may send print jobs.
+- Only the first password challenge is answered, so that a hostile host cannot collect more hashes.
+- Cursor images arrive compressed with Zstandard, which still needs a decoder, in the page or natively.
+
+Left: the Proton app, and the test against a real RustDesk machine.
 
 ### Phase 3: everyday viewer features
 

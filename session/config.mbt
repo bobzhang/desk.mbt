@@ -109,7 +109,7 @@ pub fn Config::Config(
 ///|
 /// RustDesk's number for a version, for comparing: 1.2.3 is 1002030 and 1.2.3-4
 /// is 1002034. Parts that are not numbers count as 0.
-fn version_number(version : String) -> Int64 {
+pub fn version_number(version : String) -> Int64 {
   let parts = version.split("-").to_array()
   let mut n = 0L
   let mut last = 0L

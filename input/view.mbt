@@ -16,7 +16,7 @@ struct View {
 ///|
 /// Places the display's picture at `left`, `top` with the given size.
 pub fn View::View(
-  display : @proto.DisplayInfo,
+  display : @session.Display,
   platform~ : Platform,
   left~ : Double,
   top~ : Double,
@@ -50,7 +50,7 @@ pub fn View::View(
 ///|
 /// Centres the display on a canvas, as large as fits with its shape kept.
 pub fn View::fit(
-  display : @proto.DisplayInfo,
+  display : @session.Display,
   platform~ : Platform,
   canvas_width~ : Double,
   canvas_height~ : Double,

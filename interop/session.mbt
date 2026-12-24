@@ -44,8 +44,8 @@ fn server_key() -> String raise {
 
 ///|
 fn viewer_config(
-  peer_id? : String = PEER_ID,
-  password? : String = "",
+  peer_id~ : String = PEER_ID,
+  password~ : String = "",
 ) -> @session.Config {
   @session.Config(
     peer_id~,
@@ -152,10 +152,10 @@ async fn whole_session(world : World) -> String {
 async fn send_controls(
   remote : @viewer.Remote,
   reports : Reports,
-  _ : @session.Peer,
+  peer : @session.Peer,
 ) -> Int32 {
   let sent : Array[Bytes] = []
-  for message in controls() {
+  for message in controls(peer) {
     sent.push(@proto.encode(message))
     remote.act(session => session.send(message))
   }
@@ -177,11 +177,44 @@ async fn send_controls(
 }
 
 ///|
-fn controls() -> Array[@proto.Message] {
-  let move : @proto.MouseEvent = Default::default()
-  move.x = -5
-  move.y = 700
-  [@proto.Message(union=MouseEvent(move))]
+/// A click, a scroll, typing in every mode and losing focus, on the second display.
+fn controls(peer : @session.Peer) -> Array[@proto.Message] {
+  let platform = @input.Platform::parse(peer.platform)
+  let mouse = @input.Mouse(platform~, on_mac=true)
+  let view = @input.View::fit(
+    peer.displays[1],
+    platform~,
+    canvas_width=640,
+    canvas_height=400,
+  )
+  let at = view.to_remote(320, 200)
+  let events = mouse.button(Left, down=true, position=at)
+  events.append(mouse.button(Left, down=false, position=at))
+  events.append(mouse.wheel(0, 300))
+  events.append(mouse.trackpad(0, -120))
+  events.append(mouse.button(Right, down=true))
+  events.append(mouse.release_all())
+  let messages = events.map(event => @proto.Message(union=MouseEvent(event)))
+  for mode in [@input.Mode::Map, Translate, Legacy] {
+    let keyboard = @input.Keyboard(platform~, mode~, on_mac=true)
+    let shift = @input.Modifiers(shift=true)
+    let keys = []
+    for
+      input in [
+        @input.KeyInput("ShiftLeft", "Shift", down=true, modifiers=shift),
+        KeyInput("KeyA", "A", down=true, modifiers=shift),
+        KeyInput("KeyA", "A", down=false, modifiers=shift),
+        KeyInput("ArrowUp", "ArrowUp", down=true, modifiers=shift),
+      ] {
+      keys.append(keyboard.event(input))
+    }
+    keys.append(keyboard.release_all())
+    messages.append(keys.map(key => @proto.Message(union=KeyEvent(key))))
+  }
+  messages.push(
+    @proto.Message(union=KeyEvent(@input.text_event("héllo 桌面"))),
+  )
+  messages
 }
 
 ///|
@@ -206,13 +239,7 @@ async fn two_factor(world : World) -> String {
   remote.act(session => session.submit_2fa("000000"))
   assert_true(wait_for(remote, asked))
   remote.act(session => session.submit_2fa(CODE_2FA))
-  wait_for(remote, event => {
-    if event is LoggedIn(_) {
-      Some(())
-    } else {
-      None
-    }
-  })
+  wait_for(remote, event => if event is LoggedIn(_) { Some(()) } else { None })
   world.reports.next("login") |> ignore
   remote.disconnect()
   // The answer to the delay probe may or may not go out before we leave.
@@ -241,9 +268,9 @@ async fn refused(
   } catch {
     error => Some(error)
   }
-  guard got is Some(@net.NetError::IdNotFound) && expected is IdNotFound ||
-    got is Some(@net.NetError::Offline) && expected is Offline ||
-    got is Some(@net.NetError::KeyMismatch) && expected is KeyMismatch else {
+  guard (got is Some(@net.NetError::IdNotFound) && expected is IdNotFound) ||
+    (got is Some(@net.NetError::Offline) && expected is Offline) ||
+    (got is Some(@net.NetError::KeyMismatch) && expected is KeyMismatch) else {
     fail("got \{got.map(error => error.to_string()).unwrap_or("a connection")}")
   }
   "refused with \{@debug.to_string(expected)}"

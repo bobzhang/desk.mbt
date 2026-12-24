@@ -1,5 +1,6 @@
 import {
   "desk/handshake",
+  "desk/input",
   "desk/net",
   "desk/proto",
   "desk/session",

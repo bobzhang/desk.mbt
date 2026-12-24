@@ -16,8 +16,17 @@ fn display(
   width : Int32,
   height : Int32,
   scale~ : Double = 0,
-) -> @proto.DisplayInfo {
-  DisplayInfo(x, y, width, height, "", true, false, scale)
+) -> @session.Display {
+  {
+    x,
+    y,
+    width,
+    height,
+    name: "",
+    online: true,
+    cursor_embedded: false,
+    scale,
+  }
 }
 
 ///|

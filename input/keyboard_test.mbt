@@ -135,11 +135,11 @@ test "no two keys share a code, except where a Mac has no such key" {
 ///|
 test "modes follow RustDesk's version checks" {
   // Values from the comment on RustDesk's get_version_number.
-  assert_eq(@input.version_number("1.1.10"), 1001100)
-  assert_eq(@input.version_number("1.2.3"), 1002030)
-  assert_eq(@input.version_number("1.2.3-4"), 1002034)
-  assert_eq(@input.version_number(""), 0)
-  assert_eq(@input.version_number("1.x.3"), 1000030)
+  assert_eq(@session.version_number("1.1.10"), 1001100)
+  assert_eq(@session.version_number("1.2.3"), 1002030)
+  assert_eq(@session.version_number("1.2.3-4"), 1002034)
+  assert_eq(@session.version_number(""), 0)
+  assert_eq(@session.version_number("1.x.3"), 1000030)
   let mode = (version, platform) => {
     @debug.to_string(
       @input.Mode::for_peer(version, @input.Platform::parse(platform)),

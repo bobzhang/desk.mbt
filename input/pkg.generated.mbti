@@ -3,6 +3,7 @@ package "desk/input"
 
 import {
   "desk/proto",
+  "desk/session",
   "moonbitlang/core/debug",
 }
 
@@ -16,8 +17,6 @@ pub fn lock_screen() -> @proto.KeyEvent
 pub fn supports_relative_mouse(String) -> Bool
 
 pub fn text_event(String) -> @proto.KeyEvent
-
-pub fn version_number(String) -> Int64
 
 // Errors
 
@@ -95,9 +94,9 @@ pub(all) enum Platform {
 pub fn Platform::parse(String) -> Self
 
 type View
-pub fn View::View(@proto.DisplayInfo, platform~ : Platform, left~ : Double, top~ : Double, width~ : Double, height~ : Double) -> Self
+pub fn View::View(@session.Display, platform~ : Platform, left~ : Double, top~ : Double, width~ : Double, height~ : Double) -> Self
 pub fn View::contains(Self, Double, Double) -> Bool
-pub fn View::fit(@proto.DisplayInfo, platform~ : Platform, canvas_width~ : Double, canvas_height~ : Double) -> Self
+pub fn View::fit(@session.Display, platform~ : Platform, canvas_width~ : Double, canvas_height~ : Double) -> Self
 pub fn View::to_remote(Self, Double, Double) -> (Int32, Int32)
 
 // Type aliases
