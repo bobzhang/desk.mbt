@@ -100,6 +100,33 @@ body:has(#picture:focus) #toolbar {
   display: none;
 }
 
+/* The connection is lost: the last picture stays, but plainly an old one. */
+#stage.away #picture {
+  opacity: 0.35;
+}
+
+#stage.away #no-picture {
+  display: none;
+}
+
+#away {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: min(100% - 32px, 360px);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--window);
+  translate: -50% -50%;
+  outline: none;
+}
+
+#next-try {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Forms */
 
 .screen {

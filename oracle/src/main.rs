@@ -231,6 +231,6 @@ async fn main() {
     world::serve().await;
     println!("ready");
     // Lives as long as the test that started it: ends when standard input closes.
-    let _ = tokio::task::spawn_blocking(|| std::io::copy(&mut std::io::stdin(), &mut std::io::sink())).await;
+    let _ = tokio::task::spawn_blocking(|| std::io::stdin().lines().map_while(Result::ok).for_each(|line| world::command(&line))).await;
     std::process::exit(0);
 }

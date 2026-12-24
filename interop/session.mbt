@@ -309,6 +309,64 @@ async fn two_factor(world : World) -> String {
 }
 
 ///|
+/// After a drop: neither the password nor the code is needed again.
+async fn logged_in_again(world : World) -> String {
+  let config = viewer_config(password=PASSWORD_WITH_2FA)
+  let connect : async (@session.Config, Bytes?) -> @viewer.Remote = (
+    config,
+    identity,
+  ) => {
+    @viewer.Remote::connect(
+      server=world.server("rendezvous"),
+      server_key=server_key(),
+      config~,
+      identity?,
+    )
+  }
+  let logged_in = event => {
+    if event is @session.Event::LoggedIn(_) {
+      Some(())
+    } else {
+      None
+    }
+  }
+  let first = connect(config, None)
+  defer first.abort()
+  wait_for(first, event => {
+    if event is TwoFactorNeeded(..) {
+      Some(())
+    } else {
+      None
+    }
+  })
+  first.act(session => session.submit_2fa(CODE_2FA))
+  wait_for(first, logged_in)
+  world.reports.next("login") |> ignore
+  first.abort()
+  let again = connect(
+    { ..config, password: "", credential: first.credential(), },
+    first.identity(),
+  )
+  defer again.abort()
+  wait_for(again, event => {
+    match event {
+      PasswordNeeded(..) | TwoFactorNeeded(..) => Some(false)
+      LoggedIn(_) => Some(true)
+      _ => None
+    }
+  })
+  |> assert_true
+  world.reports.next("login") |> ignore
+  again.disconnect()
+  for ;; {
+    let message : @proto.Message = @proto.decode(world.reports.next("received"))
+    if message.union is Misc({ union: CloseReason(_), }) {
+      return "logged in with neither password nor code after a drop"
+    }
+  }
+}
+
+///|
 /// Straight to the machine, by a name that RustDesk does not take for one.
 async fn by_address(world : World) -> String {
   let address = "localhost:\{world.ports["direct"]}"
@@ -372,6 +430,7 @@ async fn refused(
 let world_cases : Array[(String, async (World) -> String)] = [
   ("session", whole_session),
   ("session_2fa", two_factor),
+  ("session_again", logged_in_again),
   ("direct", by_address),
   ("unknown_id", w => refused(w, server_key(), "999999999", IdNotFound)),
   ("offline_id", w => refused(w, server_key(), "222222222", Offline)),

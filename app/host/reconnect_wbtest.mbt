@@ -108,6 +108,7 @@ async test "failed attempts wait longer and longer" {
       let waits = []
       let mut last = 1
       for status in page.statuses(status => status is Watching(..)) {
+        assert_false(status is NeedPassword(..))
         if status is Reconnecting(attempt~, seconds~, error~) {
           assert_eq(error, "The connection was lost.")
           if attempt != last {

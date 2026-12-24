@@ -70,6 +70,15 @@ On that machine, switch on **Enable direct IP access** under Settings → Securi
 
 macOS keeps some shortcuts to itself, such as Cmd+Tab and Cmd+Space; those are not expected to arrive. Ctrl+Alt+Shift+Escape moves the keyboard back to the toolbar at any time. Switch direct IP access off again at the end.
 
+## When the connection is lost
+
+The app connects again by itself, after 1, 2, 4 seconds and so on up to 30, for five minutes. The last picture stays meanwhile, dimmed, with the buttons "Try now" and "Stop". Then everything is as before: the display, the quality, view only, sound and clipboard. Nothing typed while the connection is known to be lost is sent, and keys and buttons that were down are lifted.
+
+- A goodbye from the machine, a refused login or a machine that cannot prove who it is ends the session instead. So does a first connection that never worked.
+- A machine is given up when nothing at all has come from it for 15 seconds. RustDesk sends something every second, even while its screen is still. After this computer wakes up, five seconds are enough.
+- The password is not needed again, unless it changed or someone had accepted the connection. The app keeps only a hash of it, in memory, until the session ends, and gives it only to a machine with the same identity.
+- By address, the password is needed each time: such a machine cannot prove who it is, and after a change of network somebody else could answer. If something lets us in without one, the session starts in view only.
+
 ## Sound
 
 The machine's sound plays about 60 ms after it arrives, so that packets may come unevenly. That delay adapts: it grows when the network needs more, and shrinks by playing one percent faster when sound piles up. The button "Sound" turns it off, and then the machine stops sending. For the machine the app runs on, sound starts off, because it would echo. After reloading the page, Chromium keeps it silent until the first click or key.
@@ -78,4 +87,4 @@ The machine's sound plays about 60 ms after it arrives, so that packets may come
 
 ## Not there yet
 
-File transfer and reconnecting after a drop. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
+File transfer. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.

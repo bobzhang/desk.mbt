@@ -127,6 +127,10 @@ fn Outside::run(self : Outside, action : @logic.Action) -> Unit {
       self.player.stop()
       self.speaker.stop()
     }
+    Pause => {
+      self.player.pause()
+      self.speaker.stop()
+    }
     Hear(on) => self.speaker.enable(on)
     Control(on) => self.input.enable(on)
     Cursor(message) => self.input.change_cursor(message)

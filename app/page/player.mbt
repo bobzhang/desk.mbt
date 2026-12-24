@@ -96,7 +96,18 @@ fn Player::watch(self : Player, display : Int32) -> Unit {
   self.display = Some(display)
   self.restart()
   self.stage.class("watching", true)
+  self.stage.class("away", false)
   self.lay_out()
+}
+
+///|
+/// The connection is lost. The last picture stays, if there is one, until the
+/// next `watch` brings another.
+fn Player::pause(self : Player) -> Unit {
+  self.display = None
+  self.restart()
+  self.stage.class("watching", true)
+  self.stage.class("away", true)
 }
 
 ///|
@@ -104,6 +115,7 @@ fn Player::stop(self : Player) -> Unit {
   self.display = None
   self.restart()
   self.stage.class("watching", false)
+  self.stage.class("away", false)
   self.stage.class("playing", false)
   self.canvas.wipe()
   self.width = 0

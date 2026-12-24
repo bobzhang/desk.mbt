@@ -114,6 +114,28 @@ async fn Window::fill(self : Window, id : String, text : String) -> Unit {
 }
 
 ///|
+/// Presses a key down or lets it go.
+async fn Window::press(
+  self : Window,
+  code : String,
+  key : String,
+  virtual_key : Int32,
+  down~ : Bool,
+) -> Unit {
+  self.send("Input.dispatchKeyEvent", {
+    "type": if down {
+      "keyDown"
+    } else {
+      "keyUp"
+    },
+    "code": code,
+    "key": key,
+    "windowsVirtualKeyCode": virtual_key,
+    "modifiers": 0,
+  })
+}
+
+///|
 async fn Window::key(
   self : Window,
   code : String,
@@ -186,6 +208,13 @@ async fn Window::quarters(
 /// What the test machine reports, one line each.
 priv struct Machine {
   output : @process.ReadFromProcess
+  /// For commands; see oracle/src/world.rs.
+  input : @process.WriteToProcess
+}
+
+///|
+async fn Machine::command(self : Machine, line : String) -> Unit {
+  self.input.write(@utf8.encode("\{line}\n"))
 }
 
 ///|
@@ -495,6 +524,75 @@ async fn drive(
     window.wait("sound while only watching", HEARING)
     window.click("view-only")
   })
+  check("a lost connection comes back by itself", () => {
+    window.click("full-screen")
+    window.wait(
+      "full screen", "document.getElementById('full-screen').textContent === 'Leave full screen'",
+    )
+    window.click("display-1")
+    window.quarters("display 1", ["FF0", "0FF", "F0F", "mmm"])
+    window.click("picture")
+    window.press("ShiftLeft", "Shift", 16, down=true)
+    let shift = down => {
+      (union : @proto.Message_Union) => {
+        if union is KeyEvent(event) &&
+          event.union == Chr(50) &&
+          event.down == down {
+          Some(())
+        } else {
+          None
+        }
+      }
+    }
+    machine.expect("shift", shift(true))
+    let height = window.number("innerHeight")
+    machine.command("offline")
+    window.shows("away")
+    window.wait(
+      "the second attempt", "document.getElementById('next-try').textContent.startsWith('Attempt 2')",
+    )
+    window.wait("silence", "deskSound.level === 0")
+    // The last picture is still there, and so is the toolbar.
+    window.quarters("the old picture", ["FF0", "0FF", "F0F", "mmm"])
+    window.shows("toolbar")
+    window.picture("9-connection-lost")
+    // Typed at a dead picture.
+    window.key("KeyQ", "q", 81)
+    let drawn = window.number("deskStats.drawn")
+    machine.command("online")
+    window.click("try-now")
+    window.wait("video again", "deskStats.drawn > \{drawn} + 20")
+    window.wait(
+      "the message to go away", "!document.getElementById('away') && !document.getElementById('stage').classList.contains('away')",
+    )
+    window.quarters("display 1 again", ["FF0", "0FF", "F0F", "mmm"])
+    window.wait("sound again", HEARING)
+    assert_eq(window.text("document.activeElement?.id"), "picture")
+    assert_eq(window.number("innerHeight"), height)
+    window.press("ShiftLeft", "Shift", 16, down=false)
+    window.key("KeyA", "a", 65)
+    // Q is 24 and A 38.
+    let codes = []
+    while !codes.contains(38U) {
+      codes.push(
+        machine.expect("a key", union => {
+          if union is KeyEvent({ union: Chr(code), .. }) {
+            Some(code)
+          } else {
+            None
+          }
+        }),
+      )
+    }
+    println(
+      "  keys after coming back: \{codes.map(code => code.to_string()).join(" ")}",
+    )
+    assert_true(codes[0] == 50 && !codes.contains(24))
+    window.click("display-0")
+    window.quarters("display 0", ["F00", "0F0", "00F", "FFF"])
+    window.click("full-screen")
+    window.wait("the window again", "innerHeight < \{height}")
+  })
   check("disconnecting returns to the form", () => {
     window.click("disconnect")
     machine.expect("a goodbye", union => {
@@ -524,8 +622,14 @@ async fn drive(
     window.click("submit-code")
     window.shows("picture")
     window.wait("video", watching)
-    window.click("disconnect")
+    // The machine still knows us.
+    let drawn = window.number("deskStats.drawn")
+    machine.command("cut")
+    window.wait("video without another code", "deskStats.drawn > \{drawn} + 40")
+    machine.command("offline")
+    window.click("stop")
     window.shows("connect")
+    machine.command("online")
   })
   check("by address, unencrypted, and view only on this machine", () => {
     window.click("by-address")
@@ -566,6 +670,15 @@ async fn drive(
       }
     })
     assert_true((x - 1440).abs() <= 4)
+    // Whoever answers there now has to be trusted again.
+    machine.command("cut")
+    window.shows("login-password")
+    window.fill("login-password", "oracle-password")
+    let drawn = window.number("deskStats.drawn")
+    window.click("login")
+    window.wait("video again", "deskStats.drawn > \{drawn} + 20")
+    // What was chosen here stays.
+    assert_eq(window.text(pressed), "false")
     window.click("disconnect")
     window.shows("address")
     window.click("by-id")
@@ -650,7 +763,7 @@ async fn main {
     )
     // The rest must not depend on what else happens on this computer.
     window.send("Emulation.setFocusEmulationEnabled", { "enabled": true })
-    drive(window, { output, }, clipboard, ports)
+    drive(window, { output, input, }, clipboard, ports)
     check("closing the window ends the app", () => {
       window.page.evaluate("setTimeout(() => window.close(), 0)") |> ignore
       println("  exit code \{running.wait()}")

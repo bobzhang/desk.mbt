@@ -9,6 +9,8 @@ pub(all) struct Model {
   /// Whether the native side is there.
   linked : Bool
   status : @link.Status
+  /// The last `Watching` while the connection is lost, to keep the toolbar.
+  watched : @link.Status?
   server : String
   key : String
   peer_id : String
@@ -48,6 +50,7 @@ pub fn Model::Model() -> Model {
   {
     linked: false,
     status: Idle(error=""),
+    watched: None,
     server: "",
     key: "",
     peer_id: "",
@@ -86,6 +89,8 @@ pub(all) enum Msg {
   AskPressed
   CodePressed(code~ : String)
   LeavePressed
+  /// Not to wait for the next attempt.
+  TryNowPressed
   DisplayPicked(Int32)
   QualityPicked(String)
   ViewOnlyPressed
@@ -108,6 +113,8 @@ pub(all) enum Action {
   /// Show the picture and decode video for this display only.
   Watch(display~ : Int32)
   StopWatching
+  /// Keep the last picture, dimmed, and be silent until `Watch`.
+  Pause
   /// Whether mouse and keyboard go to the machine.
   Control(Bool)
   /// Whether to play the machine's sound.
@@ -168,6 +175,8 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
       }
     }
     LeavePressed => (self, [Send(Leave)])
+    // The button goes away now, and with it the focus.
+    TryNowPressed => (self, [Send(Reconnect), Focus("away")])
     DisplayPicked(index) =>
       match self.status {
         Watching(current~, ..) if current != index =>
@@ -224,6 +233,12 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
 ///|
 pub fn Model::is_watching(self : Model) -> Bool {
   self.status is Watching(_)
+}
+
+///|
+/// Whether there is a picture, if only an old one.
+pub fn Model::has_picture(self : Model) -> Bool {
+  self.status is (Watching(_) | Reconnecting(_))
 }
 
 ///|
@@ -408,15 +423,24 @@ fn Model::change_status(
         [Watch(display=current), Control({ ..self, status, }.controls())],
       )
     Watching(current~, ..) => {
-      let model = { ..self, status, delay: None, bitrate: 0, }
+      let model = { ..self, status, watched: None, delay: None, bitrate: 0, }
       (
         model,
         [Watch(display=current), Control(model.controls()), Focus("picture")],
       )
     }
+    Reconnecting(_) if self.status is Reconnecting(_) =>
+      ({ ..self, status, }, [])
+    Reconnecting(_) => {
+      let watched = if was_watching { Some(self.status) } else { self.watched }
+      (
+        { ..self, status, watched, delay: None, bitrate: 0, },
+        [Control(false), Pause, Focus("away")],
+      )
+    }
     _ => {
       let actions = []
-      if was_watching {
+      if self.has_picture() {
         actions.push(Control(false))
         actions.push(StopWatching)
         // Only the toolbar has the button to leave it.
@@ -435,7 +459,7 @@ fn Model::change_status(
       }
       let model = match status {
         // The next machine may be another one.
-        Idle(_) => { ..self, status, can_control: true, }
+        Idle(_) => { ..self, status, watched: None, can_control: true, }
         _ => { ..self, status, }
       }
       (model, actions)

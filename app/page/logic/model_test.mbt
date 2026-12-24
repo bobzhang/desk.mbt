@@ -359,3 +359,96 @@ test "sharing the clipboard" {
   let (model, _) = play(model, [Received(ShareClipboard(false))])
   assert_false(model.share_clipboard)
 }
+
+///|
+fn lost(attempt~ : Int32 = 1, seconds~ : Int32 = 1) -> @logic.Msg {
+  Received(Status(Reconnecting(error="gone", attempt~, seconds~)))
+}
+
+///|
+test "a lost connection keeps the picture and the toolbar" {
+  let watching_model = { ..session(), full_screen: true, delay: Some(9), }
+  let (model, actions) = play(watching_model, [lost()])
+  // Full screen stays, too.
+  assert_eq(actions, [Control(false), Pause, Focus("away")])
+  assert_true(model.has_picture())
+  assert_false(model.is_watching() || model.controls())
+  assert_eq(model.watched, Some(watching_model.status))
+  assert_eq(model.delay, None)
+  // The countdown moves no focus.
+  let (model, actions) = play(model, [
+    lost(seconds=0),
+    lost(attempt=2, seconds=2),
+  ])
+  assert_eq(actions, [])
+  let (_, actions) = play(model, [TryNowPressed])
+  assert_eq(actions, [Send(Reconnect), Focus("away")])
+  let (back, actions) = play(model, [watching(current=1)])
+  assert_eq(actions, [Watch(display=1), Control(true), Focus("picture")])
+  assert_eq(back.watched, None)
+}
+
+///|
+test "choices count while the connection is lost" {
+  let (model, _) = play(session(), [lost()])
+  let (model, actions) = play(model, [
+    ViewOnlyPressed,
+    QualityPicked("best"),
+    // Nothing to choose from yet.
+    DisplayPicked(1),
+    CtrlAltDelPressed,
+  ])
+  assert_true(actions.contains(Send(ViewOnly(true))))
+  assert_true(actions.contains(Send(Quality("best"))))
+  assert_false(actions.contains(Send(ShowDisplay(1))))
+  let (_, actions) = play(model, [watching()])
+  assert_true(actions.contains(Control(false)))
+}
+
+///|
+test "a lost connection that ends in a form" {
+  let (model, _) = play(session(), [lost()])
+  let away = { ..model, full_screen: true, }
+  let (model, actions) = play(away, [Received(Status(Idle(error="offline")))])
+  assert_eq(actions, [
+    Control(false),
+    StopWatching,
+    Send(FullScreen(false)),
+    Focus("peer-id"),
+  ])
+  assert_eq(model.watched, None)
+  // The password is needed again, and lost once more while it is typed.
+  let (model, actions) = play(away, [
+    Received(Status(NeedPassword(wrong=false))),
+    lost(attempt=2),
+  ])
+  assert_eq(actions, [
+    Control(false),
+    StopWatching,
+    Send(FullScreen(false)),
+    AskAgain("login-password"),
+    Control(false),
+    Pause,
+    Focus("away"),
+  ])
+  assert_true(model.watched is Some(_))
+}
+
+///|
+test "a page that loads while the connection is lost" {
+  let (model, actions) = play(@logic.Model(), [
+    linked,
+    Received(saved()),
+    lost(attempt=3, seconds=4),
+  ])
+  assert_true(model.has_picture())
+  assert_eq(model.watched, None)
+  assert_true(actions.contains(Pause))
+}
+
+///|
+test "when the next attempt starts" {
+  assert_eq([0, 1, 8].map(seconds => @logic.next_try(attempt=2, seconds~)), [
+    "Attempt 2 is under way…", "Attempt 2 starts in 1 second.", "Attempt 2 starts in 8 seconds.",
+  ])
+}

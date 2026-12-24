@@ -3,6 +3,10 @@
 //!
 //! The machine uses RustDesk's own identity handshake and password check. The servers and
 //! the order of messages after login are written from how RustDesk's client and host use them.
+//!
+//! A test can take the machine away, with a line on standard input: `cut` closes its
+//! connections without a goodbye, `offline` also lets the server say that it is offline, and
+//! `online` ends that.
 use crate::{
     base_key, host_keys, message::{option_message::BoolOption, *}, rendezvous::*, rustdesk, server, server_keys,
     signed_id_pk, stream::Stream, tcp, ResultType, PEER_ID,
@@ -10,8 +14,16 @@ use crate::{
 use anyhow::{anyhow, bail};
 use bytes::Bytes;
 use protobuf::Message as _;
-use std::{collections::HashMap, io::Write};
-use tokio::{io::AsyncReadExt, net::TcpStream};
+use std::{
+    collections::HashMap,
+    io::Write,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Mutex,
+    },
+    time::{Duration, Instant},
+};
+use tokio::{io::AsyncReadExt, net::TcpStream, sync::Notify};
 
 /// Test values, also used by the MoonBit side.
 const PASSWORD: &str = "oracle-password";
@@ -20,6 +32,41 @@ const CODE_2FA: &str = "123456";
 const OFFLINE_ID: &str = "222222222";
 /// Too large for a JavaScript number, as RustDesk's hashed IDs are.
 const CURSOR_ID: u64 = 0xfedc_ba98_7654_3211;
+
+static CUT: Notify = Notify::const_new();
+static OFFLINE: AtomicBool = AtomicBool::new(false);
+
+/// The sessions that passed the second factor, by the viewer's ID and number, and when they
+/// were last heard. RustDesk asks them for no other code for 30 seconds, unless they left.
+static PASSED: Mutex<Vec<((String, u64), Instant)>> = Mutex::new(Vec::new());
+
+/// Carries out a line from standard input.
+pub fn command(line: &str) {
+    match line {
+        "cut" | "offline" => {
+            OFFLINE.store(line == "offline", Ordering::SeqCst);
+            CUT.notify_waiters();
+        }
+        "online" => OFFLINE.store(false, Ordering::SeqCst),
+        other => eprintln!("unknown command: {other}"),
+    }
+}
+
+fn passed(lr: &LoginRequest) -> bool {
+    let mut all = PASSED.lock().unwrap();
+    all.retain(|(_, heard)| heard.elapsed() < Duration::from_secs(30));
+    all.iter().any(|(key, _)| *key == (lr.my_id.clone(), lr.session_id))
+}
+
+/// Remembers the session as heard just now, or forgets it.
+fn remember(lr: &LoginRequest, on: bool) {
+    let key = (lr.my_id.clone(), lr.session_id);
+    let mut all = PASSED.lock().unwrap();
+    all.retain(|(other, _)| *other != key);
+    if on {
+        all.push((key, Instant::now()));
+    }
+}
 
 pub async fn serve() {
     let relay = tcp::new_listener("127.0.0.1:0", false).await.unwrap();
@@ -86,7 +133,7 @@ async fn rendezvous(mut s: Stream, offers: bool, relay: String) -> ResultType<()
             Some(rendezvous_message::Union::PunchHoleRequest(ph)) => {
                 let failure = if ph.licence_key != base_key() {
                     Some(punch_hole_response::Failure::LICENSE_MISMATCH)
-                } else if ph.id == OFFLINE_ID {
+                } else if ph.id == OFFLINE_ID || OFFLINE.load(Ordering::SeqCst) {
                     Some(punch_hole_response::Failure::OFFLINE)
                 } else if ph.id != PEER_ID {
                     Some(punch_hole_response::Failure::ID_NOT_EXIST)
@@ -209,6 +256,9 @@ async fn login(s: &mut Stream, secure: bool) -> ResultType<LoginRequest> {
                 } else if connection.validate_password_plain(PASSWORD) {
                     return Ok(connection.lr);
                 } else if connection.validate_password_plain(PASSWORD_WITH_2FA) {
+                    if passed(&connection.lr) {
+                        return Ok(connection.lr);
+                    }
                     needs_code = true;
                     login_error(s, "2FA Required").await?;
                 } else {
@@ -217,6 +267,7 @@ async fn login(s: &mut Stream, secure: bool) -> ResultType<LoginRequest> {
             }
             Some(message::Union::Auth2fa(auth)) if needs_code => {
                 if auth.code == CODE_2FA {
+                    remember(&connection.lr, true);
                     return Ok(connection.lr);
                 }
                 login_error(s, "Wrong 2FA Code").await?;
@@ -238,7 +289,15 @@ async fn machine(relay: String, uuid: String) -> ResultType<()> {
     controlled(s, true).await
 }
 
-async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
+/// Runs a session until it ends or a test cuts it.
+async fn controlled(s: Stream, secure: bool) -> ResultType<()> {
+    tokio::select! {
+        result = session(s, secure) => result,
+        _ = CUT.notified() => Ok(()),
+    }
+}
+
+async fn session(mut s: Stream, secure: bool) -> ResultType<()> {
     rustdesk::identity_handshake(&mut s, secure).await?;
     if s.is_secured() != secure {
         bail!("viewer declined encryption");
@@ -297,6 +356,9 @@ async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
         };
         // Everything the viewer sends, for the test to compare.
         tell(&format!("received {}", hex(&msg.write_to_bytes()?)));
+        if passed(&lr) {
+            remember(&lr, true);
+        }
         // Copies something of its own for each clipboard it gets.
         if let Some(message::Union::Clipboard(_) | message::Union::MultiClipboards(_)) = msg.union {
             send(&mut s, |m| m.set_multi_clipboards(copy())).await?;
@@ -304,7 +366,10 @@ async fn controlled(mut s: Stream, secure: bool) -> ResultType<()> {
         }
         let Some(message::Union::Misc(misc)) = msg.union else { continue };
         match misc.union {
-            Some(misc::Union::CloseReason(_)) => return Ok(()),
+            Some(misc::Union::CloseReason(_)) => {
+                remember(&lr, false);
+                return Ok(());
+            }
             Some(misc::Union::SwitchDisplay(to)) if (to.display as usize) < clips.len() => {
                 (shown, next) = (to.display as usize, 0);
             }

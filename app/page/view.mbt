@@ -28,8 +28,12 @@ fn view(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
       )
     Connecting =>
       ("connecting", progress("Connecting to \{shown_id(model)}…", "", emit))
-    Reconnecting(error~, ..) =>
-      ("reconnecting", progress("Connecting again…", error, emit))
+    // The toolbar stays, so that the picture does not jump.
+    Reconnecting(..) =>
+      (
+        "toolbar",
+        model.watched.map_or(@html.nothing, last => bar(model, last, emit)),
+      )
     LoggingIn => ("logging-in", progress("Logging in…", "", emit))
     WaitingForApproval =>
       (
@@ -42,17 +46,14 @@ fn view(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
       )
     NeedPassword(wrong~) => ("password", password_form(model, wrong, emit))
     NeedCode(wrong~) => ("code", code_form(wrong, emit))
-    Watching(hostname~, username~, platform~, screens~, current~, encrypted~) =>
-      (
-        "toolbar",
-        toolbar(
-          model, hostname, username, platform, screens, current, encrypted, emit,
-        ),
-      )
+    Watching(_) => ("toolbar", bar(model, model.status, emit))
   }
-  if model.is_watching() {
+  if model.has_picture() {
     parts.push(div(Map([(name, screen)])))
     parts.push(notices(model, emit))
+    if model.status is Reconnecting(error~, attempt~, seconds~) {
+      parts.push(away(model, error, attempt, seconds, emit))
+    }
   } else {
     parts.push(notices(model, emit))
     parts.push(div(class="screen", Map([(name, screen)])))
@@ -319,6 +320,49 @@ fn progress(title : String, text : String, emit : @rabbita.Emit[Msg]) -> Html {
 ///|
 fn cancel(emit : @rabbita.Emit[Msg]) -> Html {
   button(id="cancel", type_="button", on_click=emit(LeavePressed), "Cancel")
+}
+
+///|
+/// Lies over the last picture while the connection is lost.
+fn away(
+  model : Model,
+  error : String,
+  attempt : Int32,
+  seconds : Int32,
+  emit : @rabbita.Emit[Msg],
+) -> Html {
+  // It takes the focus rather than a button: the user may be typing.
+  div(id="away", class="card", attrs=Attrs::build().tabindex(-1), [
+    div(class="progress", attrs=Attrs::build().role("status"), [
+      span(class="spinner", attrs=Attrs::build().aria_hidden("true"), ""),
+      div([@html.h1("Reconnecting…"), p(error)]),
+    ]),
+    // Not in the part above, or a screen reader would read every second.
+    p(id="next-try", class="hint", @logic.next_try(attempt~, seconds~)),
+    div(class="actions", [
+      button(id="stop", type_="button", on_click=emit(LeavePressed), "Stop"),
+      button(
+        id="try-now",
+        class="primary",
+        type_="button",
+        disabled=seconds == 0 || !model.linked,
+        on_click=emit(TryNowPressed),
+        "Try now",
+      ),
+    ]),
+  ])
+}
+
+///|
+/// The toolbar for what `status` says is being watched.
+fn bar(model : Model, status : @link.Status, emit : @rabbita.Emit[Msg]) -> Html {
+  guard status
+    is Watching(hostname~, username~, platform~, screens~, current~, encrypted~) else {
+    return @html.nothing
+  }
+  toolbar(
+    model, hostname, username, platform, screens, current, encrypted, emit,
+  )
 }
 
 ///|

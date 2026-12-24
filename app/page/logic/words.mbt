@@ -39,3 +39,13 @@ pub fn has_ctrl_alt_del(platform : String) -> Bool {
 pub fn has_lock(platform : String) -> Bool {
   platform is ("Windows" | "Linux" | "Mac OS")
 }
+
+///|
+/// What happens next while the connection is lost.
+pub fn next_try(attempt~ : Int32, seconds~ : Int32) -> String {
+  match seconds {
+    0 => "Attempt \{attempt} is under way…"
+    1 => "Attempt \{attempt} starts in 1 second."
+    _ => "Attempt \{attempt} starts in \{seconds} seconds."
+  }
+}

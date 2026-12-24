@@ -151,6 +151,7 @@ The core is in `session/`, `input/`, `net/` and `viewer/`. `moon run interop` ru
 
 - We report version 1.3.8 to the host, because from 1.3.9 Windows hosts may send print jobs.
 - Only the first password challenge is answered, so that a hostile host cannot collect more hashes.
+- After a lost connection the app logs in again with the salted hash of the password, as RustDesk does, but only over an encrypted connection to a machine with the same key, and only for the same salt. By address it asks for the password.
 - Cursor images arrive compressed with Zstandard. Chromium unpacks them, because the app serves them with `Content-Encoding: zstd`.
 - The page asks the app for full screen: Chromium's own does not resize Proton's window.
 
@@ -164,6 +165,7 @@ Left, against RustDesk itself: the rest of [the list for control](app/README.md#
 
 Text and image clipboard, Opus audio, file transfer with resume, terminal, port forwarding, 2FA, saved peers, reconnect.
 File transfer is in `transfer/` and `files/`, for viewer and host. Names from the other side can never leave the chosen folder, and a file appears under its name only when it is complete. Zstandard, which files and the clipboard need, is in `zstd/`; the `zstd` command checks it in both directions. Left for file transfer: a login for it in `session/`, a page in the app, and a run against RustDesk. `files/` has been tested on macOS only.
+Reconnecting works in the app against the oracle's machine; how it behaves is in [app/README.md](app/README.md#when-the-connection-is-lost). Not yet tried with RustDesk itself, with a real network failure or with this computer asleep.
 Sound works in the app against the oracle's machine: Proton's Chromium decodes the Opus packets, and they play about 60 ms after they arrive. Not yet tried with RustDesk itself.
 The clipboard is in `clipboard/`. A local copy is sent only while the picture has the keyboard, before any key that could paste it, and never if a password manager marked it. Windows programs that do not take PNG cannot paste an image from here yet: RustDesk sends them RGBA as well.
 **Done when** each works against a stock host, including an interrupted and resumed file transfer.

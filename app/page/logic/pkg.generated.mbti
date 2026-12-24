@@ -37,6 +37,8 @@ pub fn has_lock(String) -> Bool
 
 pub fn is_release(String, @link.Held) -> Bool
 
+pub fn next_try(attempt~ : Int32, seconds~ : Int32) -> String
+
 pub fn offer((String) -> Bool) -> (Array[String], Bool)
 
 // Errors
@@ -49,6 +51,7 @@ pub(all) enum Action {
   Focus(String)
   Watch(display~ : Int32)
   StopWatching
+  Pause
   Control(Bool)
   Hear(Bool)
   Cursor(@link.ToPage)
@@ -79,6 +82,7 @@ pub fn Keys::release(Self, code~ : String, key~ : String) -> Array[Stroke]
 pub(all) struct Model {
   linked : Bool
   status : @link.Status
+  watched : @link.Status?
   server : String
   key : String
   peer_id : String
@@ -99,6 +103,7 @@ pub(all) struct Model {
 }
 pub fn Model::Model() -> Self
 pub fn Model::controls(Self) -> Bool
+pub fn Model::has_picture(Self) -> Bool
 pub fn Model::hears(Self) -> Bool
 pub fn Model::is_watching(Self) -> Bool
 pub fn Model::update(Self, Msg) -> (Self, Array[Action])
@@ -122,6 +127,7 @@ pub(all) enum Msg {
   AskPressed
   CodePressed(code~ : String)
   LeavePressed
+  TryNowPressed
   DisplayPicked(Int32)
   QualityPicked(String)
   ViewOnlyPressed
