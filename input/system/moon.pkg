@@ -1,0 +1,18 @@
+import {
+  "desk/input",
+  "desk/proto",
+  "desk/session",
+  "desk/zstd",
+  "moonbitlang/core/double",
+  "moonbitlang/core/encoding/utf16",
+}
+
+import {
+  "moonbitlang/core/int",
+} for "test"
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "events.c", "cursor.c" ],
+)
