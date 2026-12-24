@@ -282,10 +282,15 @@ fn Request::relayed(
 }
 
 ///|
-/// Without a name, the relay is next to the server, as the peer assumes too.
 fn Request::relay_address(self : Request, name : String) -> String {
+  default_relay(self.server, name)
+}
+
+///|
+/// Without a name, the relay is next to the server, as both sides assume.
+fn default_relay(server : (String, UInt16), name : String) -> String {
   guard name == "" else { return name }
-  let (host, port) = self.server
+  let (host, port) = server
   if host.contains(":") {
     "[\{host}]:\{port + 1}"
   } else {

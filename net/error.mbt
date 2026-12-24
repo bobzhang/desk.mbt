@@ -19,6 +19,8 @@ pub(all) suberror NetError {
   BadServerKey
   /// The server does not know this ID.
   IdNotFound
+  /// Another machine has registered this ID.
+  IdTaken
   /// The server knows the ID but has not heard from it lately.
   Offline
   /// The server uses another key than the configured one.

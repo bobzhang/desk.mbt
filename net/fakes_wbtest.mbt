@@ -41,7 +41,7 @@ async fn listen() -> @socket.TcpServer {
 
 ///|
 /// Accepts until the test ends, and waits for the viewer to close each one.
-async fn serve(
+async fn accept_all(
   group : @async.TaskGroup,
   server : @socket.TcpServer,
   stage : Stage,
@@ -71,10 +71,12 @@ async fn with_fakes(
   @async.with_timeout(3000, () => {
     @async.with_task_group(group => {
       group.spawn_bg(no_wait=true, () => {
-        serve(group, fakes.rendezvous, Rendezvous, c => rendezvous(fakes, c))
+        accept_all(group, fakes.rendezvous, Rendezvous, c => {
+          rendezvous(fakes, c)
+        })
       })
       group.spawn_bg(no_wait=true, () => {
-        serve(group, fakes.relay, Relay, c => relay(fakes, c))
+        accept_all(group, fakes.relay, Relay, c => relay(fakes, c))
       })
       viewer("127.0.0.1:\{fakes.rendezvous.local_addr().port}")
     })
