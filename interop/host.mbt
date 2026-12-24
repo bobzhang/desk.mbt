@@ -81,7 +81,7 @@ impl @host.Video for Film with fn next(self) {
   self.at = (start + length) % self.clip.length()
   self.frames += 1
   let data = self.clip[start:start + length].to_owned()
-  Some({ data, key, pts: self.frames.to_int64() * 33, })
+  Some({ data, key, repeated: false, pts: self.frames.to_int64() * 33, })
 }
 
 ///|

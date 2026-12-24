@@ -30,12 +30,18 @@ pub impl Link for @net.Connection with fn close(self) {
 }
 
 ///|
+/// `Desktop::show` and `Video::next` raise this when someone at the machine
+/// stopped the capture through the system. Every session ends then.
+pub(all) suberror SharingEnded
+
+///|
 /// The screen, mouse and keyboard of the machine a `Service` shares.
 pub(open) trait Desktop {
   /// All displays, and which is the primary one. It is asked every second.
   fn displays(Self) -> (Array[@hosting.Display], Int32)
   /// Starts video of a display. `ratio` is as `@hosting.QualityControl` has it.
   /// An error is shown to the people at the machine, so it should say what to do.
+  /// After any but `SharingEnded` it is tried again.
   async fn show(Self, Int32, fps~ : Int32, ratio~ : Float) -> &Video
   /// For one viewer. It knows what that viewer holds down.
   fn input(Self) -> &Input
@@ -50,6 +56,8 @@ pub(open) trait Desktop {
 pub(all) struct Frame {
   data : Bytes
   key : Bool
+  /// The picture stands still, and this only makes it sharper.
+  repeated : Bool
   /// In milliseconds.
   pts : Int64
 }

@@ -48,6 +48,7 @@ priv struct Stage {
   mut encoded : Int32
   mut rate : (Int32, Float)
   mut broken : Bool
+  mut ended : Bool
   mut shape : UInt64
   mut position : (Int32, Int32)
   /// What viewers did.
@@ -66,6 +67,7 @@ fn stage() -> Stage {
     encoded: 0,
     rate: (0, 0),
     broken: false,
+    ended: false,
     shape: 1,
     position: (5, 6),
     done: [],
@@ -85,6 +87,9 @@ priv struct Film {
 impl Desktop for Stage with fn show(self, _, fps~, ratio~) {
   if self.broken {
     fail("no permission")
+  }
+  if self.ended {
+    raise SharingEnded
   }
   self.rate = (fps, ratio)
   self.open += 1
@@ -157,6 +162,7 @@ impl Video for Film with fn next(self) {
   Some({
     data: Bytes::makei(4, i => (self.number >> (8 * i)).to_byte()),
     key,
+    repeated: false,
     pts: 0,
   })
 }
@@ -596,6 +602,41 @@ async test "capture that fails is reported and tried again" {
     })
     house.stage.broken = false
     until(() => person.frames > 10)
+  })
+}
+
+///|
+async test "a failure that lasts is reported once" {
+  with_house(house => {
+    house.stage.broken = true
+    let person = house.visit()
+    house.group.spawn_bg(no_wait=true, () => {
+      person.wait(_ => (None : Unit?)) catch {
+        _ => ()
+      }
+    })
+    @async.sleep(2500)
+    let told = house.notices.iter().filter(n => n is CaptureFailed(_)).count()
+    assert_eq(told, 1)
+  })
+}
+
+///|
+async test "someone at the machine ends the capture" {
+  with_house(house => {
+    house.stage.ended = true
+    let person = house.visit()
+    let reason = person.wait(event => {
+      if event is Closed(reason) {
+        Some(reason)
+      } else {
+        None
+      }
+    })
+    assert_true(reason.contains("manually"))
+    person.link.close()
+    until(() => house.service.clients.is_empty())
+    assert_eq((house.stage.opened, house.stage.open), (0, 0))
   })
 }
 

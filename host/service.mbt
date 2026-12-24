@@ -158,11 +158,16 @@ pub fn Service::disconnect(self : Service, id : Int32) -> Unit {
 }
 
 ///|
-/// Ends everything, and gives the viewers a moment to hear of it.
-pub async fn Service::close(self : Service) -> Unit {
+fn Service::disconnect_all(self : Service) -> Unit {
   for id in self.clients.keys().collect() {
     self.disconnect(id)
   }
+}
+
+///|
+/// Ends everything, and gives the viewers a moment to hear of it.
+pub async fn Service::close(self : Service) -> Unit {
+  self.disconnect_all()
   @async.with_timeout_opt(FAREWELL, () => {
     while !self.clients.is_empty() {
       self.progress.wait()
@@ -415,13 +420,21 @@ fn Service::stop_screen(self : Service, screen : Screen) -> Unit {
 ///|
 /// Captures one display until nobody looks any more.
 async fn Service::show(self : Service, screen : Screen) -> Unit {
+  let mut told = ""
   while !screen.stopped {
     self.show_once(screen) catch {
       error if @async.is_being_cancelled() => raise error
-      error =>
-        if !screen.stopped {
-          (self.on_notice)(CaptureFailed("\{error}"))
+      SharingEnded => {
+        self.disconnect_all()
+        return
+      }
+      error => {
+        let reason = "\{error}"
+        if !screen.stopped && reason != told {
+          told = reason
+          (self.on_notice)(CaptureFailed(reason))
         }
+      }
     }
     if !screen.stopped {
       @async.sleep(2000)
@@ -452,7 +465,9 @@ async fn Service::show_once(self : Service, screen : Screen) -> Unit {
   for ;; {
     self.wait_for_viewers(screen)
     guard video.next() is Some(frame) else { return }
-    screen.frames += 1
+    if !frame.repeated {
+      screen.frames += 1
+    }
     let encoded = @proto.EncodedVideoFrame(frame.data, frame.key, frame.pts)
     for client in self.clients.values() {
       guard self.watches(client, screen) else { continue }
