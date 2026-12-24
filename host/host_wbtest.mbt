@@ -462,11 +462,11 @@ async test "someone at the machine decides" {
     }
     let welcome = house.visit(password="")
     welcome.wait(waits)
-    house.service.answer(id(1), true)
+    house.service.accept(id(1))
     welcome.wait(is_video) |> ignore
     let stranger = house.visit(password="")
     stranger.wait(waits)
-    house.service.answer(id(3), false)
+    house.service.disconnect(id(3))
     let reason = stranger.wait(event => {
       if event is Closed(reason) {
         Some(reason)
@@ -477,9 +477,40 @@ async test "someone at the machine decides" {
     assert_eq(reason, "Connection not allowed")
     until(() => house.service.clients.length() == 1)
     // Too late to matter.
-    house.service.answer(2, true)
+    house.service.accept(2)
     house.service.disconnect(1)
     assert_eq(house.service.viewers(), 0)
+  })
+}
+
+///|
+async test "closing tells every viewer" {
+  with_house(house => {
+    let people = [house.visit(), house.visit()]
+    for person in people {
+      person.wait(is_video) |> ignore
+    }
+    let reasons = []
+    @async.with_task_group(group => {
+      for person in people {
+        group.spawn_bg(() => {
+          reasons.push(
+            person.wait(event => {
+              if event is Closed(reason) {
+                Some(reason)
+              } else {
+                None
+              }
+            }),
+          )
+          person.link.close()
+        })
+      }
+      house.service.close()
+    })
+    assert_eq(reasons.length(), 2)
+    assert_true(reasons.all(reason => reason.contains("manually")))
+    assert_eq((house.service.clients.length(), house.stage.open), (0, 0))
   })
 }
 

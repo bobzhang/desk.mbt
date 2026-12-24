@@ -2,7 +2,8 @@
 /// What the people at the machine should know. Numbers are those of viewers.
 #derive(Debug)
 pub(all) enum Notice {
-  /// Someone wants in without a password: call `Service::answer`.
+  /// Someone wants in without a password: call `Service::accept`
+  /// or `Service::disconnect`.
   Asking(Int32, @hosting.Caller)
   LoggedIn(Int32, @hosting.Caller)
   /// A login failed, and why. The viewer may try again.
@@ -133,25 +134,39 @@ pub fn Service::viewers(self : Service) -> Int32 {
 }
 
 ///|
-/// Lets in a viewer that is `Asking`, or turns it away. It may have left.
-pub fn Service::answer(self : Service, id : Int32, accept : Bool) -> Unit {
+/// Lets in a viewer that is `Asking`, which may have left meanwhile.
+pub fn Service::accept(self : Service, id : Int32) -> Unit {
   guard self.clients.get(id) is Some(client) else { return }
-  let events = if accept {
-    // It may have got in with a password meanwhile.
-    client.host.accept(now=@async.now()) catch {
-      _ => []
-    }
-  } else {
-    client.host.close(reason="Connection not allowed")
-  }
+  // It may also have got in with a password.
+  let events = client.host.accept(now=@async.now()) catch { _ => return }
   self.handle(client, events)
 }
 
 ///|
-/// Ends a session. RustDesk's viewers do not come back by themselves then.
+/// Turns away a viewer that is `Asking`, or ends its session. RustDesk's
+/// viewers do not come back by themselves then.
 pub fn Service::disconnect(self : Service, id : Int32) -> Unit {
   guard self.clients.get(id) is Some(client) else { return }
-  self.handle(client, client.host.close(reason="Closed manually by the peer"))
+  let reason = if client.host.is_logged_in() {
+    "Closed manually by the peer"
+  } else {
+    "Connection not allowed"
+  }
+  self.handle(client, client.host.close(reason~))
+}
+
+///|
+/// Ends everything, and gives the viewers a moment to hear of it.
+pub async fn Service::close(self : Service) -> Unit {
+  for id in self.clients.keys().collect() {
+    self.disconnect(id)
+  }
+  @async.with_timeout_opt(FAREWELL, () => {
+    while !self.clients.is_empty() {
+      self.progress.wait()
+    }
+  })
+  |> ignore
 }
 
 ///|

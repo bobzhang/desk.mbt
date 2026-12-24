@@ -34,7 +34,8 @@ pub(all) enum Notice {
 
 type Service
 pub fn Service::Service(@async.TaskGroup, &Desktop, machine~ : @hosting.Machine, access~ : @hosting.Access, permissions? : @hosting.Permissions, on_notice? : (Notice) -> Unit) -> Self
-pub fn Service::answer(Self, Int32, Bool) -> Unit
+pub fn Service::accept(Self, Int32) -> Unit
+pub async fn Service::close(Self) -> Unit
 pub fn Service::disconnect(Self, Int32) -> Unit
 pub async fn Service::serve(Self, &Link, String) -> Unit
 pub fn Service::viewers(Self) -> Int32
