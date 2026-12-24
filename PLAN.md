@@ -156,7 +156,7 @@ The core is in `session/`, `input/`, `net/` and `viewer/`. `moon run interop` ru
 
 The app is in `app/`. `app/run.sh --test` drives its real window against the oracle's machine: unknown ID, wrong password, second factor, the colours of both displays, where clicks land, scrolling, keys, full screen, reloading, leaving and connecting by address. A 1080p clip at 30 frames a second played without a dropped frame.
 
-On 24 December 2026 the app reached a Mac running RustDesk by ID, through a self-hosted server and its relay, encrypted. It logged in, both with a password and by approval, and showed the screen. The person trying it found that the mouse and typing work.
+On 24 December 2026 the app reached a Mac running RustDesk by ID, through a self-hosted server and its relay, encrypted. It logged in and showed the screen. The person trying it found that the mouse and typing work.
 
 Left, against RustDesk itself: the rest of [the list for control](app/README.md#testing-control-on-a-second-machine), such as symbols, Caps Lock, held keys, shortcuts, dragging, trackpad scrolling and 30 minutes of use, and connecting by address. On this side, real macOS key events posted to the app's window came out right, with Shift and with Command, and none set off the app's own menu.
 
