@@ -74,6 +74,17 @@ pub(all) enum FromPage {
     trackpad~ : Bool,
     held~ : Held,
   )
+  /// Whether to play the machine's sound. A new connection starts with it on.
+  Sound(Bool)
+  /// Whether copying on one side makes it available on the other. A new
+  /// connection starts with it on.
+  ShareClipboard(Bool)
+  /// The window of this app has the keyboard, and the picture in it.
+  Focus
+  /// About transferring files.
+  Files(FilesFromPage)
+  /// Tries again at once instead of waiting; see `Reconnecting`.
+  Reconnect
   /// Makes the window fill the screen, or stop doing so.
   FullScreen(Bool)
   /// The picture lost the keyboard: lift every key and button.
@@ -113,6 +124,10 @@ pub(all) enum Status {
     current~ : Int32,
     encrypted~ : Bool,
   )
+  /// The connection was lost and comes back by itself. `error` says why it was
+  /// lost, `attempt` counts from 1, and `seconds` is the wait before it, or 0
+  /// while it is under way.
+  Reconnecting(error~ : String, attempt~ : Int32, seconds~ : Int32)
 }
 
 ///|
@@ -138,6 +153,12 @@ pub(all) enum ToPage {
   /// Whether it accepts mouse and keyboard.
   CanControl(Bool)
   Network(delay~ : Int32, bitrate~ : Int32)
+  /// The sound that follows, in Opus packets; see `SOUND`.
+  SoundFormat(sample_rate~ : Int32, channels~ : Int32)
+  /// Whether the machine shares its sound and its clipboard.
+  Allowed(sound~ : Bool, clipboard~ : Bool, files~ : Bool)
+  /// About transferring files.
+  Files(FilesToPage)
   /// A new cursor. Its RGBA pixels are at `/cursor/<id>?<token>`.
   CursorShape(
     id~ : String,
@@ -166,6 +187,18 @@ pub(all) struct VideoHead {
 
 ///|
 pub const VIDEO_HEAD_LENGTH : Int32 = 12
+
+///|
+/// The fourth byte of a binary message says what it is: 0 is a video frame,
+/// with a `VideoHead`.
+pub const KIND_AT : Int32 = 3
+
+///|
+/// This is one Opus packet, after a head of `SOUND_HEAD_LENGTH` bytes.
+pub const SOUND : Byte = b'\x01'
+
+///|
+pub const SOUND_HEAD_LENGTH : Int32 = 4
 
 ///|
 pub fn VideoHead::write(self : VideoHead) -> Bytes {

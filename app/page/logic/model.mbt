@@ -339,6 +339,8 @@ fn Model::receive(
       (model, [Control(model.controls())])
     }
     Network(delay~, bitrate~) => ({ ..self, delay: Some(delay), bitrate, }, [])
+    // Not shown yet.
+    SoundFormat(_) | Allowed(_) | Files(_) => (self, [])
     CursorShape(_) | CursorSelected(_) => (self, [Cursor(message)])
     // Only for showing where someone else points.
     CursorPosition(_) => (self, [])

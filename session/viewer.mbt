@@ -91,6 +91,13 @@ pub fn Viewer::receive(
     _ => ()
   }
   guard self.state is LoggedIn else { return [] }
+  if self.config.purpose is Files(_) {
+    return if message.union is (FileResponse(_) | FileAction(_)) {
+      [File(message)]
+    } else {
+      []
+    }
+  }
   match message.union {
     VideoFrame(frame) => self.on_video(frame)
     CursorData(data) =>
@@ -370,7 +377,11 @@ fn Viewer::queue_login(self : Viewer) -> Unit {
   request.version = config.version
   request.session_id = config.session_id
   request.video_ack_required = config.acknowledge_video
-  request.option = Some(self.login_options())
+  match config.purpose {
+    Desktop => request.option = Some(self.login_options())
+    Files(folder~, hidden~) =>
+      request.union = FileTransfer(@proto.FileTransfer(folder, hidden))
+  }
   self.queue(LoginRequest(request))
 }
 

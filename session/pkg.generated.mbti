@@ -33,6 +33,7 @@ pub(all) enum Codec {
 }
 
 pub(all) struct Config {
+  purpose : Purpose
   peer_id : String
   my_id : String
   my_name : String
@@ -48,7 +49,7 @@ pub(all) struct Config {
   toggles : Array[Toggle]
   acknowledge_video : Bool
 }
-pub fn Config::Config(peer_id~ : String, my_id~ : String, my_name~ : String, platform~ : String, session_id~ : UInt64, version? : String, password? : String, decoders? : Array[Codec], i444? : Bool, prefer? : Codec, quality? : Quality, fps? : Int32, toggles? : Array[Toggle], acknowledge_video? : Bool) -> Self
+pub fn Config::Config(purpose? : Purpose, peer_id~ : String, my_id~ : String, my_name~ : String, platform~ : String, session_id~ : UInt64, version? : String, password? : String, decoders? : Array[Codec], i444? : Bool, prefer? : Codec, quality? : Quality, fps? : Int32, toggles? : Array[Toggle], acknowledge_video? : Bool) -> Self
 
 #derive(@debug.Debug)
 pub(all) struct Cursor {
@@ -100,6 +101,7 @@ pub(all) enum Event {
   Clipboard(Array[@proto.Clipboard])
   AudioFormat(sample_rate~ : UInt32, channels~ : UInt32)
   Audio(Bytes)
+  File(@proto.Message)
   SecurityPrompt(Bool)
   ElevatedWindow(Bool)
   Network(delay~ : UInt32, target_bitrate~ : UInt32)
@@ -116,6 +118,12 @@ pub(all) struct Peer {
   current_display : Int32
   windows_sessions : Array[@proto.WindowsSession]
   current_windows_session : UInt32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Purpose {
+  Desktop
+  Files(folder~ : String, hidden~ : Bool)
 }
 
 #derive(Eq, @debug.Debug)

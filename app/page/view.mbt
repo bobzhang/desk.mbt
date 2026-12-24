@@ -28,6 +28,8 @@ fn view(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
       )
     Connecting =>
       ("connecting", progress("Connecting to \{shown_id(model)}…", "", emit))
+    Reconnecting(error~, ..) =>
+      ("reconnecting", progress("Connecting again…", error, emit))
     LoggingIn => ("logging-in", progress("Logging in…", "", emit))
     WaitingForApproval =>
       (

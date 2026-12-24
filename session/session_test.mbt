@@ -949,3 +949,24 @@ test "a display without video does not count" {
   // 9 because of the slow display, and 30 once that has been still for a while.
   assert_eq(last, [9, 30])
 }
+
+///|
+test "a session for files" {
+  let config = {
+    ..config(password="secret"),
+    purpose: Files(folder="/tmp", hidden=true),
+  }
+  let viewer = @session.Viewer(config)
+  receive(viewer, hash) |> ignore
+  let request = sent_login(viewer)
+  guard request.union is FileTransfer(wanted) else { fail("not for files") }
+  assert_eq(wanted.dir, "/tmp")
+  assert_true(wanted.show_hidden)
+  assert_true(request.option is None)
+  let response : @proto.Message_Union = FileResponse(Default::default())
+  assert_eq(receive(viewer, response).length(), 0)
+  receive(viewer, accept(peer())) |> ignore
+  assert_true(receive(viewer, response) is [File(_)])
+  // Nothing else belongs there.
+  assert_eq(receive(viewer, CursorId(1)).length(), 0)
+}

@@ -72,7 +72,13 @@ fn start(tell : (Msg) -> Unit) -> Outside {
       let message = ToPage::decode(text) catch { _ => return }
       tell(Received(message))
     },
-    binary: bytes => player.receive(bytes),
+    binary: bytes => {
+      if bytes.length() > @link.KIND_AT && bytes[@link.KIND_AT] == @link.SOUND {
+        // Not played yet.
+        return
+      }
+      player.receive(bytes)
+    },
     opened: () => {
       let (decoders, full_colour) = decoders.val
       tell(Linked(decoders~, full_colour~))

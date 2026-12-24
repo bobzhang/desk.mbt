@@ -38,6 +38,9 @@ priv struct Desktop {
   mut displays : Array[@session.Display]
   mut current : Int32
   mut may_control : Bool
+  mut may_hear : Bool
+  mut may_share_clipboard : Bool
+  mut may_transfer : Bool
   /// Frames are useless until the next key frame.
   mut needs_key : Bool
   mut asked_at : Int64
@@ -271,6 +274,15 @@ fn Desktop::status(self : Desktop) -> @link.Status {
     }),
     current=self.current,
     encrypted=self.encrypted,
+  )
+}
+
+///|
+fn Desktop::allowed(self : Desktop) -> @link.ToPage {
+  Allowed(
+    sound=self.may_hear,
+    clipboard=self.may_share_clipboard,
+    files=self.may_transfer,
   )
 }
 

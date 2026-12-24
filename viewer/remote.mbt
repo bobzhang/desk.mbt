@@ -36,6 +36,10 @@ pub async fn Remote::connect(
     server~,
     server_key~,
     peer_id=config.peer_id,
+    conn_type=match config.purpose {
+      Desktop => DEFAULT_CONN
+      Files(_) => FILE_TRANSFER
+    },
     token~,
     timeouts~,
   )

@@ -14,6 +14,8 @@ priv struct Control {
   mut full_colour : Bool
   mut quality : @session.Quality
   mut view_only : Bool
+  mut sound : Bool
+  mut share_clipboard : Bool
   mut status : @link.Status
   mut session : Session?
   /// The machine we last connected to and the session number we gave it. The
@@ -47,6 +49,8 @@ async fn Control::Control(
     full_colour: false,
     quality: Balanced,
     view_only: false,
+    sound: true,
+    share_clipboard: true,
     status: Idle(error=""),
     session: None,
     last: None,
@@ -147,6 +151,10 @@ async fn Control::receive(
       (self.ask_full_screen)(on)
       return
     }
+    Sound(on) => return self.set_sound(on)
+    ShareClipboard(on) => return self.set_share_clipboard(on)
+    Files(message) => return self.on_files(message)
+    Reconnect => return self.reconnect_now()
     _ => ()
   }
   guard self.session is Some(session) else { return }
@@ -208,6 +216,7 @@ async fn Control::handle(
         })
       }
     Blur => session.lift()
+    Focus => self.on_focus(session)
     CtrlAltDel if control =>
       session.keys([@input.ctrl_alt_del(desktop.platform)])
     LockScreen if control => session.keys([@input.lock_screen()])
@@ -305,6 +314,7 @@ async fn Control::welcome(
   desktop.asked_at = 0
   session.ask_key(desktop)
   page.send(CanControl(desktop.may_control))
+  page.send(desktop.allowed())
   if session.cursor is Some(id) {
     self.show_cursor(session, id)
   }
@@ -401,6 +411,8 @@ async fn Control::connect(
   // The page does the same.
   self.quality = Balanced
   self.view_only = false
+  self.sound = true
+  self.share_clipboard = true
   if self.page is Some(page) {
     // Another machine may use the same IDs for other cursors.
     page.cursors.clear()
@@ -620,6 +632,9 @@ async fn Control::on_event(
         displays: peer.displays,
         current: peer.current_display,
         may_control: true,
+        may_hear: true,
+        may_share_clipboard: true,
+        may_transfer: true,
         needs_key: true,
         // The first frame is a key frame without asking.
         asked_at: @async.now(),
@@ -638,6 +653,7 @@ async fn Control::on_event(
       }
       self.set_status(desktop.status())
       self.tell(CanControl(true))
+      self.tell(desktop.allowed())
     }
     _ =>
       if session.desktop is Some(desktop) {
@@ -702,6 +718,18 @@ async fn Control::on_desktop(
         session.show(desktop, index)
         self.set_status(desktop.status())
       }
+    PermissionChanged(Audio, on) => {
+      desktop.may_hear = on
+      self.tell(desktop.allowed())
+    }
+    PermissionChanged(Clipboard, on) => {
+      desktop.may_share_clipboard = on
+      self.tell(desktop.allowed())
+    }
+    PermissionChanged(File, on) => {
+      desktop.may_transfer = on
+      self.tell(desktop.allowed())
+    }
     PermissionChanged(Keyboard, on) => {
       session.lift()
       desktop.may_control = on
@@ -719,6 +747,8 @@ async fn Control::on_desktop(
       self.show_cursor(session, cursor.id)
     }
     CursorSelected(id) => self.show_cursor(session, id)
+    AudioFormat(_) | Audio(_) => self.on_sound(event)
+    Clipboard(all) => self.on_clipboard(session, all)
     CursorPosition(x, y) =>
       if desktop.displays.get(desktop.current) is Some(display) {
         let (x, y) = (x - display.x, y - display.y)

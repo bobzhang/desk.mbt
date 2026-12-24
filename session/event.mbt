@@ -113,6 +113,8 @@ pub(all) enum Event {
   AudioFormat(sample_rate~ : UInt32, channels~ : UInt32)
   /// One Opus packet.
   Audio(Bytes)
+  /// For `@transfer.Viewer`, in a session for files only.
+  File(@proto.Message)
   /// The host waits for its user at a Windows security prompt, which we cannot see.
   SecurityPrompt(Bool)
   /// The window in front has more rights than the host, so it ignores our input.

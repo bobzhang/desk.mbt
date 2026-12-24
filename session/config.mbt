@@ -44,7 +44,19 @@ pub(all) enum Toggle {
 }
 
 ///|
+/// What a session is for. A host allows one thing for each connection.
+#derive(Eq, Debug)
+pub(all) enum Purpose {
+  /// To watch and control.
+  Desktop
+  /// To transfer files, starting with a listing of this folder, or of the
+  /// user's home folder if it is empty.
+  Files(folder~ : String, hidden~ : Bool)
+}
+
+///|
 pub(all) struct Config {
+  purpose : Purpose
   /// The host's ID. It refuses a login meant for another one.
   peer_id : String
   my_id : String
@@ -73,6 +85,7 @@ pub(all) struct Config {
 
 ///|
 pub fn Config::Config(
+  purpose~ : Purpose = Desktop,
   peer_id~ : String,
   my_id~ : String,
   my_name~ : String,
@@ -89,6 +102,7 @@ pub fn Config::Config(
   acknowledge_video~ : Bool = false,
 ) -> Config {
   {
+    purpose,
     peer_id,
     my_id,
     my_name,
