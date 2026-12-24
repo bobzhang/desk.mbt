@@ -18,10 +18,13 @@ SODIUM_USE_PKG_CONFIG=1 cargo build --manifest-path oracle/Cargo.toml
 
 The lines `cut`, `offline` and `online` on its standard input take the machine away and bring it back; see `src/world.rs`.
 
-Run every handshake live over loopback:
+The other way round, `src/visitor.rs` lets a machine of ours register and then visits it. The viewer uses RustDesk's `secure_connection`, and the server its way of packing addresses; what the viewer sends after the handshake is ours, written from RustDesk's client.
+
+Run every case live over loopback, or name the ones to run:
 
 ```bash
 moon run interop
+moon run interop -- hosting session
 ```
 
 Record the fixed handshakes that `moon test` replays on every backend:

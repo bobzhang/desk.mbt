@@ -86,6 +86,12 @@ fn main() {
     for signature in ["pub fn is_ipv4_str(", "pub fn is_ipv6_str(", "pub fn is_ip_str(", "pub fn is_domain_port_str("] {
         out += &function(&library, signature);
     }
+    out += &function(&library, "pub fn try_into_v4(");
+    out += "impl AddrMangle {\n";
+    for signature in ["pub fn encode(addr: SocketAddr", "pub fn decode(bytes: &[u8]"] {
+        out += &function(&library, signature);
+    }
+    out += "}\n";
     let connection = read("src/server/connection.rs");
     out += "impl Connection {\n";
     for signature in ["fn verify_h1(", "fn validate_password_plain("] {

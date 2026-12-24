@@ -2,6 +2,8 @@ import {
   "desk/clipboard",
   "desk/files",
   "desk/handshake",
+  "desk/host",
+  "desk/hosting",
   "desk/input",
   "desk/net",
   "desk/proto",

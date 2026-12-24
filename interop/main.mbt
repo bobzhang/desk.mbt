@@ -139,8 +139,11 @@ async fn run_case(
 }
 
 ///|
-/// Runs every handshake against the Rust oracle. See oracle/README.md.
+/// Runs every handshake and session against the Rust oracle, or only the cases
+/// named as arguments. See oracle/README.md.
 async fn main {
+  let only = @env.args()[1:]
+  let mut run_count = 0
   let mut failed = 0
   let folder = @fs.tmpdir(prefix="desk-interop")
   defer @fs.remove(folder, recursive=true)
@@ -170,6 +173,8 @@ async fn main {
       ports[name.to_owned()] = @string.parse_int(port).to_uint16()
     }
     let check : async (String, async () -> String) -> Unit = (name, run) => {
+      guard only.is_empty() || only.contains(name) else { return }
+      run_count += 1
       let result = @async.with_timeout(20_000, run) catch {
         error => {
           failed += 1
@@ -182,15 +187,14 @@ async fn main {
       let (name, handshake, expected) = case
       check(name, () => run_case(ports[name], handshake, expected))
     }
-    let world = { ports, reports: { output, }, here, there, }
+    let world = { ports, reports: { output, }, input, here, there, }
     for case in world_cases {
       let (name, run) = case
       check(name, () => run(world))
     }
   })
-  let total = cases.length() + world_cases.length()
-  println("\{total - failed} of \{total} cases passed")
-  if failed > 0 {
+  println("\{run_count - failed} of \{run_count} cases passed")
+  if failed > 0 || run_count == 0 {
     // This runs no `defer`.
     @fs.remove(folder, recursive=true)
     @env.exit(1)
