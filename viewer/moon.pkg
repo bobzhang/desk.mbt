@@ -1,0 +1,9 @@
+import {
+  "desk/net",
+  "desk/session",
+  "moonbitlang/core/async",
+}
+
+supported_targets = "native"
+
+options("allow-experimental-packages": [ "moonbitlang/core/async" ])

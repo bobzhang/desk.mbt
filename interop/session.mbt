@@ -1,0 +1,271 @@
+///|
+/// Test values, as in oracle/src/world.rs.
+const PASSWORD : String = "oracle-password"
+
+///|
+const PASSWORD_WITH_2FA : String = "oracle-password-2fa"
+
+///|
+const CODE_2FA : String = "123456"
+
+///|
+/// Reads what the machine in the oracle reports.
+priv struct Reports {
+  output : @process.ReadFromProcess
+}
+
+///|
+/// The next message the machine says it got, as `word`.
+async fn Reports::next(self : Reports, word : String) -> Bytes {
+  guard self.output.text.read_line() is Some(line) else {
+    fail("the oracle stopped")
+  }
+  guard line.split(" ").to_array() is [first, hex] && first == word else {
+    fail("expected \{word}, got \{line}")
+  }
+  @hex.decode(hex)
+}
+
+///|
+priv struct World {
+  ports : Map[String, UInt16]
+  reports : Reports
+}
+
+///|
+fn World::server(self : World, name : String) -> String {
+  "127.0.0.1:\{self.ports[name]}"
+}
+
+///|
+fn server_key() -> String raise {
+  @base64.encode(signing_key(1).public_key().to_bytes())
+}
+
+///|
+fn viewer_config(
+  peer_id? : String = PEER_ID,
+  password? : String = "",
+) -> @session.Config {
+  @session.Config(
+    peer_id~,
+    my_id="987654321",
+    my_name="interop",
+    platform="Mac OS",
+    session_id=42,
+    password~,
+    decoders=[VP9, VP8],
+  )
+}
+
+///|
+/// Calls `next` until `pick` takes an event.
+async fn[X] wait_for(
+  remote : @viewer.Remote,
+  pick : (@session.Event) -> X?,
+) -> X {
+  while remote.next() is Some(events) {
+    for event in events {
+      if pick(event) is Some(picked) {
+        return picked
+      }
+    }
+  }
+  fail("the session ended early")
+}
+
+///|
+/// Asks for a password, gets it wrong, logs in, watches, controls and leaves.
+async fn whole_session(world : World) -> String {
+  let remote = @viewer.Remote::connect(
+    server=world.server("rendezvous"),
+    server_key=server_key(),
+    config=viewer_config(),
+  )
+  defer remote.abort()
+  let asked : (@session.Event) -> Bool? = event => {
+    if event is PasswordNeeded(wrong~) {
+      Some(wrong)
+    } else {
+      None
+    }
+  }
+  assert_false(wait_for(remote, asked))
+  // The empty login we sent to ask for approval is refused too.
+  assert_false(wait_for(remote, asked))
+  remote.act(session => session.login("not the password"))
+  assert_true(wait_for(remote, asked))
+  remote.act(session => session.login(PASSWORD))
+  let peer = wait_for(remote, event => {
+    if event is LoggedIn(peer) {
+      Some(peer)
+    } else {
+      None
+    }
+  })
+  assert_eq(peer.hostname, "machine")
+  assert_eq(peer.displays.length(), 2)
+  assert_eq(peer.displays[1].x, 1920)
+  let login : @proto.LoginRequest = @proto.decode(world.reports.next("login"))
+  assert_eq(login.my_name, "interop")
+  let delay = wait_for(remote, event => {
+    if event is Network(delay~, target_bitrate~) {
+      Some((delay, target_bitrate))
+    } else {
+      None
+    }
+  })
+  assert_eq(delay, (7, 900))
+  // It must come back unchanged, or the host misjudges the network.
+  let echo : @proto.Message = @proto.decode(world.reports.next("received"))
+  guard echo.union is TestDelay({ time: 12345, .. }) else {
+    fail("the delay probe came back changed")
+  }
+  for n in 0..<30 {
+    let video = wait_for(remote, event => {
+      if event is Video(video) {
+        Some(video)
+      } else {
+        None
+      }
+    })
+    guard video.codec == VP9 && video.frames is [frame] else {
+      fail("frame \{n} is not one VP9 frame")
+    }
+    let size = if n == 0 { 200_000 } else { 5_000 }
+    assert_eq(frame.key, n == 0)
+    assert_eq(frame.pts, n.to_int64() * 33)
+    assert_true(frame.data == Bytes::make(size, n.to_byte()))
+  }
+  let controls = send_controls(remote, world.reports, peer)
+  remote.disconnect()
+  let last : @proto.Message = @proto.decode(world.reports.next("received"))
+  guard last.union is Misc({ union: CloseReason(_), }) else {
+    fail("the machine was not told that we left")
+  }
+  "logged in on the third try, 30 frames, \{controls} control messages"
+}
+
+///|
+/// Sends each kind of control and checks that the machine got the same bytes in
+/// the same order.
+async fn send_controls(
+  remote : @viewer.Remote,
+  reports : Reports,
+  _ : @session.Peer,
+) -> Int32 {
+  let sent : Array[Bytes] = []
+  for message in controls() {
+    sent.push(@proto.encode(message))
+    remote.act(session => session.send(message))
+  }
+  for i, expected in sent {
+    guard reports.next("received") == expected else {
+      fail("control \{i} arrived changed")
+    }
+  }
+  remote.act(session => session.switch_display(1))
+  let switch : @proto.Message = @proto.decode(reports.next("received"))
+  guard switch.union is Misc({ union: SwitchDisplay({ display: 1, .. }), }) else {
+    fail("the display did not switch")
+  }
+  let only : @proto.Message = @proto.decode(reports.next("received"))
+  guard only.union is Misc({ union: CaptureDisplays({ set: [1], .. }), }) else {
+    fail("the old display was not turned off")
+  }
+  sent.length() + 2
+}
+
+///|
+fn controls() -> Array[@proto.Message] {
+  let move : @proto.MouseEvent = Default::default()
+  move.x = -5
+  move.y = 700
+  [@proto.Message(union=MouseEvent(move))]
+}
+
+///|
+/// Through a server that offers encryption, with a token so that we take it, to
+/// a machine that wants a second factor.
+async fn two_factor(world : World) -> String {
+  let remote = @viewer.Remote::connect(
+    server=world.server("rendezvous_kx"),
+    server_key=server_key(),
+    config=viewer_config(password=PASSWORD_WITH_2FA),
+    token="any token",
+  )
+  defer remote.abort()
+  let asked : (@session.Event) -> Bool? = event => {
+    if event is TwoFactorNeeded(wrong~) {
+      Some(wrong)
+    } else {
+      None
+    }
+  }
+  assert_false(wait_for(remote, asked))
+  remote.act(session => session.submit_2fa("000000"))
+  assert_true(wait_for(remote, asked))
+  remote.act(session => session.submit_2fa(CODE_2FA))
+  wait_for(remote, event => {
+    if event is LoggedIn(_) {
+      Some(())
+    } else {
+      None
+    }
+  })
+  world.reports.next("login") |> ignore
+  remote.disconnect()
+  // The answer to the delay probe may or may not go out before we leave.
+  for ;; {
+    let message : @proto.Message = @proto.decode(world.reports.next("received"))
+    if message.union is Misc({ union: CloseReason(_), }) {
+      return "logged in with a second factor, server connection encrypted"
+    }
+  }
+}
+
+///|
+async fn refused(
+  world : World,
+  server_key : String,
+  peer_id : String,
+  expected : @net.NetError,
+) -> String {
+  let got : Error? = try {
+    @viewer.Remote::connect(
+      server=world.server("rendezvous"),
+      server_key~,
+      config=viewer_config(peer_id~),
+    ).abort()
+    None
+  } catch {
+    error => Some(error)
+  }
+  guard got is Some(@net.NetError::IdNotFound) && expected is IdNotFound ||
+    got is Some(@net.NetError::Offline) && expected is Offline ||
+    got is Some(@net.NetError::KeyMismatch) && expected is KeyMismatch else {
+    fail("got \{got.map(error => error.to_string()).unwrap_or("a connection")}")
+  }
+  "refused with \{@debug.to_string(expected)}"
+}
+
+///|
+/// The rendezvous server, relay and machine of the oracle, in order: they share
+/// one line of reports.
+let world_cases : Array[(String, async (World) -> String)] = [
+  ("session", whole_session),
+  ("session_2fa", two_factor),
+  ("unknown_id", w => refused(w, server_key(), "999999999", IdNotFound)),
+  ("offline_id", w => refused(w, server_key(), "222222222", Offline)),
+  (
+    "wrong_server_key",
+    w => {
+      refused(
+        w,
+        @base64.encode(signing_key(9).public_key().to_bytes()),
+        PEER_ID,
+        KeyMismatch,
+      )
+    },
+  ),
+]

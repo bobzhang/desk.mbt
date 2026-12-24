@@ -163,11 +163,8 @@ async fn main {
       }
       ports[name.to_owned()] = @string.parse_int(port).to_uint16()
     }
-    for case in cases {
-      let (name, handshake, expected) = case
-      let result = @async.with_timeout(20_000, () => {
-        run_case(ports[name], handshake, expected)
-      }) catch {
+    let check : async (String, async () -> String) -> Unit = (name, run) => {
+      let result = @async.with_timeout(20_000, run) catch {
         error => {
           failed += 1
           "FAILED: \{error}"
@@ -175,8 +172,18 @@ async fn main {
       }
       println("\{name}: \{result}")
     }
+    for case in cases {
+      let (name, handshake, expected) = case
+      check(name, () => run_case(ports[name], handshake, expected))
+    }
+    let world = { ports, reports: { output, }, }
+    for case in world_cases {
+      let (name, run) = case
+      check(name, () => run(world))
+    }
   })
-  println("\{cases.length() - failed} of \{cases.length()} cases passed")
+  let total = cases.length() + world_cases.length()
+  println("\{total - failed} of \{total} cases passed")
   if failed > 0 {
     @env.exit(1)
   }

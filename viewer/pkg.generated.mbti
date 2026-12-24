@@ -1,0 +1,23 @@
+// Generated file, DON'T EDIT IT
+package "desk/viewer"
+
+import {
+  "desk/net",
+  "desk/session",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type Remote
+pub fn Remote::abort(Self) -> Unit
+pub async fn Remote::act(Self, (@session.Viewer) -> Unit raise) -> Unit
+pub async fn Remote::connect(server~ : String, server_key~ : String, config~ : @session.Config, token? : String, timeouts? : @net.Timeouts) -> Self
+pub async fn Remote::disconnect(Self) -> Unit
+pub async fn Remote::next(Self) -> Array[@session.Event]?
+
+// Type aliases
+
+// Traits
