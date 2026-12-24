@@ -9,6 +9,8 @@ import {
 }
 
 import {
+  "desk/zstd",
+  "desk/zstd/samples",
   "moonbitlang/core/int",
   "moonbitlang/core/encoding/utf8",
 } for "test"

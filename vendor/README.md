@@ -12,4 +12,4 @@ The patch fixes:
 
 None of these are reported upstream yet.
 
-Format our own packages by name (`moon fmt proto crypto wire handshake session hosting transfer files input net viewer interop`). A plain `moon fmt` also rewrites this directory.
+Format our own packages by name (`moon fmt proto crypto zstd zstd/samples zstd/bench zstd/oracle wire handshake session hosting transfer files input net viewer interop`). A plain `moon fmt` also rewrites this directory.

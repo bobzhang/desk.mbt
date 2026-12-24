@@ -8,6 +8,7 @@ The viewer works: its window finds a machine through a rendezvous server, connec
 |---|---|
 | `proto/` | RustDesk's protobuf messages, generated |
 | `crypto/` | XSalsa20-Poly1305 and keyed BLAKE2b |
+| `zstd/` | Zstandard, both ways |
 | `wire/` | Frames and the encrypted stream |
 | `handshake/` | Key exchange as viewer, host and server client |
 | `session/` | The viewer's login, displays, video and settings, without I/O |
@@ -24,7 +25,7 @@ The viewer works: its window finds a machine through a rendezvous server, connec
 
 ## Testing
 
-On an Apple silicon Mac with MoonBit and Homebrew's `libsodium`:
+On an Apple silicon Mac with MoonBit and Homebrew's `libsodium` and `zstd`:
 
 ```bash
 moon test --target all

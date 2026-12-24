@@ -39,7 +39,7 @@ The areas sum to 210,358; the rest is examples, stubs and build scripts. The Flu
 | X25519, Ed25519, SHA-256, HMAC | `moonbitlang/core/crypto` | None |
 | XSalsa20-Poly1305, HSalsa20, BLAKE2b | Not in core; written in `crypto/` | None |
 | Protobuf | `moonbitlang/protoc-gen-mbt` 0.3.0, runtime 0.2.0 | Vendored in `vendor/` with fixes (see Protobuf) |
-| Zstandard | `Ronlands/moonbit_zstd` 0.1.2, or C libzstd | Pure version untested against RustDesk data |
+| Zstandard | Our own, in `zstd/` | Pure MoonBit, checked against the `zstd` command |
 | Desktop shell | `moonbit-community/proton` 0.12.0 (Chromium via CEF) | Ships macOS arm64, Windows x64 and Linux x64 only |
 | UI | `moonbit-community/rabbita` | None |
 | Terminal sessions | `moonbit-community/pty` | Uses the older `moonbitlang/async`; the two can be mixed |
@@ -161,7 +161,7 @@ Left: the test against a real RustDesk machine.
 ### Phase 3: everyday viewer features
 
 Text and image clipboard, Opus audio, file transfer with resume, terminal, port forwarding, 2FA, saved peers, reconnect.
-File transfer is in `transfer/` and `files/`, for viewer and host. Names from the other side can never leave the chosen folder, and a file appears under its name only when it is complete. Left for it: a file-transfer login in `session/`, a page in the app, and a run against RustDesk. `files/` has been tested on macOS only.
+File transfer is in `transfer/` and `files/`, for viewer and host. Names from the other side can never leave the chosen folder, and a file appears under its name only when it is complete. Zstandard, which files and the clipboard need, is in `zstd/`; the `zstd` command checks it in both directions. Left for file transfer: a login for it in `session/`, a page in the app, and a run against RustDesk. `files/` has been tested on macOS only.
 **Done when** each works against a stock host, including an interrupted and resumed file transfer.
 
 ### Phase 4: macOS host
