@@ -222,24 +222,22 @@ pub fn Host::send_cursor(
 }
 
 ///|
-/// In the desktop. A viewer that follows the cursor is told when it reaches
+/// In the desktop, on a Mac in points. A viewer that follows the cursor is told when it reaches
 /// another display.
 pub fn Host::send_cursor_position(self : Host, x : Int32, y : Int32) -> Unit {
   guard self.wants(streams => streams.cursor_position) else { return }
   if self.follow_cursor {
     let at = self.displays.search_by(display => {
-      let inside = (from : Int32, to : Int32, size : Int32) => {
-        to >= from &&
-        (to.to_double() - from.to_double()) * display.scale < size.to_double()
-      }
-      inside(display.x, x, display.width) &&
-      inside(display.y, y, display.height)
+      let scale = display.scale
+      is_within(x, display.x, display.width.to_double() / scale) &&
+      is_within(y, display.y, display.height.to_double() / scale)
     })
     if at is Some(index) {
       self.follow(index)
     }
   }
   if self.show_cursor {
+    let (x, y) = self.to_pixels(x, y)
     self.queue(CursorPosition(@proto.CursorPosition(x, y)))
   }
 }

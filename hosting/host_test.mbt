@@ -31,6 +31,7 @@ fn host_config(
   permissions~ : @hosting.Permissions = Permissions(),
   address~ : String = "192.168.1.20",
   idle_minutes? : Int32,
+  platform~ : String = "Linux",
   displays~ : Array[@hosting.Display] = [
     display(0, 1920, 1080),
     display(1920, 1280, 720),
@@ -38,7 +39,7 @@ fn host_config(
   ],
 ) -> @hosting.Config {
   @hosting.Config(
-    machine=Machine(username="ann", hostname="desk", platform="Linux", encoders=[
+    machine=Machine(username="ann", hostname="desk", platform~, encoders=[
       VP9,
       AV1,
     ]),

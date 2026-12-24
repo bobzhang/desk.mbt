@@ -627,6 +627,37 @@ async test "the cursor goes out when it changes" {
 }
 
 ///|
+async test "a viewer's own movements do not come back" {
+  with_house(house => {
+    let mover = house.visit(toggles=[ShowRemoteCursor])
+    let other = house.visit(toggles=[ShowRemoteCursor])
+    let at = (x : Int32) => {
+      (event : @session.Event) => {
+        if event is CursorPosition(to, _) && to >= x {
+          Some(to)
+        } else {
+          None
+        }
+      }
+    }
+    mover.wait(at(5)) |> ignore
+    other.wait(at(5)) |> ignore
+    let start = @async.now()
+    let mouse = @proto.MouseEvent::default()
+    mouse.x = 50
+    mouse.y = 60
+    mover.session.send(@proto.Message(union=MouseEvent(mouse)))
+    mover.flush()
+    until(() => house.stage.done.contains("mouse 50,60"))
+    house.stage.position = (50, 60)
+    assert_eq(other.wait(at(50)), 50)
+    // Once it stops, it learns where the cursor ended up.
+    assert_eq(mover.wait(at(50)), 50)
+    assert_true(@async.now() - start >= OWN_MOVEMENT)
+  })
+}
+
+///|
 async test "the rate follows what viewers ask for" {
   with_house(house => {
     let person = house.visit()

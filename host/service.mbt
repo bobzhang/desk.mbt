@@ -56,6 +56,8 @@ priv struct Client {
   /// What it was last sent of the cursor.
   mut cursor : UInt64?
   mut position : (Int32, Int32)?
+  /// When it last used the mouse.
+  mut moved_at : Int64
 }
 
 ///|
@@ -204,6 +206,7 @@ pub async fn Service::serve(
     streams: None,
     cursor: None,
     position: None,
+    moved_at: 0,
   }
   self.clients[host.id()] = client
   defer self.forget(client)
@@ -316,7 +319,10 @@ fn Service::handle(
         }
         client.streams = Some(streams)
       }
-      Mouse(event) => client.input.mouse(event)
+      Mouse(event) => {
+        client.moved_at = @async.now()
+        client.input.mouse(event)
+      }
       Pointer(event) => client.input.pointer(event)
       Key(event) => client.input.key(event)
       ReleaseInput => client.input.release_all()
@@ -546,6 +552,11 @@ fn Service::report_bitrate(self : Service) -> Unit {
 }
 
 ///|
+/// How long after a viewer's last movement the cursor is taken to be where it
+/// put it, in milliseconds. As in RustDesk.
+const OWN_MOVEMENT : Int64 = 300
+
+///|
 fn Service::watch_cursor(self : Service) -> Unit {
   let wants = (stream : (@hosting.Streams) -> Bool) => {
     self.clients
@@ -569,7 +580,9 @@ fn Service::watch_cursor(self : Service) -> Unit {
   let following = wants(streams => streams.cursor_position)
   if !following.is_empty() && self.desktop.cursor_position() is Some(position) {
     for client in following {
-      if client.position != Some(position) {
+      // Its own movements would come back late, and pull its cursor back.
+      if client.position != Some(position) &&
+        @async.now() - client.moved_at >= OWN_MOVEMENT {
         client.position = Some(position)
         client.host.send_cursor_position(position.0, position.1)
         client.wake.broadcast()
