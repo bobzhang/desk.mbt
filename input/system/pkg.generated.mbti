@@ -1,0 +1,76 @@
+// Generated file, DON'T EDIT IT
+package "desk/input/system"
+
+import {
+  "desk/input",
+  "desk/proto",
+  "desk/session",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn ask_to_control() -> Bool
+
+pub fn cursor_position() -> (Int32, Int32)
+
+pub fn lock_screen() -> Unit
+
+pub fn may_control() -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Action {
+  Move((Int32, Int32), by~ : (Int32, Int32)?, click~ : Click?, flags~ : UInt32)
+  Button(Click, (Int32, Int32), down~ : Bool, flags~ : UInt32)
+  Scroll(x~ : Int32, y~ : Int32, exact~ : Bool, flags~ : UInt32)
+  Key(UInt32, down~ : Bool, repeat~ : Bool, flags~ : UInt32)
+  Text(String, flags~ : UInt32)
+  Lock
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Area {
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Click {
+  button : @input.Button
+  count : Int32
+  number : Int32
+}
+
+type CursorWatch
+pub fn CursorWatch::CursorWatch() -> Self
+pub fn CursorWatch::find(Self, UInt64) -> @session.Cursor?
+pub fn CursorWatch::poll(Self, scale? : Double) -> @session.Cursor?
+pub fn CursorWatch::shown(Self) -> @session.Cursor?
+
+type Injector
+pub fn Injector::Injector(Machine) -> Self
+pub fn Injector::key(Self, @proto.KeyEvent) -> Unit
+pub fn Injector::mouse(Self, @proto.MouseEvent) -> Unit
+pub fn Injector::pointer(Self, @proto.PointerDeviceEvent) -> Unit
+pub fn Injector::release_all(Self) -> Unit
+
+type Machine
+pub fn Machine::Machine(system? : System) -> Self
+
+pub(all) struct System {
+  post : (Action) -> Unit
+  displays : () -> Array[Area]
+  pointer : () -> (Int32, Int32)
+  key_of : (Char) -> UInt32?
+  now : () -> Int64
+  double_click : () -> Int64
+}
+pub fn System::mac() -> Self
+
+// Type aliases
+
+// Traits
