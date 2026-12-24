@@ -970,3 +970,80 @@ test "a session for files" {
   // Nothing else belongs there.
   assert_eq(receive(viewer, CursorId(1)).length(), 0)
 }
+
+///|
+/// A viewer for the next session with the same host.
+fn viewer_again(
+  viewer : @session.Viewer,
+  password~ : String = "",
+) -> @session.Viewer raise {
+  @session.Viewer({ ..config(password~), credential: viewer.credential(), })
+}
+
+///|
+test "a credential logs in again" {
+  let first = viewer(password="secret")
+  assert_true(first.credential() is None)
+  receive(first, hash) |> ignore
+  // Not known to be right yet.
+  assert_true(first.credential() is None)
+  receive(first, accept(peer())) |> ignore
+  let again = viewer_again(first)
+  assert_true(receive(again, hash) is [])
+  assert_eq(@hex.encode(sent_login(again).password), SECRET)
+  // Another challenge, another answer, and the same one as from the password.
+  let other : @proto.Message_Union = Hash(@proto.Hash("salt01", "xyz789"))
+  let again = viewer_again(first)
+  receive(again, other) |> ignore
+  let known = viewer(password="secret")
+  receive(known, other) |> ignore
+  assert_eq(sent_login(again).password, sent_login(known).password)
+  // It was not refused, so the next attempt may use it, too.
+  assert_true(viewer_again(again).credential() is Some(_))
+}
+
+///|
+test "a credential answers one challenge with its own salt" {
+  let first = logged_in()
+  let again = viewer_again(first)
+  assert_true(
+    receive(again, Hash(@proto.Hash("salt02", "abc123")))
+    is [PasswordNeeded(wrong=false)],
+  )
+  assert_eq(sent_login(again).password, b"")
+  // The right salt comes too late.
+  assert_true(receive(again, hash) is [])
+  assert_eq(again.take_outgoing().length(), 0)
+  // Someone accepts: nothing is known that would do so again.
+  receive(again, accept(peer())) |> ignore
+  assert_true(again.credential() is None)
+}
+
+///|
+test "a refused credential is forgotten" {
+  for reason in ["Wrong Password", "Empty Password", "Too many attempts"] {
+    let again = viewer_again(logged_in())
+    receive(again, hash) |> ignore
+    receive(again, refuse(reason)) |> ignore
+    assert_true(again.credential() is None)
+  }
+  // A second factor does not refuse it.
+  let again = viewer_again(logged_in())
+  receive(again, hash) |> ignore
+  receive(again, refuse("2FA Required")) |> ignore
+  assert_true(again.credential() is Some(_))
+}
+
+///|
+test "a password counts more than a credential" {
+  let again = viewer_again(logged_in(), password="other")
+  receive(again, hash) |> ignore
+  assert_true(@hex.encode(sent_login(again).password) != SECRET)
+  receive(again, accept(peer())) |> ignore
+  assert_true(again.credential() is Some(_))
+}
+
+///|
+test "no credential when someone accepted" {
+  assert_true(logged_in(config=config()).credential() is None)
+}

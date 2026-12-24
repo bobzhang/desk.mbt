@@ -69,6 +69,8 @@ pub(all) struct Config {
   session_id : UInt64
   /// Empty to ask for it.
   password : String
+  /// From an earlier session, to log in without asking. A password counts more.
+  credential : Credential?
   /// What the page can decode, each at most once.
   decoders : Array[Codec]
   /// Whether it decodes VP9 and AV1 with full colour (4:4:4).
@@ -93,6 +95,7 @@ pub fn Config::Config(
   session_id~ : UInt64,
   version~ : String = REPORTED_VERSION,
   password~ : String = "",
+  credential? : Credential,
   decoders~ : Array[Codec] = [VP9],
   i444~ : Bool = false,
   prefer? : Codec,
@@ -110,6 +113,7 @@ pub fn Config::Config(
     version,
     session_id,
     password,
+    credential,
     decoders,
     i444,
     prefer,
