@@ -649,3 +649,81 @@ async test "configuration mistakes" {
   assert_eq(failed("host", "AAAA"), "key")
   assert_eq(failed("host", "not base64!"), "key")
 }
+
+///|
+/// The server signs whatever key it has for an ID.
+async test "only the same machine will do, if asked for" {
+  let visits = Ref(0)
+  with_fakes(
+    relaying,
+    async fn(fakes, connection) {
+      visits.val += 1
+      echoing(fakes, connection)
+    },
+    server => {
+      let connect : async (Bytes?) -> Connection = identity => {
+        connect(server~, server_key=public_key_text(1), peer_id=PEER, identity?)
+      }
+      let first = connect(None)
+      let identity = first.identity()
+      first.close()
+      assert_eq(identity, Some(signing_key(2).public_key().to_bytes()))
+      connect(identity).close()
+      assert_eq(visits.val, 2)
+      let refused = try {
+        connect(Some(signing_key(3).public_key().to_bytes())).close()
+        false
+      } catch {
+        OtherIdentity => true
+        error => raise error
+      }
+      assert_true(refused)
+      // It never heard of us.
+      assert_eq(visits.val, 2)
+    },
+  )
+}
+
+///|
+async test "how long a peer has been quiet" {
+  with_fakes(
+    relaying,
+    async fn(_, connection) {
+      guard next(connection) is RequestRelay(_) else { fail("no request") }
+      become_host(connection)
+      // Part of a message counts, too.
+      connection.tcp.write(b"\xff")
+      connection.receive() |> ignore
+      connection.tcp.write(b"\xff")
+    },
+    server => {
+      let connection = connect(
+        server~,
+        server_key=public_key_text(1),
+        peer_id=PEER,
+      )
+      defer connection.close()
+      @async.sleep(50)
+      // Nobody listens, so nobody can tell.
+      assert_eq(connection.quiet_for(), 0)
+      @async.with_timeout_opt(100, () => connection.receive()) |> ignore
+      assert_eq(connection.quiet_for(), 0)
+      @async.with_task_group(group => {
+        group.spawn_bg(no_wait=true, () => connection.receive() |> ignore)
+        while connection.quiet_for() < 100 {
+          @async.sleep(10)
+        }
+        connection.send(b"go on")
+        while connection.quiet_for() >= 100 {
+          @async.sleep(1)
+        }
+        while connection.quiet_for() < 30 {
+          @async.sleep(10)
+        }
+        connection.close()
+        @async.sleep(20)
+        assert_true(connection.quiet_for() >= 50)
+      })
+    },
+  )
+}

@@ -12,7 +12,7 @@ pub const DIRECT_PORT : UInt16 = 21118
 
 pub const MAX_BEFORE_LOGIN : Int32 = 1048576
 
-pub async fn connect(server~ : String, server_key~ : String, peer_id~ : String, token? : String, conn_type? : @proto.ConnType, timeouts? : Timeouts) -> Connection
+pub async fn connect(server~ : String, server_key~ : String, peer_id~ : String, token? : String, conn_type? : @proto.ConnType, identity? : Bytes, timeouts? : Timeouts) -> Connection
 
 pub async fn connect_direct(String, port? : UInt16, allow_unencrypted? : Bool, timeouts? : Timeouts) -> Connection
 
@@ -31,14 +31,17 @@ pub(all) suberror NetError {
   Failed(Stage, String)
   NotEncrypted
   Unverified(@handshake.HandshakeError)
+  OtherIdentity
   Protocol(Stage, String)
 }
 
 // Types and methods
 type Connection
 pub fn Connection::close(Self) -> Unit
+pub fn Connection::identity(Self) -> Bytes?
 pub fn Connection::is_encrypted(Self) -> Bool
 pub fn Connection::is_local(Self) -> Bool
+pub fn Connection::quiet_for(Self) -> Int64
 pub async fn Connection::receive(Self) -> Bytes?
 pub async fn Connection::send(Self, BytesView) -> Unit
 pub fn Connection::set_max_length(Self, Int32) -> Unit

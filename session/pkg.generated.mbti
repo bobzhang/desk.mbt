@@ -41,6 +41,7 @@ pub(all) struct Config {
   version : String
   session_id : UInt64
   password : String
+  credential : Credential?
   decoders : Array[Codec]
   i444 : Bool
   prefer : Codec?
@@ -49,7 +50,9 @@ pub(all) struct Config {
   toggles : Array[Toggle]
   acknowledge_video : Bool
 }
-pub fn Config::Config(purpose? : Purpose, peer_id~ : String, my_id~ : String, my_name~ : String, platform~ : String, session_id~ : UInt64, version? : String, password? : String, decoders? : Array[Codec], i444? : Bool, prefer? : Codec, quality? : Quality, fps? : Int32, toggles? : Array[Toggle], acknowledge_video? : Bool) -> Self
+pub fn Config::Config(purpose? : Purpose, peer_id~ : String, my_id~ : String, my_name~ : String, platform~ : String, session_id~ : UInt64, version? : String, password? : String, credential? : Credential, decoders? : Array[Codec], i444? : Bool, prefer? : Codec, quality? : Quality, fps? : Int32, toggles? : Array[Toggle], acknowledge_video? : Bool) -> Self
+
+type Credential
 
 #derive(@debug.Debug)
 pub(all) struct Cursor {
@@ -158,6 +161,7 @@ pub fn Viewer::adjust_fps(Self, Array[Decoder], direct~ : Bool) -> Unit
 pub fn Viewer::allows(Self, @proto.PermissionInfo_Permission) -> Bool
 pub fn Viewer::capture_displays(Self, Array[Int32]) -> Unit raise SessionError
 pub fn Viewer::close(Self) -> Unit
+pub fn Viewer::credential(Self) -> Credential?
 pub fn Viewer::displays(Self) -> Array[Display]
 pub fn Viewer::is_closed(Self) -> Bool
 pub fn Viewer::is_logged_in(Self) -> Bool

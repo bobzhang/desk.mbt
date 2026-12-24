@@ -23,6 +23,8 @@ struct Viewer {
   mut salted : Bytes
   /// A password given before the host sent its salt.
   mut password : String
+  /// What got us in, or may do so.
+  mut credential : Credential?
   mut quality : Quality
   mut fps : Int32?
   mut decoders : Array[Codec]
@@ -42,11 +44,13 @@ pub fn Viewer::Viewer(config : Config) -> Viewer raise SessionError {
     check_fps(fps)
   }
   {
-    config,
+    // The password stays only until it is hashed.
+    config: { ..config, password: "", credential: None, },
     state: WaitingForHash,
     hash: Default::default(),
     salted: b"",
     password: config.password,
+    credential: config.credential,
     quality: config.quality,
     fps: config.fps,
     decoders: config.decoders.copy(),
@@ -174,6 +178,8 @@ fn Viewer::on_hash(self : Viewer, hash : @proto.Hash) -> Array[Event] {
   if self.password != "" {
     self.salted = salt(self.password, hash)
     self.password = ""
+  } else if self.credential is Some({ salt, salted, }) && salt == hash.salt {
+    self.salted = salted
   }
   self.queue_login()
   if self.salted.length() == 0 {
@@ -200,6 +206,7 @@ fn Viewer::on_login_response(
     // Such as a blocked address or too many attempts. It can come first.
     Error(reason) => {
       self.state = Closed
+      self.credential = None
       [LoginFailed(reason, closed=true)]
     }
     PeerInfo(info) =>
@@ -237,6 +244,7 @@ fn Viewer::on_permission(
 ///|
 fn Viewer::ask_password(self : Viewer, wrong : Bool) -> Array[Event] {
   self.salted = b""
+  self.credential = None
   [PasswordNeeded(wrong~)]
 }
 
@@ -249,6 +257,11 @@ fn Viewer::ask_code(self : Viewer, wrong : Bool) -> Array[Event] {
 ///|
 fn Viewer::log_in(self : Viewer, info : @proto.PeerInfo) -> Peer {
   self.state = LoggedIn
+  self.credential = if self.salted.length() == 0 {
+    None
+  } else {
+    Some({ salt: self.hash.salt, salted: self.salted, })
+  }
   self.peer_version = version_number(info.version)
   self.displays = displays_of(info.displays)
   let (windows_sessions, current_windows_session) = match

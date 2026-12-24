@@ -13,6 +13,10 @@ struct Connection {
   closing : @async.Cond
   mut closed : Bool
   mut stage : Stage
+  /// The key the peer proved to have.
+  mut identity : Bytes?
+  /// When `receive` began to wait for the bytes that have not come yet.
+  mut waiting_since : Int64?
 }
 
 ///|
@@ -28,6 +32,8 @@ fn Connection::Connection(
     closing: @async.Cond(),
     closed: false,
     stage,
+    identity: None,
+    waiting_since: None,
   }
 }
 
@@ -44,6 +50,24 @@ pub fn Connection::close(self : Connection) -> Unit {
 ///|
 pub fn Connection::is_encrypted(self : Connection) -> Bool {
   self.channel.is_secured()
+}
+
+///|
+/// The key by which the peer proved who it is, or `None` if it did not have to.
+pub fn Connection::identity(self : Connection) -> Bytes? {
+  self.identity
+}
+
+///|
+/// For how many milliseconds `receive` has been waiting without getting a single
+/// byte. 0 while nobody receives, since then nothing can be said about the
+/// peer. The time this machine slept counts, too. Once the connection has ended
+/// it tells how long before now the peer was last heard.
+pub fn Connection::quiet_for(self : Connection) -> Int64 {
+  match self.waiting_since {
+    Some(since) => (@async.now() - since).max(0)
+    None => 0
+  }
 }
 
 ///|
@@ -137,12 +161,21 @@ pub async fn Connection::receive(self : Connection) -> Bytes? {
     if message is Some(_) {
       return message
     }
-    guard self.until_closed(() => self.tcp.read()) is Some(Some(bytes)) else {
-      break
-    }
+    guard self.read() is Some(bytes) else { break }
+    self.waiting_since = None
     self.channel.receive(bytes)
   }
   None
+}
+
+///|
+/// The next bytes from the socket. If this is cancelled, nobody waits any more.
+async fn Connection::read(self : Connection) -> Bytes? {
+  self.waiting_since = Some(@async.now())
+  errdefer (if !self.closed && @async.is_being_cancelled() {
+    self.waiting_since = None
+  })
+  self.until_closed(() => self.tcp.read()).flatten()
 }
 
 ///|

@@ -23,12 +23,14 @@ struct Remote {
 
 ///|
 /// Reaches `config.peer_id` through the server and its relay. The login follows
-/// with the first calls of `next`.
+/// with the first calls of `next`. With `identity`, from an earlier connection,
+/// it has to be the same machine.
 pub async fn Remote::connect(
   server~ : String,
   server_key~ : String,
   config~ : @session.Config,
   token~ : String = "",
+  identity? : Bytes,
   timeouts~ : @net.Timeouts = @net.Timeouts(),
 ) -> Remote {
   let session = @session.Viewer(config)
@@ -41,6 +43,7 @@ pub async fn Remote::connect(
       Files(_) => FILE_TRANSFER
     },
     token~,
+    identity?,
     timeouts~,
   )
   { connection, session, flushing: @async.Mutex(), }
@@ -64,6 +67,27 @@ pub async fn Remote::connect_direct(
 ///|
 pub fn Remote::is_encrypted(self : Remote) -> Bool {
   self.connection.is_encrypted()
+}
+
+///|
+/// The key by which the machine proved who it is, for `connect` to ask for
+/// later. `None` for a connection by address.
+pub fn Remote::identity(self : Remote) -> Bytes? {
+  self.connection.identity()
+}
+
+///|
+/// What got us in, for another session with the machine of the same `identity`.
+/// See `@session.Credential`.
+pub fn Remote::credential(self : Remote) -> @session.Credential? {
+  self.session.credential()
+}
+
+///|
+/// How long nothing has come, in milliseconds, although `next` was waiting for
+/// it. A RustDesk host sends something about every second.
+pub fn Remote::quiet_for(self : Remote) -> Int64 {
+  self.connection.quiet_for()
 }
 
 ///|
