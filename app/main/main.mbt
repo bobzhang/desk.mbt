@@ -1,5 +1,5 @@
 ///|
-const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--serve]"
+const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--clipboard <name>] [--serve]"
 
 ///|
 const IDENTIFIER = "dev.desk.viewer"
@@ -8,6 +8,8 @@ const IDENTIFIER = "dev.desk.viewer"
 priv struct Options {
   mut dist : String?
   mut settings : String?
+  /// Of another clipboard to use instead of the user's own.
+  mut clipboard : String?
   mut serve : Bool
 }
 
@@ -15,7 +17,7 @@ priv struct Options {
 /// `None` for arguments that make no sense. The system may add its own, such as
 /// `-psn_…` on macOS.
 fn Options::parse(args : ArrayView[String]) -> Options? {
-  let options = { dist: None, settings: None, serve: false, }
+  let options = { dist: None, settings: None, clipboard: None, serve: false, }
   for rest = args {
     match rest {
       [] => break Some(options)
@@ -25,6 +27,10 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
       }
       ["--settings", file, .. rest] => {
         options.settings = Some(file)
+        continue rest
+      }
+      ["--clipboard", name, .. rest] => {
+        options.clipboard = Some(name)
         continue rest
       }
       ["--serve", .. rest] => {
@@ -136,10 +142,16 @@ async fn main {
   }
   @async.with_task_group(group => {
     let screen = { window: None, wanted: false, }
-    let host = @host.Host::start(dist~, settings~, group~, ask_full_screen=on => {
-      screen.wanted = on
-      group.spawn_bg(no_wait=true, () => screen.follow(on))
-    })
+    let host = @host.Host::start(
+      dist~,
+      settings~,
+      group~,
+      ask_full_screen=on => {
+        screen.wanted = on
+        group.spawn_bg(no_wait=true, () => screen.follow(on))
+      },
+      clipboard?=@system.clipboard(name?=options.clipboard),
+    )
     if options.serve {
       // `println` keeps it back when nobody watches.
       @stdio.stdout.write(@utf8.encode("\{host.url()}\n"))
@@ -154,6 +166,16 @@ async fn main {
       app.debug()
     }
     app.on_window_created(window => screen.window = Some(window))
+    if @env.get_env_var("DESK_MUTE") is Some("1") {
+      // For tests, which must not make a noise. The page notices nothing.
+      app.on_web_contents_event((contents, event) => {
+        if event is DidStartLoading {
+          contents.set_audio_muted(true) catch {
+            _ => abort("cannot mute the window")
+          }
+        }
+      })
+    }
     app.on_window_event((_, event) => {
       let on = match event {
         EnterFullScreen => true

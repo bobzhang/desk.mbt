@@ -1,6 +1,7 @@
 ///|
 /// What the page and the native side say to each other over their WebSocket.
-/// Everything is JSON text, except video, which is binary: see `VideoHead`.
+/// Everything is JSON text, except video and sound, which are binary: see
+/// `VideoHead` and `SOUND`.
 ///
 /// The page opens the socket at `/ws?<token>`, taking the token from its own
 /// address, and sends `Ready` first. The native side answers with `Saved` and
@@ -74,7 +75,8 @@ pub(all) enum FromPage {
     trackpad~ : Bool,
     held~ : Held,
   )
-  /// Whether to play the machine's sound. A new connection starts with it on.
+  /// Whether to play the machine's sound. A new connection starts with it on,
+  /// unless it is to the machine this app runs on.
   Sound(Bool)
   /// Whether copying on one side makes it available on the other. A new
   /// connection starts with it on.
@@ -150,11 +152,14 @@ pub(all) enum ToPage {
   Notice(title~ : String, text~ : String)
   /// Whether the window fills the screen. The system can change it, too.
   FullScreen(Bool)
+  /// Whether the clipboard is shared, if the page did not choose that itself.
+  ShareClipboard(Bool)
   /// Whether it accepts mouse and keyboard.
   CanControl(Bool)
   Network(delay~ : Int32, bitrate~ : Int32)
-  /// The sound that follows, in Opus packets; see `SOUND`.
-  SoundFormat(sample_rate~ : Int32, channels~ : Int32)
+  /// Whether the machine's sound is on, after each login and for a page that
+  /// loads again.
+  Sound(Bool)
   /// Whether the machine shares its sound and its clipboard.
   Allowed(sound~ : Bool, clipboard~ : Bool, files~ : Bool)
   /// About transferring files.
@@ -194,7 +199,9 @@ pub const VIDEO_HEAD_LENGTH : Int32 = 12
 pub const KIND_AT : Int32 = 3
 
 ///|
-/// This is one Opus packet, after a head of `SOUND_HEAD_LENGTH` bytes.
+/// This is one Opus packet, after a head of `SOUND_HEAD_LENGTH` bytes. A stereo
+/// decoder at 48 kHz takes every packet, whatever rate and channels it was made
+/// with, so the page need not know them.
 pub const SOUND : Byte = b'\x01'
 
 ///|

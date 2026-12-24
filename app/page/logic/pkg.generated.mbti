@@ -1,0 +1,183 @@
+// Generated file, DON'T EDIT IT
+package "desk_app/page/logic"
+
+import {
+  "desk_app/link",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const AV1 : String = "av01.0.13M.08"
+
+pub const AV1_FULL_COLOUR : String = "av01.1.13M.08"
+
+pub const SOUND_RATE : Int32 = 48000
+
+pub const VP8 : String = "vp8"
+
+pub const VP9 : String = "vp09.00.51.08"
+
+pub const VP9_FULL_COLOUR : String = "vp09.01.51.08"
+
+pub fn button_changes(Int32, Int32) -> Array[(Int32, Bool)]
+
+pub fn codec_name(Int32, BytesView) -> String?
+
+pub fn cursor_scale(Int32, Int32, Double) -> Double
+
+pub fn describe_machine(String, String, String) -> String
+
+pub fn fit(area_width~ : Double, area_height~ : Double, width~ : Int32, height~ : Int32, density~ : Double) -> Rect
+
+pub fn group_id(String) -> String
+
+pub fn has_ctrl_alt_del(String) -> Bool
+
+pub fn has_lock(String) -> Bool
+
+pub fn is_release(String, @link.Held) -> Bool
+
+pub fn offer((String) -> Bool) -> (Array[String], Bool)
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Action {
+  Send(@link.FromPage)
+  AskAgain(String)
+  Focus(String)
+  Watch(display~ : Int32)
+  StopWatching
+  Control(Bool)
+  Hear(Bool)
+  Cursor(@link.ToPage)
+}
+
+type Cursors
+pub fn Cursors::Cursors() -> Self
+pub fn Cursors::add(Self, id~ : String, width~ : Int32, height~ : Int32, hot_x~ : Int32, hot_y~ : Int32) -> Bool
+pub fn Cursors::css(Self, Double) -> String
+pub fn Cursors::fill(Self, String, String) -> Unit
+pub fn Cursors::select(Self, String) -> Unit
+
+type Gate
+pub fn Gate::Gate(Double) -> Self
+pub fn Gate::admit(Self, key~ : Bool) -> Bool
+pub fn Gate::ask(Self, Double) -> Bool
+pub fn Gate::lose(Self) -> Unit
+pub fn Gate::succeed(Self) -> Unit
+
+type Keys
+pub fn Keys::Keys(mac~ : Bool) -> Self
+pub fn Keys::any(Self) -> Bool
+pub fn Keys::clear(Self) -> Unit
+pub fn Keys::press(Self, code~ : String, key~ : String, repeat~ : Bool) -> Array[Stroke]
+pub fn Keys::release(Self, code~ : String, key~ : String) -> Array[Stroke]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Model {
+  linked : Bool
+  status : @link.Status
+  server : String
+  key : String
+  peer_id : String
+  address : String
+  direct : Bool
+  mistake : (String, String)?
+  notices : Array[Notice]
+  can_control : Bool
+  view_only : Bool
+  sound : Bool
+  can_hear : Bool
+  may_share_clipboard : Bool
+  share_clipboard : Bool
+  quality : String
+  delay : Int32?
+  bitrate : Int32
+  full_screen : Bool
+}
+pub fn Model::Model() -> Self
+pub fn Model::controls(Self) -> Bool
+pub fn Model::hears(Self) -> Bool
+pub fn Model::is_watching(Self) -> Bool
+pub fn Model::update(Self, Msg) -> (Self, Array[Action])
+
+type Moves
+pub fn Moves::Moves() -> Self
+pub fn Moves::flush(Self) -> @link.FromPage?
+pub fn Moves::hold(Self, @link.Place, @link.Held) -> Bool
+
+pub(all) enum Msg {
+  Linked(decoders~ : Array[String], full_colour~ : Bool)
+  Unlinked
+  Received(@link.ToPage)
+  ServerTyped(String)
+  KeyTyped(String)
+  PeerTyped(String)
+  AddressTyped(String)
+  WayPicked(direct~ : Bool)
+  ConnectPressed(password~ : String)
+  LoginPressed(password~ : String)
+  AskPressed
+  CodePressed(code~ : String)
+  LeavePressed
+  DisplayPicked(Int32)
+  QualityPicked(String)
+  ViewOnlyPressed
+  SoundPressed
+  ShareClipboardPressed
+  CtrlAltDelPressed
+  LockPressed
+  NoticeDismissed(Int32)
+  FullScreenPressed
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Notice {
+  title : String
+  text : String
+}
+
+type Pace
+pub fn Pace::Pace() -> Self
+pub fn Pace::gaps(Self) -> Int32
+pub fn Pace::place(Self, now~ : Double, length~ : Int32) -> Turn
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rect {
+  left : Double
+  top : Double
+  width : Double
+  height : Double
+}
+pub fn Rect::place(Self, Double, Double) -> @link.Place
+
+type Speed
+pub fn Speed::Speed() -> Self
+pub fn Speed::enter(Self, pts~ : Double, now~ : Double) -> Unit
+pub fn Speed::fps(Self) -> Int32?
+pub fn Speed::leave(Self, pts~ : Double, now~ : Double) -> Unit
+pub fn Speed::queued(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Stroke {
+  code : String
+  key : String
+  down : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Turn {
+  at : Double
+  length : Int32
+  clear : Bool
+}
+
+type WheelGuess
+pub fn WheelGuess::WheelGuess() -> Self
+pub fn WheelGuess::is_trackpad(Self, mode~ : Int32, steps_x~ : Double, steps_y~ : Double, now~ : Double) -> Bool
+
+// Type aliases
+
+// Traits

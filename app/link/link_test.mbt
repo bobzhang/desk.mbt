@@ -19,6 +19,7 @@ test "messages survive the trip" {
     ),
     Move(place, held~),
     Button(place, button=2, down=false, held~),
+    Sound(true),
     Decoding(display=0, fps=None, queued=3),
     Decoding(display=0, fps=Some(90), queued=0),
   ]
@@ -37,6 +38,7 @@ test "messages survive the trip" {
         encrypted=true,
       ),
     ),
+    Sound(false),
     CursorShape(id="18446744073709551615", width=1, height=2, hot_x=3, hot_y=4),
   ]
   for message in to_page {

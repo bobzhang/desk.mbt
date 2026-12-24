@@ -1,0 +1,129 @@
+// Generated file, DON'T EDIT IT
+package "desk_app/link"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub const KIND_AT : Int32 = 3
+
+pub const SOUND : Byte = b'\x01'
+
+pub const SOUND_HEAD_LENGTH : Int32 = 4
+
+pub const VIDEO_HEAD_LENGTH : Int32 = 12
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum FilesFromPage {
+  Open
+  Close
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum FilesToPage {
+  Closed(error~ : String)
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum FromPage {
+  Ready(decoders~ : Array[String], full_colour~ : Bool)
+  Connect(server~ : String, key~ : String, peer_id~ : String, password~ : String)
+  ConnectDirect(address~ : String, password~ : String)
+  Login(password~ : String)
+  Code(code~ : String)
+  Leave
+  ShowDisplay(Int32)
+  Quality(String)
+  ViewOnly(Bool)
+  CtrlAltDel
+  LockScreen
+  Key(code~ : String, key~ : String, down~ : Bool, held~ : Held, alt_graph~ : Bool, caps_lock~ : Bool, num_lock~ : Bool)
+  Move(Place, held~ : Held)
+  Button(Place, button~ : Int32, down~ : Bool, held~ : Held)
+  Wheel(dx~ : Double, dy~ : Double, mode~ : Int32, trackpad~ : Bool, held~ : Held)
+  Sound(Bool)
+  ShareClipboard(Bool)
+  Focus
+  Files(FilesFromPage)
+  Reconnect
+  FullScreen(Bool)
+  Blur
+  Decoding(display~ : Int32, fps~ : Int32?, queued~ : Int32)
+  NeedKeyFrame(display~ : Int32)
+}
+pub fn FromPage::decode(String) -> Self raise
+pub fn FromPage::encode(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Held {
+  alt : Bool
+  ctrl : Bool
+  shift : Bool
+  meta : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Place {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Screen {
+  name : String
+  width : Int32
+  height : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Status {
+  Idle(error~ : String)
+  Connecting
+  NeedPassword(wrong~ : Bool)
+  NeedCode(wrong~ : Bool)
+  WaitingForApproval
+  LoggingIn
+  Watching(hostname~ : String, username~ : String, platform~ : String, screens~ : Array[Screen], current~ : Int32, encrypted~ : Bool)
+  Reconnecting(error~ : String, attempt~ : Int32, seconds~ : Int32)
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum ToPage {
+  Saved(server~ : String, key~ : String, peer_id~ : String, address~ : String, direct~ : Bool)
+  Watch(quality~ : String, view_only~ : Bool)
+  Status(Status)
+  Notice(title~ : String, text~ : String)
+  FullScreen(Bool)
+  ShareClipboard(Bool)
+  CanControl(Bool)
+  Network(delay~ : Int32, bitrate~ : Int32)
+  Sound(Bool)
+  Allowed(sound~ : Bool, clipboard~ : Bool, files~ : Bool)
+  Files(FilesToPage)
+  CursorShape(id~ : String, width~ : Int32, height~ : Int32, hot_x~ : Int32, hot_y~ : Int32)
+  CursorSelected(id~ : String)
+  CursorPosition(x~ : Int32, y~ : Int32)
+}
+pub fn ToPage::decode(String) -> Self raise
+pub fn ToPage::encode(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VideoHead {
+  display : Int32
+  codec : Int32
+  key : Bool
+  pts : Int64
+}
+pub fn VideoHead::read(BytesView) -> Self?
+pub fn VideoHead::write(Self) -> Bytes
+
+// Type aliases
+
+// Traits

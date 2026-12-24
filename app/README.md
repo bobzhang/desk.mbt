@@ -25,6 +25,8 @@ Everything but passwords is remembered in `settings.json` in the app's data fold
 
 In a session, all keys go to the machine. Ctrl+Alt+Shift+Escape moves the keyboard back to the toolbar.
 
+What is copied on one side can be pasted on the other: text, HTML, RTF and images. What the machine copies is put on this computer's clipboard. What is on this computer's clipboard goes to the machine only while the picture has the keyboard, which includes the moment a session starts. Copied files, and what password managers mark as secret, never go. "Share clipboard" in the toolbar turns this off, and "View only" does too. It works on macOS only so far, which may ask whether the app may paste from other apps.
+
 ## Testing
 
 ```bash
@@ -35,11 +37,13 @@ moon -C app test page/logic link --target js
 moon -C app test host link --target native
 ```
 
-With the test machine built (see [oracle/README.md](../oracle/README.md)), this opens the window for about 20 seconds and drives it with Chromium's own mouse and keyboard events:
+With the test machine built (see [oracle/README.md](../oracle/README.md)), this opens the window for about 30 seconds and drives it with Chromium's own mouse and keyboard events:
 
 ```bash
 app/run.sh --test
 ```
+
+The test uses a clipboard of its own, which `--clipboard <name>` selects, and never the user's.
 
 ## Testing control on a second machine
 
@@ -66,6 +70,12 @@ On that machine, switch on **Enable direct IP access** under Settings → Securi
 
 macOS keeps some shortcuts to itself, such as Cmd+Tab and Cmd+Space; those are not expected to arrive. Ctrl+Alt+Shift+Escape moves the keyboard back to the toolbar at any time. Switch direct IP access off again at the end.
 
+## Sound
+
+The machine's sound plays about 60 ms after it arrives, so that packets may come unevenly. That delay adapts: it grows when the network needs more, and shrinks by playing one percent faster when sound piles up. The button "Sound" turns it off, and then the machine stops sending. For the machine the app runs on, sound starts off, because it would echo. After reloading the page, Chromium keeps it silent until the first click or key.
+
+`app/run.sh --test` checks the sound without making a noise: it starts the app with `DESK_MUTE=1`, which mutes the window but not what the page measures.
+
 ## Not there yet
 
-Clipboard, sound, file transfer and reconnecting after a drop. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
+File transfer and reconnecting after a drop. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.

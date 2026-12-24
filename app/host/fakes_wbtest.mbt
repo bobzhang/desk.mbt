@@ -236,6 +236,21 @@ async fn Peer::video(
 }
 
 ///|
+/// Says how it sends sound, or would.
+async fn Peer::sound_format(
+  self : Peer,
+  rate~ : UInt32 = 48000,
+  channels~ : UInt32 = 2,
+) -> Unit {
+  self.misc(AudioFormat(@proto.AudioFormat(rate, channels)))
+}
+
+///|
+async fn Peer::sound(self : Peer, packet : Bytes) -> Unit {
+  self.send(AudioFrame(@proto.AudioFrame(packet)))
+}
+
+///|
 /// The viewer under test, with its settings and page in a new folder.
 priv struct Bench {
   host : Host
@@ -249,6 +264,7 @@ priv struct Bench {
 async fn with_bench(
   script : async (Peer) -> Unit,
   test_ : async (Bench) -> Unit,
+  clipboard? : @clipboard.Clipboard,
   patience~ : Patience = Patience(),
 ) -> Unit {
   let folder = @fs.tmpdir(prefix="desk-host")
@@ -268,6 +284,7 @@ async fn with_bench(
         settings="\{folder}/data/settings.json",
         group~,
         ask_full_screen=on => asked_full_screen.push(on),
+        clipboard?,
         patience~,
       )
       group.spawn_bg(no_wait=true, () => host.run())
@@ -287,6 +304,7 @@ priv struct Client {
 priv enum Got {
   Message(@link.ToPage)
   Frame(@link.VideoHead, Bytes)
+  Sound(Bytes)
 }
 
 ///|
@@ -352,6 +370,9 @@ async fn Client::next(self : Client) -> Got {
     Text => Message(@link.ToPage::decode(message.text.read_all()))
     Binary => {
       let bytes = message.read_all()
+      if bytes[@link.KIND_AT] == @link.SOUND {
+        return Sound(bytes[@link.SOUND_HEAD_LENGTH:].to_owned())
+      }
       guard @link.VideoHead::read(bytes) is Some(head) else {
         fail("a broken video head")
       }
@@ -398,6 +419,11 @@ async fn Client::ended(self : Client) -> String {
       return error
     }
   }
+}
+
+///|
+async fn Client::sound(self : Client) -> Bytes {
+  self.until(got => if got is Sound(packet) { Some(packet) } else { None })
 }
 
 ///|

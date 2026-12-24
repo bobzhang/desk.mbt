@@ -9,6 +9,7 @@ using @logic {
   type Model,
   type Msg,
   type Moves,
+  type Pace,
   type Rect,
   type Speed,
   type WheelGuess,
@@ -73,6 +74,7 @@ fn Player::Player(
   window_target().listen("resize", _ => player.lay_out())
   every(1000, () => player.tick())
   publish_stats(
+    "deskStats",
     ["received", "decoded", "drawn", "dropped", "errors", "lastPts"],
     i => {
       match i {

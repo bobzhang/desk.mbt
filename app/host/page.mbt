@@ -11,12 +11,16 @@ const MAX_FROM_PAGE : Int32 = 1 << 16
 priv enum Outgoing {
   Text(String)
   Video(@link.VideoHead, Bytes)
+  /// Some sound waits in `Page::sound`.
+  Sound
 }
 
 ///|
 /// One open socket to the page.
 priv struct Page {
   outgoing : @async.Queue[Outgoing]
+  /// Opus packets. They overtake the rest, and nobody waits for room.
+  sound : @deque.Deque[Bytes]
   closing : @async.Cond
   mut closed : Bool
   /// The page has said what it can decode and wants to hear from us.
@@ -29,6 +33,7 @@ priv struct Page {
 fn Page::Page() -> Page {
   {
     outgoing: @async.Queue(kind=Blocking(MAX_WAITING)),
+    sound: Deque([]),
     closing: @async.Cond(),
     closed: false,
     ready: false,
@@ -77,7 +82,9 @@ async fn Page::serve(
     })
     group.spawn_bg(no_wait=true, () => {
       for ;; {
-        match self.outgoing.get() {
+        let message = self.outgoing.get()
+        self.write_sound(ws)
+        match message {
           Text(text) => ws.send_text(text)
           Video(head, data) => {
             ws.start_message(Binary)
@@ -85,6 +92,7 @@ async fn Page::serve(
             ws.write(data)
             ws.end_message()
           }
+          Sound => ()
         }
       }
     })

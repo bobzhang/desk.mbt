@@ -218,7 +218,7 @@ async test "a password, the picture and another display" {
   assert_eq(request.password.length(), 32)
   assert_true(is_own_name(request.my_id))
   guard request.option is Some(option) else { fail("no options") }
-  assert_true(option.disable_audio is Yes && option.disable_clipboard is Yes)
+  assert_true(option.disable_audio is NotSet && option.disable_clipboard is Yes)
 }
 
 ///|

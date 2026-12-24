@@ -220,6 +220,25 @@ async fn sign_in(window : Window, server : String, password : String) -> Unit {
 }
 
 ///|
+/// The tone is there, in the sound on its way to the speakers.
+const HEARING : String = "deskSound.level > 0.05"
+
+///|
+/// Whether a message turns the sound off or on.
+fn heard(
+  disabled : @proto.OptionMessage_BoolOption,
+) -> (@proto.Message_Union) -> Unit? {
+  union => {
+    if union is Misc({ union: Option(option), }) &&
+      option.disable_audio == disabled {
+      Some(())
+    } else {
+      None
+    }
+  }
+}
+
+///|
 /// The public half of the oracle's server key.
 const SERVER_KEY : String = "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w="
 
@@ -233,6 +252,7 @@ async fn check(name : String, run : async () -> Unit) -> Unit {
 async fn drive(
   window : Window,
   machine : Machine,
+  clipboard : @clipboard.Clipboard,
   ports : Map[String, String],
 ) -> Unit {
   let server = "127.0.0.1:\{ports["rendezvous"]}"
@@ -332,6 +352,45 @@ async fn drive(
     key(111, true)
     assert_eq(window.text("document.activeElement?.id"), "picture")
   })
+  check("the clipboard goes both ways", () => {
+    let copy = text => {
+      (clipboard.put)([{ format: Text, data: @utf8.encode(text), }]) |> ignore
+    }
+    let arrives : async (String) -> Unit = text => {
+      let got = machine.expect("a clipboard", union => {
+        guard union is MultiClipboards({ clipboards, }) else { return None }
+        Some(@clipboard.received(clipboards))
+      })
+      assert_true(got == [{ format: Text, data: @utf8.encode(text), }])
+    }
+    let pressed = "document.getElementById('share-clipboard').getAttribute('aria-pressed')"
+    copy("copied here: 桌面")
+    arrives("copied here: 桌面")
+    // It answers with a copy of its own.
+    @async.with_timeout(5_000, () => {
+      while !((clipboard.get)(Text) is Some(data) &&
+            @utf8.decode_lossy(data).has_prefix("Copied on the machine: 桌面")) {
+        @async.sleep(20)
+      }
+    })
+    assert_true((clipboard.get)(Html) is Some(_))
+    window.click("share-clipboard")
+    window.wait("not sharing", "\{pressed} === 'false'")
+    copy("private")
+    @async.sleep(1_000)
+    window.key("KeyB", "b", 66)
+    let kept = machine.expect("a key", union => {
+      match union {
+        KeyEvent({ union: Chr(56), down: true, .. }) => Some(true)
+        Clipboard(_) | MultiClipboards(_) => Some(false)
+        _ => None
+      }
+    })
+    assert_true(kept)
+    window.click("share-clipboard")
+    window.wait("sharing", "\{pressed} === 'true'")
+    arrives("private")
+  })
   check("losing focus lifts a held key", () => {
     window.send("Input.dispatchKeyEvent", {
       "type": "keyDown",
@@ -405,6 +464,37 @@ async fn drive(
     assert_true(drawn >= 140)
     assert_eq(window.number("deskStats.dropped"), dropped)
   })
+  check("sound plays, stops and comes back", () => {
+    // Reloading the page left it waiting for a click, which came since.
+    window.wait("sound", HEARING)
+    let before = window.number("deskSound.played")
+    let gaps = window.number("deskSound.gaps")
+    @async.sleep(3_000)
+    let played = window.number("deskSound.played") - before
+    println(
+      "  \{played} pieces of 10 ms in 3 s, \{window.number("deskSound.gaps") - gaps} gaps; \{window.text("JSON.stringify(deskSound)")}",
+    )
+    assert_true(played >= 280)
+    assert_eq(window.number("deskSound.errors"), 0)
+    // Time to decode and to render included.
+    assert_true(window.number("deskSound.delay") < 200)
+    window.click("sound")
+    machine.expect("no more sound wanted", heard(Yes))
+    window.wait("silence", "deskSound.level === 0")
+    // What was on its way has come by now.
+    @async.sleep(500)
+    let received = window.number("deskSound.received")
+    @async.sleep(500)
+    assert_eq(window.number("deskSound.received"), received)
+    window.click("sound")
+    machine.expect("sound wanted", heard(No))
+    window.wait("sound again", HEARING)
+    // It goes on while only watching.
+    window.click("view-only")
+    @async.sleep(500)
+    window.wait("sound while only watching", HEARING)
+    window.click("view-only")
+  })
   check("disconnecting returns to the form", () => {
     window.click("disconnect")
     machine.expect("a goodbye", union => {
@@ -415,6 +505,7 @@ async fn drive(
       }
     })
     window.shows("connect")
+    window.wait("silence", "deskSound.level === 0")
     assert_eq(
       window.text("document.getElementById('peer-id').value"),
       "123456789",
@@ -450,6 +541,13 @@ async fn drive(
     window.shows("not-encrypted")
     let pressed = "document.getElementById('view-only').getAttribute('aria-pressed')"
     assert_eq(window.text(pressed), "true")
+    // It would hear itself.
+    assert_eq(
+      window.text(
+        "document.getElementById('sound').getAttribute('aria-pressed')",
+      ),
+      "false",
+    )
     window.picture("8-this-machine")
     // Nothing may come of this one.
     let (x, y) = window.point("picture", 0.25, 0.25)
@@ -506,11 +604,21 @@ async fn main {
     if @fs.exists(settings) {
       @fs.remove(settings)
     }
+    // Not the user's own clipboard, which is none of a test's business.
+    let name = "dev.desk.window-test.\{@hex.encode(@env.rand(16).unwrap())}"
+    guard @system.clipboard(name~, marked=false) is Some(clipboard) else {
+      fail("no clipboard")
+    }
+    defer @system.remove_clipboard(name)
     let running = @process.spawn(
       group,
       app,
-      ["--dist", dist, "--settings", settings],
-      extra_env={ "DESK_DEBUG": "1", "PROTON_REMOTE_DEBUGGING_PORT": "0" },
+      ["--dist", dist, "--settings", settings, "--clipboard", name],
+      extra_env={
+        "DESK_DEBUG": "1",
+        "DESK_MUTE": "1",
+        "PROTON_REMOTE_DEBUGGING_PORT": "0",
+      },
       stdout=Discard,
       stderr=Shared(stderr),
       no_wait=true,
@@ -537,7 +645,12 @@ async fn main {
       client: @client.connect_cdp_page_target(group, target),
       pictures,
     }
-    drive(window, { output, }, ports)
+    println(
+      "the window has the keyboard: \{window.text("document.hasFocus()")}",
+    )
+    // The rest must not depend on what else happens on this computer.
+    window.send("Emulation.setFocusEmulationEnabled", { "enabled": true })
+    drive(window, { output, }, clipboard, ports)
     check("closing the window ends the app", () => {
       window.page.evaluate("setTimeout(() => window.close(), 0)") |> ignore
       println("  exit code \{running.wait()}")

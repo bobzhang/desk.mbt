@@ -623,3 +623,134 @@ async test "by address nothing is offered, since anybody may answer" {
   guard logins is [b"", typed] else { fail("two logins") }
   assert_eq(typed.length(), 32)
 }
+
+///|
+async test "a copy made while away waits for the picture to have the focus" {
+  let drop = @async.Queue(kind=Unbounded)
+  let (before, after) = (
+    @async.Queue(kind=Unbounded),
+    @async.Queue(kind=Unbounded),
+  )
+  let board = Board()
+  with_bench(
+    visits([
+      peer => {
+        @async.with_task_group(group => {
+          group.spawn_bg(no_wait=true, () => recording(before)(peer))
+          drop.get()
+          group.return_immediately()
+        })
+      },
+      recording(after),
+    ]),
+    clipboard=board.clipboard(),
+    patience=hurried,
+    bench => {
+      let page = bench.watching()
+      board.copy("one")
+      page.send(Focus)
+      assert_eq(page.shared(before), ["copy one"])
+      // Low marks the end for `shared`, and the choice would come up again.
+      page.send(Quality("best"))
+      while !(bench.host.control.quality is Best) {
+        @async.sleep(1)
+      }
+      drop.put(())
+      page.status_is(status => status is Reconnecting(..))
+      board.copy("secret of another program")
+      page.status_is(status => status is Watching(..))
+      settle()
+      assert_eq(page.shared(after), [])
+      board.copy("two")
+      page.send(Focus)
+      assert_eq(page.shared(after), ["copy two"])
+    },
+  )
+}
+
+///|
+async test "sound and clipboard stay off, and nothing old is played" {
+  let logins = []
+  let drop = @async.Queue(kind=Unbounded)
+  with_bench(
+    visits([
+      peer => {
+        logins.push(peer.ask_login())
+        peer.accept()
+        drop.get()
+      },
+      peer => {
+        logins.push(peer.ask_login())
+        peer.accept()
+        peer.rest() |> ignore
+      },
+    ]),
+    clipboard=Board().clipboard(),
+    patience=hurried,
+    bench => {
+      let page = bench.watching()
+      page.send(Sound(false))
+      page.send(ShareClipboard(false))
+      while bench.host.control.share_clipboard {
+        @async.sleep(1)
+      }
+      guard bench.host.control.page is Some(inside) else { fail("no page") }
+      inside.sound.push_back(b"old")
+      drop.put(())
+      page.status_is(status => status is Reconnecting(..))
+      assert_true(inside.sound.is_empty())
+      page.status_is(status => status is Watching(..))
+      page.until(got => {
+        if got is Message(Sound(false)) {
+          Some(())
+        } else {
+          None
+        }
+      })
+    },
+  )
+  guard logins is [{ option: Some(first), .. }, { option: Some(second), .. }] else {
+    fail("two logins")
+  }
+  assert_true(first.disable_audio is NotSet)
+  assert_true(first.disable_clipboard is NotSet)
+  assert_true(second.disable_audio is Yes)
+  assert_true(second.disable_clipboard is Yes)
+}
+
+///|
+async test "on our own machine the user's choice stands" {
+  with_bench(
+    visits([
+      dropping,
+      peer => {
+        peer.ask_login() |> ignore
+        peer.until(login_request) |> ignore
+        peer.accept()
+        peer.rest() |> ignore
+      },
+    ]),
+    patience=Patience(second=300),
+    bench => {
+      let page = bench.page()
+      bench.connect_directly(page)
+      page.status_is(status => status is Watching(..))
+      page.status_is(status => status is Reconnecting(..))
+      page.send(ViewOnly(false))
+      page.send(Sound(true))
+      page.status_is(status => status is NeedPassword(..))
+      page.send(Login(password="secret"))
+      for ;; {
+        match page.next() {
+          Message(Notice(..) | Watch(..)) => fail("told again")
+          Message(Sound(on)) => {
+            assert_true(on)
+            break
+          }
+          _ => ()
+        }
+      }
+      assert_false(bench.host.control.view_only)
+    },
+  )
+}

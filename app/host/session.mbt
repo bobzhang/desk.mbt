@@ -41,6 +41,8 @@ priv struct Desktop {
   mut may_hear : Bool
   mut may_share_clipboard : Bool
   mut may_transfer : Bool
+  /// It named a sound format that makes sense.
+  mut plays : Bool
   /// Frames are useless until the next key frame.
   mut needs_key : Bool
   mut asked_at : Int64
@@ -58,6 +60,10 @@ priv struct Session {
   /// The other machine is the one we are on.
   mut to_self : Bool
   mut desktop : Desktop?
+  /// The page's picture has the keyboard.
+  mut focused : Bool
+  /// Our clipboard's count when both sides last had the same.
+  mut clipboard_count : Int64?
   /// Newest last.
   cursors : Map[UInt64, @session.Cursor]
   mut cursor_bytes : Int32
@@ -91,6 +97,8 @@ fn Session::Session(with_password~ : Bool, comeback? : Comeback) -> Session {
     encrypted: false,
     to_self: false,
     desktop: None,
+    focused: false,
+    clipboard_count: None,
     cursors: Map([]),
     cursor_bytes: 0,
     cursor: None,

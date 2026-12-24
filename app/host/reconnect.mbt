@@ -147,7 +147,6 @@ fn Comeback::go(self : Comeback) -> Unit {
 /// Waits for the attempt's turn, and says so every second.
 async fn Control::wait_turn(self : Control, session : Session) -> Unit {
   guard session.comeback is Some(comeback) else { return }
-  self.restore(session)
   let { error, attempt, .. } = comeback
   for seconds = comeback.wait; seconds > 0 && !comeback.hurried; {
     // Somebody may have left in this very moment.
@@ -166,8 +165,9 @@ async fn Control::wait_turn(self : Control, session : Session) -> Unit {
 }
 
 ///|
-/// Brings the session to what the page shows, whenever that was chosen.
-async fn Control::restore(self : Control, session : Session) -> Unit {
+/// Brings the session to what the page shows. The login said most of it already,
+/// but not what was chosen while it was under way.
+fn Control::restore(self : Control, session : Session) -> Unit {
   let quality = self.quality
   session.act(viewer => viewer.set_quality(quality))
   self.set_view_only(self.view_only)
@@ -328,6 +328,10 @@ fn Control::finish(
     next.keep_cursor(cursor) |> ignore
   }
   next.cursor = session.cursor
+  // It would only play when we are back.
+  if self.page is Some(page) {
+    page.sound.clear()
+  }
   self.status = Reconnecting(
     error=comeback.error,
     attempt=comeback.attempt,
@@ -348,6 +352,8 @@ fn Control::finish(
     decoders: self.decoders,
     i444: self.full_colour,
     prefer: self.decoders.get(0),
+    quality: self.quality,
+    toggles: self.toggles(),
   })
 }
 

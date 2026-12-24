@@ -20,6 +20,14 @@ pub(all) struct Model {
   notices : Array[Notice]
   can_control : Bool
   view_only : Bool
+  /// Whether the user wants the machine's sound.
+  sound : Bool
+  /// Whether the machine shares it.
+  can_hear : Bool
+  /// Whether the machine lets us share the clipboard, and whether the user wants
+  /// to.
+  may_share_clipboard : Bool
+  share_clipboard : Bool
   quality : String
   /// Round trip in milliseconds.
   delay : Int32?
@@ -49,6 +57,10 @@ pub fn Model::Model() -> Model {
     notices: [],
     can_control: true,
     view_only: false,
+    sound: true,
+    can_hear: true,
+    may_share_clipboard: false,
+    share_clipboard: true,
     quality: "balanced",
     delay: None,
     bitrate: 0,
@@ -77,6 +89,8 @@ pub(all) enum Msg {
   DisplayPicked(Int32)
   QualityPicked(String)
   ViewOnlyPressed
+  SoundPressed
+  ShareClipboardPressed
   CtrlAltDelPressed
   LockPressed
   NoticeDismissed(Int32)
@@ -96,6 +110,8 @@ pub(all) enum Action {
   StopWatching
   /// Whether mouse and keyboard go to the machine.
   Control(Bool)
+  /// Whether to play the machine's sound.
+  Hear(Bool)
   Cursor(@link.ToPage)
 }
 
@@ -173,6 +189,17 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
       }
       (model, actions)
     }
+    SoundPressed => {
+      let model = { ..self, sound: !self.sound, }
+      (model, [Send(Sound(model.sound)), Hear(model.hears()), Focus("picture")])
+    }
+    ShareClipboardPressed => {
+      let share_clipboard = !self.share_clipboard
+      (
+        { ..self, share_clipboard, },
+        [Send(ShareClipboard(share_clipboard)), Focus("picture")],
+      )
+    }
     CtrlAltDelPressed => (self, [Send(CtrlAltDel), Focus("picture")])
     LockPressed => (self, [Send(LockScreen), Focus("picture")])
     NoticeDismissed(index) =>
@@ -203,6 +230,22 @@ pub fn Model::is_watching(self : Model) -> Bool {
 /// Whether mouse and keyboard may go to the machine.
 pub fn Model::controls(self : Model) -> Bool {
   self.linked && self.is_watching() && self.can_control && !self.view_only
+}
+
+///|
+/// Whether to play the machine's sound.
+pub fn Model::hears(self : Model) -> Bool {
+  self.sound && self.can_hear
+}
+
+///|
+/// Starts or stops playing if `next` changes that.
+fn Model::follow_sound(self : Model, next : Model) -> (Model, Array[Action]) {
+  if next.hears() == self.hears() {
+    (next, [])
+  } else {
+    (next, [Hear(next.hears())])
+  }
 }
 
 ///|
@@ -241,6 +284,7 @@ fn Model::connect(self : Model, password : String) -> (Model, Array[Action]) {
       status: Connecting,
       // The native side does the same.
       view_only: false,
+      share_clipboard: true,
       quality: "balanced",
     },
     [
@@ -339,8 +383,12 @@ fn Model::receive(
       (model, [Control(model.controls())])
     }
     Network(delay~, bitrate~) => ({ ..self, delay: Some(delay), bitrate, }, [])
+    Sound(sound) => self.follow_sound({ ..self, sound, })
+    Allowed(sound=can_hear, clipboard=may_share_clipboard, ..) =>
+      self.follow_sound({ ..self, can_hear, may_share_clipboard, })
+    ShareClipboard(share_clipboard) => ({ ..self, share_clipboard, }, [])
     // Not shown yet.
-    SoundFormat(_) | Allowed(_) | Files(_) => (self, [])
+    Files(_) => (self, [])
     CursorShape(_) | CursorSelected(_) => (self, [Cursor(message)])
     // Only for showing where someone else points.
     CursorPosition(_) => (self, [])

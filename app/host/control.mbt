@@ -16,6 +16,7 @@ priv struct Control {
   mut view_only : Bool
   mut sound : Bool
   mut share_clipboard : Bool
+  shared : Shared
   mut status : @link.Status
   mut session : Session?
   /// The machine we last connected to and the session number we gave it. The
@@ -37,6 +38,7 @@ async fn Control::Control(
   settings_path : String,
   group : @async.TaskGroup,
   ask_full_screen : (Bool) -> Unit,
+  clipboard : @clipboard.Clipboard?,
   patience : Patience,
 ) -> Control {
   {
@@ -53,6 +55,7 @@ async fn Control::Control(
     view_only: false,
     sound: true,
     share_clipboard: true,
+    shared: { clipboard, received: None, },
     status: Idle(error=""),
     session: None,
     last: None,
@@ -66,6 +69,10 @@ fn Control::attach(self : Control, page : Page) -> Unit {
   if self.page is Some(old) {
     old.close()
   }
+  // It says so when its picture has the keyboard.
+  if self.session is Some(session) {
+    session.focused = false
+  }
   self.page = Some(page)
 }
 
@@ -73,6 +80,9 @@ fn Control::attach(self : Control, page : Page) -> Unit {
 fn Control::detach(self : Control, page : Page) -> Unit {
   if self.page is Some(current) && physical_equal(current, page) {
     self.page = None
+    if self.session is Some(session) {
+      session.focused = false
+    }
   }
   // Nobody is left to report a release.
   if self.session is Some(session) {
@@ -154,7 +164,10 @@ async fn Control::receive(
       (self.ask_full_screen)(on)
       return
     }
-    Sound(on) => return self.set_sound(on)
+    Sound(on) => {
+      self.set_sound(on)
+      return
+    }
     ShareClipboard(on) => return self.set_share_clipboard(on)
     Files(message) => return self.on_files(message)
     Reconnect => return self.reconnect_now()
@@ -202,6 +215,10 @@ async fn Control::handle(
   message : @link.FromPage,
 ) -> Unit {
   let control = desktop.may_control && !self.view_only
+  // It may be a paste, whatever key or menu that takes there.
+  if message is (Key(down=true, ..) | Button(_, down=true, ..)) {
+    self.offer_clipboard(session)
+  }
   match message {
     ShowDisplay(index) =>
       if index != desktop.current && desktop.displays.get(index) is Some(_) {
@@ -218,7 +235,10 @@ async fn Control::handle(
           viewer.adjust_fps([{ display, fps, queued, }], direct=false)
         })
       }
-    Blur => session.lift()
+    Blur => {
+      session.focused = false
+      session.lift()
+    }
     Focus => self.on_focus(session)
     CtrlAltDel if control =>
       session.keys([@input.ctrl_alt_del(desktop.platform)])
@@ -310,6 +330,9 @@ async fn Control::welcome(
   if self.full_screen {
     page.send(FullScreen(true))
   }
+  if !self.share_clipboard {
+    page.send(ShareClipboard(false))
+  }
   guard self.session is Some(session) else { return }
   let decoders = self.decoders
   session.act(viewer => viewer.set_decoders(decoders))
@@ -318,6 +341,7 @@ async fn Control::welcome(
   session.ask_key(desktop)
   page.send(CanControl(desktop.may_control))
   page.send(desktop.allowed())
+  page.send(Sound(self.sound))
   if session.cursor is Some(id) {
     self.show_cursor(session, id)
   }
@@ -444,14 +468,31 @@ async fn Control::connect(
     i444=self.full_colour,
     prefer?=self.decoders.get(0),
     quality=self.quality,
-    // Sound and clipboard are not handled yet, so nobody should send them.
-    toggles=[DisableAudio, DisableClipboard],
+    toggles=self.toggles(),
   )
   self.status = Connecting
   self.start(Session(with_password=password != ""), way, config)
   self.tell(Status(Connecting))
   self.settings = settings
   self.save()
+}
+
+///|
+/// What the user chose, for the login.
+fn Control::toggles(self : Control) -> Array[@session.Toggle] {
+  [
+    ..if self.sound {
+      []
+    } else {
+      [@session.Toggle::DisableAudio]
+    },
+    ..if self.view_only {
+      [@session.Toggle::ViewOnly, ShowRemoteCursor]
+    } else {
+      []
+    },
+    ..self.clipboard_toggles(),
+  ]
 }
 
 ///|
@@ -574,6 +615,7 @@ async fn Control::watch(
         }
       }
     })
+    group.spawn_bg(no_wait=true, () => self.watch_clipboard(session))
     while remote.next() is Some(events) {
       for event in events {
         if self.is_current(session) {
@@ -652,8 +694,9 @@ async fn Control::on_event(
         current: peer.current_display,
         may_control: true,
         may_hear: true,
-        may_share_clipboard: true,
+        may_share_clipboard: self.shared.clipboard is Some(_),
         may_transfer: true,
+        plays: false,
         needs_key: true,
         // The first frame is a key frame without asking.
         asked_at: @async.now(),
@@ -665,17 +708,20 @@ async fn Control::on_event(
       } else if session.to_self {
         // Moving the pointer over its own picture moves it away again.
         self.set_view_only(true)
+        // It would hear itself again and again.
+        self.set_sound(false)
         self.tell(self.watch_state())
         self.tell(
           Notice(
             title="View only",
-            text="This is the machine you are using. With control, the pointer would run away from you.",
+            text="This is the machine you are using. With control, the pointer would run away from you, and with sound it would echo.",
           ),
         )
       }
       self.set_status(desktop.status())
       self.tell(CanControl(true))
       self.tell(desktop.allowed())
+      self.tell(Sound(self.sound))
     }
     _ =>
       if session.desktop is Some(desktop) {
@@ -745,7 +791,7 @@ async fn Control::on_desktop(
       self.tell(desktop.allowed())
     }
     PermissionChanged(Clipboard, on) => {
-      desktop.may_share_clipboard = on
+      desktop.may_share_clipboard = on && self.shared.clipboard is Some(_)
       self.tell(desktop.allowed())
     }
     PermissionChanged(File, on) => {
@@ -769,7 +815,7 @@ async fn Control::on_desktop(
       self.show_cursor(session, cursor.id)
     }
     CursorSelected(id) => self.show_cursor(session, id)
-    AudioFormat(_) | Audio(_) => self.on_sound(event)
+    AudioFormat(_) | Audio(_) => self.on_sound(desktop, event)
     Clipboard(all) => self.on_clipboard(session, all)
     CursorPosition(x, y) =>
       if desktop.displays.get(desktop.current) is Some(display) {

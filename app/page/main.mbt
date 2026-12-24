@@ -3,6 +3,7 @@
 struct Outside {
   link : Link
   player : Player
+  speaker : Speaker
   input : Input
 }
 
@@ -63,6 +64,7 @@ fn start(tell : (Msg) -> Unit) -> Outside {
   }
   let input = Input(send~)
   let player = Player(send~, resized=scale => input.rescale(scale))
+  let speaker = Speaker()
   let decoders : Ref[(Array[String], Bool)] = { val: ([], false), }
   let link = {
     socket: None,
@@ -74,10 +76,10 @@ fn start(tell : (Msg) -> Unit) -> Outside {
     },
     binary: bytes => {
       if bytes.length() > @link.KIND_AT && bytes[@link.KIND_AT] == @link.SOUND {
-        // Not played yet.
-        return
+        speaker.receive(bytes)
+      } else {
+        player.receive(bytes)
       }
-      player.receive(bytes)
     },
     opened: () => {
       let (decoders, full_colour) = decoders.val
@@ -97,7 +99,7 @@ fn start(tell : (Msg) -> Unit) -> Outside {
     decoders.val = @logic.offer(codec => supported.contains(codec))
     link.open()
   })
-  { link, player, input, }
+  { link, player, speaker, input, }
 }
 
 ///|
@@ -117,8 +119,15 @@ fn Outside::run(self : Outside, action : @logic.Action) -> Unit {
       focus(id)
     }
     Focus(id) => focus(id)
-    Watch(display~) => self.player.watch(display)
-    StopWatching => self.player.stop()
+    Watch(display~) => {
+      self.player.watch(display)
+      self.speaker.start()
+    }
+    StopWatching => {
+      self.player.stop()
+      self.speaker.stop()
+    }
+    Hear(on) => self.speaker.enable(on)
     Control(on) => self.input.enable(on)
     Cursor(message) => self.input.change_cursor(message)
   }
