@@ -1,0 +1,14 @@
+import {
+  "desk/proto",
+  "desk/session",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/deque",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/int",
+}
+
+import {
+  "moonbitlang/core/int",
+  "moonbitlang/core/encoding/utf8",
+} for "test"

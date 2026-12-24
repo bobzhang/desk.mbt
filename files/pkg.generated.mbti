@@ -1,0 +1,20 @@
+// Generated file, DON'T EDIT IT
+package "desk/files"
+
+import {
+  "desk/transfer",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type Disk
+pub fn Disk::Disk(home? : String) -> Self
+pub fn Disk::close(Self) -> Unit
+pub async fn Disk::run(Self, @transfer.Operation) -> @transfer.Reply
+
+// Type aliases
+
+// Traits

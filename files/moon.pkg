@@ -1,0 +1,26 @@
+import {
+  "desk/transfer",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/types",
+  "moonbitlang/core/env",
+}
+
+import {
+  "desk/proto",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/int",
+} for "test"
+
+supported_targets = "native"
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/async",
+    "moonbitlang/core/async/fs",
+    "moonbitlang/core/async/os_error",
+    "moonbitlang/core/async/process",
+    "moonbitlang/core/async/types",
+  ],
+)
