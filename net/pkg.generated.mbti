@@ -58,6 +58,7 @@ pub fn Announcement::Announcement(id? : String, hostname~ : String, platform~ : 
 type Connection
 pub fn Connection::close(Self) -> Unit
 pub fn Connection::identity(Self) -> Bytes?
+pub fn Connection::is_direct(Self) -> Bool
 pub fn Connection::is_encrypted(Self) -> Bool
 pub fn Connection::is_local(Self) -> Bool
 pub fn Connection::quiet_for(Self) -> Int64

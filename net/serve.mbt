@@ -87,12 +87,13 @@ priv struct Server {
 ///|
 /// Makes this machine reachable under `identity.id` until the task is
 /// cancelled, and calls `handle` for each viewer that arrives, with the IP
-/// address the server gives for it. The connection is encrypted and has shown
-/// the viewer who we are; the viewer still has to log in. It is closed when
-/// `handle` returns.
+/// address it has in our network or else the one the server gives for it. The
+/// connection is encrypted and has shown the viewer who we are; the viewer still
+/// has to log in. It is closed when `handle` returns.
 ///
-/// Every connection goes through a relay. A viewer that does not encrypt is
-/// turned away.
+/// A viewer in the same network comes directly, for which a port is open for some
+/// seconds, and any other goes through a relay. A viewer that does not encrypt
+/// is turned away.
 ///
 /// Raises `BadAddress`, `BadServerKey` or `IdTaken`; choose another ID then.
 /// Everything else is tried again.
@@ -223,9 +224,14 @@ async fn Server::stay_registered(
           self.set_status(Online)
         }
       }
-      // Both sides are behind the same router, but we use the relay there, too.
+      // Both sides are behind the same router.
       FetchLocalAddr(request) =>
-        self.invite(group, request.socket_addr, request.relay_server)
+        self.invite(
+          group,
+          request.socket_addr,
+          request.relay_server,
+          same_network=true,
+        )
       PunchHole(request) =>
         self.invite(group, request.socket_addr, request.relay_server)
       RequestRelay(request) => self.follow(group, request)
@@ -244,12 +250,14 @@ fn Server::key_message(self : Server) -> @proto.RendezvousMessage_Union {
 }
 
 ///|
-/// A viewer wants to come. We choose the relay ID and go ahead.
+/// A viewer wants to come. One in the same network gets our address there;
+/// otherwise we choose the relay ID and go ahead.
 fn Server::invite(
   self : Server,
   group : @async.TaskGroup,
   viewer : Bytes,
   relay : String,
+  same_network~ : Bool = false,
 ) -> Unit raise {
   guard !self.is_repeated(viewer) else { return }
   let relay = self.relay_name(relay)
@@ -266,7 +274,22 @@ fn Server::invite(
   answer.relay_server = relay
   // The server puts our key in its place.
   answer.union = Id(self.identity.id)
-  self.arrive(group, viewer, answer, Some((relay, uuid)))
+  let from = unpack_address(viewer).0
+  let through_relay = () => {
+    self.meet(answer, Some((relay, uuid))).map(connection => (connection, from))
+  }
+  self.arrive(group, () => {
+    if same_network {
+      let home = self.open_home() catch {
+        error if @async.is_being_cancelled() => raise error
+        _ => return through_relay()
+      }
+      defer home.close()
+      self.welcome(home, viewer, relay)
+    } else {
+      through_relay()
+    }
+  })
 }
 
 ///|
@@ -292,7 +315,10 @@ fn Server::follow(
   } else {
     Some((relay, request.uuid))
   }
-  self.arrive(group, request.socket_addr, answer, target)
+  let from = unpack_address(request.socket_addr).0
+  self.arrive(group, () => {
+    self.meet(answer, target).map(connection => (connection, from))
+  })
 }
 
 ///|
@@ -320,14 +346,12 @@ fn relay_key(name : String) -> String {
 }
 
 ///|
-/// Answers through the server, and meets the viewer at the relay if there is a
-/// `target`. Failures are the viewer's to report: it sees that nobody comes.
+/// Handles the viewer that `meet` gives, with the IP address it comes from.
+/// Failures are the viewer's to report: it sees that nobody comes.
 fn Server::arrive(
   self : Server,
   group : @async.TaskGroup,
-  viewer : Bytes,
-  answer : @proto.RelayResponse,
-  target : (String, String)?,
+  meet : async () -> (Connection, String)?,
 ) -> Unit {
   guard self.arriving < MAX_ARRIVING else { return }
   self.arriving += 1
@@ -340,11 +364,77 @@ fn Server::arrive(
       }
     }
     defer arrived()
-    let connection = self.meet(answer, target)
-    guard connection is Some(connection) else { return }
+    guard meet() is Some((connection, address)) else { return }
     defer connection.close()
     arrived()
-    (self.handle)(connection, unpack_address(viewer).0)
+    (self.handle)(connection, address)
+  })
+}
+
+///|
+/// A port in the network that leads to the server, for one viewer.
+async fn Server::open_home(self : Server) -> @socket.TcpServer {
+  // Tells which of our addresses that is, and sends nothing.
+  let (host, port) = self.address
+  let udp = @socket.UdpClient(@socket.Addr::resolve(host, port~))
+  let ip = udp.local_addr().ip
+  udp.close()
+  guard v4_number(ip_text(ip)) is Some(number) &&
+    is_nearby(number, Interface::all()) else {
+    raise Failed(Peer, "\{ip} is not in a local network")
+  }
+  @socket.TcpServer(@socket.Addr(ip, 0))
+}
+
+///|
+/// Tells the viewer through the server where `home` is, and waits for it there.
+/// If it does not come, it asks for the relay by itself.
+async fn Server::welcome(
+  self : Server,
+  home : @socket.TcpServer,
+  viewer : Bytes,
+  relay : String,
+) -> (Connection, String)? {
+  let timeouts = self.timeouts
+  let server = open(
+    self.address,
+    Rendezvous,
+    timeouts.connect,
+    max_length=MAX_RENDEZVOUS_LENGTH,
+  )
+  // Left open until the viewer is there, as in `meet`.
+  defer server.close()
+  let { ip, port, } = home.local_addr()
+  let answer = @proto.LocalAddr::default()
+  answer.id = self.identity.id
+  answer.socket_addr = viewer
+  answer.local_addr = pack_address(
+    v4_number(ip_text(ip)).unwrap_or(0),
+    port,
+    @async.now().to_uint(),
+  )
+  answer.relay_server = relay
+  answer.version = VERSION
+  server.send_rendezvous(timeouts.connect, LocalAddr(answer))
+  @async.with_timeout_opt(timeouts.connect, () => {
+    for ;; {
+      let tcp = home.accept()
+      let from = ip_text(tcp.remote_addr().ip)
+      let connection = Connection(tcp, Peer, max_length=MAX_BEFORE_LOGIN)
+      connection.direct = true
+      let mut proven = false
+      defer (if !proven { connection.close() })
+      connection.prove(self.identity, {
+        ..timeouts,
+        reply: timeouts.reply.min(LOCAL_REPLY),
+      }) catch {
+        error if @async.is_being_cancelled() => raise error
+        // Somebody else in the network. The viewer can still come.
+        _ => continue
+      }
+      proven = true
+      return (connection, from)
+    }
   })
 }
 
@@ -412,6 +502,31 @@ async fn Connection::prove(
     error => raise Unverified(error)
   }
   self.channel.secure(cipher)
+}
+
+///|
+/// An IPv4 address, such as 0x7F000001, as rendezvous servers write it.
+fn pack_address(ip : UInt32, port : UInt16, time : UInt32) -> Bytes {
+  // The first part of the address comes first, in the lowest byte.
+  let ip = (ip >> 24) |
+    ((ip >> 8) & 0xFF00) |
+    ((ip << 8) & 0xFF0000) |
+    (ip << 24)
+  let time = time.to_uint64()
+  let sum = ip.to_uint64() + time
+  let low = (sum << 49) |
+    (time << 17) |
+    (port.to_uint().to_uint64() + (time & 0xFFFF))
+  let high = sum >> 15
+  let bytes = Bytes::makei(16, i => {
+    let word = if i < 8 { low } else { high }
+    (word >> (8 * (i % 8))).to_byte()
+  })
+  let mut length = 16
+  while length > 0 && bytes[length - 1] == 0 {
+    length -= 1
+  }
+  bytes[:length].to_owned()
 }
 
 ///|

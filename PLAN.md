@@ -192,8 +192,10 @@ Left: copying files through the clipboard, a fixed password for the command-line
 
 **Finding machines in the network** works both ways with RustDesk's `lan.rs`, in tests on one machine. The viewer asks by UDP broadcast when the user wants it, and the host answers while it takes viewers by address. In a real network, the viewer's search found a Mac running RustDesk, and the viewer logged in to it by ID through a real server. By address that Mac refused, most likely because direct access is off there. RustDesk's app searching for our host has not been tried. We do not send or read MAC addresses, which RustDesk uses to wake machines.
 
+**In the same network** both sides connect straight to each other and still encrypted, as in RustDesk: the server notices that they are behind one router and passes on the host's address there. The viewer gives that address a second and accepts only the machine with the right key, and otherwise takes the relay. The host opens a port of its own for this, for one viewer and at most 18 seconds. RustDesk's code does it with ours both ways in tests; a real server has not been tried.
+
 Left: UDP hole punching with KCP, IPv6, then TCP hole punching, which needs a bind-before-connect stub or a change to `core/async`.
-Everything works through the relay before this, so it affects speed, not function. WebRTC stays out unless needed: RustDesk depends on a patched fork.
+Everything also works through the relay, so this affects speed, not function. WebRTC stays out unless needed: RustDesk depends on a patched fork.
 **Done when** two peers behind ordinary home routers connect directly, and fall back to the relay when they cannot.
 
 ### Phase 6: Linux and Windows

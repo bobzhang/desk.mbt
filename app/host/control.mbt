@@ -649,7 +649,9 @@ async fn Control::watch(
   defer remote.abort()
   session.remote = Some(remote)
   session.encrypted = remote.is_encrypted()
-  session.to_self = way is Direct(_) && remote.is_local()
+  session.direct = remote.is_direct()
+  // A relay can be on this machine, too, which says nothing.
+  session.to_self = remote.is_direct() && remote.is_local()
   session.connected = true
   if session.with_password && self.is_current(session) {
     self.set_status(LoggingIn)
@@ -751,6 +753,7 @@ async fn Control::on_event(
         peer,
         platform,
         encrypted: session.encrypted,
+        direct: session.direct,
         keyboard: @input.Keyboard(
           platform~,
           mode=@input.Mode::for_peer(peer.version, platform),

@@ -11,6 +11,10 @@ priv struct Hub {
   /// The viewer that waits for the machine's answer.
   mut viewer : Connection?
   mut asks_for_relay : Bool
+  /// Whether it takes the viewer and the machine for neighbours.
+  mut same_network : Bool
+  /// Leads the viewer to a port where nobody listens.
+  mut misleads : Bool
   waiting : Map[String, Connection]
 }
 
@@ -23,28 +27,8 @@ let us : Identity = {
 }
 
 ///|
-/// 203.0.113.9:50000 as RustDesk packs it, at some time.
-fn pack_address(ip : (Int32, Int32, Int32, Int32), port : Int32) -> Bytes {
-  let time = 0xFEDC_BA98U
-  let ip = (ip.0 | (ip.1 << 8) | (ip.2 << 16) | (ip.3 << 24)).reinterpret_as_uint()
-  let sum = ip.to_uint64() + time.to_uint64()
-  let low = (sum << 49) |
-    (time.to_uint64() << 17) |
-    (port.to_uint64() + (time & 0xFFFF).to_uint64())
-  let high = sum >> 15
-  let bytes = Bytes::makei(16, i => {
-    let word = if i < 8 { low } else { high }
-    (word >> (8 * (i % 8))).to_byte()
-  })
-  let mut length = 16
-  while bytes[length - 1] == 0 {
-    length -= 1
-  }
-  bytes[:length].to_owned()
-}
-
-///|
-let viewer_address : Bytes = pack_address((203, 0, 113, 9), 50000)
+/// 203.0.113.9:50000.
+let viewer_address : Bytes = pack_address(0xCB007109, 50000, 0xFEDCBA98)
 
 ///|
 async fn Hub::tell(
@@ -109,6 +93,11 @@ async fn Hub::pass_on(self : Hub, connection : Connection) -> Unit {
           response.pk = signed_identity()
           response.relay_server = self.fakes.relay_name()
           answer(connection, PunchHoleResponse(response))
+        } else if self.same_network {
+          let request = @proto.FetchLocalAddr::default()
+          request.socket_addr = viewer_address
+          request.relay_server = self.fakes.relay_name()
+          self.tell(FetchLocalAddr(request))
         } else {
           let request = @proto.PunchHole::default()
           request.socket_addr = viewer_address
@@ -118,16 +107,31 @@ async fn Hub::pass_on(self : Hub, connection : Connection) -> Unit {
       }
       RequestRelay(request) => {
         self.viewer = Some(connection)
-        request.socket_addr = viewer_address
+        // The viewer asks over a new connection, so from another port.
+        request.socket_addr = pack_address(0xCB007109, 50001, 7)
         self.tell(RequestRelay(request))
       }
       RelayResponse(response) => {
-        assert_eq(unpack_address(response.socket_addr), ("203.0.113.9", 50000))
+        assert_eq(unpack_address(response.socket_addr).0, "203.0.113.9")
         if response.uuid != "" {
           assert_true(response.union is Id(PEER))
         }
         response.union = Pk(signed_identity())
         answer(self.viewer.unwrap(), RelayResponse(response))
+      }
+      LocalAddr(local) => {
+        assert_eq(local.socket_addr, viewer_address)
+        assert_eq(local.id, PEER)
+        let response = @proto.PunchHoleResponse::default()
+        response.socket_addr = if self.misleads {
+          pack_address(0x7F000001, 1, 0)
+        } else {
+          local.local_addr
+        }
+        response.pk = signed_identity()
+        response.relay_server = local.relay_server
+        response.union = IsLocal(true)
+        answer(self.viewer.unwrap(), PunchHoleResponse(response))
       }
       _ => fail("unexpected")
     }
@@ -181,6 +185,8 @@ async fn with_hub(
     heard: [],
     viewer: None,
     asks_for_relay: false,
+    same_network: false,
+    misleads: false,
     waiting: Map([]),
   }
   defer hub.udp.close()
@@ -467,10 +473,10 @@ async test "nonsense from the network changes nothing" {
 ///|
 test "addresses as servers pack them" {
   assert_eq(unpack_address(viewer_address), ("203.0.113.9", 50000))
-  for port in [1, 80, 0x7FFF, 0xFFFF] {
+  for port in ([1, 80, 0x7FFF, 0xFFFF] : Array[UInt16]) {
     assert_eq(
-      unpack_address(pack_address((255, 254, 0, 1), port)),
-      ("255.254.0.1", port.to_uint16()),
+      unpack_address(pack_address(0xFFFE0001, port, 0xFEDCBA98)),
+      ("255.254.0.1", port),
     )
   }
   let six = Bytes::makei(18, i => {
@@ -495,4 +501,111 @@ test "random identities" {
   assert_eq(one.id.length(), 9)
   assert_true(one.id != other.id && one.seed != other.seed)
   assert_eq((one.uuid.length(), one.seed.length()), (16, 32))
+}
+
+///|
+async test "a viewer in the same network comes directly" {
+  let addresses = []
+  with_hub(
+    async fn(connection, address) {
+      addresses.push(address)
+      assert_true(connection.is_direct())
+      echo(connection, address)
+    },
+    async fn(hub, server) {
+      hub.same_network = true
+      until(() => hub.heard.length() >= 2)
+      let connection = connect(
+        server~,
+        server_key=public_key_text(1),
+        peer_id=PEER,
+      )
+      defer connection.close()
+      assert_true(connection.is_direct())
+      assert_true(connection.is_encrypted())
+      assert_eq(
+        connection.identity(),
+        Some(signing_key(2).public_key().to_bytes()),
+      )
+      connection.send(b"hello")
+      assert_eq(connection.receive(), Some(b"hello"))
+      // Nobody went to the relay.
+      assert_true(hub.waiting.is_empty())
+    },
+  )
+  assert_eq(addresses, ["127.0.0.1"])
+}
+
+///|
+/// It is refused at once, and asks for the relay while the machine still waits
+/// for it at its port.
+async test "a viewer that cannot get through takes the relay" {
+  with_hub(echo, async fn(hub, server) {
+    hub.same_network = true
+    hub.misleads = true
+    until(() => hub.heard.length() >= 2)
+    let connection = connect(
+      server~,
+      server_key=public_key_text(1),
+      peer_id=PEER,
+    )
+    defer connection.close()
+    assert_false(connection.is_direct())
+    assert_true(connection.is_encrypted())
+    connection.send(b"hello")
+    assert_eq(connection.receive(), Some(b"hello"))
+  })
+}
+
+///|
+/// Someone else in the network who finds the port first does not keep the viewer
+/// out.
+async test "a stranger at the open port" {
+  let handled = Ref(0)
+  with_hub(
+    async fn(connection, address) {
+      handled.val += 1
+      echo(connection, address)
+    },
+    async fn(hub, server) {
+      hub.same_network = true
+      until(() => hub.heard.length() >= 2)
+      let viewer = open(
+        parse_address(server, 0),
+        Rendezvous,
+        1000,
+        max_length=1000,
+      )
+      defer viewer.close()
+      viewer.send_rendezvous(
+        1000,
+        PunchHoleRequest(@proto.PunchHoleRequest::default()),
+      )
+      guard next(viewer) is PunchHoleResponse(response) else { fail("") }
+      let (host, port) = local_address(response.socket_addr).unwrap()
+      let stranger = open((host, port), Peer, 1000, max_length=1000)
+      stranger.send(b"nonsense")
+      let connection = open((host, port), Peer, 1000, max_length=70_000)
+      defer connection.close()
+      connection.secure(
+        peer_id=PEER,
+        peer_key=signing_key(2).public_key().to_bytes(),
+        Timeouts(),
+      )
+      connection.send(b"hello")
+      assert_eq(connection.receive(), Some(b"hello"))
+      stranger.close()
+    },
+  )
+  assert_eq(handled.val, 1)
+}
+
+///|
+test "packing addresses as servers do" {
+  for port in ([1, 80, 0x7FFF, 0xFFFF] : Array[UInt16]) {
+    for time in [0U, 1, 0xFFFF, 0xFFFF_FFFF] {
+      let packed = pack_address(0xC0A8017B, port, time)
+      assert_eq(unpack_address(packed), ("192.168.1.123", port))
+    }
+  }
 }

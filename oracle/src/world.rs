@@ -89,7 +89,8 @@ pub async fn serve() {
         }
     });
     // `rendezvous_kx` offers encryption as soon as a client connects, as newer servers do.
-    for (name, offers) in [("rendezvous", false), ("rendezvous_kx", true)] {
+    // `rendezvous_lan` takes the viewer and the machine for neighbours.
+    for (name, offers, lan) in [("rendezvous", false, false), ("rendezvous_kx", true, false), ("rendezvous_lan", false, true)] {
         let listener = tcp::new_listener("127.0.0.1:0", false).await.unwrap();
         println!("{name} {}", listener.local_addr().unwrap().port());
         let relay_addr = relay_addr.clone();
@@ -97,7 +98,7 @@ pub async fn serve() {
             while let Ok((stream, addr)) = listener.accept().await {
                 let relay_addr = relay_addr.clone();
                 tokio::spawn(async move {
-                    let result = rendezvous(Stream::from(stream, addr), offers, relay_addr).await;
+                    let result = rendezvous(Stream::from(stream, addr), offers, lan, relay_addr).await;
                     report("rendezvous", result)
                 });
             }
@@ -117,7 +118,7 @@ pub fn tell(line: &str) {
     let _ = writeln!(out, "{line}").and_then(|_| out.flush());
 }
 
-async fn rendezvous(mut s: Stream, offers: bool, relay: String) -> ResultType<()> {
+async fn rendezvous(mut s: Stream, offers: bool, lan: bool, relay: String) -> ResultType<()> {
     let mut first = None;
     if offers {
         first = server::offer(&mut s).await?;
@@ -144,7 +145,23 @@ async fn rendezvous(mut s: Stream, offers: bool, relay: String) -> ResultType<()
                 };
                 if let Some(failure) = failure {
                     reply.set_punch_hole_response(PunchHoleResponse { failure: failure.into(), ..Default::default() });
-                } else if ph.force_relay {
+                } else if lan && !ph.force_relay {
+                    // The machine listens for the viewer, as RustDesk's `accept_connection_` does.
+                    let home = tcp::new_listener("127.0.0.1:0", true).await?;
+                    let mut response = PunchHoleResponse {
+                        socket_addr: rustdesk::AddrMangle::encode(home.local_addr()?).into(),
+                        pk: known(),
+                        relay_server: relay.clone(),
+                        ..Default::default()
+                    };
+                    response.set_is_local(true);
+                    reply.set_punch_hole_response(response);
+                    tokio::spawn(async move {
+                        if let Ok((stream, addr)) = home.accept().await {
+                            report("machine", controlled(Stream::from(stream, addr), true).await);
+                        }
+                    });
+                } else if ph.force_relay || ph.nat_type == NatType::SYMMETRIC.into() {
                     // The machine picks the uuid and goes to the relay on its own.
                     let uuid = format!("machine-{}", hex(&sodiumoxide::randombytes::randombytes(8)));
                     let mut rr = RelayResponse { uuid: uuid.clone(), relay_server: relay.clone(), ..Default::default() };

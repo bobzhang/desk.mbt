@@ -405,6 +405,31 @@ async fn by_address(world : World) -> String {
 }
 
 ///|
+/// The server says where the machine is in our network, and nothing goes through
+/// the relay.
+async fn in_the_same_network(world : World) -> String {
+  let remote = @viewer.Remote::connect(
+    server=world.server("rendezvous_lan"),
+    server_key=server_key(),
+    config=viewer_config(password=PASSWORD),
+  )
+  defer remote.abort()
+  assert_true(remote.is_direct())
+  assert_true(remote.is_encrypted())
+  assert_true(remote.identity() is Some(_))
+  wait_for(remote, event => if event is LoggedIn(_) { Some(()) } else { None })
+  world.reports.next("login") |> ignore
+  wait_for(remote, event => if event is Video(_) { Some(()) } else { None })
+  remote.disconnect()
+  for ;; {
+    let message : @proto.Message = @proto.decode(world.reports.next("received"))
+    if message.union is Misc({ union: CloseReason(_), }) {
+      return "straight to the machine, encrypted, without the relay"
+    }
+  }
+}
+
+///|
 async fn refused(
   world : World,
   server_key : String,
@@ -437,6 +462,7 @@ let world_cases : Array[(String, async (World) -> String)] = [
   ("session_2fa", two_factor),
   ("session_again", logged_in_again),
   ("direct", by_address),
+  ("same_network", in_the_same_network),
   ("hosting", visited),
   ("hosting_files", visited_for_files),
   ("program", whole_program),

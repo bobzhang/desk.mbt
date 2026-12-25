@@ -70,6 +70,12 @@ pub fn Remote::is_encrypted(self : Remote) -> Bool {
 }
 
 ///|
+/// Whether nothing is in between, or else a relay.
+pub fn Remote::is_direct(self : Remote) -> Bool {
+  self.connection.is_direct()
+}
+
+///|
 /// The key by which the machine proved who it is, for `connect` to ask for
 /// later. `None` for a connection by address.
 pub fn Remote::identity(self : Remote) -> Bytes? {

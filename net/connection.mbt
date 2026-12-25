@@ -13,6 +13,8 @@ struct Connection {
   closing : @async.Cond
   mut closed : Bool
   mut stage : Stage
+  /// Nothing is in between but the network.
+  mut direct : Bool
   /// The key the peer proved to have.
   mut identity : Bytes?
   /// When `receive` began to wait for the bytes that have not come yet.
@@ -32,6 +34,7 @@ fn Connection::Connection(
     closing: @async.Cond(),
     closed: false,
     stage,
+    direct: false,
     identity: None,
     waiting_since: None,
   }
@@ -50,6 +53,12 @@ pub fn Connection::close(self : Connection) -> Unit {
 ///|
 pub fn Connection::is_encrypted(self : Connection) -> Bool {
   self.channel.is_secured()
+}
+
+///|
+/// Whether it leads straight to the peer, and not through a relay.
+pub fn Connection::is_direct(self : Connection) -> Bool {
+  self.direct
 }
 
 ///|

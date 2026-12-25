@@ -19,6 +19,7 @@ pub async fn Remote::connect_direct(String, config~ : @session.Config, allow_une
 pub fn Remote::credential(Self) -> @session.Credential?
 pub async fn Remote::disconnect(Self) -> Unit
 pub fn Remote::identity(Self) -> Bytes?
+pub fn Remote::is_direct(Self) -> Bool
 pub fn Remote::is_encrypted(Self) -> Bool
 pub fn Remote::is_local(Self) -> Bool
 pub async fn Remote::next(Self) -> Array[@session.Event]?

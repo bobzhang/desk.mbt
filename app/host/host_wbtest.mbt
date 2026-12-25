@@ -197,6 +197,7 @@ async test "a password, the picture and another display" {
           screens~,
           current=0,
           encrypted=true,
+          direct=false,
         ) else {
         fail("not watching")
       }
@@ -887,7 +888,7 @@ async test "by address: unencrypted, and view only on our own machine" {
         }
       })
       assert_true(page.next_other() is Message(Notice(title="View only", ..)))
-      assert_true(page.status() is Watching(encrypted=false, ..))
+      assert_true(page.status() is Watching(encrypted=false, direct=true, ..))
       page.send(key("KeyA", "a", true))
       page.send(key("KeyA", "a", false))
       page.send(ViewOnly(false))

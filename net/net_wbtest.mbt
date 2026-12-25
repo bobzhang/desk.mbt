@@ -5,7 +5,7 @@ async test "through the relay the peer chose" {
       guard next(connection) is PunchHoleRequest(request) else { fail("") }
       assert_eq(request.id, PEER)
       assert_eq(request.licence_key, public_key_text(1))
-      assert_true(request.force_relay)
+      assert_false(request.force_relay)
       assert_true(request.nat_type is SYMMETRIC)
       answer(connection, relay_response(fakes, signed_id=signed_identity()))
     },
@@ -726,4 +726,70 @@ async test "how long a peer has been quiet" {
       })
     },
   )
+}
+
+///|
+/// The address the server gives is wrong in some way, and the relay still works.
+async test "the relay is there when the way through the network is not" {
+  let taken = listen()
+  let port = taken.local_addr().port
+  // Nobody listens there any more.
+  taken.close()
+  let impostor = listen()
+  defer impostor.close()
+  let wrong = pack_address(0x7F000001, impostor.local_addr().port, 5)
+  for
+    address in [
+      pack_address(0x7F000001, port, 5),
+      wrong,
+      // Not in our network, so nobody goes there.
+      pack_address(0xCB007109, 443, 5),
+      b"address",
+    ] {
+    let visits = Ref(0)
+    with_fakes(
+      async fn(fakes, connection) {
+        match next(connection) {
+          PunchHoleRequest(_) => {
+            let response = @proto.PunchHoleResponse::default()
+            response.socket_addr = address
+            response.pk = signed_identity()
+            response.relay_server = fakes.relay_name()
+            response.union = IsLocal(true)
+            answer(connection, PunchHoleResponse(response))
+          }
+          RequestRelay(_) =>
+            answer(connection, RelayResponse(@proto.RelayResponse::default()))
+          _ => fail("unexpected")
+        }
+      },
+      echoing,
+      server => {
+        @async.with_task_group(group => {
+          group.spawn_bg(no_wait=true, allow_failure=true, () => {
+            // Another machine with this address: it has another key.
+            let connection = Connection(
+              impostor.accept(),
+              Peer,
+              max_length=70_000,
+            )
+            defer connection.close()
+            visits.val += 1
+            become_host(connection, key=3)
+          })
+          let connection = connect(
+            server~,
+            server_key=public_key_text(1),
+            peer_id=PEER,
+          )
+          defer connection.close()
+          assert_false(connection.is_direct())
+          connection.send(b"hello")
+          assert_eq(connection.receive(), Some(b"hello"))
+          group.return_immediately()
+        })
+      },
+    )
+    assert_eq(visits.val, if address == wrong { 1 } else { 0 })
+  }
 }

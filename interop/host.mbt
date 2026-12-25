@@ -151,13 +151,21 @@ async fn visited(world : World) -> String {
         },
         on_status=status => states.push(status),
         (connection, address) => {
-          assert_eq(address, "203.0.113.9")
+          // In the same network we see for ourselves where the viewer is.
+          assert_eq(
+            address,
+            if connection.is_direct() {
+              "127.0.0.1"
+            } else {
+              "203.0.113.9"
+            },
+          )
           visits += 1
           service.serve(connection, address)
         },
       )
     })
-    for how in ["punch", "relay"] {
+    for how in ["punch", "relay", "local"] {
       display.done.clear()
       world.input.write(@utf8.encode("visit \{how} \{password} 60\n"))
       assert_eq(
@@ -180,5 +188,5 @@ async fn visited(world : World) -> String {
     group.return_immediately()
   })
   assert_eq(states, [@net.Registration::Online])
-  "registered, \{visits} visits by both ways in, video, mouse and keyboard; a wrong password refused"
+  "registered, \{visits} visits by every way in, video, mouse and keyboard; a wrong password refused"
 }

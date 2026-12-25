@@ -5,7 +5,8 @@
 //! it sends after that is written from RustDesk's client.
 //!
 //! `visit <how> <password> <frames>` on standard input starts a visit. `how` is `punch`, where
-//! the machine picks the relay ID, or `relay`, where the viewer does. `files` goes by the first
+//! the machine picks the relay ID, or `relay`, where the viewer does, or `local`, where the
+//! machine says where it is in the network that both are in. `files` goes by the first
 //! way, and then on in `copier.rs`. An address and port instead goes there without a server, a
 //! check or encryption, as RustDesk's client does for an address. `visit nearby <port>` looks
 //! for machines instead; see `lan.rs`. The lines that begin with `visit` on standard output say how it goes.
@@ -114,6 +115,9 @@ pub async fn serve() {
     });
 }
 
+/// Where a machine in the viewer's network says it is.
+static LOCAL: Mutex<Option<mpsc::UnboundedSender<LocalAddr>>> = Mutex::new(None);
+
 /// The viewers that wait here for an answer of the machine, by their address.
 static ASKING: Mutex<Vec<(SocketAddr, mpsc::UnboundedSender<RelayResponse>)>> = Mutex::new(Vec::new());
 
@@ -135,6 +139,10 @@ async fn client(
                     all.iter().position(|(who, _)| *who == viewer).map(|i| all.remove(i).1)
                 };
                 let _ = asking.unwrap_or_else(|| answers.clone()).send(rr);
+            }
+            Some(rendezvous_message::Union::LocalAddr(local)) => {
+                let waiting = LOCAL.lock().unwrap().take().ok_or_else(|| anyhow!("nobody asked for a local address"))?;
+                let _ = waiting.send(local);
             }
             Some(rendezvous_message::Union::PunchHoleRequest(ph)) => {
                 let (id, pk, machine) = {
@@ -217,6 +225,24 @@ async fn visit(
     let viewer = SocketAddr::from((VIEWER, PORT.fetch_add(1, Ordering::Relaxed)));
     let socket_addr = AddrMangle::encode(viewer).into();
     let mut request = RendezvousMessage::new();
+    if how == "local" {
+        let (local_in, mut local) = mpsc::unbounded_channel();
+        *LOCAL.lock().unwrap() = Some(local_in);
+        request.set_fetch_local_addr(FetchLocalAddr { socket_addr, relay_server: relay.into(), ..Default::default() });
+        udp.send_to(&request.write_to_bytes()?, address).await?;
+        let answer = local.recv().await.ok_or_else(|| anyhow!("no answer"))?;
+        if AddrMangle::decode(&answer.socket_addr) != viewer || answer.id != id || answer.relay_server != relay {
+            bail!("wrong answer: {answer:?}");
+        }
+        let to = AddrMangle::decode(&answer.local_addr);
+        let mut s = Stream::from(TcpStream::connect(to).await?, to);
+        let known = signed_id_pk(&id, &pk, 0, &server_keys().1);
+        secure_connection(&id, known, &base_key(), &mut s).await?;
+        if !s.is_secured() {
+            bail!("not encrypted");
+        }
+        return session(&mut s, &id, password, frames.parse()?).await;
+    }
     let ours = "visitor-0123";
     if how != "relay" {
         let nat_type = NatType::ASYMMETRIC.into();

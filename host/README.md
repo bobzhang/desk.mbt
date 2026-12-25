@@ -16,6 +16,8 @@ It shows this Mac's ID and a password that is good for one login, after which it
 
 The server, its key and the ID are kept in `~/Library/Application Support/desk/host.json`, which only you can read, so later runs need no options. Whoever has that file can pose as this Mac.
 
+A viewer in the same network connects straight to this Mac, encrypted like all others: when the server says that one is coming, a port opens for it for some seconds. macOS's firewall may ask about that. If it cannot get through, it takes the relay.
+
 ## Without a server
 
 With `--direct`, viewers can also connect to this Mac's address, as with RustDesk's "direct IP access". No server is needed then:

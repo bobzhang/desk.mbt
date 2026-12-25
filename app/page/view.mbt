@@ -369,11 +369,19 @@ fn away(
 /// The toolbar for what `status` says is being watched.
 fn bar(model : Model, status : @link.Status, emit : @rabbita.Emit[Msg]) -> Html {
   guard status
-    is Watching(hostname~, username~, platform~, screens~, current~, encrypted~) else {
+    is Watching(
+      hostname~,
+      username~,
+      platform~,
+      screens~,
+      current~,
+      encrypted~,
+      direct~,
+    ) else {
     return @html.nothing
   }
   toolbar(
-    model, hostname, username, platform, screens, current, encrypted, emit,
+    model, hostname, username, platform, screens, current, encrypted, direct, emit,
   )
 }
 
@@ -386,6 +394,7 @@ fn toolbar(
   screens : Array[@link.Screen],
   current : Int32,
   encrypted : Bool,
+  direct : Bool,
   emit : @rabbita.Emit[Msg],
 ) -> Html {
   let controls = model.controls()
@@ -406,6 +415,22 @@ fn toolbar(
         id="not-encrypted",
         title="Anyone on the network in between can see the screen and everything you type",
         "Not encrypted",
+      ),
+    )
+  } else {
+    parts.push(
+      span(
+        id="route",
+        title=if direct {
+          "Encrypted, and straight to the machine in your network"
+        } else {
+          "Encrypted, through the server's relay, which cannot read it"
+        },
+        if direct {
+          "Direct"
+        } else {
+          "Relayed"
+        },
       ),
     )
   }

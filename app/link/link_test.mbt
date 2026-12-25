@@ -39,6 +39,7 @@ test "messages survive the trip" {
         screens=[{ name: "", width: 1920, height: 1080, }],
         current=0,
         encrypted=true,
+        direct=true,
       ),
     ),
     Sound(false),

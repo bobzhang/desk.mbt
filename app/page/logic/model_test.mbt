@@ -30,6 +30,7 @@ fn watching(current~ : Int32 = 0) -> @logic.Msg {
         screens=[screen, screen],
         current~,
         encrypted=true,
+        direct=false,
       ),
     ),
   )

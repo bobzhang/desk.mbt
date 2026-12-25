@@ -415,6 +415,7 @@ button:is([aria-pressed="true"], [aria-expanded="true"]) {
 }
 
 #delay,
+#route,
 #no-control {
   color: var(--muted);
   white-space: nowrap;

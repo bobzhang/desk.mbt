@@ -27,6 +27,10 @@ In a session, all keys go to the machine. Ctrl+Alt+Shift+Escape moves the keyboa
 
 What is copied on one side can be pasted on the other: text, HTML, RTF and images. What the machine copies is put on this computer's clipboard. What is on this computer's clipboard goes to the machine only while the picture has the keyboard, which includes the moment a session starts. Copied files, and what password managers mark as secret, never go. "Share clipboard" in the toolbar turns this off, and "View only" does too. It works on macOS only so far, which may ask whether the app may paste from other apps.
 
+## Direct or relayed
+
+While you are connected by ID, the toolbar says "Direct" or "Relayed". It is direct when both computers are in the same network. Everything else goes through the server's relay, which passes it on but cannot read it. macOS has to allow the app the local network for the first.
+
 ## Machines nearby
 
 "Find machines nearby" in the form asks the local network for three seconds and lists who answers: Macs that share by address with desk, and machines with RustDesk. Picking one fills in the form; nothing connects before you say so. The names are what the machines say themselves, so anyone in the network can claim any name. A machine with RustDesk has to allow "direct IP access" to be reached by address.
