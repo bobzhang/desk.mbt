@@ -1,0 +1,16 @@
+// Generated file, DON'T EDIT IT
+package "desk/media/sound/oracle"
+
+// Values
+pub fn tone_threads() -> Int32
+
+// Errors
+
+// Types and methods
+type Decoder
+pub fn Decoder::Decoder() -> Self
+pub fn Decoder::decode(Self, Bytes, Array[Float]) -> Int32
+
+// Type aliases
+
+// Traits
