@@ -51,7 +51,7 @@ fn nearby(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
       if !looked || looking {
         ""
       } else if machines.is_empty() {
-        "Nothing found. The other machine must be on this network, and either have RustDesk or let viewers connect by its address. macOS must allow this app the local network: System Settings, Privacy & Security, Local Network."
+        "Nothing found. The other machine must be on this network, and either have RustDesk or let viewers connect by its address. macOS must allow the local network to desk, or to the app that you started desk from: System Settings, Privacy & Security, Local Network."
       } else {
         "These names are what the machines say themselves."
       },

@@ -29,7 +29,7 @@ What is copied on one side can be pasted on the other: text, HTML, RTF and image
 
 ## Direct or relayed
 
-While you are connected by ID, the toolbar says "Direct" or "Relayed". It is direct when both computers are in the same network, and when their routers let them through to each other, which not all routers do. Everything else goes through the server's relay, which passes it on but cannot read it. Point at "Relayed" to read why it was not direct. In the same network, macOS has to allow the app the local network.
+While you are connected by ID, the toolbar says "Direct" or "Relayed". It is direct when both computers are in the same network, and when their routers let them through to each other, which not all routers do. Everything else goes through the server's relay, which passes it on but cannot read it. Point at "Relayed" to read why it was not direct. In the same network, macOS has to allow the local network, in System Settings under Privacy & Security. It lists the app that desk was started from: whatever has the terminal in it, unless that is Apple's own Terminal, which needs no permission.
 
 ## Machines nearby
 

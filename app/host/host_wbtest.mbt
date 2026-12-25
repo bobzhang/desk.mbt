@@ -355,7 +355,9 @@ async test "a refused connection says what to change" {
   let refused = reason(@net.NetError::Failed(Rendezvous, "Connection refused"))
   assert_false(refused.contains("direct IP access"))
   let far = reason(@net.NetError::Failed(Peer, "connect(): No route to host"))
-  assert_true(far.contains("Local Network"))
+  assert_true(
+    far.contains("Local Network") && far.contains("started desk from"),
+  )
   assert_true(reason(@net.NetError::IdNotFound).contains("uses this server"))
 }
 

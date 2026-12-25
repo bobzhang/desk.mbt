@@ -22,7 +22,7 @@ fn reason(error : Error) -> String {
     @net.NetError::Failed(Peer, why) if why.contains("Connection refused") =>
       "The other machine is there but takes no connections by address. RustDesk needs “direct IP access” for that, in its settings under Security. Or connect by ID."
     @net.NetError::Failed(stage, why) if why.contains("No route to host") =>
-      "This Mac cannot reach \{stage_name(stage, start=false)}. Check that it is on and in the same network, and that macOS allows this app the local network: System Settings, Privacy & Security, Local Network."
+      "This Mac cannot reach \{stage_name(stage, start=false)}. Check that it is on and in the same network. \{LOCAL_NETWORK}"
     @net.NetError::Failed(stage, why) =>
       "The connection to \{stage_name(stage, start=false)} failed: \{why}"
     @net.NetError::NotEncrypted =>
@@ -40,6 +40,11 @@ fn reason(error : Error) -> String {
 }
 
 ///|
+/// macOS answers "No route to host" when it keeps a program out of the local
+/// network. It asks for the app that started the program, not for the program.
+const LOCAL_NETWORK : String = "macOS may be blocking it: in System Settings, Privacy & Security, Local Network, turn on desk, or the app that you started desk from."
+
+///|
 /// Why a connection goes through the relay, in words for the user.
 fn why_relayed(detour : @net.Detour) -> String {
   match detour {
@@ -50,7 +55,7 @@ fn why_relayed(detour : @net.Detour) -> String {
       "The other machine is in a different part of the network, which this Mac cannot reach."
     NoWay => "The server gave no address that this Mac could go to directly."
     NotReachedNearby(Failed(_, why)) if why.contains("No route to host") =>
-      "The other machine is in the same network, but macOS did not let this app reach it. Allow it in System Settings, Privacy & Security, Local Network."
+      "The other machine is in the same network, but this Mac could not reach it. \{LOCAL_NETWORK}"
     NotReachedNearby(Failed(_, why)) if why.contains("Connection refused") =>
       "The other machine is in the same network but took no connection there."
     NotReachedNearby(Timeout(_)) =>
