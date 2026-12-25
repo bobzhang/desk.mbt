@@ -194,6 +194,22 @@ async fn Hub::join(self : Hub, connection : Connection) -> Unit {
 }
 
 ///|
+/// One port for TCP and UDP. Somebody else can have the second one of it.
+async fn listen_twice() -> (@socket.TcpServer, @socket.UdpServer) {
+  for left = 20; ; left = left - 1 {
+    let tcp = listen()
+    let udp = @socket.UdpServer(tcp.local_addr()) catch {
+      error => {
+        tcp.close()
+        guard left > 0 && !@async.is_being_cancelled() else { raise error }
+        continue left - 1
+      }
+    }
+    return (tcp, udp)
+  }
+}
+
+///|
 /// Runs `test_` with a hub, and with our machine behind it if there is a
 /// `handle`.
 async fn with_hub(
@@ -204,10 +220,10 @@ async fn with_hub(
   test_ : async (Hub, String) -> Unit,
 ) -> Unit {
   // The server is asked by UDP and by TCP on the same port.
-  let tcp = listen()
+  let (tcp, udp) = listen_twice()
   let port = tcp.local_addr().port
   let hub = {
-    udp: @socket.UdpServer(Addr(@socket.IpAddr("127.0.0.1"), port)),
+    udp,
     fakes: { rendezvous: tcp, relay: listen(), },
     machine: None,
     heard: [],
@@ -682,16 +698,26 @@ async test "through the routers of both" {
 ///|
 /// A door that nobody came through leaves no socket at its port.
 async test "a door closes" {
-  let nobody = (0x7F000001U, (1 : UInt16))
-  let probe = listen()
-  let port = probe.local_addr().port
-  probe.close()
-  let door = Door((0x7F000001, port), nobody)
-  assert_true(door.listening is Some(_))
+  let server = listen()
+  defer server.close()
+  // The port stays ours for as long as this is open.
+  let connection = open(
+    ("127.0.0.1", server.local_addr().port),
+    Rendezvous,
+    1000,
+    max_length=1000,
+  )
+  defer connection.close()
+  let at = connection.share_port().unwrap()
+  let door = Door(at, (0x7F000001, 1))
+  let knock = () => {
+    @socket.Tcp::connect(connection.tcp.local_addr()).close()
+    true
+  }
   assert_true(@async.with_timeout_opt(400, () => door.next()) is None)
+  assert_true(knock())
   door.close()
-  // This fails if something still listens there.
-  @socket.TcpServer(@socket.Addr(@socket.IpAddr("127.0.0.1"), port)).close()
+  assert_false(knock() catch { _ => false })
 }
 
 ///|
