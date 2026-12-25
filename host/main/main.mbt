@@ -134,7 +134,7 @@ async fn main {
       "\{home}/Library/Application Support/desk/host.json"
     }
   }
-  let settings = Settings::load(path) catch {
+  let settings = @mac.Settings::load(path) catch {
     error if @async.is_being_cancelled() => raise error
     error => {
       println("\{path} cannot be read: \{error}")
@@ -142,7 +142,7 @@ async fn main {
       @env.exit(1)
     }
   }
-  let mut settings = settings.unwrap_or_else(() => Settings::fresh())
+  let mut settings = settings.unwrap_or_else(() => @mac.Settings::fresh())
   settings = {
     ..settings,
     server: options.server.unwrap_or(settings.server),
@@ -153,7 +153,7 @@ async fn main {
     @env.exit(2)
   }
   settings.save(path)
-  guard open_desktop(pattern=options.pattern, ask=options.ask)
+  guard @mac.open_desktop(pattern=options.pattern, ask=options.ask)
     is Some((desktop, permissions)) else {
     @env.exit(1)
   }
@@ -173,14 +173,14 @@ priv enum End {
 ///|
 /// Until someone types `quit`, or the ID turns out to be another machine's.
 async fn share(
-  settings : Settings,
+  settings : @mac.Settings,
   desktop : &@host.Desktop,
   permissions : @hosting.Permissions,
 ) -> End {
-  let machine = describe()
+  let machine = @mac.describe()
   let access = @hosting.Access(id=settings.id, salt=settings.salt)
   let new_password = () => {
-    let password = random_text(8)
+    let password = @mac.random_text(8)
     access.set_temporary_password(password)
     println("ID \{settings.id}, one-time password \{password}")
   }
@@ -237,21 +237,4 @@ async fn share(
     group.return_immediately()
   })
   end
-}
-
-///|
-/// How viewers see this Mac.
-async fn describe() -> @hosting.Machine {
-  let name = output_of("/bin/hostname", ["-s"])
-  @hosting.Machine(
-    username=@env.get_env_var("USER").unwrap_or("user"),
-    hostname=if name == "" { "Mac" } else { name },
-    platform="Mac OS",
-  )
-}
-
-///|
-/// Without the space around it.
-async fn output_of(program : String, args : Array[String]) -> String {
-  @process.run(program, args, stdout=Collect).stdout_text().trim().to_owned()
 }

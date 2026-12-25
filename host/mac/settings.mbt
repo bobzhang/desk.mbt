@@ -2,7 +2,7 @@
 /// What is kept between runs. No password, but whoever has `seed` can pose as
 /// this machine.
 #derive(Eq, ToJson, FromJson)
-priv struct Settings {
+pub(all) struct Settings {
   server : String
   key : String
   id : String
@@ -15,7 +15,7 @@ priv struct Settings {
 ///|
 /// `None` if there is no such file. One that cannot be read is an error: with
 /// new settings this machine would lose its ID.
-async fn Settings::load(path : String) -> Settings? {
+pub async fn Settings::load(path : String) -> Settings? {
   guard @fs.exists(path) else { return None }
   let settings : Settings = @json.from_json(@json.parse(@fs.read_text(path)))
   settings.identity() |> ignore
@@ -23,7 +23,7 @@ async fn Settings::load(path : String) -> Settings? {
 }
 
 ///|
-fn Settings::fresh() -> Settings raise {
+pub fn Settings::fresh() -> Settings raise {
   let identity = @net.Identity::random()
   {
     server: "",
@@ -36,7 +36,7 @@ fn Settings::fresh() -> Settings raise {
 }
 
 ///|
-fn Settings::identity(self : Settings) -> @net.Identity raise {
+pub fn Settings::identity(self : Settings) -> @net.Identity raise {
   let seed = @hex.decode(self.seed)
   guard seed.length() == 32 && self.id != "" else {
     fail("the settings are damaged")
@@ -47,7 +47,7 @@ fn Settings::identity(self : Settings) -> @net.Identity raise {
 ///|
 /// Writes next to the file and then renames, so that a crash leaves either the
 /// old settings or the new ones. Nobody else on this computer may read them.
-async fn Settings::save(self : Settings, path : String) -> Unit {
+pub async fn Settings::save(self : Settings, path : String) -> Unit {
   let parent = @path.Path(path).dirname().to_string()
   if parent != "" {
     @fs.mkdir(parent, permission=0o700, recursive=true, allow_existing=true)
@@ -65,7 +65,7 @@ async fn Settings::save(self : Settings, path : String) -> Unit {
 ///|
 /// Letters and digits that do not look alike, for people to read out: five bits
 /// each.
-fn random_text(length : Int32) -> String raise {
+pub fn random_text(length : Int32) -> String raise {
   let letters = "23456789abcdefghijkmnpqrstuvwxyz"
   let text = StringBuilder()
   for byte in @handshake.system_random(length) {

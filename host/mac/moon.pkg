@@ -1,0 +1,32 @@
+import {
+  "desk/handshake",
+  "desk/host",
+  "desk/hosting",
+  "desk/input/system",
+  "desk/media",
+  "desk/net",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+}
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"
+
+supported_targets = "native"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  "allow-experimental-packages": true,
+  link: {
+    "native": {
+      // For the tests. A program that uses this package must repeat them.
+      "cc-link-flags": "/opt/homebrew/lib/libvpx.a -framework Foundation -framework CoreGraphics -framework CoreMedia -framework CoreVideo -framework ScreenCaptureKit",
+    },
+  },
+)

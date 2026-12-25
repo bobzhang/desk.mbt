@@ -203,7 +203,7 @@ impl @host.Input for Notes with fn release_all(_) {
 ///|
 /// What macOS allows this program, after asking the user for the rest if `ask`.
 /// `None` if there is nothing to share.
-fn open_desktop(
+pub fn open_desktop(
   pattern~ : Bool,
   ask~ : Bool,
 ) -> (&@host.Desktop, @hosting.Permissions)? {
@@ -242,4 +242,21 @@ fn open_desktop(
   }
   guard record else { return None }
   Some((Mac(pattern~), permissions(control)))
+}
+
+///|
+/// How viewers see this Mac.
+pub async fn describe() -> @hosting.Machine {
+  let name = output_of("/bin/hostname", ["-s"])
+  @hosting.Machine(
+    username=@env.get_env_var("USER").unwrap_or("user"),
+    hostname=if name == "" { "Mac" } else { name },
+    platform="Mac OS",
+  )
+}
+
+///|
+/// Without the space around it.
+async fn output_of(program : String, args : Array[String]) -> String {
+  @process.run(program, args, stdout=Collect).stdout_text().trim().to_owned()
 }

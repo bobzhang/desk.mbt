@@ -1,19 +1,12 @@
 import {
-  "desk/handshake",
   "desk/host",
+  "desk/host/mac",
   "desk/hosting",
-  "desk/input/system",
-  "desk/media",
   "desk/net",
   "moonbitlang/core/async",
-  "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
-  "moonbitlang/core/async/process",
   "moonbitlang/core/async/stdio",
-  "moonbitlang/core/encoding/hex",
   "moonbitlang/core/env",
-  "moonbitlang/core/json",
-  "moonbitlang/core/path",
   "moonbitlang/core/string",
 }
 

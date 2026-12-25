@@ -1,0 +1,37 @@
+// Generated file, DON'T EDIT IT
+package "desk/host/mac"
+
+import {
+  "desk/host",
+  "desk/hosting",
+  "desk/net",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn describe() -> @hosting.Machine
+
+pub fn open_desktop(pattern~ : Bool, ask~ : Bool) -> (&@host.Desktop, @hosting.Permissions)?
+
+pub fn random_text(Int32) -> String raise
+
+// Errors
+
+// Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Settings {
+  server : String
+  key : String
+  id : String
+  uuid : String
+  seed : String
+  salt : String
+}
+pub fn Settings::fresh() -> Self raise
+pub fn Settings::identity(Self) -> @net.Identity raise
+pub async fn Settings::load(String) -> Self?
+pub async fn Settings::save(Self, String) -> Unit
+
+// Type aliases
+
+// Traits

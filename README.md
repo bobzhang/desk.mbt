@@ -16,7 +16,7 @@ The other side, sharing a Mac, has begun: a command-line program registers an ID
 | `session/` | The viewer's login, displays, video and settings, without I/O |
 | `hosting/` | The controlled machine's side of a session: login, permissions, quality; without I/O |
 | `media/` | Captures a Mac's screen and encodes it as VP9 |
-| `host/` | Serves viewers with a screen, mouse and keyboard; `main/` is the program |
+| `host/` | Serves viewers with a screen, mouse and keyboard; `mac/` is a Mac's, and `main/` the program |
 | `transfer/` | File transfer from both sides, without I/O |
 | `files/` | Reads and writes files for `transfer/` |
 | `clipboard/` | What of a clipboard is shared, and how; `system/` has the one of macOS |
