@@ -184,7 +184,8 @@ The host has registered with a real, self-hosted RustDesk server and stayed onli
 The clipboard and sound reach our own viewer code in tests, and RustDesk's `fs.rs` copies files from and to the host, with resuming and conflicts. Sound comes from a generated tone there: the Mac's real sound was never recorded, and its real clipboard never shared.
 
 **Never run yet:** a stock RustDesk viewer, a network, Retina, several displays, locking, a permission withdrawn or a capture stopped while someone watches.
-Left: direct access, copying files through the clipboard, a fixed password for the command-line program, and noticing a permission that is given or withdrawn while sharing. RustDesk's rate settings, which we use, stall when everything on the screen moves: 1 frame a second at 1280 x 720 with the default quality. Allowing a coarser picture then could do better than RustDesk.
+Viewers can also connect by address without a server, as with RustDesk's "direct IP access". RustDesk does not encrypt that, so it is off unless asked for each time. The visitor written from RustDesk's client and our own viewer do so in tests, on one machine.
+Left: copying files through the clipboard, a fixed password for the command-line program, and noticing a permission that is given or withdrawn while sharing. RustDesk's rate settings, which we use, stall when everything on the screen moves: 1 frame a second at 1280 x 720 with the default quality. Allowing a coarser picture then could do better than RustDesk.
 **Done when** a stock RustDesk viewer controls the Mac for an hour, and denying each macOS permission gives a clear message.
 
 ### Phase 5: direct connections

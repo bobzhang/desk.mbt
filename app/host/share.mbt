@@ -41,6 +41,10 @@ priv struct Run {
   mut open : (@desk_host.Service, @hosting.Access)?
   /// Whether viewers may use mouse and keyboard.
   mut control : Bool
+  /// Whether viewers may connect by address, which is not encrypted.
+  direct : Bool
+  /// Where they can, once that works.
+  mut address : String
 }
 
 ///|
@@ -183,7 +187,7 @@ async fn Share::report(
 ///|
 fn Share::now(self : Share) -> @link.Sharing {
   let id = match (self.run, self.settings) {
-    (Some(_), Some(settings)) => settings.id
+    (Some(_), Some(settings)) if settings.server != "" => settings.id
     _ => ""
   }
   {
@@ -191,6 +195,7 @@ fn Share::now(self : Share) -> @link.Sharing {
     server: self.settings.map_or("", settings => settings.server),
     key: self.settings.map_or("", settings => settings.key),
     id,
+    address: self.run.map_or("", run => run.address),
     password: self.one_time_password,
     fixed_password: self.fixed_password is Some(_),
     missing: (self.station.missing)(),
@@ -203,7 +208,7 @@ fn Share::now(self : Share) -> @link.Sharing {
 ///|
 async fn Share::receive(self : Share, message : @link.ShareFromPage) -> Unit {
   match message {
-    Start(server~, key~) => self.start(server, key)
+    Start(server~, key~, direct~) => self.start(server, key, direct~)
     Stop => self.stop()
     NewPassword => self.new_password()
     Accept(viewer~) =>
@@ -223,9 +228,14 @@ async fn Share::receive(self : Share, message : @link.ShareFromPage) -> Unit {
 }
 
 ///|
-fn Share::start(self : Share, server : String, key : String) -> Unit {
+fn Share::start(
+  self : Share,
+  server : String,
+  key : String,
+  direct~ : Bool,
+) -> Unit {
   guard self.run is None else { return }
-  let run = { task: None, open: None, control: true, }
+  let run = { task: None, open: None, control: true, direct, address: "", }
   self.run = Some(run)
   self.state = Starting
   run.task = Some(
@@ -320,7 +330,9 @@ async fn Share::serve(
 ) -> Unit {
   let server = server.trim().to_owned()
   let key = key.trim().to_owned()
-  if server == "" || key == "" {
+  // By address alone it takes no server, but half of one is a mistake.
+  let by_server = server != "" || key != ""
+  if (by_server || !run.direct) && (server == "" || key == "") {
     return self.fail(run, "Enter the address of the server and its key.")
   }
   let old = self.load_or_make() catch {
@@ -355,6 +367,9 @@ async fn Share::serve(
         )
         continue
       }
+      // Only by address, and that does not work.
+      @net.NetError::Failed(_, why) =>
+        return self.fail(run, "Nobody can connect by address: \{why}")
       error => raise error
     }
   }
@@ -396,6 +411,19 @@ async fn Share::serve_as(
     run.open = Some((service, access))
     self.new_password()
     self.changed()
+    if settings.server == "" {
+      return self.serve_direct(run, service)
+    }
+    if run.direct {
+      group.spawn_bg(no_wait=true, () => {
+        self.serve_direct(run, service) catch {
+          // The server is still there.
+          @net.NetError::Failed(_, why) =>
+            self.notice("Nobody can connect by address", why)
+          error => raise error
+        }
+      })
+    }
     @net.serve(
       server=settings.server,
       server_key=settings.key,
@@ -413,6 +441,39 @@ async fn Share::serve_as(
       (connection, address) => service.serve(connection, address),
     )
   })
+}
+
+///|
+/// For viewers that connect to an address of this Mac. Never returns by itself.
+async fn Share::serve_direct(
+  self : Share,
+  run : Run,
+  service : @desk_host.Service,
+) -> Unit {
+  let { port, only_here, .. } = self.station
+  let address = if only_here {
+    "127.0.0.1"
+  } else {
+    @net.own_address().unwrap_or("this Mac's address")
+  }
+  @net.serve_direct(
+    port~,
+    only_here~,
+    on_ready=port => {
+      guard self.is_current(run) else { return }
+      run.address = if port == @net.DIRECT_PORT {
+        address
+      } else {
+        "\{address}:\{port}"
+      }
+      // A server has its own say.
+      if self.settings is Some({ server: "", .. }) {
+        self.state = Online
+      }
+      self.changed()
+    },
+    (connection, address) => service.serve(connection, address),
+  )
 }
 
 ///|

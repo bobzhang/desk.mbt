@@ -22,7 +22,7 @@ test "messages survive the trip" {
     Sound(true),
     Decoding(display=0, fps=None, queued=3),
     Decoding(display=0, fps=Some(90), queued=0),
-    Share(Start(server="s", key="k")),
+    Share(Start(server="s", key="k", direct=false)),
     Share(Accept(viewer=3)),
     Share(AskSystem(Accessibility)),
   ]

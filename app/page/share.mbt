@@ -104,10 +104,22 @@ fn missing(
 fn credentials(model : Model, tell : (@logic.ShareMsg) -> @rabbita.Cmd) -> Html {
   let now = model.share.now
   div(class="box", [
-    div(class="credential", [
-      span(class="hint", "This Mac's ID"),
-      @html.strong(id="share-id", class="code", @logic.group_id(now.id)),
-    ]),
+    if now.id != "" {
+      div(class="credential", [
+        span(class="hint", "This Mac's ID"),
+        @html.strong(id="share-id", class="code", @logic.group_id(now.id)),
+      ])
+    } else {
+      @html.nothing
+    },
+    if now.address != "" {
+      div(class="credential", [
+        span(class="hint", "Address, not encrypted"),
+        @html.strong(id="share-address", class="code", now.address),
+      ])
+    } else {
+      @html.nothing
+    },
     div(class="credential", [
       span(class="hint", "One-time password"),
       @html.strong(id="share-password", class="code", now.password),
@@ -123,7 +135,11 @@ fn credentials(model : Model, tell : (@logic.ShareMsg) -> @rabbita.Cmd) -> Html 
       class="hint",
       "It lets one viewer in, who then sees everything on the screen. After that a new one shows here. Without it, a viewer can ask, and you decide.",
     ),
-    p(class="hint", "Server: \{now.server}"),
+    if now.server != "" {
+      p(class="hint", "Server: \{now.server}")
+    } else {
+      @html.nothing
+    },
   ])
 }
 
@@ -219,6 +235,21 @@ fn share_server(
     } else {
       @html.nothing
     },
+    label(class="hidden-files", [
+      @html.input(
+        id="share-direct",
+        input_type=Checkbox,
+        checked=share.direct,
+        on_change=@cmd.Emit(_ => tell(DirectSwitched)),
+        attrs=Attrs::build().aria_describedby("share-direct-hint"),
+      ),
+      @html.text("Let viewers connect by this Mac's address, too"),
+    ]),
+    p(
+      id="share-direct-hint",
+      class=if share.direct { "warning" } else { "hint" },
+      "This needs no server, and the fields above can stay empty. But it is not encrypted: others in the same network could read and change everything, what is typed included. Only use it in a network you trust.",
+    ),
   ])
 }
 

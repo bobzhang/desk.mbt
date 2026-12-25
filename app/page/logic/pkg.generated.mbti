@@ -272,6 +272,7 @@ pub(all) struct Share {
   now : @link.Sharing
   server : String
   key : String
+  direct : Bool
   offered : Bool
   mistake : (String, String)?
   choosing : Bool
@@ -290,6 +291,7 @@ pub(all) enum ShareMsg {
   Switched
   ServerTyped(String)
   KeyTyped(String)
+  DirectSwitched
   NewPasswordPressed
   ChoosePressed
   ChooseCancelled

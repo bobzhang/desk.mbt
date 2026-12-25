@@ -138,7 +138,7 @@ pub(all) struct Screen {
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ShareFromPage {
-  Start(server~ : String, key~ : String)
+  Start(server~ : String, key~ : String, direct~ : Bool)
   Stop
   NewPassword
   Accept(viewer~ : Int32)
@@ -164,6 +164,7 @@ pub(all) struct Sharing {
   server : String
   key : String
   id : String
+  address : String
   password : String
   fixed_password : Bool
   missing : Array[Permission]

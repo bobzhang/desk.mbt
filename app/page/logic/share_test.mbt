@@ -42,7 +42,9 @@ test "the page to share offers the server of the form" {
   // Nothing is shared by looking at it.
   assert_false(model.share.is_on())
   let (model, actions) = play(model, [Share(Switched)])
-  assert_eq(actions, [Send(Share(Start(server="s.example", key="k=")))])
+  assert_eq(actions, [
+    Send(Share(Start(server="s.example", key="k=", direct=false))),
+  ])
   assert_false(model.share.offered)
   // It says on only once the native side does.
   assert_false(model.share.is_on())
@@ -89,7 +91,7 @@ test "sharing does not start without a server and its key" {
   ])
   assert_eq(actions, [
     Focus("share-key"),
-    Send(Share(Start(server="s.example", key="k="))),
+    Send(Share(Start(server="s.example", key="k=", direct=false))),
   ])
   assert_eq(model.share.mistake, None)
 }
@@ -214,4 +216,29 @@ test "only the form to connect leads to the page to share" {
   assert_eq(actions, [])
   // Sharing can be ended from anywhere.
   assert_eq(play(model, [Share(StopPressed)]).1, [Send(Share(Stop))])
+}
+
+///|
+test "by address it takes no server, but never by itself" {
+  let (model, _) = play(@logic.Model(), [linked, Share(Opened)])
+  assert_false(model.share.direct)
+  let (model, actions) = play(model, [Share(DirectSwitched), Share(Switched)])
+  assert_eq(actions, [Send(Share(Start(server="", key="", direct=true)))])
+  // Half of a server is still a mistake.
+  let (half, actions) = play(model, [
+    Share(ServerTyped("s.example")),
+    Share(Switched),
+  ])
+  assert_eq(actions, [Focus("share-key")])
+  assert_true(half.share.mistake is Some(("share-key", _)))
+  let (_, actions) = play(half, [
+    Share(KeyTyped("k=")),
+    Share(Switched),
+    Share(DirectSwitched),
+    Share(Switched),
+  ])
+  assert_eq(actions, [
+    Send(Share(Start(server="s.example", key="k=", direct=true))),
+    Send(Share(Start(server="s.example", key="k=", direct=false))),
+  ])
 }

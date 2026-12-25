@@ -34,6 +34,8 @@ pub(all) struct Station {
   missing : () -> Array[@link.Permission]
   ask : (@link.Permission) -> Unit
   open : () -> (&@desk/host.Desktop, @hosting.Permissions)?
+  port : UInt16
+  only_here : Bool
 }
 pub fn Station::mac() -> Self
 pub fn Station::pattern(denied? : Array[@link.Permission]) -> Self

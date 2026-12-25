@@ -11,8 +11,10 @@ pub(all) enum Permission {
 /// `Viewer::number`.
 #derive(Eq, Debug, ToJson, FromJson)
 pub(all) enum ShareFromPage {
-  /// Shares until `Stop`, through this server.
-  Start(server~ : String, key~ : String)
+  /// Shares until `Stop`, through this server. With `direct` viewers can also
+  /// connect to an address of this Mac, not encrypted; then both others may be
+  /// empty, which means no server.
+  Start(server~ : String, key~ : String, direct~ : Bool)
   /// Ends every session, too.
   Stop
   /// Replaces the one-time password.
@@ -47,7 +49,7 @@ pub(all) enum ShareState {
 
 ///|
 /// Someone who asks to be let in or is connected. Only the address is not the
-/// viewer's own claim: it comes from the server.
+/// viewer's own claim: it comes from the server, or from the connection itself.
 #derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct Viewer {
   number : Int32
@@ -68,8 +70,10 @@ pub(all) struct Sharing {
   /// Those used last, or empty.
   server : String
   key : String
-  /// This Mac's. Empty while off, as is `password`.
+  /// This Mac's. Empty while off, as is `password`, and without a server.
   id : String
+  /// Where viewers can connect without a server, not encrypted, or empty.
+  address : String
   /// Good for one login.
   password : String
   /// Whether there is a fixed password, too.
@@ -90,6 +94,7 @@ pub fn Sharing::Sharing() -> Sharing {
     server: "",
     key: "",
     id: "",
+    address: "",
     password: "",
     fixed_password: false,
     missing: [],

@@ -5,6 +5,12 @@ const USAGE : String =
   #|
   #|  --server <address>   the RustDesk server, needed the first time
   #|  --key <key>          its public key, needed the first time
+  #|  --direct             also lets viewers connect to this Mac's address, which
+  #|                       needs no server; such connections are NOT ENCRYPTED, so
+  #|                       only use it in a network you trust
+  #|  --port <number>      for --direct, instead of 21118
+  #|  --only-here          for --direct: only from this Mac itself, such as through
+  #|                       an SSH tunnel, which does encrypt
   #|  --settings <file>    instead of the one in Application Support
   #|  --ask                has macOS ask you about the permissions that are missing
   #|  --pattern            shows a moving pattern instead of the screen, and only
@@ -24,6 +30,9 @@ priv struct Options {
   mut settings : String?
   mut pattern : Bool
   mut ask : Bool
+  mut direct : Bool
+  mut port : UInt16
+  mut only_here : Bool
 }
 
 ///|
@@ -35,6 +44,9 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
     settings: None,
     pattern: false,
     ask: false,
+    direct: false,
+    port: @net.DIRECT_PORT,
+    only_here: false,
   }
   for rest = args {
     match rest {
@@ -49,6 +61,20 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
       }
       ["--settings", value, .. rest] => {
         options.settings = Some(value)
+        continue rest
+      }
+      ["--direct", .. rest] => {
+        options.direct = true
+        continue rest
+      }
+      ["--port", value, .. rest] => {
+        let port = @string.parse_int(value) catch { _ => -1 }
+        guard port is (0..<65536) else { return None }
+        options.port = port.to_uint16()
+        continue rest
+      }
+      ["--only-here", .. rest] => {
+        options.only_here = true
         continue rest
       }
       ["--pattern", .. rest] => {
@@ -149,7 +175,10 @@ async fn main {
     server: options.server.unwrap_or(settings.server),
     key: options.key.unwrap_or(settings.key),
   }
-  if settings.server == "" || settings.key == "" {
+  // By address alone it takes no server, but half of one is a mistake.
+  let by_server = settings.server != "" || settings.key != ""
+  if (by_server || !options.direct) &&
+    (settings.server == "" || settings.key == "") {
     println("Name the server and its key the first time.\n\n\{USAGE}")
     @env.exit(2)
   }
@@ -158,7 +187,7 @@ async fn main {
     is Some((desktop, permissions)) else {
     @env.exit(1)
   }
-  while share(settings, desktop, permissions) is IdTaken {
+  while share(settings, options, desktop, permissions) is IdTaken {
     println("Another machine has the ID \{settings.id}. Taking a new one.")
     settings = { ..settings, id: @net.Identity::random().id, }
     settings.save(path)
@@ -175,6 +204,7 @@ priv enum End {
 /// Until someone types `quit`, or the ID turns out to be another machine's.
 async fn share(
   settings : @mac.Settings,
+  options : Options,
   desktop : &@host.Desktop,
   permissions : @hosting.Permissions,
 ) -> End {
@@ -217,6 +247,20 @@ async fn share(
       }
     })
     new_password()
+    if options.direct {
+      let direct = () => {
+        serve_direct(service, options) catch {
+          @net.NetError::Failed(_, why) =>
+            println("Viewers cannot connect by address: \{why}")
+          error => raise error
+        }
+      }
+      if settings.server == "" {
+        direct()
+        return
+      }
+      group.spawn_bg(no_wait=true, direct)
+    }
     @net.serve(
       server=settings.server,
       server_key=settings.key,
@@ -238,4 +282,24 @@ async fn share(
     group.return_immediately()
   })
   end
+}
+
+///|
+async fn serve_direct(service : @host.Service, options : Options) -> Unit {
+  let address = if options.only_here {
+    "127.0.0.1"
+  } else {
+    @net.own_address().unwrap_or("this Mac's address")
+  }
+  @net.serve_direct(
+    port=options.port,
+    only_here=options.only_here,
+    on_ready=port => {
+      let port = if port == @net.DIRECT_PORT { "" } else { ":\{port}" }
+      println(
+        "Viewers can connect by address, NOT ENCRYPTED: \{address}\{port}",
+      )
+    },
+    (connection, address) => service.serve(connection, address),
+  )
 }

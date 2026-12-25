@@ -1,6 +1,6 @@
 # Sharing a Mac
 
-`host/main` lets others see and control this Mac through a RustDesk server. It has shared a real screen, mouse and keyboard with our own viewer on the same Mac. Sound, the clipboard and files work in tests only. It has not been tried with the RustDesk app, over a network, or on a Retina or second display.
+`host/main` lets others see and control this Mac, through a RustDesk server or by its address. It has shared a real screen, mouse and keyboard with our own viewer on the same Mac. Sound, the clipboard and files work in tests only. It has not been tried with the RustDesk app, over a network, or on a Retina or second display.
 
 It needs an Apple silicon Mac, MoonBit and Homebrew's `libvpx`. From the repository root:
 
@@ -15,6 +15,26 @@ It shows this Mac's ID and a password that is good for one login, after which it
 - `quit` to stop sharing.
 
 The server, its key and the ID are kept in `~/Library/Application Support/desk/host.json`, which only you can read, so later runs need no options. Whoever has that file can pose as this Mac.
+
+## Without a server
+
+With `--direct`, viewers can also connect to this Mac's address, as with RustDesk's "direct IP access". No server is needed then:
+
+```bash
+moon run --release host/main -- --ask --direct
+```
+
+It shows the address to type into RustDesk or our viewer, and uses port 21118 unless `--port` names another. If the server and key are known, both ways work at once.
+
+**These connections are not encrypted**, because RustDesk's viewers do not encrypt them. Others in the same network could read and change everything, what is typed included. The password itself is not sent, but a weak one could be guessed from what is. So this is off unless you ask for it each time, and it belongs only in a network you trust. Do not forward the port from the Internet.
+
+To encrypt it, let only this Mac connect and come through SSH, which "Remote Login" allows:
+
+```bash
+moon run --release host/main -- --ask --direct --only-here
+```
+
+On the other computer, start `ssh -N -L 21118:127.0.0.1:21118 <user>@<this Mac>` and connect to `127.0.0.1`.
 
 ## Permissions
 
@@ -51,4 +71,4 @@ A viewer can also log in to copy files, as RustDesk's "Transfer file" does. It t
 
 ## Not there yet
 
-Copying files through the clipboard, connecting without a server, and switching resolutions. This program has no fixed password; [the app](../app/README.md#sharing-this-mac) does, and a window that asks. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.
+Copying files through the clipboard, finding other machines in the network, and switching resolutions. This program has no fixed password; [the app](../app/README.md#sharing-this-mac) does, and a window that asks. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.

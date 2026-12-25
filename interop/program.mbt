@@ -52,8 +52,7 @@ async fn Terminal::credentials(self : Terminal) -> (String, String) {
 /// Runs the program with a pattern for a screen until `use_it` returns, which
 /// must have made it quit.
 async fn with_program(
-  server : String,
-  key : String,
+  options : Array[String],
   settings : String,
   use_it : async (Terminal) -> Unit,
 ) -> Unit {
@@ -67,7 +66,7 @@ async fn with_program(
     let program = group.spawn(() => {
       @process.run(
         PROGRAM,
-        ["--pattern", "--server", server, "--key", key, "--settings", settings],
+        ["--pattern", "--settings", settings, ..options],
         stdin=Shared(stdin),
         stdout=Shared(stdout),
       )
@@ -114,8 +113,7 @@ async fn whole_program(world : World) -> String {
   let mut spent = ""
   let start = async fn(use_it : async (Terminal) -> Unit) {
     with_program(
-      world.server("registry"),
-      server_key(),
+      ["--server", world.server("registry"), "--key", server_key()],
       "\{world.here}/host.json",
       use_it,
     )
@@ -210,7 +208,7 @@ async fn real_server(world : World) -> String {
   let mut took = 0L
   let mut online = 0L
   let start = @async.now()
-  with_program(server, key, path, terminal => {
+  with_program(["--server", server, "--key", key], path, terminal => {
     let (id, password) = terminal.credentials()
     terminal.says("Viewers can connect.")
     online = @async.now() - start
@@ -227,4 +225,42 @@ async fn real_server(world : World) -> String {
     terminal.enter("quit")
   })
   "online after \{online} ms, five pictures after \{took} ms"
+}
+
+///|
+/// The program without any server: RustDesk's code and our own viewer come by
+/// its address. Only this machine can connect.
+async fn program_by_address(world : World) -> String {
+  with_program(
+    ["--direct", "--only-here", "--port", "0"],
+    "\{world.here}/direct.json",
+    terminal => {
+      let (_, password) = terminal.credentials()
+      let address = terminal.find("an address", line => {
+        line
+        .strip_prefix("Viewers can connect by address, NOT ENCRYPTED: ")
+        .map(address => address.to_owned())
+      })
+      world.input.write(@utf8.encode("visit \{address} \{password} 10\n"))
+      let login = world.reports.visit()
+      guard login.has_suffix(" 1280x720") else { fail(login) }
+      let end = world.reports.visit()
+      guard end.has_prefix("done ") else { fail(end) }
+      let (_, next) = terminal.credentials()
+      terminal.says("mouse 0 11 22")
+      terminal.says("left")
+      world.input.write(@utf8.encode("visit \{address} \{password} 1\n"))
+      assert_eq(world.reports.visit(), "refused Wrong Password")
+      let remote = @viewer.Remote::connect_direct(
+        address,
+        config=viewer_config(peer_id="", password=next),
+        allow_unencrypted=true,
+      )
+      defer remote.abort()
+      watch_pattern(remote, 10)
+      remote.disconnect()
+      terminal.enter("quit")
+    },
+  )
+  "RustDesk's code and our viewer watch by address, without a server; a spent password refused"
 }

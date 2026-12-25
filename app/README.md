@@ -35,11 +35,13 @@ This uses a second connection to the same machine. It logs in with a hash of the
 
 ## Sharing this Mac
 
-"Share this Mac…" under the form leads to a page with a switch. Sharing is off whenever the app starts, and only that switch turns it on. The first time it needs the address and key of a RustDesk server, and offers those of the form. While it is on, the page shows this Mac's ID, a one-time password and who is connected.
+"Share this Mac…" under the form leads to a page with a switch. Sharing is off whenever the app starts, and only that switch turns it on. Unless viewers connect by address, it needs the address and key of a RustDesk server the first time, and offers those of the form. While it is on, the page shows this Mac's ID, a one-time password and who is connected.
 
 - **With the one-time password** a viewer gets in without anybody accepting. It is good for one login, and then a new one shows.
 - **Without it** a viewer can ask. A question with its name, ID and address comes up, whatever the window shows, and the window stays in front of others until it is answered. Only the address is not the viewer's own claim. "Accept" works after one second, and no key presses it unless it was chosen with Tab.
 - **With a fixed password**, which is optional, someone can connect whenever sharing is on. It needs 8 characters with a capital letter, a small letter and a digit, as in RustDesk. Changing or removing it does not end sessions.
+
+**By address:** with "Let viewers connect by this Mac's address, too", no server is needed, and the fields for it can stay empty. Such connections are not encrypted, so only use this in a network you trust; [host/README.md](../host/README.md#without-a-server) says more. The app never keeps this choice.
 
 Whoever gets in sees the screen, uses the mouse and keyboard, hears what this Mac plays and shares its clipboard. A viewer can also come for files, and the question says so; it can then read and change everything you can. More is in [host/README.md](../host/README.md).
 

@@ -9,6 +9,9 @@ pub(all) struct Share {
   /// What is typed in the fields.
   server : String
   key : String
+  /// Viewers may also connect by address. Never kept, because that is not
+  /// encrypted.
+  direct : Bool
   /// They were filled with the server of the form to connect.
   offered : Bool
   /// The field to correct, and why.
@@ -27,6 +30,7 @@ pub fn Share::Share() -> Share {
     now: @link.Sharing(),
     server: "",
     key: "",
+    direct: false,
     offered: false,
     mistake: None,
     choosing: false,
@@ -43,6 +47,8 @@ pub(all) enum ShareMsg {
   Switched
   ServerTyped(String)
   KeyTyped(String)
+  /// Whether viewers may connect by address.
+  DirectSwitched
   NewPasswordPressed
   /// Opens the fields for a fixed password, or closes them.
   ChoosePressed
@@ -84,6 +90,7 @@ fn Share::update(
     ServerTyped(server) =>
       ({ ..self, server, offered: false, mistake: None, }, [])
     KeyTyped(key) => ({ ..self, key, offered: false, mistake: None, }, [])
+    DirectSwitched => ({ ..self, direct: !self.direct, mistake: None, }, [])
     NewPasswordPressed => (self, send(NewPassword))
     ChoosePressed =>
       ({ ..self, choosing: true, mistake: None, }, [AskAgain("fixed-password")])
@@ -109,7 +116,9 @@ fn Share::update(
 fn Share::start(self : Share) -> (Share, Array[Action]) {
   let server = self.server.trim().to_owned()
   let key = self.key.trim().to_owned()
-  let missing = if server == "" {
+  let missing = if self.direct && server == "" && key == "" {
+    None
+  } else if server == "" {
     Some(("share-server", "Enter the address of your RustDesk server."))
   } else if key == "" {
     Some(("share-key", "Enter the server's public key."))
@@ -121,7 +130,7 @@ fn Share::start(self : Share) -> (Share, Array[Action]) {
   }
   (
     { ..self, server, key, offered: false, mistake: None, },
-    [Send(Share(Start(server~, key~)))],
+    [Send(Share(Start(server~, key~, direct=self.direct)))],
   )
 }
 

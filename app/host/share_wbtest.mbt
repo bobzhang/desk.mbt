@@ -207,7 +207,7 @@ async fn Client::sharing(
 ///|
 /// Turns sharing on and waits until viewers can connect.
 async fn Hub::share(self : Hub, page : Client) -> @link.Sharing {
-  page.send(Share(Start(server=self.server(), key=server_key())))
+  page.send(Share(Start(server=self.server(), key=server_key(), direct=false)))
   page.sharing(sharing => sharing.state is Online)
 }
 
@@ -389,7 +389,7 @@ async test "turning it off and on again at once works" {
     defer remote.abort()
     seen(remote, pictured)
     page.send(Share(Stop))
-    page.send(Share(Start(server=hub.server(), key=server_key())))
+    page.send(Share(Start(server=hub.server(), key=server_key(), direct=false)))
     page.sharing(sharing => sharing.state is Starting) |> ignore
     let again = page.sharing(sharing => sharing.state is Online)
     assert_eq(again.id, on.id)
@@ -456,7 +456,7 @@ async test "what macOS does not allow" {
   let station = Station::pattern(denied=[ScreenRecording, Accessibility])
   with_hub(station~, (_, page, hub) => {
     assert_eq(page.sharing(_ => true).missing, [ScreenRecording, Accessibility])
-    page.send(Share(Start(server=hub.server(), key=server_key())))
+    page.send(Share(Start(server=hub.server(), key=server_key(), direct=false)))
     let off = page.sharing(sharing => {
       sharing.state is Off(error~) && error != ""
     })
@@ -480,7 +480,7 @@ async test "what macOS does not allow" {
 async test "another machine has the ID" {
   with_hub((_, page, hub) => {
     hub.taken = 1
-    page.send(Share(Start(server=hub.server(), key=server_key())))
+    page.send(Share(Start(server=hub.server(), key=server_key(), direct=false)))
     let title = page.until(got => {
       if got is Message(Notice(title~, ..)) {
         Some(title)
@@ -494,7 +494,7 @@ async test "another machine has the ID" {
     // A server that never takes us does not keep us busy forever.
     page.send(Share(Stop))
     hub.taken = 100
-    page.send(Share(Start(server=hub.server(), key=server_key())))
+    page.send(Share(Start(server=hub.server(), key=server_key(), direct=false)))
     page.sharing(sharing => {
       sharing.state is Off(error~) && error.contains("other machines")
     })
@@ -506,7 +506,7 @@ async test "another machine has the ID" {
 async test "what makes no sense is explained" {
   with_hub((bench, page, hub) => {
     let explains : async (String, String, String) -> Unit = (server, key, part) => {
-      page.send(Share(Start(server~, key~)))
+      page.send(Share(Start(server~, key~, direct=false)))
       page.sharing(sharing => {
         sharing.state is Off(error~) && error.contains(part)
       })
@@ -530,5 +530,54 @@ async test "what makes no sense is explained" {
     share.receive(SetPassword(password="Correct-horse-1"))
     assert_true(share.notices is [("The password was not saved", _)])
     assert_eq(@fs.read_text(path), "{")
+  })
+}
+
+///|
+/// Our own viewer, without a server.
+async fn visit_address(address : String, password : String) -> @viewer.Remote {
+  @viewer.Remote::connect_direct(
+    address,
+    config=@session.Config(
+      peer_id="",
+      my_id="987654321",
+      my_name="ann",
+      platform="Linux",
+      session_id=random_id(),
+      password~,
+      decoders=[VP9],
+    ),
+    allow_unencrypted=true,
+  )
+}
+
+///|
+async test "viewers come by address, with a server and without" {
+  with_hub((_, page, hub) => {
+    // Not unless asked for.
+    let sharing = hub.share(page)
+    assert_eq(sharing.address, "")
+    page.send(Share(Stop))
+    for way in [(hub.server(), server_key()), ("", "")] {
+      let (server, key) = way
+      page.send(Share(Start(server~, key~, direct=true)))
+      let sharing = page.sharing(sharing => {
+        sharing.state is Online && sharing.address != ""
+      })
+      assert_true(sharing.address.has_prefix("127.0.0.1:"))
+      assert_eq(sharing.id == "", server == "")
+      let remote = visit_address(sharing.address, sharing.password)
+      seen(remote, event => if event is LoggedIn(_) { Some(()) } else { None })
+      let sharing = page.sharing(sharing => !sharing.connected.is_empty())
+      assert_eq(sharing.connected[0].address, "127.0.0.1")
+      page.send(Share(Stop))
+      let sharing = page.sharing(sharing => sharing.state is Off(_))
+      assert_eq(sharing.address, "")
+      // The session ends with it, and nobody listens any more.
+      while remote.next() is Some(_) {
+
+      }
+      remote.abort()
+    }
   })
 }

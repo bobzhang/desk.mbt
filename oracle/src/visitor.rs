@@ -6,13 +6,14 @@
 //!
 //! `visit <how> <password> <frames>` on standard input starts a visit. `how` is `punch`, where
 //! the machine picks the relay ID, or `relay`, where the viewer does. `files` goes by the first
-//! way, and then on in `copier.rs`. The lines that begin with
+//! way, and then on in `copier.rs`. An address and port instead goes there without a server, a
+//! check or encryption, as RustDesk's client does for an address. The lines that begin with
 //! `visit` on standard output say how it goes.
 use crate::{
     base_key,
     message::*,
     rendezvous::*,
-    rustdesk::{secure_connection, AddrMangle},
+    rustdesk::{self, secure_connection, AddrMangle},
     server_keys,
     shims::Sha256,
     signed_id_pk,
@@ -89,6 +90,14 @@ pub async fn serve() {
     let _ = VISITS.set(visits_in);
     tokio::spawn(async move {
         while let Some(line) = visits.recv().await {
+            if let [_, address, password, frames] = line.split(' ').collect::<Vec<_>>()[..] {
+                if rustdesk::is_domain_port_str(address) || address.parse::<SocketAddr>().is_ok() {
+                    if let Err(e) = visit_address(address, password, frames).await {
+                        tell(&format!("visit failed: {e}"));
+                    }
+                    continue;
+                }
+            }
             while MACHINE.lock().unwrap().is_none() {
                 registered.notified().await;
             }
@@ -241,6 +250,12 @@ async fn visit(
         return crate::copier::session(&mut s, &id, password, frames).await;
     }
     session(&mut s, &id, password, frames.parse()?).await
+}
+
+async fn visit_address(address: &str, password: &str, frames: &str) -> ResultType<()> {
+    let to: SocketAddr = address.parse()?;
+    let mut s = Stream::from(TcpStream::connect(to).await?, to);
+    session(&mut s, address, password, frames.parse()?).await
 }
 
 pub fn sha256(parts: &[&[u8]]) -> Vec<u8> {

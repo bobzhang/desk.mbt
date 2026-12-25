@@ -16,7 +16,11 @@ pub async fn connect(server~ : String, server_key~ : String, peer_id~ : String, 
 
 pub async fn connect_direct(String, port? : UInt16, allow_unencrypted? : Bool, timeouts? : Timeouts) -> Connection
 
+pub async fn own_address() -> String?
+
 pub async fn serve(server~ : String, server_key~ : String, identity~ : Identity, on_status? : (Registration) -> Unit, timeouts? : Timeouts, async (Connection, String) -> Unit) -> Unit
+
+pub async fn serve_direct(port? : UInt16, only_here? : Bool, on_ready? : (UInt16) -> Unit, async (Connection, String) -> Unit) -> Unit
 
 // Errors
 #derive(Eq, @debug.Debug)

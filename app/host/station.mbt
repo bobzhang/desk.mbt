@@ -7,6 +7,10 @@ pub(all) struct Station {
   ask : (@link.Permission) -> Unit
   /// `None` if the screen cannot be recorded. This must not make macOS ask.
   open : () -> (&@desk_host.Desktop, @hosting.Permissions)?
+  /// Where viewers come that connect by address, 0 for any port.
+  port : UInt16
+  /// Only this Mac itself can connect by address.
+  only_here : Bool
 }
 
 ///|
@@ -34,12 +38,14 @@ pub fn Station::mac() -> Station {
       }
     },
     open: () => @mac.open_desktop(pattern=false, ask=false),
+    port: @net.DIRECT_PORT,
+    only_here: false,
   }
 }
 
 ///|
 /// A moving pattern instead of the screen, for tests: what viewers do to it is
-/// only printed. It behaves as if macOS did not allow what is `denied`, until
+/// only printed. By address only this Mac can connect. It behaves as if macOS did not allow what is `denied`, until
 /// asked.
 pub fn Station::pattern(denied~ : Array[@link.Permission] = []) -> Station {
   let denied = denied.copy()
@@ -55,5 +61,7 @@ pub fn Station::pattern(denied~ : Array[@link.Permission] = []) -> Station {
       let keyboard = !denied.contains(Accessibility)
       Some((desktop, { ..permissions, keyboard, }))
     },
+    port: 0,
+    only_here: true,
   }
 }

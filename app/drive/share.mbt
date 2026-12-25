@@ -1,5 +1,6 @@
 ///|
-/// One of our viewers that visits the app, which shares a pattern.
+/// One of our viewers that visits the app, which shares a pattern. Without an
+/// `id`, `server` is the app's own address.
 priv struct Guest {
   remote : @viewer.Remote
   mut frames : Int32
@@ -16,22 +17,23 @@ async fn visit(
   name~ : String,
   password~ : String = "",
 ) -> Guest {
-  let remote = @viewer.Remote::connect(
-    server~,
-    server_key=SERVER_KEY,
-    config=@session.Config(
-      peer_id=id,
-      my_id="987654321",
-      my_name=name,
-      platform="Linux",
-      session_id=@env.rand(8)
-        .unwrap()
-        .iter()
-        .fold(init=0UL, (id, byte) => (id << 8) | byte.to_int().to_uint64()),
-      password~,
-      decoders=[VP9],
-    ),
+  let config = @session.Config(
+    peer_id=id,
+    my_id="987654321",
+    my_name=name,
+    platform="Linux",
+    session_id=@env.rand(8)
+      .unwrap()
+      .iter()
+      .fold(init=0UL, (id, byte) => (id << 8) | byte.to_int().to_uint64()),
+    password~,
+    decoders=[VP9],
   )
+  let remote = if id == "" {
+    @viewer.Remote::connect_direct(server, config~, allow_unencrypted=true)
+  } else {
+    @viewer.Remote::connect(server~, server_key=SERVER_KEY, config~)
+  }
   let guest = { remote, frames: 0, wrong_password: false, closed: None, }
   group.spawn_bg(no_wait=true, allow_failure=true, () => {
     defer remote.abort()
@@ -246,7 +248,29 @@ async fn drive_share(
     window.says("share-status", "Off.")
     window.click("remove-password")
     window.says("fixed-state", "None.")
-    // The server is still there.
+    // By address it takes no server.
+    window.fill("share-server", "")
+    window.fill("share-key", "")
+    window.click("share-direct")
+    window.picture("21-share-by-address")
+    window.click("share-switch")
+    window.says("share-address", "127.0.0.1:")
+    window.is_gone("share-id")
+    let guest = visit(
+      group,
+      window.content("share-address"),
+      "",
+      name="eve",
+      password=window.content("share-password"),
+    )
+    guest.sees()
+    window.says("sign", "eve")
+    window.picture("22-shared-by-address")
+    window.click("share-switch")
+    guest.is_sent_away()
+    window.click("share-direct")
+    window.fill("share-server", server)
+    window.fill("share-key", SERVER_KEY)
     window.click("share-switch")
     window.says("share-status", "Viewers can connect.")
     window.click("share-back")
@@ -262,12 +286,12 @@ async fn drive_share(
     )
     window.type_blindly()
     window.shows("accept")
-    window.picture("21-question-while-watching")
+    window.picture("23-question-while-watching")
     window.click("accept")
     window.says("sign", "dee")
     guest.sees()
     window.wait("focus", "document.activeElement?.id === 'picture'")
-    window.picture("22-watched-while-watching")
+    window.picture("24-watched-while-watching")
     window.click("disconnect")
     window.shows("connect")
     window.shows("sign-show")
