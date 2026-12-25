@@ -85,6 +85,8 @@ pub(all) enum FromPage {
   Focus
   /// About transferring files.
   Files(FilesFromPage)
+  /// About sharing this Mac, which has nothing to do with the session.
+  Share(ShareFromPage)
   /// Tries again at once instead of waiting; see `Reconnecting`.
   Reconnect
   /// Makes the window fill the screen, or stop doing so.
@@ -164,6 +166,8 @@ pub(all) enum ToPage {
   Allowed(sound~ : Bool, clipboard~ : Bool, files~ : Bool)
   /// About transferring files.
   Files(FilesToPage)
+  /// Sharing this Mac, as it stands.
+  Share(Sharing)
   /// A new cursor. Its RGBA pixels are at `/cursor/<id>?<token>`.
   CursorShape(
     id~ : String,

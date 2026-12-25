@@ -22,6 +22,9 @@ test "messages survive the trip" {
     Sound(true),
     Decoding(display=0, fps=None, queued=3),
     Decoding(display=0, fps=Some(90), queued=0),
+    Share(Start(server="s", key="k")),
+    Share(Accept(viewer=3)),
+    Share(AskSystem(Accessibility)),
   ]
   for message in from_page {
     assert_eq(@link.FromPage::decode(message.encode()), message)
@@ -40,6 +43,21 @@ test "messages survive the trip" {
     ),
     Sound(false),
     CursorShape(id="18446744073709551615", width=1, height=2, hot_x=3, hot_y=4),
+    Share(Sharing()),
+    Share({
+      ..Sharing(),
+      state: Refused(why="too frequent"),
+      missing: [ScreenRecording],
+      asking: [
+        {
+          number: 1,
+          name: "ann",
+          id: "1",
+          address: "192.0.2.1",
+          wrong_password: true,
+        },
+      ],
+    }),
   ]
   for message in to_page {
     assert_eq(@link.ToPage::decode(message.encode()), message)

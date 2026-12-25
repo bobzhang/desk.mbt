@@ -28,25 +28,43 @@ struct Host {
 /// asks with `ask_full_screen` that the window fill the screen, or stop. Without a
 /// `clipboard` nothing is shared. Tests give a folder in `files`, so that they
 /// never see the user's own.
+///
+/// `station` is what the page can share. `come_forward` is told `true` each time
+/// someone asks to be let in, so that the window comes to the front, and `false`
+/// when nobody asks any more. `count_viewers` is told how many are connected.
 pub async fn Host::start(
   dist~ : String,
   settings~ : String,
   group~ : @async.TaskGroup,
+  station~ : Station,
   ask_full_screen~ : (Bool) -> Unit = _ => (),
+  come_forward~ : (Bool) -> Unit = _ => (),
+  count_viewers~ : (Int32) -> Unit = _ => (),
   clipboard? : @clipboard.Clipboard,
   patience~ : Patience = Patience(),
   files? : String,
 ) -> Host {
   let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
   errdefer server.close()
+  let share = Share(
+    station~,
+    folder=@path.Path(settings).dirname().to_string(),
+    group~,
+    come_forward~,
+    count_viewers~,
+  )
+  let control = Control(
+    settings, group, ask_full_screen, clipboard, patience, files, share,
+  )
+  group.spawn_bg(no_wait=true, () => {
+    share.report(message => control.tell(message))
+  })
   {
     server,
     authority: server.local_addr().to_string(),
     token: @hex.encode(random(32)),
     dist,
-    control: Control(
-      settings, group, ask_full_screen, clipboard, patience, files,
-    ),
+    control,
   }
 }
 
@@ -78,9 +96,20 @@ pub async fn Host::full_screen_changed(self : Host, on : Bool) -> Unit {
 }
 
 ///|
-/// Ends a running session with a goodbye. Takes at most about a second.
+/// Tell this when the window becomes active: the user may come from the System
+/// Settings.
+pub fn Host::look_again(self : Host) -> Unit {
+  self.control.share.changed()
+}
+
+///|
+/// Ends a running session with a goodbye, and those of others with this Mac.
+/// Takes at most about a second.
 pub async fn Host::shut_down(self : Host) -> Unit {
-  self.control.shut_down()
+  @async.with_task_group(group => {
+    group.spawn_bg(() => self.control.share.shut_down())
+    self.control.shut_down()
+  })
 }
 
 ///|

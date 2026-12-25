@@ -2,6 +2,8 @@ import {
   "desk/clipboard",
   "desk/clipboard/system",
   "desk/proto",
+  "desk/session",
+  "desk/viewer",
   "moonbit-community/proton_cdp/client",
   "moonbit-community/proton_cdp/page",
   "moonbitlang/core/async",

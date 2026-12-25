@@ -78,6 +78,7 @@ pub(all) enum FromPage {
   ShareClipboard(Bool)
   Focus
   Files(FilesFromPage)
+  Share(ShareFromPage)
   Reconnect
   FullScreen(Bool)
   Blur
@@ -93,6 +94,12 @@ pub(all) struct Held {
   ctrl : Bool
   shift : Bool
   meta : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Permission {
+  ScreenRecording
+  Accessibility
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
@@ -128,6 +135,43 @@ pub(all) struct Screen {
   width : Int32
   height : Int32
 }
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum ShareFromPage {
+  Start(server~ : String, key~ : String)
+  Stop
+  NewPassword
+  Accept(viewer~ : Int32)
+  Disconnect(viewer~ : Int32)
+  SetPassword(password~ : String)
+  RemovePassword
+  AskSystem(Permission)
+  Check
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum ShareState {
+  Off(error~ : String)
+  Starting
+  Online
+  Offline
+  Refused(why~ : String)
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Sharing {
+  state : ShareState
+  server : String
+  key : String
+  id : String
+  password : String
+  fixed_password : Bool
+  missing : Array[Permission]
+  control : Bool
+  asking : Array[Viewer]
+  connected : Array[Viewer]
+}
+pub fn Sharing::Sharing() -> Self
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Side {
@@ -169,6 +213,7 @@ pub(all) enum ToPage {
   Sound(Bool)
   Allowed(sound~ : Bool, clipboard~ : Bool, files~ : Bool)
   Files(FilesToPage)
+  Share(Sharing)
   CursorShape(id~ : String, width~ : Int32, height~ : Int32, hot_x~ : Int32, hot_y~ : Int32)
   CursorSelected(id~ : String)
   CursorPosition(x~ : Int32, y~ : Int32)
@@ -207,6 +252,15 @@ pub(all) struct VideoHead {
 }
 pub fn VideoHead::read(BytesView) -> Self?
 pub fn VideoHead::write(Self) -> Bytes
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Viewer {
+  number : Int32
+  name : String
+  id : String
+  address : String
+  wrong_password : Bool
+}
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Where {

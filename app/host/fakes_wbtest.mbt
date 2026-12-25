@@ -258,6 +258,10 @@ priv struct Bench {
   machine : Machine
   /// What the page asked of the window.
   asked_full_screen : Array[Bool]
+  /// When the window was brought to the front and let go again.
+  came_forward : Array[Bool]
+  /// How many viewers were connected, after each change.
+  counts : Array[Int32]
 }
 
 ///|
@@ -266,6 +270,7 @@ async fn with_bench(
   test_ : async (Bench) -> Unit,
   clipboard? : @clipboard.Clipboard,
   patience~ : Patience = Patience(),
+  station~ : Station = Station::pattern(),
 ) -> Unit {
   let folder = @fs.tmpdir(prefix="desk-host")
   defer @fs.remove(folder, recursive=true)
@@ -280,17 +285,22 @@ async fn with_bench(
       )
       @fs.mkdir("\{folder}/files")
       let asked_full_screen = []
+      let counts = []
+      let came_forward = []
       let host = Host::start(
         dist=folder,
         settings="\{folder}/data/settings.json",
         group~,
+        station~,
         ask_full_screen=on => asked_full_screen.push(on),
+        come_forward=asking => came_forward.push(asking),
+        count_viewers=count => counts.push(count),
         clipboard?,
         patience~,
         files="\{folder}/files",
       )
       group.spawn_bg(no_wait=true, () => host.run())
-      test_({ host, folder, machine, asked_full_screen, })
+      test_({ host, folder, machine, asked_full_screen, came_forward, counts, })
       group.return_immediately()
     })
   })
@@ -381,6 +391,12 @@ async fn Client::next(self : Client) -> Got {
       Frame(head, bytes[@link.VIDEO_HEAD_LENGTH:].to_owned())
     }
   }
+}
+
+///|
+/// The next one that is not about sharing this Mac, which comes when it likes.
+async fn Client::next_other(self : Client) -> Got {
+  self.until(got => if got is Message(Share(_)) { None } else { Some(got) })
 }
 
 ///|

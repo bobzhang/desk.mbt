@@ -120,6 +120,26 @@ extern "js" fn Element::on_resize(self : Element, run : () -> Unit) = "(e, run) 
 extern "js" fn focus(id : String) = "id => { document.getElementById(id)?.focus({ preventScroll: true }) }"
 
 ///|
+/// Moves the focus here until `resume`.
+extern "js" fn interrupt(id : String) =
+  #|id => {
+  #|  const here = document.getElementById(id), before = document.activeElement
+  #|  if (!here) return
+  #|  if (!here.contains(before)) globalThis.deskInterrupted = before
+  #|  here.focus({ preventScroll: true })
+  #|}
+
+///|
+/// Gives the focus back, unless it has gone somewhere else.
+extern "js" fn resume() =
+  #|() => {
+  #|  const before = globalThis.deskInterrupted
+  #|  globalThis.deskInterrupted = undefined
+  #|  const now = document.activeElement
+  #|  if (before?.isConnected && (!now || now === document.body)) before.focus({ preventScroll: true })
+  #|}
+
+///|
 /// Whether this element has the focus and our window the keyboard.
 extern "js" fn has_keyboard(id : String) -> Bool = "id => document.hasFocus() && document.activeElement?.id === id"
 

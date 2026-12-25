@@ -47,7 +47,8 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - run: brew install libsodium
+      # The app shares this Mac with the host's code, which links libvpx.
+      - run: brew install libsodium libvpx
       # A new machine has no list of packages yet.
       - run: moon update
       - run: moon -C app fmt --check host link main drive page page/logic
