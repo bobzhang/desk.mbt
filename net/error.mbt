@@ -9,6 +9,26 @@ pub(all) enum Stage {
 }
 
 ///|
+/// Why a connection goes through the relay.
+pub(all) enum Detour {
+  /// The peer went there by itself, because of its own settings or the server's.
+  PeerWent
+  /// The peer's router gives it another port for everyone it talks to.
+  PeerRouter
+  /// The peer named an address in its network, which is not ours.
+  OtherNetwork
+  /// Nobody can come to the address that the server has seen, or we cannot go
+  /// there from our port.
+  NoWay
+  /// The peer said that it waits in our network, but it was not reached.
+  NotReachedNearby(NetError)
+  /// Nobody came through the routers in time.
+  NotLetThrough
+  /// Somebody was there, but not the peer.
+  NotPeer(NetError)
+}
+
+///|
 /// Why a connection failed. Cancelling the task raises the runtime's own signal
 /// instead, never one of these.
 #derive(Debug, Eq)

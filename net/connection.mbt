@@ -15,6 +15,7 @@ struct Connection {
   mut stage : Stage
   /// Nothing is in between but the network.
   mut direct : Bool
+  mut detour : Detour?
   /// The key the peer proved to have.
   mut identity : Bytes?
   /// When `receive` began to wait for the bytes that have not come yet.
@@ -44,6 +45,7 @@ fn Connection::over(
     closed: false,
     stage,
     direct: false,
+    detour: None,
     identity: None,
     waiting_since: None,
   }
@@ -68,6 +70,12 @@ pub fn Connection::is_encrypted(self : Connection) -> Bool {
 /// Whether it leads straight to the peer, and not through a relay.
 pub fn Connection::is_direct(self : Connection) -> Bool {
   self.direct
+}
+
+///|
+/// Why it is not direct, for a connection through a relay that we made.
+pub fn Connection::detour(self : Connection) -> Detour? {
+  self.detour
 }
 
 ///|

@@ -208,7 +208,7 @@ pub(all) enum Status {
   NeedCode(wrong~ : Bool)
   WaitingForApproval
   LoggingIn
-  Watching(hostname~ : String, username~ : String, platform~ : String, screens~ : Array[Screen], current~ : Int32, encrypted~ : Bool, direct~ : Bool)
+  Watching(hostname~ : String, username~ : String, platform~ : String, screens~ : Array[Screen], current~ : Int32, encrypted~ : Bool, direct~ : Bool, detour~ : String)
   Reconnecting(error~ : String, attempt~ : Int32, seconds~ : Int32)
 }
 

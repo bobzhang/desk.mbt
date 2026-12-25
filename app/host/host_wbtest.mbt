@@ -1006,3 +1006,14 @@ test "the mouse trace" {
     ),
   )
 }
+
+///|
+test "why a connection is relayed" {
+  let why = (error : @net.NetError) => why_relayed(NotReachedNearby(error))
+  assert_true(
+    why(Failed(Peer, "x: No route to host")).contains("Local Network"),
+  )
+  // By ID there is no "direct IP access" to turn on.
+  assert_false(why(Failed(Peer, "x: Connection refused")).contains("direct IP"))
+  assert_true(why(Timeout(Peer)).contains("firewall"))
+}

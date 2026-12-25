@@ -40,6 +40,7 @@ test "messages survive the trip" {
         current=0,
         encrypted=true,
         direct=true,
+        detour="",
       ),
     ),
     Sound(false),

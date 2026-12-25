@@ -650,6 +650,10 @@ async fn Control::watch(
   session.remote = Some(remote)
   session.encrypted = remote.is_encrypted()
   session.direct = remote.is_direct()
+  session.detour = remote.detour().map(why_relayed).unwrap_or("")
+  trace(() => {
+    "way \{if session.direct { "direct" } else { "relayed" }} \{session.detour}"
+  })
   // A relay can be on this machine, too, which says nothing.
   session.to_self = remote.is_direct() && remote.is_local()
   session.connected = true
@@ -754,6 +758,7 @@ async fn Control::on_event(
         platform,
         encrypted: session.encrypted,
         direct: session.direct,
+        detour: session.detour,
         keyboard: @input.Keyboard(
           platform~,
           mode=@input.Mode::for_peer(peer.version, platform),

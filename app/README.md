@@ -29,7 +29,7 @@ What is copied on one side can be pasted on the other: text, HTML, RTF and image
 
 ## Direct or relayed
 
-While you are connected by ID, the toolbar says "Direct" or "Relayed". It is direct when both computers are in the same network, and when their routers let them through to each other, which not all routers do. Everything else goes through the server's relay, which passes it on but cannot read it. In the same network, macOS has to allow the app the local network.
+While you are connected by ID, the toolbar says "Direct" or "Relayed". It is direct when both computers are in the same network, and when their routers let them through to each other, which not all routers do. Everything else goes through the server's relay, which passes it on but cannot read it. Point at "Relayed" to read why it was not direct. In the same network, macOS has to allow the app the local network.
 
 ## Machines nearby
 
@@ -66,7 +66,7 @@ Started from a terminal, as `app/run.sh` does, the permissions are those of the 
 
 Next to `settings.json`, `share.json` holds the server, the ID and the key that proves it, and `share-password.json` the hash of the fixed password. Only you can read them. Whoever has the first can pose as this Mac, and whoever has the second can log in. This is not the ID of the [program in `host/`](../host/README.md), which has a file of its own.
 
-`app/run.sh --trace-mouse` prints every mouse event that goes to the other machine, and that machine's RustDesk version, to find out where a click gets lost. It never prints what you type.
+`app/run.sh --trace-mouse` prints every mouse event that goes to the other machine, and that machine's RustDesk version, to find out where a click gets lost, and why a connection was not direct. It never prints what you type.
 
 `app/run.sh --pattern` shares a moving pattern instead of the screen, and only prints what viewers do. It needs no permission.
 

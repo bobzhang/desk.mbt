@@ -377,11 +377,13 @@ fn bar(model : Model, status : @link.Status, emit : @rabbita.Emit[Msg]) -> Html 
       current~,
       encrypted~,
       direct~,
+      detour~,
     ) else {
     return @html.nothing
   }
   toolbar(
-    model, hostname, username, platform, screens, current, encrypted, direct, emit,
+    model, hostname, username, platform, screens, current, encrypted, direct, detour,
+    emit,
   )
 }
 
@@ -395,6 +397,7 @@ fn toolbar(
   current : Int32,
   encrypted : Bool,
   direct : Bool,
+  detour : String,
   emit : @rabbita.Emit[Msg],
 ) -> Html {
   let controls = model.controls()
@@ -424,7 +427,7 @@ fn toolbar(
         title=if direct {
           "Encrypted, and straight to the machine, without a relay"
         } else {
-          "Encrypted, through the server's relay, which cannot read it"
+          "Encrypted, through the server's relay, which cannot read it. \{detour}"
         },
         if direct {
           "Direct"

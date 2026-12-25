@@ -31,6 +31,7 @@ fn watching(current~ : Int32 = 0) -> @logic.Msg {
         current~,
         encrypted=true,
         direct=false,
+        detour="",
       ),
     ),
   )

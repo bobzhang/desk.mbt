@@ -76,6 +76,12 @@ pub fn Remote::is_direct(self : Remote) -> Bool {
 }
 
 ///|
+/// Why it goes through a relay, if it does.
+pub fn Remote::detour(self : Remote) -> @net.Detour? {
+  self.connection.detour()
+}
+
+///|
 /// The key by which the machine proved who it is, for `connect` to ask for
 /// later. `None` for a connection by address.
 pub fn Remote::identity(self : Remote) -> Bytes? {

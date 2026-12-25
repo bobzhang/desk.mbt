@@ -83,7 +83,7 @@ priv struct Route {
   /// Joins both sides at the relay. `None` if the peer did not ask for a relay
   /// itself, in which case we must.
   uuid : String?
-  direct : Direct?
+  direct : Result[Direct, Detour]
 }
 
 ///|
@@ -141,9 +141,13 @@ pub async fn connect(
   guard identity is None || identity == Some(peer_key) else {
     raise OtherIdentity
   }
-  if route.direct is Some(direct) &&
-    request.go_directly(direct, peer_key) is Some(connection) {
-    return connection
+  let detour = match route.direct {
+    Ok(way) =>
+      match request.go_directly(way, peer_key) {
+        Ok(connection) => return connection
+        Err(detour) => detour
+      }
+    Err(detour) => detour
   }
   rendezvous.close()
   let uuid = match route.uuid {
@@ -154,20 +158,20 @@ pub async fn connect(
   errdefer connection.close()
   connection.secure(peer_id~, peer_key~, timeouts)
   connection.identity = Some(peer_key)
+  connection.detour = Some(detour)
   connection
 }
 
 ///|
-/// The peer without the relay, or `None` if it cannot be reached like that or is
+/// The peer without the relay, or why it cannot be reached like that. It can be
 /// another machine, which has the same address in another network.
 async fn Request::go_directly(
   self : Request,
   way : Direct,
   peer_key : Bytes,
-) -> Connection? {
-  let reply = self.timeouts.reply.min(LOCAL_REPLY)
-  try {
-    let connection = match way {
+) -> Result[Connection, Detour] {
+  let connection = try {
+    match way {
       Nearby(address) =>
         open(
           address,
@@ -176,22 +180,32 @@ async fn Request::go_directly(
           max_length=MAX_BEFORE_LOGIN,
         )
       Through(from~, to~, within~) => {
-        guard dial(from, to, within) is Some(connection) else { return None }
+        guard dial(from, to, within) is Some(connection) else {
+          return Err(NotLetThrough)
+        }
         connection
       }
     }
-    errdefer connection.close()
-    connection.secure(peer_id=self.peer_id, peer_key~, {
-      ..self.timeouts,
-      reply,
-    })
-    connection.identity = Some(peer_key)
-    connection.direct = true
-    Some(connection)
   } catch {
     error if @async.is_being_cancelled() => raise error
-    _ => None
+    NetError::Timeout(stage) => return Err(NotReachedNearby(Timeout(stage)))
+    NetError::Failed(stage, why) =>
+      return Err(NotReachedNearby(Failed(stage, why)))
+    error => return Err(NotReachedNearby(Failed(Peer, error.to_string())))
   }
+  let reply = self.timeouts.reply.min(LOCAL_REPLY)
+  connection.secure(peer_id=self.peer_id, peer_key~, { ..self.timeouts, reply, }) catch {
+    error => {
+      connection.close()
+      if @async.is_being_cancelled() {
+        raise error
+      }
+      return Err(NotPeer(Failed(Peer, error.to_string())))
+    }
+  }
+  connection.identity = Some(peer_key)
+  connection.direct = true
+  Ok(connection)
 }
 
 ///|
@@ -344,9 +358,12 @@ fn Request::punched(
     uuid: None,
     direct: match response.union {
       IsLocal(true) =>
-        local_address(response.socket_addr).map(address => Nearby(address))
+        match local_address(response.socket_addr) {
+          Some(address) => Ok(Nearby(address))
+          None => Err(OtherNetwork)
+        }
       // Its router gives it another port for us than for the server.
-      NatType(SYMMETRIC) => None
+      NatType(SYMMETRIC) => Err(PeerRouter)
       _ =>
         if outside_address(
             response.socket_addr,
@@ -355,9 +372,9 @@ fn Request::punched(
           is Some(to) &&
           connection.share_port() is Some(from) {
           let within = (took * 6).max(LEAST_THROUGH).min(MOST_THROUGH).to_int()
-          Some(Through(from~, to~, within=within.min(self.timeouts.connect)))
+          Ok(Through(from~, to~, within=within.min(self.timeouts.connect)))
         } else {
-          None
+          Err(NoWay)
         }
     },
   }
@@ -383,7 +400,7 @@ fn Request::relayed(
     },
     relay: self.relay_address(response.relay_server),
     uuid: Some(response.uuid),
-    direct: None,
+    direct: Err(PeerWent),
   }
 }
 

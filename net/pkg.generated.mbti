@@ -57,6 +57,7 @@ pub fn Announcement::Announcement(id? : String, hostname~ : String, platform~ : 
 
 type Connection
 pub fn Connection::close(Self) -> Unit
+pub fn Connection::detour(Self) -> Detour?
 pub fn Connection::identity(Self) -> Bytes?
 pub fn Connection::is_direct(Self) -> Bool
 pub fn Connection::is_encrypted(Self) -> Bool
@@ -65,6 +66,16 @@ pub fn Connection::quiet_for(Self) -> Int64
 pub async fn Connection::receive(Self) -> Bytes?
 pub async fn Connection::send(Self, BytesView) -> Unit
 pub fn Connection::set_max_length(Self, Int32) -> Unit
+
+pub(all) enum Detour {
+  PeerWent
+  PeerRouter
+  OtherNetwork
+  NoWay
+  NotReachedNearby(NetError)
+  NotLetThrough
+  NotPeer(NetError)
+}
 
 pub(all) struct Identity {
   id : String

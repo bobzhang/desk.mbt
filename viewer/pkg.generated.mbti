@@ -17,6 +17,7 @@ pub async fn Remote::act(Self, (@session.Viewer) -> Unit raise) -> Unit
 pub async fn Remote::connect(server~ : String, server_key~ : String, config~ : @session.Config, token? : String, identity? : Bytes, timeouts? : @net.Timeouts) -> Self
 pub async fn Remote::connect_direct(String, config~ : @session.Config, allow_unencrypted? : Bool, timeouts? : @net.Timeouts) -> Self
 pub fn Remote::credential(Self) -> @session.Credential?
+pub fn Remote::detour(Self) -> @net.Detour?
 pub async fn Remote::disconnect(Self) -> Unit
 pub fn Remote::identity(Self) -> Bytes?
 pub fn Remote::is_direct(Self) -> Bool

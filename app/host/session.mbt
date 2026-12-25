@@ -34,6 +34,7 @@ priv struct Desktop {
   platform : @input.Platform
   encrypted : Bool
   direct : Bool
+  detour : String
   keyboard : @input.Keyboard
   mouse : @input.Mouse
   mut displays : Array[@session.Display]
@@ -64,6 +65,7 @@ priv struct Session {
   /// Known once connected.
   mut encrypted : Bool
   mut direct : Bool
+  mut detour : String
   /// The other machine is the one we are on.
   mut to_self : Bool
   mut desktop : Desktop?
@@ -103,6 +105,7 @@ fn Session::Session(with_password~ : Bool, comeback? : Comeback) -> Session {
     connected: false,
     encrypted: false,
     direct: false,
+    detour: "",
     to_self: false,
     desktop: None,
     focused: false,
@@ -320,6 +323,7 @@ fn Desktop::status(self : Desktop) -> @link.Status {
     current=self.current,
     encrypted=self.encrypted,
     direct=self.direct,
+    detour=self.detour,
   )
 }
 

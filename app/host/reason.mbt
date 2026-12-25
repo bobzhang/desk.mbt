@@ -40,6 +40,31 @@ fn reason(error : Error) -> String {
 }
 
 ///|
+/// Why a connection goes through the relay, in words for the user.
+fn why_relayed(detour : @net.Detour) -> String {
+  match detour {
+    PeerWent =>
+      "The other machine or the server asked for the relay, so no direct way was offered."
+    PeerRouter => "The other machine's router does not let anyone in directly."
+    OtherNetwork =>
+      "The other machine is in a different part of the network, which this Mac cannot reach."
+    NoWay => "The server gave no address that this Mac could go to directly."
+    NotReachedNearby(Failed(_, why)) if why.contains("No route to host") =>
+      "The other machine is in the same network, but macOS did not let this app reach it. Allow it in System Settings, Privacy & Security, Local Network."
+    NotReachedNearby(Failed(_, why)) if why.contains("Connection refused") =>
+      "The other machine is in the same network but took no connection there."
+    NotReachedNearby(Timeout(_)) =>
+      "The other machine is in the same network but did not answer there. A firewall on it may be in the way."
+    NotReachedNearby(error) =>
+      "The other machine is in the same network but was not reached there. \{reason(error)}"
+    NotLetThrough =>
+      "The routers in between did not let the two machines through to each other."
+    NotPeer(_) =>
+      "Something else answered at the other machine's address, so it was not used."
+  }
+}
+
+///|
 fn stage_name(stage : @net.Stage, start~ : Bool = true) -> String {
   let the = if start { "The" } else { "the" }
   match stage {

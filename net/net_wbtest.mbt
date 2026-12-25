@@ -793,6 +793,12 @@ async test "the relay is there when the way through the network is not" {
           )
           defer connection.close()
           assert_false(connection.is_direct())
+          match connection.detour() {
+            Some(NotPeer(_)) => assert_true(address == wrong)
+            Some(OtherNetwork) | Some(NotReachedNearby(_)) =>
+              assert_false(address == wrong)
+            _ => fail("another reason")
+          }
           connection.send(b"hello")
           assert_eq(connection.receive(), Some(b"hello"))
           group.return_immediately()

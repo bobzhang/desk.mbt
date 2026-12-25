@@ -598,6 +598,12 @@ async test "a viewer that cannot get through takes the relay" {
       )
       defer connection.close()
       assert_false(connection.is_direct())
+      match connection.detour() {
+        Some(NotReachedNearby(Failed(Peer, why))) =>
+          assert_true(same_network && why.contains("Connection refused"))
+        Some(NotLetThrough) => assert_false(same_network)
+        _ => fail("another reason")
+      }
       assert_true(connection.is_encrypted())
       connection.send(b"hello")
       assert_eq(connection.receive(), Some(b"hello"))

@@ -147,6 +147,8 @@ pub(all) enum Status {
     encrypted~ : Bool,
     /// Whether it goes straight to the machine, or else through a relay.
     direct~ : Bool,
+    /// Why it is not, for the user, or empty.
+    detour~ : String,
   )
   /// The connection was lost and comes back by itself. `error` says why it was
   /// lost, `attempt` counts from 1, and `seconds` is the wait before it, or 0
