@@ -190,7 +190,7 @@ Left: copying files through the clipboard, a fixed password for the command-line
 
 ### Phase 5: direct connections
 
-**Finding machines in the network** works both ways with RustDesk's `lan.rs`, in tests on one machine. The viewer asks by UDP broadcast when the user wants it, and the host answers while it takes viewers by address. In a real network, the viewer's search found a Mac running RustDesk. RustDesk's app searching for our host has not been tried. We do not send or read MAC addresses, which RustDesk uses to wake machines.
+**Finding machines in the network** works both ways with RustDesk's `lan.rs`, in tests on one machine. The viewer asks by UDP broadcast when the user wants it, and the host answers while it takes viewers by address. In a real network, the viewer's search found a Mac running RustDesk, and the viewer logged in to it by ID through a real server. By address that Mac refused, most likely because direct access is off there. RustDesk's app searching for our host has not been tried. We do not send or read MAC addresses, which RustDesk uses to wake machines.
 
 Left: UDP hole punching with KCP, IPv6, then TCP hole punching, which needs a bind-before-connect stub or a change to `core/async`.
 Everything works through the relay before this, so it affects speed, not function. WebRTC stays out unless needed: RustDesk depends on a patched fork.

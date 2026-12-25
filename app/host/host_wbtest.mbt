@@ -341,6 +341,24 @@ async test "the reasons why it ended are readable" {
 }
 
 ///|
+async test "a refused connection says what to change" {
+  // Nothing listens on a port that was just given back.
+  let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+  let port = server.local_addr().port
+  server.close()
+  with_bench(silent, bench => {
+    let page = bench.page()
+    page.send(ConnectDirect(address="127.0.0.1:\{port}", password=""))
+    assert_true(page.ended().contains("direct IP access"))
+  })
+  let refused = reason(@net.NetError::Failed(Rendezvous, "Connection refused"))
+  assert_false(refused.contains("direct IP access"))
+  let far = reason(@net.NetError::Failed(Peer, "connect(): No route to host"))
+  assert_true(far.contains("Local Network"))
+  assert_true(reason(@net.NetError::IdNotFound).contains("uses this server"))
+}
+
+///|
 async test "mistakes in the form and an unreachable server" {
   with_bench(silent, bench => {
     let page = bench.page()

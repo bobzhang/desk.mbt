@@ -6,7 +6,8 @@ fn reason(error : Error) -> String {
       "“\{address}” is not a valid address."
     @net.NetError::BadServerKey =>
       "The server key is not valid. Copy it from the server again."
-    @net.NetError::IdNotFound => "The server does not know this ID."
+    @net.NetError::IdNotFound =>
+      "The server does not know this ID. Compare it with the ID that RustDesk shows on the other machine, and check that RustDesk there uses this server."
     @net.NetError::Offline => "The other machine is offline."
     @net.NetError::KeyMismatch =>
       "The server uses a different key than the one entered."
@@ -17,6 +18,11 @@ fn reason(error : Error) -> String {
       "\{stage_name(stage)} did not answer in time."
     @net.NetError::Closed(stage) =>
       "\{stage_name(stage)} closed the connection."
+    // The system's own words, which do not say what to do.
+    @net.NetError::Failed(Peer, why) if why.contains("Connection refused") =>
+      "The other machine is there but takes no connections by address. RustDesk needs “direct IP access” for that, in its settings under Security. Or connect by ID."
+    @net.NetError::Failed(stage, why) if why.contains("No route to host") =>
+      "This Mac cannot reach \{stage_name(stage, start=false)}. Check that it is on and in the same network, and that macOS allows this app the local network: System Settings, Privacy & Security, Local Network."
     @net.NetError::Failed(stage, why) =>
       "The connection to \{stage_name(stage, start=false)} failed: \{why}"
     @net.NetError::NotEncrypted =>
