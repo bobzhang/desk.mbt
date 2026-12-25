@@ -189,6 +189,7 @@ fn send_mouse(
 ) -> Unit raise {
   for event in events {
     viewer.send(@proto.Message(union=MouseEvent(event)))
+    trace(() => describe_mouse(event))
   }
 }
 

@@ -968,3 +968,22 @@ async test "full screen is the window's to change" {
     assert_true(again.next_other() is Message(FullScreen(false)))
   })
 }
+
+///|
+test "the mouse trace" {
+  let mouse = @input.Mouse(platform=MacOS)
+  let events = mouse.button(Left, down=true, position=(1440, 270))
+  events.append(
+    mouse.button(Left, down=false, modifiers=Modifiers(shift=true, meta=true)),
+  )
+  debug_inspect(
+    events.map(describe_mouse),
+    content=(
+      #|[
+      #|  "move 1440,270",
+      #|  "down left 1440,270",
+      #|  "up left 1440,270 with keys Shift, Meta",
+      #|]
+    ),
+  )
+}

@@ -1,5 +1,5 @@
 ///|
-const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--clipboard <name>] [--files <folder>] [--pattern] [--serve]"
+const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--clipboard <name>] [--files <folder>] [--pattern] [--trace-mouse] [--serve]"
 
 ///|
 const IDENTIFIER = "dev.desk.viewer"
@@ -14,6 +14,8 @@ priv struct Options {
   mut files : String?
   /// To share instead of this Mac's screen, mouse and keyboard.
   mut pattern : Bool
+  /// To print the mouse events that go out.
+  mut trace_mouse : Bool
   mut serve : Bool
 }
 
@@ -27,6 +29,7 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
     clipboard: None,
     files: None,
     pattern: false,
+    trace_mouse: false,
     serve: false,
   }
   for rest = args {
@@ -50,6 +53,10 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
       }
       ["--pattern", .. rest] => {
         options.pattern = true
+        continue rest
+      }
+      ["--trace-mouse", .. rest] => {
+        options.trace_mouse = true
         continue rest
       }
       ["--serve", .. rest] => {
@@ -228,6 +235,9 @@ async fn main {
   guard Options::parse(@env.args()[1:]) is Some(options) else {
     println(USAGE)
     @env.exit(2)
+  }
+  if options.trace_mouse {
+    @host.trace_mouse()
   }
   let dist = match options.dist {
     Some(dist) => dist

@@ -712,6 +712,7 @@ async fn Control::on_event(
     LoggedIn(peer) => {
       let platform = @input.Platform::parse(peer.platform)
       let on_mac = @async.platform is MacOS
+      trace(() => "watching \{peer.platform}, RustDesk \{peer.version}")
       let desktop : Desktop = {
         peer,
         platform,
