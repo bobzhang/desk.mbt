@@ -33,6 +33,8 @@ open -n --stdout ~/Library/desk-host.txt "host/dist/Desk Host.app" --args --ask 
 
 The ID and password are then in that file, and there is nowhere to type `yes` or `quit`: end it in Activity Monitor. After each change to the program macOS wants it allowed again.
 
+Once it is packed and allowed, `host/share.sh --server <address> --key <key>` runs it from a terminal: it shows the ID and password, takes `yes 1`, `no 1` and `quit`, and stops after half an hour. `SHARE_MINUTES=10` in front of it changes that.
+
 ## Without sharing anything
 
 `--pattern` shows viewers a moving pattern and only prints what they do. It needs no permission.

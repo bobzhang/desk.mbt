@@ -192,6 +192,9 @@ async fn main {
       let (name, run) = case
       check(name, () => run(world))
     }
+    if only.contains("server") {
+      check("server", () => real_server(world))
+    }
     if only.contains("real") {
       check("real", () => real_mac(world))
     }

@@ -51,7 +51,12 @@ async fn Terminal::credentials(self : Terminal) -> (String, String) {
 ///|
 /// Runs the program with a pattern for a screen until `use_it` returns, which
 /// must have made it quit.
-async fn with_program(world : World, use_it : async (Terminal) -> Unit) -> Unit {
+async fn with_program(
+  server : String,
+  key : String,
+  settings : String,
+  use_it : async (Terminal) -> Unit,
+) -> Unit {
   guard @fs.exists(PROGRAM) else {
     fail("run `moon build --release --target native host/main` first")
   }
@@ -62,15 +67,7 @@ async fn with_program(world : World, use_it : async (Terminal) -> Unit) -> Unit 
     let program = group.spawn(() => {
       @process.run(
         PROGRAM,
-        [
-          "--pattern",
-          "--server",
-          world.server("registry"),
-          "--key",
-          server_key(),
-          "--settings",
-          "\{world.here}/host.json",
-        ],
+        ["--pattern", "--server", server, "--key", key, "--settings", settings],
         stdin=Shared(stdin),
         stdout=Shared(stdout),
       )
@@ -115,7 +112,15 @@ async fn watch_pattern(remote : @viewer.Remote, frames : Int32) -> Unit {
 async fn whole_program(world : World) -> String {
   let mut first = ""
   let mut spent = ""
-  with_program(world, terminal => {
+  let start = async fn(use_it : async (Terminal) -> Unit) {
+    with_program(
+      world.server("registry"),
+      server_key(),
+      "\{world.here}/host.json",
+      use_it,
+    )
+  }
+  start(terminal => {
     let (id, password) = terminal.credentials()
     first = id
     spent = password
@@ -178,11 +183,48 @@ async fn whole_program(world : World) -> String {
     })
     assert_true(reason.contains("manually"))
   })
-  with_program(world, terminal => {
+  start(terminal => {
     let (id, password) = terminal.credentials()
     assert_eq(id, first)
     assert_true(password != spent)
     terminal.enter("quit")
   })
   "RustDesk's code and our viewer logged in, the pattern was decoded, a guest was let in, the ID was kept"
+}
+
+///|
+/// The program with a pattern, and our viewer, through the server in the host's
+/// settings that DESK_SETTINGS names, or else the one on this machine. It runs only
+/// when named: it registers with that server. The server is not printed.
+async fn real_server(world : World) -> String {
+  let (server, key, path) = match @env.get_env_var("DESK_SETTINGS") {
+    None =>
+      (world.server("registry"), server_key(), "\{world.here}/server.json")
+    Some(path) =>
+      match @json.parse(@fs.read_text(path)) {
+        { "server": String(server), "key": String(key), .. } =>
+          (server, key, path)
+        _ => fail("no server in the settings")
+      }
+  }
+  let mut took = 0L
+  let mut online = 0L
+  let start = @async.now()
+  with_program(server, key, path, terminal => {
+    let (id, password) = terminal.credentials()
+    terminal.says("Viewers can connect.")
+    online = @async.now() - start
+    let begin = @async.now()
+    let remote = @viewer.Remote::connect(
+      server~,
+      server_key=key,
+      config=viewer_config(peer_id=id, password~),
+    )
+    defer remote.abort()
+    watch_pattern(remote, 5)
+    took = @async.now() - begin
+    terminal.says("now sees and controls this computer")
+    terminal.enter("quit")
+  })
+  "online after \{online} ms, five pictures after \{took} ms"
 }

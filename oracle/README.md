@@ -30,6 +30,8 @@ moon run interop -- hosting session
 
 The case `real` runs only when named. It shares this Mac's real screen, mouse and keyboard with our viewer, and needs `host/bundle.sh` and [macOS's permissions](../host/README.md). Leave the mouse and keyboard alone for the ten seconds it takes.
 
+The case `server` also runs only when named. It starts the host with a pattern for a screen and connects our viewer to it, through the server here, or through the one in the host's settings file that `DESK_SETTINGS` names. That registers the host with that server while it runs.
+
 Record the fixed handshakes that `moon test` replays on every backend:
 
 ```bash
