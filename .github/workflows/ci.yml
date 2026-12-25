@@ -32,7 +32,7 @@ jobs:
       # The zstd command checks our own Zstandard.
       - run: brew install libsodium libvpx zstd
       # Not a plain `moon fmt`, which would also check vendor/.
-      - run: moon fmt --check proto crypto zstd zstd/samples zstd/bench zstd/oracle wire handshake session hosting transfer files clipboard clipboard/system input input/system media media/oracle host host/mac host/main net viewer interop
+      - run: moon fmt --check proto crypto zstd zstd/samples zstd/bench zstd/oracle wire handshake session hosting transfer files clipboard clipboard/system input input/system media media/oracle media/sound media/sound/oracle host host/mac host/main net viewer interop
       - run: moon test --target all
 
   app:

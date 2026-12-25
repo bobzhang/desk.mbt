@@ -1,0 +1,35 @@
+// Generated file, DON'T EDIT IT
+package "desk/media/sound"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SoundError {
+  NotAllowed
+  NoDisplay
+  StoppedByUser
+  Failed(String)
+}
+
+// Types and methods
+type Sound
+pub fn Sound::channels(Self) -> UInt32
+pub fn Sound::close(Self) -> Unit
+pub async fn Sound::next(Self) -> Bytes? raise SoundError
+pub fn Sound::sample_rate(Self) -> UInt32
+pub async fn Sound::start(Source) -> Self raise SoundError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Source {
+  System
+  Tone(left~ : Double, right~ : Double)
+}
+
+// Type aliases
+
+// Traits
