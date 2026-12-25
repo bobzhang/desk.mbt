@@ -249,7 +249,7 @@ async fn share(
     new_password()
     if options.direct {
       let direct = () => {
-        serve_direct(service, options) catch {
+        serve_direct(service, options, settings, machine) catch {
           @net.NetError::Failed(_, why) =>
             println("Viewers cannot connect by address: \{why}")
           error => raise error
@@ -285,7 +285,12 @@ async fn share(
 }
 
 ///|
-async fn serve_direct(service : @host.Service, options : Options) -> Unit {
+async fn serve_direct(
+  service : @host.Service,
+  options : Options,
+  settings : @mac.Settings,
+  machine : @hosting.Machine,
+) -> Unit {
   let address = if options.only_here {
     "127.0.0.1"
   } else {
@@ -294,6 +299,23 @@ async fn serve_direct(service : @host.Service, options : Options) -> Unit {
   @net.serve_direct(
     port=options.port,
     only_here=options.only_here,
+    // Nobody else could connect anyway with `--only-here`.
+    announce?=if options.only_here {
+      None
+    } else {
+      Some(
+        @net.Announcement(
+          // Without a server the ID means nothing to anybody.
+          id=if settings.server == "" { "" } else { settings.id },
+          hostname=machine.hostname,
+          platform=machine.platform,
+        ),
+      )
+    },
+    on_announced=_ => println("Viewers in the network can find this Mac."),
+    on_hidden=why => {
+      println("Viewers have to type the address, not find it: \{why}")
+    },
     on_ready=port => {
       let port = if port == @net.DIRECT_PORT { "" } else { ":\{port}" }
       println(

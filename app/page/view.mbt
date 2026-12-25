@@ -193,6 +193,7 @@ fn connect_form(
         [way("by-id", false, "By ID"), way("by-address", true, "By address")],
       ),
       ..where_,
+      nearby(model, emit),
       div(class="field", [
         label(for_="password", [@html.text("Password "), span("optional")]),
         @html.input(

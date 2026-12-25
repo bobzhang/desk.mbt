@@ -7,8 +7,8 @@
 //! `visit <how> <password> <frames>` on standard input starts a visit. `how` is `punch`, where
 //! the machine picks the relay ID, or `relay`, where the viewer does. `files` goes by the first
 //! way, and then on in `copier.rs`. An address and port instead goes there without a server, a
-//! check or encryption, as RustDesk's client does for an address. The lines that begin with
-//! `visit` on standard output say how it goes.
+//! check or encryption, as RustDesk's client does for an address. `visit nearby <port>` looks
+//! for machines instead; see `lan.rs`. The lines that begin with `visit` on standard output say how it goes.
 use crate::{
     base_key,
     message::*,
@@ -90,6 +90,12 @@ pub async fn serve() {
     let _ = VISITS.set(visits_in);
     tokio::spawn(async move {
         while let Some(line) = visits.recv().await {
+            if let Some(port) = line.strip_prefix("visit nearby ").and_then(|port| port.parse().ok()) {
+                if let Err(e) = crate::lan::search(port).await {
+                    tell(&format!("visit failed: {e}"));
+                }
+                continue;
+            }
             if let [_, address, password, frames] = line.split(' ').collect::<Vec<_>>()[..] {
                 if rustdesk::is_domain_port_str(address) || address.parse::<SocketAddr>().is_ok() {
                     if let Err(e) = visit_address(address, password, frames).await {

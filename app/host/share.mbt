@@ -412,11 +412,11 @@ async fn Share::serve_as(
     self.new_password()
     self.changed()
     if settings.server == "" {
-      return self.serve_direct(run, service)
+      return self.serve_direct(run, service, machine)
     }
     if run.direct {
       group.spawn_bg(no_wait=true, () => {
-        self.serve_direct(run, service) catch {
+        self.serve_direct(run, service, machine) catch {
           // The server is still there.
           @net.NetError::Failed(_, why) =>
             self.notice("Nobody can connect by address", why)
@@ -449,8 +449,14 @@ async fn Share::serve_direct(
   self : Share,
   run : Run,
   service : @desk_host.Service,
+  machine : @hosting.Machine,
 ) -> Unit {
-  let { port, only_here, .. } = self.station
+  let { port, only_here, nearby_port, .. } = self.station
+  // Without a server this Mac's ID means nothing to anybody.
+  let id = match self.settings {
+    Some({ server, id, .. }) if server != "" => id
+    _ => ""
+  }
   let address = if only_here {
     "127.0.0.1"
   } else {
@@ -459,6 +465,20 @@ async fn Share::serve_direct(
   @net.serve_direct(
     port~,
     only_here~,
+    announce=@net.Announcement(
+      id~,
+      hostname=machine.hostname,
+      platform=machine.platform,
+      port=nearby_port,
+    ),
+    on_hidden=why => {
+      if self.is_current(run) {
+        self.notice(
+          "Others cannot find this Mac by its name",
+          "They can still type its address. If RustDesk runs here, it answers in place of desk (\{why}).",
+        )
+      }
+    },
     on_ready=port => {
       guard self.is_current(run) else { return }
       run.address = if port == @net.DIRECT_PORT {

@@ -27,6 +27,12 @@ In a session, all keys go to the machine. Ctrl+Alt+Shift+Escape moves the keyboa
 
 What is copied on one side can be pasted on the other: text, HTML, RTF and images. What the machine copies is put on this computer's clipboard. What is on this computer's clipboard goes to the machine only while the picture has the keyboard, which includes the moment a session starts. Copied files, and what password managers mark as secret, never go. "Share clipboard" in the toolbar turns this off, and "View only" does too. It works on macOS only so far, which may ask whether the app may paste from other apps.
 
+## Machines nearby
+
+"Find machines nearby" in the form asks the local network for three seconds and lists who answers: Macs that share by address with desk, and machines with RustDesk. Picking one fills in the form; nothing connects before you say so. The names are what the machines say themselves, so anyone in the network can claim any name. A machine with RustDesk has to allow "direct IP access" to be reached by address.
+
+Nothing is asked before you press it. The first time, macOS may ask whether the app may find devices in the local network, and without that nothing is found.
+
 ## Files
 
 "Files" in the toolbar opens this computer's folders next to the machine's; the picture stays below. Select with the mouse or the keyboard, with Shift and Command as usual, then "Send" or "Receive". Enter opens a folder and Backspace leaves it. A file that is already there is never replaced without asking. A file shows up under its name only once it is complete.

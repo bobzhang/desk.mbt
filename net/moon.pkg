@@ -6,9 +6,11 @@ import {
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/types",
   "moonbitlang/core/crypto/ed25519",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/json",
   "moonbitlang/core/string",
 }
 
@@ -21,10 +23,12 @@ import {
 supported_targets = "native"
 
 options(
+  "native-stub": [ "broadcast.c" ],
   "allow-experimental-packages": [
     "moonbitlang/core/async",
     "moonbitlang/core/async/io",
     "moonbitlang/core/async/os_error",
     "moonbitlang/core/async/socket",
+    "moonbitlang/core/async/types",
   ],
 )

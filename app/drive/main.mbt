@@ -664,6 +664,17 @@ async fn drive(
     window.click("by-address")
     window.shows("unencrypted")
     window.wait("focus", "document.activeElement?.id === 'address'")
+    window.click("find-nearby")
+    window.says("nearby", "oracle")
+    window.says("nearby", "tester, Linux, ID 123 456 789, 127.0.0.1")
+    window.says("nearby-state", "what the machines say themselves")
+    window.picture("7-nearby")
+    window.click("nearby-0")
+    window.wait("focus", "document.activeElement?.id === 'password'")
+    assert_eq(
+      window.text("document.getElementById('address').value"),
+      "127.0.0.1",
+    )
     window.fill("address", "127.0.0.1:\{ports["direct"]}")
     window.fill("password", "oracle-password")
     window.picture("7-by-address")
@@ -773,6 +784,8 @@ async fn main {
       ],
       extra_env={
         "DESK_DENY": "recording control",
+        // RustDesk's own code answers there, and nothing goes out on the network.
+        "DESK_NEARBY": "127.0.0.1:\{ports["nearby"]}",
         "DESK_DEBUG": "1",
         "DESK_MUTE": "1",
         "PROTON_REMOTE_DEBUGGING_PORT": "0",

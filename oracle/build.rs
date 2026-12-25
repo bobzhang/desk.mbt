@@ -16,6 +16,12 @@ fn function(source: &str, signature: &str) -> String {
     format!("{visibility}{}", &source[start..end])
 }
 
+/// The one-line constants with this in their names.
+fn constants(source: &str, name: &str) -> String {
+    let lines: Vec<_> = source.lines().filter(|l| l.starts_with("const ") && l.contains(name)).collect();
+    lines.join("\n")
+}
+
 /// Leaves out what only serves to write settings and logs as JSON: those crates are not here.
 fn without_serde(source: &str) -> String {
     let mut out = String::new();
@@ -99,6 +105,33 @@ fn main() {
     }
     out += "}\n";
     let dir = env::var("OUT_DIR").unwrap();
+    let lan = read("src/lan.rs");
+    let mut nearby = String::new();
+    for signature in [
+        "fn start_listening(",
+        "fn is_local_ping(",
+        "fn get_mac(",
+        "fn get_mac_by_ip(",
+        "fn get_ipaddr_by_peer<",
+        "struct BroadcastSockets {",
+        "fn send_query(",
+        "fn wait_response(",
+    ] {
+        nearby += &function(&lan, signature);
+    }
+    for (theirs, ours) in [
+        // Nothing here may reach the network the test runs in.
+        ("([0, 0, 0, 0], get_broadcast_port())", "([127, 0, 0, 1], get_listening_port())"),
+        ("[255, 255, 255, 255]", "[127, 0, 0, 1]"),
+    ] {
+        assert_eq!(nearby.matches(theirs).count(), 1, "{theirs}");
+        nearby = nearby.replace(theirs, ours);
+    }
+    fs::write(Path::new(&dir).join("lan.rs"), nearby).unwrap();
+    let discovery = read("src/lan/discovery.rs");
+    fs::write(Path::new(&dir).join("discovery.rs"), &discovery[..discovery.find("#[cfg(test)]").unwrap()]).unwrap();
+    let id = format!("{}\n{}", constants(&common, "UNTRUSTED_PEER_ID"), function(&common, "pub fn is_valid_untrusted_peer_id("));
+    fs::write(Path::new(&dir).join("common.rs"), id).unwrap();
     fs::write(Path::new(&dir).join("rustdesk.rs"), out).unwrap();
     fs::write(Path::new(&dir).join("fs.rs"), files(&read("libs/base/src/fs.rs"), &read("libs/base/src/fs/download.rs"))).unwrap();
     let mut out = String::new();

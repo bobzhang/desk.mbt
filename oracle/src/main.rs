@@ -19,10 +19,15 @@ pub mod tcp;
 
 mod copier;
 mod files;
+mod lan;
 /// RustDesk's own `fs.rs`: reads and writes files and folders, and keeps what is unfinished.
 #[allow(dead_code, unexpected_cfgs)]
 pub mod fs {
     include!(concat!(env!("OUT_DIR"), "/fs.rs"));
+}
+#[allow(dead_code)]
+pub mod common {
+    include!(concat!(env!("OUT_DIR"), "/common.rs"));
 }
 mod rustdesk;
 mod shims;
@@ -32,9 +37,10 @@ mod world;
 include!(concat!(env!("OUT_DIR"), "/protos/mod.rs"));
 
 pub extern crate anyhow;
+pub extern crate tokio;
 pub use anyhow::bail;
 pub use message as message_proto;
-pub use shims::{compress, config, filetime, get_version_number, log, proxy, serde_json, websocket};
+pub use shims::{compress, config, filetime, get_version_number, log, proxy, serde_json, websocket, whoami_hostname, wol, platform};
 pub use stream::Stream;
 /// Named by `tcp.rs` for its proxy support.
 pub trait IntoTargetAddr<'a> {}
@@ -240,6 +246,7 @@ async fn main() {
     }
     world::serve().await;
     visitor::serve().await;
+    lan::serve();
     println!("ready");
     // Lives as long as the test that started it: ends when standard input closes.
     let _ = tokio::task::spawn_blocking(|| std::io::stdin().lines().map_while(Result::ok).for_each(|line| world::command(&line))).await;

@@ -36,9 +36,11 @@ pub(all) struct Station {
   open : () -> (&@desk/host.Desktop, @hosting.Permissions)?
   port : UInt16
   only_here : Bool
+  nearby_port : UInt16
+  look_at : Array[String]?
 }
 pub fn Station::mac() -> Self
-pub fn Station::pattern(denied? : Array[@link.Permission]) -> Self
+pub fn Station::pattern(denied? : Array[@link.Permission], look_at? : Array[String]) -> Self
 
 // Type aliases
 

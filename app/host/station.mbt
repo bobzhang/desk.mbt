@@ -11,6 +11,10 @@ pub(all) struct Station {
   port : UInt16
   /// Only this Mac itself can connect by address.
   only_here : Bool
+  /// Where it answers those who look for machines in the network, 0 for any port.
+  nearby_port : UInt16
+  /// Where to look for other machines, instead of asking the whole network.
+  look_at : Array[String]?
 }
 
 ///|
@@ -40,14 +44,20 @@ pub fn Station::mac() -> Station {
     open: () => @mac.open_desktop(pattern=false, ask=false),
     port: @net.DIRECT_PORT,
     only_here: false,
+    nearby_port: @net.NEARBY_PORT,
+    look_at: None,
   }
 }
 
 ///|
 /// A moving pattern instead of the screen, for tests: what viewers do to it is
-/// only printed. By address only this Mac can connect. It behaves as if macOS did not allow what is `denied`, until
-/// asked.
-pub fn Station::pattern(denied~ : Array[@link.Permission] = []) -> Station {
+/// only printed. By address only this Mac can connect, and only `look_at` is
+/// asked for other machines. It behaves as if macOS did not allow what is
+/// `denied`, until asked.
+pub fn Station::pattern(
+  denied~ : Array[@link.Permission] = [],
+  look_at~ : Array[String] = [],
+) -> Station {
   let denied = denied.copy()
   {
     missing: () => denied.copy(),
@@ -63,5 +73,7 @@ pub fn Station::pattern(denied~ : Array[@link.Permission] = []) -> Station {
     },
     port: 0,
     only_here: true,
+    nearby_port: 0,
+    look_at: Some(look_at),
   }
 }

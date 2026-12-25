@@ -25,6 +25,8 @@ priv struct Control {
   mut last : (String, UInt64)?
   patience : Patience
   share : Share
+  /// Whether a search for machines in the network goes on.
+  mut looking : Bool
 }
 
 ///|
@@ -82,6 +84,7 @@ async fn Control::Control(
     last: None,
     patience,
     share,
+    looking: false,
   }
 }
 
@@ -160,6 +163,36 @@ async fn Control::full_screen_changed(self : Control, on : Bool) -> Unit {
 }
 
 ///|
+/// Looks for machines in the network for a few seconds, and tells the page about
+/// each at once.
+async fn Control::find_nearby(self : Control) -> Unit {
+  guard !self.looking else { return }
+  self.looking = true
+  let machines : Array[@link.Nearby] = []
+  self.tell(Nearby(machines~, looking=true))
+  self.group.spawn_bg(no_wait=true, allow_failure=true, () => {
+    @net.find_nearby(at?=self.share.station.look_at, machine => {
+      let { id, hostname, username, platform, address, is_direct, } = machine
+      machines.push({ id, hostname, username, platform, address, is_direct, })
+      let machines = machines.copy()
+      self.group.spawn_bg(no_wait=true, allow_failure=true, () => {
+        if self.looking {
+          self.tell(Nearby(machines~, looking=true))
+        }
+      })
+    }) catch {
+      error if @async.is_being_cancelled() => raise error
+      error =>
+        self.tell(
+          Notice(title="Cannot look for machines nearby", text="\{error}"),
+        )
+    }
+    self.looking = false
+    self.tell(Nearby(machines~, looking=false))
+  })
+}
+
+///|
 /// Handles one message from the page.
 async fn Control::receive(
   self : Control,
@@ -176,6 +209,7 @@ async fn Control::receive(
       return self.connect_by_id(server, key, peer_id, password)
     ConnectDirect(address~, password~) =>
       return self.connect_by_address(address, password)
+    FindNearby => return self.find_nearby()
     Quality(name) => {
       self.quality = match name {
         "low" => Low

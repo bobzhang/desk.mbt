@@ -190,7 +190,9 @@ Left: copying files through the clipboard, a fixed password for the command-line
 
 ### Phase 5: direct connections
 
-UDP hole punching with KCP, IPv6, LAN discovery, then TCP hole punching, which needs a bind-before-connect stub or a change to `core/async`.
+**Finding machines in the network** works both ways with RustDesk's `lan.rs`, in tests on one machine. The viewer asks by UDP broadcast when the user wants it, and the host answers while it takes viewers by address. It has not been tried in a real network, and we do not send or read MAC addresses, which RustDesk uses to wake machines.
+
+Left: UDP hole punching with KCP, IPv6, then TCP hole punching, which needs a bind-before-connect stub or a change to `core/async`.
 Everything works through the relay before this, so it affects speed, not function. WebRTC stays out unless needed: RustDesk depends on a patched fork.
 **Done when** two peers behind ordinary home routers connect directly, and fall back to the relay when they cannot.
 

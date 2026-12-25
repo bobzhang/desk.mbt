@@ -43,6 +43,8 @@ pub fn list_id(@link.Side) -> String
 
 pub fn list_key(String, shift~ : Bool, command~ : Bool, page~ : Int32) -> Move?
 
+pub fn nearby_name(@link.Nearby) -> String
+
 pub fn next_try(attempt~ : Int32, seconds~ : Int32) -> String
 
 pub fn offer((String) -> Bool) -> (Array[String], Bool)
@@ -155,6 +157,7 @@ pub(all) struct Model {
   peer_id : String
   address : String
   direct : Bool
+  nearby : Nearby
   mistake : (String, String)?
   notices : Array[Notice]
   can_control : Bool
@@ -175,6 +178,7 @@ pub fn Model::controls(Self) -> Bool
 pub fn Model::has_picture(Self) -> Bool
 pub fn Model::hears(Self) -> Bool
 pub fn Model::is_watching(Self) -> Bool
+pub fn Model::nearby_details(Self, @link.Nearby) -> String
 pub fn Model::update(Self, Msg) -> (Self, Array[Action])
 
 #derive(Eq, @debug.Debug)
@@ -200,6 +204,8 @@ pub(all) enum Msg {
   PeerTyped(String)
   AddressTyped(String)
   WayPicked(direct~ : Bool)
+  LookPressed
+  NearbyPicked(@link.Nearby)
   ConnectPressed(password~ : String)
   LoginPressed(password~ : String)
   AskPressed
@@ -218,6 +224,14 @@ pub(all) enum Msg {
   Files(FilesMsg)
   Share(ShareMsg)
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Nearby {
+  looked : Bool
+  looking : Bool
+  machines : Array[@link.Nearby]
+}
+pub fn Nearby::Nearby() -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Notice {

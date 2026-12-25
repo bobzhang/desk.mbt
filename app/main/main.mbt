@@ -201,11 +201,16 @@ fn show_viewers(
 
 ///|
 /// What can be shared. With a pattern, `DESK_DENY` names permissions of macOS to
-/// do without until someone asks for them, for tests.
+/// do without until someone asks for them, and `DESK_NEARBY` where to look for
+/// other machines, for tests.
 fn station(pattern~ : Bool) -> @host.Station {
   guard pattern else { return @host.Station::mac() }
   let denied = @env.get_env_var("DESK_DENY").unwrap_or("")
   @host.Station::pattern(
+    look_at=match @env.get_env_var("DESK_NEARBY") {
+      Some(address) => [address]
+      None => []
+    },
     denied=[
       ..if denied.contains("recording") {
         [@link.Permission::ScreenRecording]

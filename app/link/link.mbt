@@ -42,6 +42,9 @@ pub(all) enum FromPage {
   )
   /// Goes to the machine's own address, unencrypted. The page says so first.
   ConnectDirect(address~ : String, password~ : String)
+  /// Asks everybody in the network for machines to connect to. Only when the
+  /// user wants that: macOS may ask whether this app may do so.
+  FindNearby
   /// An empty password asks the other side to accept.
   Login(password~ : String)
   Code(code~ : String)
@@ -109,6 +112,21 @@ pub(all) struct Screen {
 }
 
 ///|
+/// A machine found in the network. All but the address is what it says itself.
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) struct Nearby {
+  /// An address for machines that have no ID.
+  id : String
+  /// These can be empty.
+  hostname : String
+  username : String
+  platform : String
+  address : String
+  /// It takes connections by address. Without this it may or may not.
+  is_direct : Bool
+}
+
+///|
 #derive(Eq, Debug, ToJson, FromJson)
 pub(all) enum Status {
   /// `error` says why the last attempt or session ended, or is empty.
@@ -150,6 +168,8 @@ pub(all) enum ToPage {
   /// are those of `FromPage`. A new connection starts balanced, with control.
   Watch(quality~ : String, view_only~ : Bool)
   Status(Status)
+  /// What `FindNearby` found so far, and whether it goes on.
+  Nearby(machines~ : Array[Nearby], looking~ : Bool)
   /// Something the other machine wants shown.
   Notice(title~ : String, text~ : String)
   /// Whether the window fills the screen. The system can change it, too.

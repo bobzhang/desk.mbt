@@ -226,6 +226,34 @@ input[aria-invalid="true"] {
   border-radius: 6px;
 }
 
+.nearby {
+  display: grid;
+  gap: 6px;
+}
+
+#nearby {
+  max-height: 190px;
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+#nearby button {
+  display: grid;
+  width: 100%;
+  height: auto;
+  margin-bottom: 4px;
+  padding: 6px 10px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#nearby-state:empty {
+  display: none;
+}
+
 #not-encrypted {
   color: var(--warning);
   font-weight: 500;

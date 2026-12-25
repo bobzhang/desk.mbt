@@ -19,6 +19,23 @@ pub mod config {
             (sk.0.to_vec(), pk.0.to_vec())
         }
         pub fn set_key_confirmed(_: bool) {}
+        /// Nothing is set.
+        pub fn get_option(_: &str) -> String {
+            String::new()
+        }
+    }
+    /// As RustDesk reads its `enable-` options: on unless switched off.
+    pub fn option2bool(_: &str, value: &str) -> bool {
+        value != "N"
+    }
+    #[derive(Debug, Default, Clone)]
+    pub struct DiscoveryPeer {
+        pub id: String,
+        pub username: String,
+        pub hostname: String,
+        pub platform: String,
+        pub online: bool,
+        pub ip_mac: std::collections::HashMap<String, String>,
     }
 }
 
@@ -63,7 +80,35 @@ pub mod websocket {
 macro_rules! quiet {
     ($($arg:tt)*) => {{ let _ = format!($($arg)*); }};
 }
+#[macro_export]
+macro_rules! allow_err {
+    ($e:expr) => {{ let _ = $e; }};
+}
+#[macro_export]
+macro_rules! throttled_log {
+    ($interval:expr, $level:ident, $($arg:tt)*) => {{ let _ = ($interval, format!($($arg)*)); }};
+}
+pub fn whoami_hostname() -> String {
+    "oracle".into()
+}
+pub mod platform {
+    pub fn get_active_username() -> String {
+        "tester".into()
+    }
+}
+pub mod wol {
+    #[derive(Clone, Copy, PartialEq)]
+    pub struct MacAddr([u8; 6]);
+    impl std::str::FromStr for MacAddr {
+        type Err = ();
+        fn from_str(text: &str) -> Result<Self, ()> {
+            let bytes: Vec<_> = text.split(':').map_while(|part| u8::from_str_radix(part, 16).ok()).collect();
+            bytes.try_into().map(Self).map_err(|_| ())
+        }
+    }
+}
 pub mod log {
+    pub use crate::quiet as trace;
     pub use crate::quiet as debug;
     pub use crate::quiet as error;
     pub use crate::quiet as info;

@@ -12,15 +12,19 @@ pub const DIRECT_PORT : UInt16 = 21118
 
 pub const MAX_BEFORE_LOGIN : Int32 = 1048576
 
+pub const NEARBY_PORT : UInt16 = 21119
+
 pub async fn connect(server~ : String, server_key~ : String, peer_id~ : String, token? : String, conn_type? : @proto.ConnType, identity? : Bytes, timeouts? : Timeouts) -> Connection
 
 pub async fn connect_direct(String, port? : UInt16, allow_unencrypted? : Bool, timeouts? : Timeouts) -> Connection
+
+pub async fn find_nearby(lasting? : Int32, at? : Array[String], (Nearby) -> Unit) -> Unit
 
 pub async fn own_address() -> String?
 
 pub async fn serve(server~ : String, server_key~ : String, identity~ : Identity, on_status? : (Registration) -> Unit, timeouts? : Timeouts, async (Connection, String) -> Unit) -> Unit
 
-pub async fn serve_direct(port? : UInt16, only_here? : Bool, on_ready? : (UInt16) -> Unit, async (Connection, String) -> Unit) -> Unit
+pub async fn serve_direct(port? : UInt16, only_here? : Bool, announce? : Announcement, on_ready? : (UInt16) -> Unit, on_announced? : (UInt16) -> Unit, on_hidden? : (String) -> Unit, async (Connection, String) -> Unit) -> Unit
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -43,6 +47,14 @@ pub(all) suberror NetError {
 }
 
 // Types and methods
+pub(all) struct Announcement {
+  id : String
+  hostname : String
+  platform : String
+  port : UInt16
+}
+pub fn Announcement::Announcement(id? : String, hostname~ : String, platform~ : String, port? : UInt16) -> Self
+
 type Connection
 pub fn Connection::close(Self) -> Unit
 pub fn Connection::identity(Self) -> Bytes?
@@ -59,6 +71,16 @@ pub(all) struct Identity {
   seed : Bytes
 }
 pub fn Identity::random() -> Self raise NetError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Nearby {
+  id : String
+  hostname : String
+  username : String
+  platform : String
+  address : String
+  is_direct : Bool
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Registration {

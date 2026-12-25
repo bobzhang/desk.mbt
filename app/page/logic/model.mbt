@@ -18,6 +18,7 @@ pub(all) struct Model {
   address : String
   /// Whether to connect by address, or by ID through a server.
   direct : Bool
+  nearby : Nearby
   /// The field to correct in the form, and why.
   mistake : (String, String)?
   notices : Array[Notice]
@@ -60,6 +61,7 @@ pub fn Model::Model() -> Model {
     peer_id: "",
     address: "",
     direct: false,
+    nearby: Nearby(),
     mistake: None,
     notices: [],
     can_control: true,
@@ -89,6 +91,9 @@ pub(all) enum Msg {
   AddressTyped(String)
   /// By address, or else by ID.
   WayPicked(direct~ : Bool)
+  /// To look for machines in the network.
+  LookPressed
+  NearbyPicked(@link.Nearby)
   /// Submitted forms bring the secret along, straight from the field.
   ConnectPressed(password~ : String)
   LoginPressed(password~ : String)
@@ -149,7 +154,16 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
       ({ ..self, linked: true, }, [Send(Ready(decoders~, full_colour~))])
     // A session may go on without us; its status comes when we are back.
     Unlinked =>
-      ({ ..self, linked: false, full_screen: false, }, [Control(false)])
+      (
+        {
+          ..self,
+          linked: false,
+          full_screen: false,
+          // Nobody tells us the end.
+          nearby: { ..self.nearby, looking: false, },
+        },
+        [Control(false)],
+      )
     Received(message) => self.receive(message)
     ServerTyped(server) => ({ ..self, server, mistake: None, }, [])
     KeyTyped(key) => ({ ..self, key, mistake: None, }, [])
@@ -170,6 +184,13 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
       (model, [Focus(model.first_field())])
     }
     WayPicked(_) => (self, [])
+    LookPressed if self.nearby.looking => (self, [])
+    LookPressed =>
+      (
+        { ..self, nearby: { looked: true, looking: true, machines: [], }, },
+        [Send(FindNearby)],
+      )
+    NearbyPicked(machine) => (self.pick(machine), [Focus("password")])
     ConnectPressed(password~) => self.connect(password)
     LoginPressed(password="") => (self, [Focus("login-password")])
     LoginPressed(password~) =>
@@ -423,6 +444,8 @@ fn Model::receive(
       (model, actions)
     }
     Status(status) => self.change_status(status)
+    Nearby(machines~, looking~) =>
+      ({ ..self, nearby: { looked: true, looking, machines, }, }, [])
     Notice(title~, text~) => {
       let notices = self.notices.filter(notice => {
         notice.title != title || notice.text != text

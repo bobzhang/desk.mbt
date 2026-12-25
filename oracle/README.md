@@ -20,6 +20,8 @@ The lines `cut`, `offline` and `online` on its standard input take the machine a
 
 The other way round, `src/visitor.rs` lets a machine of ours register and then visits it. The viewer uses RustDesk's `secure_connection`, and the server its way of packing addresses; what the viewer sends after the handshake is ours, written from RustDesk's client.
 
+For finding machines in the network, `src/lan.rs` runs both sides of RustDesk's `lan.rs`. `build.rs` changes one thing in them: they ask and listen on the loopback address only, so a test never reaches the network it runs in. `visit <address>` and `visit nearby <port>` on standard input go to an address and look for machines.
+
 That server also takes our own viewer to our machine. One case does this with the host program, which has to be built first. Run every case live over loopback, or name the ones to run:
 
 ```bash

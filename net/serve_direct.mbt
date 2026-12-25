@@ -15,17 +15,39 @@ const MAX_CALLERS : Int32 = 32
 ///
 /// With `only_here` just this machine can connect. `on_ready` gets the port,
 /// which the system picks if `port` is 0. Raises `Failed` if the port is taken.
+///
+/// With `announce`, this machine also answers those who look for machines in the
+/// network, so that nobody has to type its address. `on_announced` gets the port
+/// for that, and `on_hidden` why it does not work.
 pub async fn serve_direct(
   port~ : UInt16 = DIRECT_PORT,
   only_here~ : Bool = false,
+  announce? : Announcement,
   on_ready~ : (UInt16) -> Unit = _ => (),
+  on_announced~ : (UInt16) -> Unit = _ => (),
+  on_hidden~ : (String) -> Unit = _ => (),
   handle : async (Connection, String) -> Unit,
 ) -> Unit {
   let server = open_port(port, only_here~)
   defer server.close()
-  on_ready(server.local_addr().port)
+  let port = server.local_addr().port
+  on_ready(port)
   let mut callers = 0
   @async.with_task_group(group => {
+    if announce is Some(announcement) {
+      group.spawn_bg(no_wait=true, () => {
+        answer_nearby(
+          announcement,
+          direct=port,
+          only_here~,
+          on_ready=on_announced,
+        ) catch {
+          _ if @async.is_being_cancelled() => return
+          NetError::Failed(_, why) => on_hidden(why)
+          error => on_hidden(error.to_string())
+        }
+      })
+    }
     for ;; {
       let tcp = server.accept() catch {
         error if @async.is_being_cancelled() => raise error

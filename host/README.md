@@ -26,6 +26,8 @@ moon run --release host/main -- --ask --direct
 
 It shows the address to type into RustDesk or our viewer, and uses port 21118 unless `--port` names another. If the server and key are known, both ways work at once.
 
+While it runs, this Mac also answers viewers that look for machines in the network, ours and RustDesk's, with its name and address, so nobody has to type them. Only one program can do that: where the RustDesk app runs, that one answers instead. macOS may ask whether the program may find devices in the local network; without that, others may not find this Mac.
+
 **These connections are not encrypted**, because RustDesk's viewers do not encrypt them. Others in the same network could read and change everything, what is typed included. The password itself is not sent, but a weak one could be guessed from what is. So this is off unless you ask for it each time, and it belongs only in a network you trust. Do not forward the port from the Internet.
 
 To encrypt it, let only this Mac connect and come through SSH, which "Remote Login" allows:
@@ -71,4 +73,4 @@ A viewer can also log in to copy files, as RustDesk's "Transfer file" does. It t
 
 ## Not there yet
 
-Copying files through the clipboard, finding other machines in the network, and switching resolutions. This program has no fixed password; [the app](../app/README.md#sharing-this-mac) does, and a window that asks. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.
+Copying files through the clipboard, and switching resolutions. This program has no fixed password; [the app](../app/README.md#sharing-this-mac) does, and a window that asks. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.

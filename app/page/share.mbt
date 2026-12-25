@@ -248,7 +248,7 @@ fn share_server(
     p(
       id="share-direct-hint",
       class=if share.direct { "warning" } else { "hint" },
-      "This needs no server, and the fields above can stay empty. But it is not encrypted: others in the same network could read and change everything, what is typed included. Only use it in a network you trust.",
+      "This needs no server, and the fields above can stay empty. But it is not encrypted: others in the same network could read and change everything, what is typed included. Only use it in a network you trust. Others there can also find this Mac by its name.",
     ),
   ])
 }

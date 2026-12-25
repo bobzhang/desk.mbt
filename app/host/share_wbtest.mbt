@@ -581,3 +581,44 @@ async test "viewers come by address, with a server and without" {
     }
   })
 }
+
+///|
+async test "machines nearby are found, only when the page asks" {
+  let ready : @async.Queue[UInt16] = @async.Queue(kind=Unbounded)
+  @async.with_task_group(group => {
+    group.spawn_bg(no_wait=true, () => {
+      @net.serve_direct(
+        port=0,
+        only_here=true,
+        announce=@net.Announcement(
+          id="123456789",
+          hostname="studio",
+          platform="Mac OS",
+          port=0,
+        ),
+        on_announced=port => ignore(ready.try_put(port)) catch { _ => () },
+        (_, _) => (),
+      )
+    })
+    let station = Station::pattern(look_at=["127.0.0.1:\{ready.get()}"])
+    with_bench(station~, _ => (), bench => {
+      let page = bench.page()
+      page.send(FindNearby)
+      // Pressed twice, it still looks once.
+      page.send(FindNearby)
+      let seen = []
+      for ;; {
+        if page.next() is Message(Nearby(machines~, looking~)) {
+          seen.push((machines.length(), looking))
+          if !looking {
+            assert_eq(machines[0].hostname, "studio")
+            assert_true(machines[0].is_direct)
+            break
+          }
+        }
+      }
+      assert_eq(seen, [(0, true), (1, true), (1, false)])
+    })
+    group.return_immediately()
+  })
+}
