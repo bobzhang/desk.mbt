@@ -115,14 +115,22 @@ pub(all) enum Event {
   Closed(String)
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct FileLogin {
+  folder : String
+  hidden : Bool
+}
+
 type Host
 pub fn Host::Host(Config, access~ : Access, quality~ : QualityControl, now~ : Int64) -> Self raise @handshake.HandshakeError
 pub fn Host::accept(Self, now~ : Int64) -> Array[Event] raise HostError
 pub fn Host::block_input_failed(Self, Bool, String) -> Unit
+pub fn Host::caller(Self) -> Caller?
 pub fn Host::capturing(Self) -> Array[Int32]
 pub fn Host::close(Self, reason? : String, lock? : Bool) -> Array[Event]
 pub fn Host::decoding(Self) -> Decoding
 pub fn Host::delay(Self) -> Int64
+pub fn Host::file_login(Self) -> FileLogin?
 pub fn Host::id(Self) -> Int32
 pub fn Host::is_closed(Self) -> Bool
 pub fn Host::is_logged_in(Self) -> Bool
@@ -134,12 +142,14 @@ pub fn Host::send_chat(Self, String) -> Unit
 pub fn Host::send_clipboard(Self, Array[@proto.Clipboard]) -> Unit
 pub fn Host::send_cursor(Self, @session.Cursor) -> Unit raise HostError
 pub fn Host::send_cursor_position(Self, Int32, Int32) -> Unit
+pub fn Host::send_file(Self, @proto.Message, now~ : Int64) -> Unit
 pub fn Host::send_focus(Self, Int32) -> Unit
 pub fn Host::send_message_box(Self, kind~ : String, title~ : String, text~ : String) -> Unit
 pub fn Host::send_video(Self, Int32, Codec, Array[@proto.EncodedVideoFrame], now~ : Int64) -> Unit
 pub fn Host::set_audio_format(Self, sample_rate~ : UInt32, channels~ : UInt32) -> Unit
 pub fn Host::set_displays(Self, Array[Display], primary? : Int32) -> Array[Event]
 pub fn Host::set_permission(Self, @proto.PermissionInfo_Permission, Bool) -> Array[Event] raise HostError
+pub fn Host::take_files(Self) -> Array[@proto.Message]
 pub fn Host::take_outgoing(Self) -> Array[Bytes]
 pub fn Host::tick(Self, now~ : Int64) -> Array[Event]
 pub fn Host::update_display(Self, Int32, Display) -> Array[Event] raise HostError

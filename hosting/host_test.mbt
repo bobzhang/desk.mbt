@@ -720,10 +720,6 @@ test "logins that are turned away for good" {
   refused(request => request.username = "111222333", "Offline")
   refused(request => request.username = "", "Offline")
   refused(
-    request => request.union = FileTransfer(@proto.FileTransfer("/", true)),
-    "No permission of file transfer",
-  )
-  refused(
     request => {
       request.union = PortForward(@proto.PortForward("localhost", 22, false))
     },

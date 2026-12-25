@@ -16,6 +16,15 @@ fn Host::on_session_message(
   message : @proto.Message_Union,
   now : Int64,
 ) -> Array[Event] {
+  if self.files is Some(_) {
+    // Nothing else belongs to such a session. RustDesk's viewers may send it all
+    // the same.
+    if message is (FileAction(_) | FileResponse(_)) {
+      self.active_at = now
+      self.file_messages.push(@proto.Message(union=message))
+    }
+    return []
+  }
   match message {
     MouseEvent(event) if self.allows_input() && check_mouse(event) => {
       if (event.mask & 7) <= 2 {

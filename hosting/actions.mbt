@@ -55,6 +55,16 @@ pub fn Host::set_permission(
   }
   let events : Array[Event] = []
   guard self.state is LoggedIn && self.permissions != old else { return events }
+  if self.files is Some(_) {
+    if !self.permissions.file {
+      // Nothing is left that it could do, and what is on its way must not go out.
+      self.outgoing.clear()
+      // With these words RustDesk's viewers do not come back by themselves.
+      return self.close(reason="File transfer is not allowed any more")
+    }
+    self.queue_permission(permission, allowed)
+    return events
+  }
   self.queue_permission(permission, allowed)
   if !self.permissions.keyboard {
     self.stop_input(events)
@@ -116,6 +126,9 @@ pub fn Host::set_displays(
     self.current = in_range(primary, displays)
     return events
   }
+  if self.files is Some(_) {
+    return events
+  }
   if !self.has_display(self.current) {
     self.current = in_range(primary, displays)
   }
@@ -148,7 +161,7 @@ pub fn Host::update_display(
 ) -> Array[Event] raise HostError {
   guard self.has_display(index) else { raise NoSuchDisplay(index) }
   self.displays[index] = display
-  guard self.state is LoggedIn else { return [] }
+  guard self.state is LoggedIn && self.files is None else { return [] }
   self.queue_display(index)
   if self.capturing.contains(index) {
     [KeyFrameNeeded([index])]

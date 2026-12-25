@@ -58,6 +58,9 @@ struct Host {
   mut caller : Caller?
   mut key : SessionKey
   mut session : Session?
+  /// What a login for files asked for.
+  mut files : FileLogin?
+  mut file_messages : Array[@proto.Message]
   mut option : @proto.OptionMessage?
   mut announced : Bool
   mut received_at : Int64
@@ -135,6 +138,8 @@ pub fn Host::Host(
     caller: None,
     key: { viewer: "", name: "", session_id: 0, },
     session: None,
+    files: None,
+    file_messages: [],
     option: None,
     announced: false,
     received_at: now,
@@ -201,7 +206,8 @@ pub fn Host::receive(
     _ => return self.end("Malformed message")
   }
   self.received_at = now
-  if self.session is Some(session) && session.owner == self.id {
+  if self.session is Some(session) &&
+    (session.owner == self.id || self.files is Some(_)) {
     session.seen = now
   }
   match message.union {
@@ -277,6 +283,12 @@ pub fn Host::id(self : Host) -> Int32 {
 }
 
 ///|
+/// Who asked last to log in.
+pub fn Host::caller(self : Host) -> Caller? {
+  self.caller
+}
+
+///|
 /// Milliseconds the last probe took.
 pub fn Host::delay(self : Host) -> Int64 {
   self.delay
@@ -329,9 +341,18 @@ fn Host::on_login(
     name: request.my_name,
     session_id: request.session_id,
   }
+  let files : FileLogin? = match request.union {
+    FileTransfer(wanted) =>
+      Some({ folder: wanted.dir, hidden: wanted.show_hidden, })
+    _ => None
+  }
   // Someone may be looking at the first one, about to accept it.
   if self.caller is Some(_) &&
-    (key.viewer != self.key.viewer || key.name != self.key.name) {
+    (
+      key.viewer != self.key.viewer ||
+      key.name != self.key.name ||
+      files != self.files
+    ) {
     return self.refuse("Connection not allowed")
   }
   let caller = {
@@ -344,13 +365,17 @@ fn Host::on_login(
   self.state = Waiting
   self.caller = Some(caller)
   self.key = key
+  self.files = files
   self.acknowledges = request.video_ack_required
   if request.option is Some(option) {
     self.option = Some(option)
   }
   match request.union {
     NotSet => ()
-    FileTransfer(_) => return self.refuse("No permission of file transfer")
+    FileTransfer(_) =>
+      if !self.permissions.file {
+        return self.refuse(NO_FILES)
+      }
     ViewCamera(_) => return self.refuse("No permission of viewing camera")
     Terminal(_) => return self.refuse("No permission of terminal")
     PortForward(_) => return self.refuse("No permission of IP tunneling")
@@ -392,7 +417,7 @@ fn Host::on_login(
   let session = match proof {
     Temporary(hash) => {
       self.access.temporary_failures = 0
-      let session = self.access.open_session(key, self.id, now)
+      let session = self.open_session(now)
       session.password = Some(hash)
       session.second_factor = false
       // Probes keep it alive while the viewer looks for its code.
@@ -433,7 +458,7 @@ fn Host::on_code(self : Host, code : String, now : Int64) -> Array[Event] {
   }
   access.used_code = step
   access.codes.succeeded(self.address)
-  let session = access.open_session(self.key, self.id, now)
+  let session = self.open_session(now)
   session.second_factor = true
   self.log_in(caller, now)
 }
@@ -460,7 +485,12 @@ fn Host::refuse(self : Host, reason : String) -> Array[Event] {
 
 ///|
 fn Host::log_in(self : Host, caller : Caller, now : Int64) -> Array[Event] {
-  if self.displays.is_empty() {
+  if self.files is Some(_) {
+    // It may have been taken away while someone decided.
+    if !self.permissions.file {
+      return self.refuse(NO_FILES)
+    }
+  } else if self.displays.is_empty() {
     return self.refuse("No displays")
   }
   let events : Array[Event] = []
@@ -470,10 +500,12 @@ fn Host::log_in(self : Host, caller : Caller, now : Int64) -> Array[Event] {
   }
   self.access.passwords.prove(self.address)
   self.access.codes.prove(self.address)
-  self.session = Some(self.access.open_session(self.key, self.id, now))
+  self.session = Some(self.open_session(now))
   self.state = LoggedIn
   self.active_at = now
-  self.quality.join(self.id, now~)
+  if self.files is None {
+    self.quality.join(self.id, now~)
+  }
   let response : @proto.LoginResponse = Default::default()
   response.union = PeerInfo(self.peer_info())
   self.queue(LoginResponse(response))
@@ -486,6 +518,10 @@ fn Host::log_in(self : Host, caller : Caller, now : Int64) -> Array[Event] {
   }
   self.queue_permission(PrivacyMode, false)
   events.push(LoggedIn(caller))
+  if self.files is Some(_) {
+    self.option = None
+    return events
+  }
   self.capturing = [self.current]
   events.push(Capture(self.capturing.copy()))
   events.push(KeyFrameNeeded(self.capturing.copy()))
@@ -510,6 +546,15 @@ fn Host::peer_info(self : Host) -> @proto.PeerInfo {
   info.hostname = machine.hostname
   info.platform = machine.platform
   info.version = machine.version
+  if self.files is Some(_) {
+    if @session.version_number(machine.version) <
+      @session.version_number(RESUMES_FROM) {
+      info.version = RESUMES_FROM
+    }
+    info.features = Some(Default::default())
+    info.platform_additions = machine.additions
+    return info
+  }
   info.displays = self.displays.map(display => display.message())
   info.current_display = self.current
   info.features = Some(Default::default())
@@ -537,6 +582,7 @@ fn Host::end(self : Host, reason : String, lock~ : Bool = true) -> Array[Event] 
   let events : Array[Event] = []
   let logged_in = self.state is LoggedIn
   self.state = Closed
+  self.file_messages = []
   if logged_in {
     self.quality.leave(self.id, now=self.received_at)
     self.stop_input(events)

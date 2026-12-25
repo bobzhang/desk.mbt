@@ -89,8 +89,9 @@ pub(all) enum Kind {
 pub(all) struct Limits {
   files : Int32
   jobs : Int32
+  active : Int32
 }
-pub fn Limits::Limits(files? : Int32, jobs? : Int32) -> Self
+pub fn Limits::Limits(files? : Int32, jobs? : Int32, active? : Int32) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Operation {
