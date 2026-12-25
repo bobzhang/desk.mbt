@@ -178,7 +178,8 @@ ID registration, incoming connections, approval window, passwords with attempt l
 Use ScreenCaptureKit; RustDesk's `CGDisplayStream` is deprecated.
 The session logic is in `hosting/`, without I/O: passwords, attempt limits, second factor, approval, permissions and adaptive quality. `net/` registers an ID and meets viewers at the relay, `media/` captures and encodes, `input/system/` moves the mouse, types and reads the cursor, and `host/` joins them, with a command-line program in `host/main`.
 `interop` starts that program with a generated picture. RustDesk's own `secure_connection` checks who it is, and our viewer logs in, decodes the picture and is let in without a password.
-**Never run yet:** capturing a real screen, posting real mouse and keyboard events, locking, and a stock RustDesk viewer. The first two need the user to allow Screen Recording and Accessibility.
+**On a real Mac** (macOS 27, one 1920 x 1080 display), `moon run --release interop -- real` runs the host as a packed app, with our viewer and a relay on the same Mac. The first picture comes after 110 to 135 ms with colours within 1 of 255, and a click shows in the viewer's picture after 24 to 106 ms. Moving, double clicks, scrolling, the text cursor, typing "héllo 桌面" and Cmd+A work. 450 of 450 quick clicks arrived. Two of the first five runs failed on a missing click and none of the 10 after them; in one of the two another program had just come to the front, so someone may have been using the Mac, but the cause is not proven.
+**Never run yet:** a stock RustDesk viewer, a network, Retina, several displays, locking, a permission withdrawn or a capture stopped while someone watches.
 Left: audio, clipboard, files, a permanent password, the approval window, direct access, and noticing a permission that is withdrawn. RustDesk's rate settings, which we use, stall when everything on the screen moves: 1 frame a second at 1280 x 720 with the default quality. Allowing a coarser picture then could do better than RustDesk.
 **Done when** a stock RustDesk viewer controls the Mac for an hour, and denying each macOS permission gives a clear message.
 
@@ -241,7 +242,7 @@ RustDesk is AGPL-3.0. A port derived from its code must be AGPL-3.0 too, includi
 
 ## Not verified yet
 
-- ScreenCaptureKit capture on a real screen. Only generated frames have gone through the pipeline.
+- ScreenCaptureKit on Retina or several displays, and what it does when a permission is withdrawn or a display unplugged.
 - Time until a frame is visible on the display. Phase 0 measured up to the page's draw call.
 - Video over a real network, or against a stock RustDesk peer.
 - Constant-time behaviour of the compiled crypto code.

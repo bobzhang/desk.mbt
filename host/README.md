@@ -1,6 +1,6 @@
 # Sharing a Mac
 
-`host/main` lets others see and control this Mac through a RustDesk server. **It has not shared a real screen yet**; it has been tested with a generated picture.
+`host/main` lets others see and control this Mac through a RustDesk server. It has shared a real screen, mouse and keyboard with our own viewer on the same Mac. It has not been tried with the RustDesk app, over a network, or on a Retina or second display.
 
 It needs an Apple silicon Mac, MoonBit and Homebrew's `libvpx`. From the repository root:
 
@@ -24,6 +24,14 @@ macOS must allow the program that runs this, such as Terminal, two things under 
 - **Accessibility**, without which viewers can only watch.
 
 With `--ask` macOS asks about those that are missing. Start the program again after allowing them.
+
+A terminal that is allowed this passes it on to everything that runs in it. To allow the host alone, pack it as an app with `host/bundle.sh` and start that:
+
+```bash
+open -n --stdout ~/Library/desk-host.txt "host/dist/Desk Host.app" --args --ask --server <address> --key <the server's public key>
+```
+
+The ID and password are then in that file, and there is nowhere to type `yes` or `quit`: end it in Activity Monitor. After each change to the program macOS wants it allowed again.
 
 ## Without sharing anything
 

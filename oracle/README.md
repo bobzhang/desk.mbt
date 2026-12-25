@@ -28,6 +28,8 @@ moon run interop
 moon run interop -- hosting session
 ```
 
+The case `real` runs only when named. It shares this Mac's real screen, mouse and keyboard with our viewer, and needs `host/bundle.sh` and [macOS's permissions](../host/README.md). Leave the mouse and keyboard alone for the ten seconds it takes.
+
 Record the fixed handshakes that `moon test` replays on every backend:
 
 ```bash

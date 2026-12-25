@@ -90,7 +90,7 @@ fn round(value : Double) -> Int32 {
 /// This Mac's real screen, mouse and keyboard, through the packed host and a
 /// server on this Mac. It runs only when named, since it needs macOS's
 /// permissions. It clicks and types in a window of its own and looks at nothing
-/// else on the screen.
+/// else on the screen. It can fail if someone uses the Mac meanwhile.
 async fn real_mac(world : World) -> String {
   guard @fs.exists(HOST_APP) else { fail("run host/bundle.sh first") }
   let window = "\{world.here}/window"
@@ -258,6 +258,15 @@ async fn control(
   grey : () -> Double,
   report : Array[String],
 ) -> Unit {
+  // The window's lines, for when something does not arrive.
+  errdefer {
+    while @async.with_timeout_opt(200, () => window.screen.text.read_line())
+          is Some(Some(line)) {
+      window.seen.push(line)
+    }
+    println("the window said: \{window.seen.join(" | ")}")
+    println("frames \{watcher.frames}, grey square \{round(grey())}")
+  }
   let (left, top) = corner
   let mouse = @input.Mouse(platform=MacOS, on_mac=true)
   let act : async (Array[@proto.MouseEvent]) -> Unit = events => {
