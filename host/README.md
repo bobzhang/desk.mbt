@@ -35,10 +35,14 @@ The ID and password are then in that file, and there is nowhere to type `yes` or
 
 Once it is packed and allowed, `host/share.sh --server <address> --key <key>` runs it from a terminal: it shows the ID and password, takes `yes 1`, `no 1` and `quit`, and stops after half an hour. `SHARE_MINUTES=10` in front of it changes that.
 
+## The clipboard
+
+What is copied on this Mac while someone is connected goes to every viewer that wants it, and what a viewer copies arrives here: text, HTML, RTF and images, but not files. What was copied before they came stays here, as does what a password manager marks as private.
+
 ## Without sharing anything
 
 `--pattern` shows viewers a moving pattern and only prints what they do. It needs no permission.
 
 ## Not there yet
 
-Sound, the clipboard, files, a fixed password, a window for approval, connecting without a server, and switching resolutions. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.
+Sound, files, a fixed password, a window for approval, connecting without a server, and switching resolutions. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.

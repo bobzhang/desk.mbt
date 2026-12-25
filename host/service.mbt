@@ -32,6 +32,10 @@ struct Service {
   screens : Map[Int32, Screen]
   mut displays : Array[@hosting.Display]
   mut primary : Int32
+  clipboard : @clipboard.Clipboard?
+  /// The count of what need not be sent: it was, or it came from a viewer, or
+  /// was there before anyone could want it.
+  mut copied : Int64
   /// Some viewer took what we sent it, answered or left.
   progress : @async.Cond
 }
@@ -100,11 +104,15 @@ pub fn Service::Service(
   on_notice~ : (Notice) -> Unit = _ => (),
 ) -> Service {
   let (displays, primary) = desktop.displays()
+  let clipboard = desktop.clipboard()
   let service = {
     group,
     desktop,
     machine,
-    permissions,
+    permissions: {
+      ..permissions,
+      clipboard: permissions.clipboard && clipboard is Some(_),
+    },
     access,
     quality: @hosting.QualityControl(now=@async.now()),
     on_notice,
@@ -112,6 +120,8 @@ pub fn Service::Service(
     screens: Map([]),
     displays,
     primary,
+    clipboard,
+    copied: 0,
     progress: @async.Cond(),
   }
   group.spawn_bg(no_wait=true, () => {
@@ -126,6 +136,9 @@ pub fn Service::Service(
       service.watch_cursor()
     }
   })
+  if clipboard is Some(clipboard) {
+    group.spawn_bg(no_wait=true, () => service.watch_clipboard(clipboard))
+  }
   service
 }
 
@@ -335,6 +348,14 @@ fn Service::handle(
       CursorWanted(_) => client.cursor = None
       Chat(text) => (self.on_notice)(Chat(id, text))
       LockScreen => self.desktop.lock()
+      Clipboard(all) =>
+        // The key that pastes it may be the next event.
+        if self.clipboard is Some(clipboard) {
+          let items = @clipboard.received(all)
+          if !items.is_empty() {
+            self.copied = (clipboard.put)(items)
+          }
+        }
       Closed(reason) => {
         (self.on_notice)(Left(id, reason))
         self.choose_screens()
@@ -342,11 +363,7 @@ fn Service::handle(
       // VP9 is all we have, and every viewer knows it.
       DecodingChanged => ()
       // Not done yet, and not permitted by those who use this.
-      Clipboard(_)
-      | FileClipboard(_)
-      | Restart
-      | ResolutionWanted(..)
-      | Recording(_) => ()
+      FileClipboard(_) | Restart | ResolutionWanted(..) | Recording(_) => ()
     }
   }
   client.idle = false
@@ -603,5 +620,44 @@ fn Service::watch_cursor(self : Service) -> Unit {
         client.wake.broadcast()
       }
     }
+  }
+}
+
+///|
+/// How often to look for a new copy, in milliseconds.
+const CLIPBOARD_PAUSE : Int32 = 150
+
+///|
+/// Sends what is copied here to every viewer that wants it. What was copied
+/// before they came is none of their business, nor is what another viewer put
+/// there; RustDesk does the same.
+async fn Service::watch_clipboard(
+  self : Service,
+  clipboard : @clipboard.Clipboard,
+) -> Unit {
+  let mut last = None
+  for ;; {
+    let wanting = self.clients
+      .values()
+      .filter(client => client.streams is Some({ clipboard: true, .. }))
+      .collect()
+    let count = (clipboard.count)()
+    if wanting.is_empty() {
+      self.copied = count
+    } else if count != self.copied && last == Some(count) {
+      // Not at first sight, since the program may still be adding to it. `None`
+      // if it is changing right now, and the next look finds it.
+      if clipboard.read(relayed=false) is Some(items) {
+        self.copied = count
+        let entries = @clipboard.packed(items)
+        for client in wanting {
+          client.host.send_clipboard(entries)
+          client.idle = false
+          client.wake.broadcast()
+        }
+      }
+    }
+    last = Some(count)
+    @async.sleep(CLIPBOARD_PAUSE)
   }
 }

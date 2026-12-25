@@ -53,6 +53,9 @@ priv struct Stage {
   mut position : (Int32, Int32)
   /// What viewers did.
   done : Array[String]
+  mut copies : Int64
+  mut types : Array[String]
+  mut content : Array[@clipboard.Item]
 }
 
 ///|
@@ -71,7 +74,39 @@ fn stage() -> Stage {
     shape: 1,
     position: (5, 6),
     done: [],
+    copies: 7,
+    types: [],
+    content: [{ format: Text, data: b"before", }],
   }
+}
+
+///|
+/// Someone at the machine copies this.
+fn Stage::copy(self : Stage, text : Bytes, types~ : Array[String] = []) -> Unit {
+  self.types = types
+  self.content = [{ format: Text, data: text, }]
+  self.copies += 1
+}
+
+///|
+impl Desktop for Stage with fn clipboard(self) {
+  Some({
+    count: () => self.copies,
+    types: () => self.types,
+    get: format => {
+      self.content
+      .iter()
+      .find_first(item => item.format == format)
+      .map(item => item.data)
+    },
+    put: items => {
+      self.types = [@clipboard.OWNER_TYPE]
+      self.content = items
+      self.copies += 1
+      self.done.push("clipboard")
+      self.copies
+    },
+  })
 }
 
 ///|
@@ -711,5 +746,92 @@ async test "the rate follows what viewers ask for" {
       }
     })
     until(() => house.stage.rate.1 == 1.5)
+  })
+}
+
+///|
+fn copied(event : @session.Event) -> Bytes? {
+  if event is Clipboard(all) {
+    guard @clipboard.received(all) is [{ format: Text, data, }] else {
+      return Some(b"something else")
+    }
+    Some(data)
+  } else {
+    None
+  }
+}
+
+///|
+fn put(text : Bytes) -> @proto.Message raise {
+  @clipboard.message(
+    [{ format: Text, data: text, }],
+    version="1.5.5",
+    platform="Mac OS",
+  ).unwrap()
+}
+
+///|
+async test "what is copied here goes to the viewers" {
+  with_house(house => {
+    let one = house.visit()
+    let two = house.visit()
+    one.wait(is_video) |> ignore
+    two.wait(is_video) |> ignore
+    @async.sleep(CLIPBOARD_PAUSE * 2)
+    house.stage.copy(b"secret", types=["org.nspasteboard.ConcealedType"])
+    @async.sleep(CLIPBOARD_PAUSE * 3)
+    house.stage.copy(b"shared")
+    // Neither what was there before nor the password came first.
+    assert_eq(one.wait(copied), b"shared")
+    assert_eq(two.wait(copied), b"shared")
+  })
+}
+
+///|
+async test "what a viewer copies arrives before the key that pastes it" {
+  with_house(house => {
+    let one = house.visit()
+    let two = house.visit()
+    one.wait(is_video) |> ignore
+    two.wait(is_video) |> ignore
+    one.session.send(put(b"from one"))
+    let key = @proto.KeyEvent::default()
+    key.down = true
+    key.mode = Map
+    key.union = Chr(9)
+    one.session.send(@proto.Message(union=KeyEvent(key)))
+    one.flush()
+    until(() => house.stage.done.contains("key"))
+    assert_eq(house.stage.done, ["clipboard", "key"])
+    assert_true(house.stage.content is [{ format: Text, data: b"from one", }])
+    // It goes to nobody else, and not back.
+    @async.sleep(CLIPBOARD_PAUSE * 3)
+    house.stage.copy(b"later")
+    assert_eq(one.wait(copied), b"later")
+    assert_eq(two.wait(copied), b"later")
+  })
+}
+
+///|
+async test "a viewer that wants no clipboard gets none" {
+  with_house(house => {
+    let person = house.visit(toggles=[DisableClipboard])
+    person.wait(is_video) |> ignore
+    house.stage.copy(b"not for you")
+    person.session.send(put(b"nor for us"))
+    person.flush()
+    @async.sleep(CLIPBOARD_PAUSE * 3)
+    assert_false(house.stage.done.contains("clipboard"))
+    // It asks again: what was copied meanwhile stays here.
+    person.session.set_toggle(DisableClipboard, false)
+    person.flush()
+    until(() => {
+      house.service.clients
+      .values()
+      .any(client => client.streams is Some({ clipboard: true, .. }))
+    })
+    @async.sleep(CLIPBOARD_PAUSE * 2)
+    house.stage.copy(b"now")
+    assert_eq(person.wait(copied), b"now")
   })
 }

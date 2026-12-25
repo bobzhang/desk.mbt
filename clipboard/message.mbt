@@ -18,7 +18,7 @@ pub fn message(
   platform~ : String,
 ) -> @proto.Message? {
   if takes_many(version, platform) {
-    let all = items.filter_map(pack)
+    let all = packed(items)
     guard all.length() > 0 else { return None }
     Some(@proto.Message(union=MultiClipboards(@proto.MultiClipboards(all))))
   } else {
@@ -28,6 +28,12 @@ pub fn message(
     }
     Some(@proto.Message(union=Clipboard(text)))
   }
+}
+
+///|
+/// As RustDesk sends them.
+pub fn packed(items : Array[Item]) -> Array[@proto.Clipboard] {
+  items.filter_map(pack)
 }
 
 ///|

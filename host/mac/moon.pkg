@@ -1,8 +1,9 @@
 import {
+  "desk/clipboard/system",
   "desk/handshake",
   "desk/host",
   "desk/hosting",
-  "desk/input/system",
+  "desk/input/system" @input,
   "desk/media",
   "desk/net",
   "moonbitlang/core/async/fs",

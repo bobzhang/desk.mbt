@@ -3,8 +3,8 @@
 priv struct Mac {
   pattern : Bool
   /// Shared by all viewers. `None` with a pattern: nothing is carried out then.
-  control : @system.Machine?
-  cursor : @system.CursorWatch
+  control : @input.Machine?
+  cursor : @input.CursorWatch
   /// As last reported, for `show`.
   mut displays : Array[@media.ScreenDisplay]
 }
@@ -20,9 +20,9 @@ fn Mac::Mac(pattern~ : Bool) -> Mac {
     control: if pattern {
       None
     } else {
-      Some(@system.Machine())
+      Some(@input.Machine())
     },
-    cursor: @system.CursorWatch(),
+    cursor: @input.CursorWatch(),
     displays: [],
   }
 }
@@ -75,7 +75,7 @@ impl @host.Desktop for Mac with fn show(self, index, fps~, ratio~) {
 ///|
 impl @host.Desktop for Mac with fn input(self) -> &@host.Input {
   guard self.control is Some(machine) else { return Notes(()) }
-  Hands(@system.Injector(machine))
+  Hands(@input.Injector(machine))
 }
 
 ///|
@@ -88,7 +88,7 @@ impl @host.Desktop for Mac with fn cursor(self) {
 ///|
 impl @host.Desktop for Mac with fn cursor_position(self) {
   guard !self.pattern else { return None }
-  Some(@system.cursor_position())
+  Some(@input.cursor_position())
 }
 
 ///|
@@ -96,8 +96,15 @@ impl @host.Desktop for Mac with fn lock(self) {
   if self.pattern {
     println("A viewer locks the screen.")
   } else {
-    @system.lock_screen()
+    @input.lock_screen()
   }
+}
+
+///|
+/// Not with a pattern, which must not touch what someone here copied.
+impl @host.Desktop for Mac with fn clipboard(self) {
+  guard !self.pattern else { return None }
+  @system.clipboard()
 }
 
 ///|
@@ -153,7 +160,7 @@ impl @host.Video for Film with fn close(self) {
 
 ///|
 /// One viewer's hold on the mouse and keyboard.
-priv struct Hands(@system.Injector)
+priv struct Hands(@input.Injector)
 
 ///|
 impl @host.Input for Hands with fn mouse(self, event) {
@@ -211,7 +218,6 @@ pub fn open_desktop(
     // Those that are off are still to be written.
     @hosting.Permissions(
       keyboard~,
-      clipboard=false,
       audio=false,
       file=false,
       restart=false,
@@ -220,7 +226,7 @@ pub fn open_desktop(
   }
   guard !pattern else { return Some((Mac(pattern~), permissions(true))) }
   let record = @media.may_record() || (ask && @media.ask_to_record())
-  let control = @system.may_control() || (ask && @system.ask_to_control())
+  let control = @input.may_control() || (ask && @input.ask_to_control())
   if !record {
     println(
       "macOS does not let this program record the screen, so there is nothing to share.",

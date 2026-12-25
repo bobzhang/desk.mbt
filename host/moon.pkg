@@ -1,4 +1,5 @@
 import {
+  "desk/clipboard",
   "desk/hosting",
   "desk/net",
   "desk/proto",

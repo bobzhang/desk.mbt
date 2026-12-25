@@ -2,6 +2,7 @@
 package "desk/host"
 
 import {
+  "desk/clipboard",
   "desk/hosting",
   "desk/net",
   "desk/proto",
@@ -52,6 +53,7 @@ pub(open) trait Desktop {
   fn cursor(Self) -> @session.Cursor?
   fn cursor_position(Self) -> (Int32, Int32)?
   fn lock(Self) -> Unit
+  fn clipboard(Self) -> @clipboard.Clipboard? = _
 }
 
 pub(open) trait Input {

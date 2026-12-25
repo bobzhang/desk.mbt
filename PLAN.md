@@ -181,6 +181,8 @@ The session logic is in `hosting/`, without I/O: passwords, attempt limits, seco
 **On a real Mac** (macOS 27, one 1920 x 1080 display), `moon run --release interop -- real` runs the host as a packed app, with our viewer and a relay on the same Mac. The first picture comes after 110 to 135 ms with colours within 1 of 255, and a click shows in the viewer's picture after 24 to 106 ms. Moving, double clicks, scrolling, the text cursor, typing "héllo 桌面" and Cmd+A work. 450 of 450 quick clicks arrived. Two of the first five runs failed on a missing click and none of the 10 after them; in one of the two another program had just come to the front, so someone may have been using the Mac, but the cause is not proven.
 The host has registered with a real, self-hosted RustDesk server and stayed online there. With a pattern for a screen, our own viewer on the same Mac logged in through that server and had five correct pictures 0.8 s after it began to connect. The RustDesk app has not reached the host yet.
 
+The clipboard works both ways between the host and our own viewer code in tests. It has not been tried on the real clipboard of a shared Mac.
+
 **Never run yet:** a stock RustDesk viewer, a network, Retina, several displays, locking, a permission withdrawn or a capture stopped while someone watches.
 Left: audio, clipboard, files, a permanent password, the approval window, direct access, and noticing a permission that is withdrawn. RustDesk's rate settings, which we use, stall when everything on the screen moves: 1 frame a second at 1280 x 720 with the default quality. Allowing a coarser picture then could do better than RustDesk.
 **Done when** a stock RustDesk viewer controls the Mac for an hour, and denying each macOS permission gives a clear message.

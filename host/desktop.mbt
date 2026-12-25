@@ -49,6 +49,13 @@ pub(open) trait Desktop {
   fn cursor(Self) -> @session.Cursor?
   fn cursor_position(Self) -> (Int32, Int32)?
   fn lock(Self) -> Unit
+  /// `None` if there is none to share. It is asked once.
+  fn clipboard(Self) -> @clipboard.Clipboard? = _
+}
+
+///|
+impl Desktop with fn clipboard(_) {
+  None
 }
 
 ///|
