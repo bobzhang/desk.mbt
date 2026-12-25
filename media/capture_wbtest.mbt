@@ -465,9 +465,18 @@ async test "a dropped capture ends its threads" {
   // The system's own threads start with the first one.
   let threads = start(true)
   let running = start(false)
-  @async.sleep(50)
+  // They end soon, and on a busy machine later. Those of a leak never do.
+  for _ in 0..<300 {
+    if @oracle.threads() <= threads + 1 {
+      break
+    }
+    @async.sleep(10)
+  }
   let left = @oracle.threads()
-  assert_true(running > threads + 1 && left <= threads + 1, msg="\{left}")
+  assert_true(
+    running > threads + 1 && left <= threads + 1,
+    msg="\{threads} before, \{running} while it ran, \{left} left",
+  )
 }
 
 ///|
