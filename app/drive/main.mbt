@@ -22,6 +22,10 @@ async fn Window::send(self : Window, name : String, params : Json) -> Unit {
 async fn Window::wait(self : Window, what : String, predicate : String) -> Unit {
   @async.with_timeout(10_000, () => self.page.wait_until(predicate)) catch {
     error => {
+      // The picture makes a covered window draw, so this comes first.
+      println(
+        "  the page is \{self.text("document.visibilityState")}, with the focus on \{self.text("document.activeElement?.id || 'nothing'")}",
+      )
       self.picture("failed")
       println("  page says: \{self.text("document.body.innerText")}")
       fail("waited in vain for \{what}: \{error}")

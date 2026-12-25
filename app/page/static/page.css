@@ -67,14 +67,18 @@ body:has(#stage.watching) #app {
   display: block;
 }
 
+/* Transparent until there is a picture, but not hidden: it gets the focus before
+   that, which something hidden cannot have. */
 #picture {
   position: absolute;
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
   touch-action: none;
 }
 
 #stage.playing #picture {
-  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* A line under the toolbar says that keys go to the machine; a ring would cover
