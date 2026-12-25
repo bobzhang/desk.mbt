@@ -29,7 +29,7 @@ What is copied on one side can be pasted on the other: text, HTML, RTF and image
 
 ## Direct or relayed
 
-While you are connected by ID, the toolbar says "Direct" or "Relayed". It is direct when both computers are in the same network. Everything else goes through the server's relay, which passes it on but cannot read it. macOS has to allow the app the local network for the first.
+While you are connected by ID, the toolbar says "Direct" or "Relayed". It is direct when both computers are in the same network, and when their routers let them through to each other, which not all routers do. Everything else goes through the server's relay, which passes it on but cannot read it. In the same network, macOS has to allow the app the local network.
 
 ## Machines nearby
 

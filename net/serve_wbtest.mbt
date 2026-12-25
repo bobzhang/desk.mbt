@@ -13,6 +13,8 @@ priv struct Hub {
   mut asks_for_relay : Bool
   /// Whether it takes the viewer and the machine for neighbours.
   mut same_network : Bool
+  /// Whether it tells both how they look from outside.
+  mut punches : Bool
   /// Leads the viewer to a port where nobody listens.
   mut misleads : Bool
   waiting : Map[String, Connection]
@@ -80,6 +82,13 @@ fn key_response(
 }
 
 ///|
+/// Where a connection to the server comes from.
+fn seen_from(connection : Connection) -> Bytes {
+  let { ip, port, } = connection.tcp.remote_addr()
+  pack_address(v4_number(ip_text(ip)).unwrap_or(0), port, 99)
+}
+
+///|
 /// A connection to the server, from a viewer or from the machine.
 async fn Hub::pass_on(self : Hub, connection : Connection) -> Unit {
   while connection.receive() is Some(bytes) {
@@ -98,6 +107,11 @@ async fn Hub::pass_on(self : Hub, connection : Connection) -> Unit {
           request.socket_addr = viewer_address
           request.relay_server = self.fakes.relay_name()
           self.tell(FetchLocalAddr(request))
+        } else if self.punches {
+          let request = @proto.PunchHole::default()
+          request.socket_addr = seen_from(connection)
+          request.relay_server = self.fakes.relay_name()
+          self.tell(PunchHole(request))
         } else {
           let request = @proto.PunchHole::default()
           request.socket_addr = viewer_address
@@ -118,6 +132,20 @@ async fn Hub::pass_on(self : Hub, connection : Connection) -> Unit {
         }
         response.union = Pk(signed_identity())
         answer(self.viewer.unwrap(), RelayResponse(response))
+      }
+      PunchHoleSent(sent) => {
+        assert_eq(sent.id, PEER)
+        assert_eq(sent.socket_addr, seen_from(self.viewer.unwrap()))
+        let response = @proto.PunchHoleResponse::default()
+        response.socket_addr = if self.misleads {
+          pack_address(0x7F000001, 1, 0)
+        } else {
+          seen_from(connection)
+        }
+        response.pk = signed_identity()
+        response.relay_server = sent.relay_server
+        response.union = NatType(sent.nat_type)
+        answer(self.viewer.unwrap(), PunchHoleResponse(response))
       }
       LocalAddr(local) => {
         assert_eq(local.socket_addr, viewer_address)
@@ -186,6 +214,7 @@ async fn with_hub(
     viewer: None,
     asks_for_relay: false,
     same_network: false,
+    punches: false,
     misleads: false,
     waiting: Map([]),
   }
@@ -540,21 +569,24 @@ async test "a viewer in the same network comes directly" {
 /// It is refused at once, and asks for the relay while the machine still waits
 /// for it at its port.
 async test "a viewer that cannot get through takes the relay" {
-  with_hub(echo, async fn(hub, server) {
-    hub.same_network = true
-    hub.misleads = true
-    until(() => hub.heard.length() >= 2)
-    let connection = connect(
-      server~,
-      server_key=public_key_text(1),
-      peer_id=PEER,
-    )
-    defer connection.close()
-    assert_false(connection.is_direct())
-    assert_true(connection.is_encrypted())
-    connection.send(b"hello")
-    assert_eq(connection.receive(), Some(b"hello"))
-  })
+  for same_network in [true, false] {
+    with_hub(echo, async fn(hub, server) {
+      hub.same_network = same_network
+      hub.punches = !same_network
+      hub.misleads = true
+      until(() => hub.heard.length() >= 2)
+      let connection = connect(
+        server~,
+        server_key=public_key_text(1),
+        peer_id=PEER,
+      )
+      defer connection.close()
+      assert_false(connection.is_direct())
+      assert_true(connection.is_encrypted())
+      connection.send(b"hello")
+      assert_eq(connection.receive(), Some(b"hello"))
+    })
+  }
 }
 
 ///|
@@ -608,4 +640,74 @@ test "packing addresses as servers do" {
       assert_eq(unpack_address(packed), ("192.0.2.7", port))
     }
   }
+}
+
+///|
+/// Each side connects from the port that the server has seen.
+async test "through the routers of both" {
+  let ports = []
+  with_hub(
+    async fn(connection, address) {
+      assert_eq(address, "127.0.0.1")
+      assert_true(connection.is_direct())
+      ports.push(connection.tcp.local_addr().port)
+      echo(connection, address)
+    },
+    async fn(hub, server) {
+      hub.punches = true
+      until(() => hub.heard.length() >= 2)
+      for _ in 0..<3 {
+        let connection = connect(
+          server~,
+          server_key=public_key_text(1),
+          peer_id=PEER,
+        )
+        assert_true(connection.is_direct())
+        assert_true(connection.is_encrypted())
+        // Ours is the port that the server knows.
+        let viewer = hub.viewer.unwrap().tcp.remote_addr()
+        assert_true(connection.tcp.local_addr() == viewer)
+        let message = Bytes::makei(300_000, i => (i * 7).to_byte())
+        connection.send(message)
+        assert_true(connection.receive() == Some(message))
+        assert_true(ports.last() == Some(connection.tcp.remote_addr().port))
+        connection.close()
+      }
+      assert_true(hub.waiting.is_empty())
+    },
+  )
+  assert_eq(ports.length(), 3)
+}
+
+///|
+/// A door that nobody came through leaves no socket at its port.
+async test "a door closes" {
+  let nobody = (0x7F000001U, (1 : UInt16))
+  let probe = listen()
+  let port = probe.local_addr().port
+  probe.close()
+  let door = Door((0x7F000001, port), nobody)
+  assert_true(door.listening is Some(_))
+  assert_true(@async.with_timeout_opt(400, () => door.next()) is None)
+  door.close()
+  // This fails if something still listens there.
+  @socket.TcpServer(@socket.Addr(@socket.IpAddr("127.0.0.1"), port)).close()
+}
+
+///|
+test "who may be where" {
+  let at = (text : String) => @socket.IpAddr(text)
+  let packed = (ip : UInt32) => pack_address(ip, 7000, 1)
+  // Both in the internet.
+  assert_eq(
+    outside_address(packed(0xCB007109), at("198.51.100.1")),
+    Some((0xCB007109, 7000)),
+  )
+  for ip in ([0x7F000001, 0x0A000001, 0xAC1F0001, 0xC0A80001] : Array[UInt32]) {
+    assert_eq(outside_address(packed(ip), at("198.51.100.1")), None)
+    assert_eq(outside_address(packed(ip), at("10.1.1.1")), Some((ip, 7000)))
+  }
+  assert_eq(outside_address(packed(0xCB007109), at("192.168.0.2")), None)
+  assert_eq(outside_address(b"", at("198.51.100.1")), None)
+  assert_eq(outside_address(packed(0xCB007109), at("2001:db8::1")), None)
 }

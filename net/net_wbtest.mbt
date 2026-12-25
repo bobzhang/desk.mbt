@@ -6,7 +6,7 @@ async test "through the relay the peer chose" {
       assert_eq(request.id, PEER)
       assert_eq(request.licence_key, public_key_text(1))
       assert_false(request.force_relay)
-      assert_true(request.nat_type is SYMMETRIC)
+      assert_true(request.nat_type is UNKNOWN_NAT)
       answer(connection, relay_response(fakes, signed_id=signed_identity()))
     },
     async fn(_, connection) {
@@ -425,6 +425,15 @@ async test "cancelling leaves no socket open" {
   }
   cancel(silent, unused)
   cancel(relaying, silent)
+  // The answer comes when nobody waits for it any more.
+  cancel(
+    async fn(fakes, connection) {
+      guard next(connection) is PunchHoleRequest(_) else { fail("no request") }
+      @async.sleep(80)
+      answer(connection, relay_response(fakes, signed_id=signed_identity()))
+    },
+    unused,
+  )
 }
 
 ///|

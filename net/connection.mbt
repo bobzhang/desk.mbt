@@ -4,7 +4,7 @@
 /// Any number of tasks may `send` while one task calls `receive`; only one task
 /// at a time may receive.
 struct Connection {
-  tcp : @socket.Tcp
+  tcp : Tcp
   channel : @wire.Channel
   /// Held while writing, because the message counter must follow the order on
   /// the wire and the runtime aborts on two writes at once.
@@ -24,6 +24,15 @@ struct Connection {
 ///|
 fn Connection::Connection(
   tcp : @socket.Tcp,
+  stage : Stage,
+  max_length~ : Int32,
+) -> Connection {
+  Connection::over(Usual(tcp), stage, max_length~)
+}
+
+///|
+fn Connection::over(
+  tcp : Tcp,
   stage : Stage,
   max_length~ : Int32,
 ) -> Connection {

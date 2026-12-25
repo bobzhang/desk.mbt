@@ -52,8 +52,15 @@ async fn accept_all(
     group.spawn_bg(() => {
       defer connection.close()
       handle(connection)
-      while connection.receive() is Some(_) {
+      try {
+        while connection.receive() is Some(_) {
 
+        }
+      } catch {
+        // The viewer had closed before our answer came. The system reports that
+        // as a reset, and it is as good as any other way to close.
+        NetError::Closed(_) => ()
+        error => raise error
       }
     })
   }

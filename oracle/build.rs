@@ -93,6 +93,8 @@ fn main() {
         out += &function(&library, signature);
     }
     out += &function(&library, "pub fn try_into_v4(");
+    let mediator = read("src/rendezvous_mediator.rs");
+    out += &format!("{}\n{}", constants(&mediator, "PUNCH_"), function(&mediator, "async fn punch_until<"));
     out += "impl AddrMangle {\n";
     for signature in ["pub fn encode(addr: SocketAddr", "pub fn decode(bytes: &[u8]"] {
         out += &function(&library, signature);

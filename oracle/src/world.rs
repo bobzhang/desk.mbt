@@ -89,8 +89,14 @@ pub async fn serve() {
         }
     });
     // `rendezvous_kx` offers encryption as soon as a client connects, as newer servers do.
-    // `rendezvous_lan` takes the viewer and the machine for neighbours.
-    for (name, offers, lan) in [("rendezvous", false, false), ("rendezvous_kx", true, false), ("rendezvous_lan", false, true)] {
+    // It also wants everybody at the relay. `rendezvous_lan` takes the viewer and the machine for
+    // neighbours, and with `rendezvous_punch` they are behind routers that can be punched.
+    for (name, offers, way) in [
+        ("rendezvous", false, Way::Unreachable),
+        ("rendezvous_kx", true, Way::Relay),
+        ("rendezvous_lan", false, Way::Lan),
+        ("rendezvous_punch", false, Way::Punch),
+    ] {
         let listener = tcp::new_listener("127.0.0.1:0", false).await.unwrap();
         println!("{name} {}", listener.local_addr().unwrap().port());
         let relay_addr = relay_addr.clone();
@@ -98,7 +104,7 @@ pub async fn serve() {
             while let Ok((stream, addr)) = listener.accept().await {
                 let relay_addr = relay_addr.clone();
                 tokio::spawn(async move {
-                    let result = rendezvous(Stream::from(stream, addr), offers, lan, relay_addr).await;
+                    let result = rendezvous(Stream::from(stream, addr), addr, offers, way, relay_addr).await;
                     report("rendezvous", result)
                 });
             }
@@ -118,7 +124,38 @@ pub fn tell(line: &str) {
     let _ = writeln!(out, "{line}").and_then(|_| out.flush());
 }
 
-async fn rendezvous(mut s: Stream, offers: bool, lan: bool, relay: String) -> ResultType<()> {
+/// How a viewer can reach the machine.
+#[derive(Clone, Copy, PartialEq)]
+enum Way {
+    /// At an address where nobody answers, so that the viewer has to ask for a relay.
+    Unreachable,
+    Relay,
+    Lan,
+    Punch,
+}
+
+/// Lets the viewer in through the machine's router, as RustDesk's `punch_tcp_until_connected`
+/// does, and gives the address that the server would have seen.
+async fn punch(viewer: std::net::SocketAddr) -> ResultType<std::net::SocketAddr> {
+    let listener = tcp::new_listener("127.0.0.1:0", true).await?;
+    let address = listener.local_addr()?;
+    let _ = tcp::FramedStream::new(viewer, Some(address), 30).await;
+    tokio::spawn(async move {
+        let until = tokio::time::Instant::now() + Duration::from_secs(18);
+        let punch = rustdesk::punch_until(until, viewer, |ms| async move {
+            Ok(Stream::Tcp(tcp::FramedStream::new(viewer, Some(address), ms).await?))
+        });
+        let stream = tokio::select! {
+            Some(stream) = punch => stream,
+            Ok((stream, addr)) = listener.accept() => Stream::from(stream, addr),
+            else => return,
+        };
+        report("machine", controlled(stream, true).await);
+    });
+    Ok(address)
+}
+
+async fn rendezvous(mut s: Stream, viewer: std::net::SocketAddr, offers: bool, way: Way, relay: String) -> ResultType<()> {
     let mut first = None;
     if offers {
         first = server::offer(&mut s).await?;
@@ -145,7 +182,7 @@ async fn rendezvous(mut s: Stream, offers: bool, lan: bool, relay: String) -> Re
                 };
                 if let Some(failure) = failure {
                     reply.set_punch_hole_response(PunchHoleResponse { failure: failure.into(), ..Default::default() });
-                } else if lan && !ph.force_relay {
+                } else if way == Way::Lan && !ph.force_relay {
                     // The machine listens for the viewer, as RustDesk's `accept_connection_` does.
                     let home = tcp::new_listener("127.0.0.1:0", true).await?;
                     let mut response = PunchHoleResponse {
@@ -161,13 +198,22 @@ async fn rendezvous(mut s: Stream, offers: bool, lan: bool, relay: String) -> Re
                             report("machine", controlled(Stream::from(stream, addr), true).await);
                         }
                     });
-                } else if ph.force_relay || ph.nat_type == NatType::SYMMETRIC.into() {
+                } else if way == Way::Relay || ph.force_relay || ph.nat_type == NatType::SYMMETRIC.into() {
                     // The machine picks the uuid and goes to the relay on its own.
                     let uuid = format!("machine-{}", hex(&sodiumoxide::randombytes::randombytes(8)));
                     let mut rr = RelayResponse { uuid: uuid.clone(), relay_server: relay.clone(), ..Default::default() };
                     rr.set_pk(known());
                     reply.set_relay_response(rr);
                     start_machine(relay.clone(), uuid);
+                } else if way == Way::Punch {
+                    let mut response = PunchHoleResponse {
+                        socket_addr: rustdesk::AddrMangle::encode(punch(viewer).await?).into(),
+                        pk: known(),
+                        relay_server: relay.clone(),
+                        ..Default::default()
+                    };
+                    response.set_nat_type(NatType::ASYMMETRIC);
+                    reply.set_punch_hole_response(response);
                 } else {
                     // An address nobody answers on, so that the viewer has to ask for a relay.
                     reply.set_punch_hole_response(PunchHoleResponse {

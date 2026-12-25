@@ -8,7 +8,7 @@ use protobuf::Message as _;
 use sodiumoxide::crypto::{box_, secretbox, sign};
 use std::{
     net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4},
-    time::{SystemTime, UNIX_EPOCH},
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 const READ_TIMEOUT: u64 = 18_000;

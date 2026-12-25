@@ -91,9 +91,8 @@ priv struct Server {
 /// connection is encrypted and has shown the viewer who we are; the viewer still
 /// has to log in. It is closed when `handle` returns.
 ///
-/// A viewer in the same network comes directly, for which a port is open for some
-/// seconds, and any other goes through a relay. A viewer that does not encrypt
-/// is turned away.
+/// A viewer comes directly if it can, for which a port is open for some seconds,
+/// and otherwise through a relay. A viewer that does not encrypt is turned away.
 ///
 /// Raises `BadAddress`, `BadServerKey` or `IdTaken`; choose another ID then.
 /// Everything else is tried again.
@@ -226,14 +225,20 @@ async fn Server::stay_registered(
       }
       // Both sides are behind the same router.
       FetchLocalAddr(request) =>
+        self.invite(group, request.socket_addr, request.relay_server, Nearby)
+      PunchHole(request) =>
         self.invite(
           group,
           request.socket_addr,
           request.relay_server,
-          same_network=true,
+          // A symmetric router gives the viewer another port for us than the one
+          // the server has seen. A server says so, too, if it wants the relay.
+          if request.force_relay || request.nat_type is SYMMETRIC {
+            Relayed
+          } else {
+            Through
+          },
         )
-      PunchHole(request) =>
-        self.invite(group, request.socket_addr, request.relay_server)
       RequestRelay(request) => self.follow(group, request)
       _ => ()
     }
@@ -250,14 +255,24 @@ fn Server::key_message(self : Server) -> @proto.RendezvousMessage_Union {
 }
 
 ///|
-/// A viewer wants to come. One in the same network gets our address there;
+/// How a viewer could come.
+priv enum Way {
+  /// It is in the same network.
+  Nearby
+  /// Through its router and ours.
+  Through
+  Relayed
+}
+
+///|
+/// A viewer wants to come. We say where we are if it can come directly;
 /// otherwise we choose the relay ID and go ahead.
 fn Server::invite(
   self : Server,
   group : @async.TaskGroup,
   viewer : Bytes,
   relay : String,
-  same_network~ : Bool = false,
+  way : Way,
 ) -> Unit raise {
   guard !self.is_repeated(viewer) else { return }
   let relay = self.relay_name(relay)
@@ -279,15 +294,27 @@ fn Server::invite(
     self.meet(answer, Some((relay, uuid))).map(connection => (connection, from))
   }
   self.arrive(group, () => {
-    if same_network {
-      let home = self.open_home() catch {
-        error if @async.is_being_cancelled() => raise error
-        _ => return through_relay()
+    match way {
+      Nearby => {
+        let home = self.open_home() catch {
+          error if @async.is_being_cancelled() => raise error
+          _ => return through_relay()
+        }
+        defer home.close()
+        self.welcome(home, viewer, relay)
       }
-      defer home.close()
-      self.welcome(home, viewer, relay)
-    } else {
-      through_relay()
+      Through => {
+        let server = self.open_server()
+        // It keeps our port open in the router.
+        defer server.close()
+        guard outside_address(viewer, server.tcp.remote_addr().ip) is Some(from) &&
+          server.share_port() is Some(at) else {
+          server.close()
+          return through_relay()
+        }
+        self.let_through(server, at, from, viewer, relay)
+      }
+      Relayed => through_relay()
     }
   })
 }
@@ -395,13 +422,7 @@ async fn Server::welcome(
   viewer : Bytes,
   relay : String,
 ) -> (Connection, String)? {
-  let timeouts = self.timeouts
-  let server = open(
-    self.address,
-    Rendezvous,
-    timeouts.connect,
-    max_length=MAX_RENDEZVOUS_LENGTH,
-  )
+  let server = self.open_server()
   // Left open until the viewer is there, as in `meet`.
   defer server.close()
   let { ip, port, } = home.local_addr()
@@ -415,13 +436,64 @@ async fn Server::welcome(
   )
   answer.relay_server = relay
   answer.version = VERSION
-  server.send_rendezvous(timeouts.connect, LocalAddr(answer))
+  server.send_rendezvous(self.timeouts.connect, LocalAddr(answer))
+  self.first_viewer(() => {
+    let connection = Connection(
+      home.accept(),
+      Peer,
+      max_length=MAX_BEFORE_LOGIN,
+    )
+    connection.direct = true
+    connection
+  })
+}
+
+///|
+/// Lets the viewer at the address `from` in through our router, at the port `at`
+/// that our connection to the server uses.
+async fn Server::let_through(
+  self : Server,
+  server : Connection,
+  at : (UInt32, UInt16),
+  from : (UInt32, UInt16),
+  viewer : Bytes,
+  relay : String,
+) -> (Connection, String)? {
+  // Opens the router first: the viewer comes as soon as it hears from us.
+  let door = Door(at, from)
+  defer door.close()
+  let answer = @proto.PunchHoleSent::default()
+  answer.id = self.identity.id
+  answer.socket_addr = viewer
+  answer.relay_server = relay
+  answer.nat_type = UNKNOWN_NAT
+  answer.version = VERSION
+  server.send_rendezvous(self.timeouts.connect, PunchHoleSent(answer))
+  self.first_viewer(() => door.next())
+}
+
+///|
+async fn Server::open_server(self : Server) -> Connection {
+  open(
+    self.address,
+    Rendezvous,
+    self.timeouts.connect,
+    max_length=MAX_RENDEZVOUS_LENGTH,
+  )
+}
+
+///|
+/// The first of those who come that goes through our handshake, with its IP
+/// address, or `None` if nobody does in time.
+async fn Server::first_viewer(
+  self : Server,
+  next : async () -> Connection,
+) -> (Connection, String)? {
+  let timeouts = self.timeouts
   @async.with_timeout_opt(timeouts.connect, () => {
     for ;; {
-      let tcp = home.accept()
-      let from = ip_text(tcp.remote_addr().ip)
-      let connection = Connection(tcp, Peer, max_length=MAX_BEFORE_LOGIN)
-      connection.direct = true
+      let connection = next()
+      let from = ip_text(connection.tcp.remote_addr().ip)
       let mut proven = false
       defer (if !proven { connection.close() })
       connection.prove(self.identity, {
@@ -429,7 +501,7 @@ async fn Server::welcome(
         reply: timeouts.reply.min(LOCAL_REPLY),
       }) catch {
         error if @async.is_being_cancelled() => raise error
-        // Somebody else in the network. The viewer can still come.
+        // Somebody else. The viewer can still come.
         _ => continue
       }
       proven = true
@@ -445,12 +517,7 @@ async fn Server::meet(
   target : (String, String)?,
 ) -> Connection? {
   let timeouts = self.timeouts
-  let server = open(
-    self.address,
-    Rendezvous,
-    timeouts.connect,
-    max_length=MAX_RENDEZVOUS_LENGTH,
-  )
+  let server = self.open_server()
   // Left open until the viewer is there: closing it with something of the
   // server unread could discard our answer.
   defer server.close()

@@ -32,6 +32,14 @@ const LOCAL_CONNECT : Int32 = 1_000
 const LOCAL_REPLY : Int32 = 3_000
 
 ///|
+/// How long to try to get through routers, in milliseconds: six times as long as
+/// the peer took to answer, as RustDesk does it, but within these bounds.
+const LEAST_THROUGH : Int64 = 1_000
+
+///|
+const MOST_THROUGH : Int64 = 3_000
+
+///|
 /// How long to wait, in milliseconds. The defaults are RustDesk's.
 pub(all) struct Timeouts {
   /// For a TCP connection to open, and for a message to go out.
@@ -75,14 +83,23 @@ priv struct Route {
   /// Joins both sides at the relay. `None` if the peer did not ask for a relay
   /// itself, in which case we must.
   uuid : String?
-  /// Where the peer waits for us in the network that both of us are in.
-  local : (String, UInt16)?
+  direct : Direct?
 }
 
 ///|
-/// Connects to `peer_id`, encrypted, and checked to be that peer: directly if
-/// the server says that it is in the same network, and otherwise, or if that
-/// does not work, through the relay. `server` is a host with an optional port,
+/// How to reach the peer without the relay.
+priv enum Direct {
+  /// Where it waits for us in the network that both of us are in.
+  Nearby((String, UInt16))
+  /// From our port to its port, both as the routers have them, for some
+  /// milliseconds.
+  Through(from~ : (UInt32, UInt16), to~ : (UInt32, UInt16), within~ : Int32)
+}
+
+///|
+/// Connects to `peer_id`, encrypted, and checked to be that peer: directly, in
+/// the network that both are in or through their routers, and if that does not
+/// work, through the relay. `server` is a host with an optional port,
 /// and `server_key` its public key in base64. The caller closes the connection.
 ///
 /// With `identity`, from an earlier connection, only the same machine will do:
@@ -108,7 +125,10 @@ pub async fn connect(
     conn_type,
     timeouts,
   }
-  let route = request.find_peer()
+  // It keeps our port open in the router until we are through.
+  let rendezvous = request.open_rendezvous()
+  defer rendezvous.close()
+  let route = request.find_peer(rendezvous)
   // Checked before going to the relay, since we would not go on without it.
   guard route.signed_id.length() > 0 else { raise NotEncrypted }
   let peer_key = @handshake.verify_peer(
@@ -121,10 +141,11 @@ pub async fn connect(
   guard identity is None || identity == Some(peer_key) else {
     raise OtherIdentity
   }
-  if route.local is Some(address) &&
-    request.go_directly(address, peer_key) is Some(connection) {
+  if route.direct is Some(direct) &&
+    request.go_directly(direct, peer_key) is Some(connection) {
     return connection
   }
+  rendezvous.close()
   let uuid = match route.uuid {
     Some(uuid) => uuid
     None => request.request_relay(route.relay)
@@ -137,21 +158,28 @@ pub async fn connect(
 }
 
 ///|
-/// The peer at its address in our network, or `None` if it cannot be reached
-/// there or is another machine, which has the same address in another network.
+/// The peer without the relay, or `None` if it cannot be reached like that or is
+/// another machine, which has the same address in another network.
 async fn Request::go_directly(
   self : Request,
-  address : (String, UInt16),
+  way : Direct,
   peer_key : Bytes,
 ) -> Connection? {
   let reply = self.timeouts.reply.min(LOCAL_REPLY)
   try {
-    let connection = open(
-      address,
-      Peer,
-      self.timeouts.connect.min(LOCAL_CONNECT),
-      max_length=MAX_BEFORE_LOGIN,
-    )
+    let connection = match way {
+      Nearby(address) =>
+        open(
+          address,
+          Peer,
+          self.timeouts.connect.min(LOCAL_CONNECT),
+          max_length=MAX_BEFORE_LOGIN,
+        )
+      Through(from~, to~, within~) => {
+        guard dial(from, to, within) is Some(connection) else { return None }
+        connection
+      }
+    }
     errdefer connection.close()
     connection.secure(peer_id=self.peer_id, peer_key~, {
       ..self.timeouts,
@@ -255,24 +283,23 @@ async fn[X] Connection::pick_rendezvous(
 }
 
 ///|
-/// Asks the server for the peer. A symmetric NAT tells the peer to go to a relay
-/// at once. The server ignores that if both of us are behind the same router,
-/// and asks the peer for its address there; `force_relay` would forbid it.
-async fn Request::find_peer(self : Request) -> Route {
-  let connection = self.open_rendezvous()
-  defer connection.close()
+/// Asks the server for the peer, over this connection to it. We do not know how
+/// our router treats ports, so the peer tries to let us in.
+async fn Request::find_peer(self : Request, connection : Connection) -> Route {
   let request = @proto.PunchHoleRequest::default()
   request.id = self.peer_id
-  request.nat_type = SYMMETRIC
+  request.nat_type = UNKNOWN_NAT
   request.licence_key = self.licence_key
   request.conn_type = self.conn_type
   request.token = self.token
   request.version = VERSION
+  let started = @async.now()
   for attempt in 1..<=ATTEMPTS {
     connection.send_rendezvous(self.timeouts.connect, PunchHoleRequest(request))
     let route = connection.pick_rendezvous(self.timeouts.punch * attempt, union => {
       match union {
-        PunchHoleResponse(response) => Some(self.punched(response))
+        PunchHoleResponse(response) =>
+          Some(self.punched(response, connection, @async.now() - started))
         RelayResponse(response) => Some(self.relayed(response))
         _ => None
       }
@@ -287,10 +314,7 @@ async fn Request::find_peer(self : Request) -> Route {
 ///|
 /// The peer offers a direct connection, or the server refuses. An address is
 /// what tells them apart: without one, the failure counts even if it is zero.
-fn Request::punched(
-  self : Request,
-  response : @proto.PunchHoleResponse,
-) -> Route raise NetError {
+fn check_refusal(response : @proto.PunchHoleResponse) -> Unit raise NetError {
   if response.socket_addr.length() == 0 {
     guard response.other_failure == "" else {
       raise Refused(response.other_failure)
@@ -303,14 +327,38 @@ fn Request::punched(
       Unknown(code) => raise Refused("unknown failure \{code.0}")
     }
   }
+}
+
+///|
+/// The peer says where it is, unless the server refuses.
+fn Request::punched(
+  self : Request,
+  response : @proto.PunchHoleResponse,
+  connection : Connection,
+  took : Int64,
+) -> Route raise NetError {
+  check_refusal(response)
   {
     signed_id: response.pk,
     relay: self.relay_address(response.relay_server),
     uuid: None,
-    local: if response.union is IsLocal(true) {
-      local_address(response.socket_addr)
-    } else {
-      None
+    direct: match response.union {
+      IsLocal(true) =>
+        local_address(response.socket_addr).map(address => Nearby(address))
+      // Its router gives it another port for us than for the server.
+      NatType(SYMMETRIC) => None
+      _ =>
+        if outside_address(
+            response.socket_addr,
+            connection.tcp.remote_addr().ip,
+          )
+          is Some(to) &&
+          connection.share_port() is Some(from) {
+          let within = (took * 6).max(LEAST_THROUGH).min(MOST_THROUGH).to_int()
+          Some(Through(from~, to~, within=within.min(self.timeouts.connect)))
+        } else {
+          None
+        }
     },
   }
 }
@@ -335,7 +383,7 @@ fn Request::relayed(
     },
     relay: self.relay_address(response.relay_server),
     uuid: Some(response.uuid),
-    local: None,
+    direct: None,
   }
 }
 
@@ -401,7 +449,7 @@ async fn Request::request_relay(self : Request, relay : String) -> String {
           Some(())
         }
         PunchHoleResponse(response) => {
-          self.punched(response) |> ignore
+          check_refusal(response)
           None
         }
         _ => None

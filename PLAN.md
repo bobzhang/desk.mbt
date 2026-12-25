@@ -194,7 +194,11 @@ Left: copying files through the clipboard, a fixed password for the command-line
 
 **In the same network** both sides connect straight to each other and still encrypted, as in RustDesk: the server notices that they are behind one router and passes on the host's address there. The viewer gives that address a second and accepts only the machine with the right key, and otherwise takes the relay. The host opens a port of its own for this, for one viewer and at most 18 seconds. RustDesk's code does it with ours both ways in tests; a real server has not been tried.
 
-Left: UDP hole punching with KCP, IPv6, then TCP hole punching, which needs a bind-before-connect stub or a change to `core/async`.
+**Through routers** both sides punch a hole by TCP: each connects to the other from the port that the server has seen, which the router then leaves open. `net/punch.c` opens those sockets, since `core/async` cannot connect from a chosen port. The viewer tries for one to three seconds and then takes the relay. It only works with routers that keep a port, and we do not test for that first, so a viewer behind another one waits that long. RustDesk's code does it with ours both ways, but only on one machine without a router in between; real routers have not been tried.
+
+This came before KCP because RustDesk's open-source server (1.1.16) does not pass on the UDP port that KCP needs. Only RustDesk's own servers do, so for a self-hosted server TCP is the only way.
+
+Left: UDP hole punching with KCP, for servers that support it, and IPv6. We have read the wire format in `kcp-sys`, at the commit that RustDesk uses, but written nothing.
 Everything also works through the relay, so this affects speed, not function. WebRTC stays out unless needed: RustDesk depends on a patched fork.
 **Done when** two peers behind ordinary home routers connect directly, and fall back to the relay when they cannot.
 

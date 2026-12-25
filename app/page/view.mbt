@@ -422,7 +422,7 @@ fn toolbar(
       span(
         id="route",
         title=if direct {
-          "Encrypted, and straight to the machine in your network"
+          "Encrypted, and straight to the machine, without a relay"
         } else {
           "Encrypted, through the server's relay, which cannot read it"
         },

@@ -151,7 +151,7 @@ async fn visited(world : World) -> String {
         },
         on_status=status => states.push(status),
         (connection, address) => {
-          // In the same network we see for ourselves where the viewer is.
+          // Without a relay we see for ourselves where the viewer is.
           assert_eq(
             address,
             if connection.is_direct() {
@@ -165,7 +165,7 @@ async fn visited(world : World) -> String {
         },
       )
     })
-    for how in ["punch", "relay", "local"] {
+    for how in ["punch", "relay", "local", "through"] {
       display.done.clear()
       world.input.write(@utf8.encode("visit \{how} \{password} 60\n"))
       assert_eq(
