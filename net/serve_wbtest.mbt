@@ -604,8 +604,8 @@ async test "a stranger at the open port" {
 test "packing addresses as servers do" {
   for port in ([1, 80, 0x7FFF, 0xFFFF] : Array[UInt16]) {
     for time in [0U, 1, 0xFFFF, 0xFFFF_FFFF] {
-      let packed = pack_address(0xC0A8017B, port, time)
-      assert_eq(unpack_address(packed), ("192.168.1.123", port))
+      let packed = pack_address(0xC0000207, port, time)
+      assert_eq(unpack_address(packed), ("192.0.2.7", port))
     }
   }
 }
