@@ -25,13 +25,25 @@ stop() {
     sleep 0.3
   done
   kill "$tail" "$typing" "$clock" 2>/dev/null || true
+  # Takes note of them, or the shell prints that they were ended.
+  wait "$tail" "$typing" "$clock" 2>/dev/null || true
   rm -rf "$folder"
   echo "Sharing has ended."
 }
 typing= clock=
 trap stop EXIT
 trap 'exit 1' INT TERM
-(sleep $((${SHARE_MINUTES:-30} * 60)); echo quit > "$folder/in") &
+# In short steps, so that it does not outlive this script.
+(
+  left=$((${SHARE_MINUTES:-30} * 60))
+  while [ "$left" -gt 0 ]; do
+    sleep 1
+    kill -0 $$ 2>/dev/null || exit 0
+    left=$((left - 1))
+  done
+  echo "Time is up."
+  echo quit >&3
+) &
 clock=$!
 # A background job would get no input from the terminal otherwise.
 cat <&0 >&3 &
