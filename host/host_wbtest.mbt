@@ -53,6 +53,11 @@ priv struct Stage {
   mut position : (Int32, Int32)
   /// What viewers did.
   done : Array[String]
+  mut noisy : Bool
+  /// Recordings opened, not closed, and packets asked for.
+  mut listened : Int32
+  mut listening : Int32
+  mut played : Int32
   mut copies : Int64
   mut types : Array[String]
   mut content : Array[@clipboard.Item]
@@ -74,9 +79,69 @@ fn stage() -> Stage {
     shape: 1,
     position: (5, 6),
     done: [],
+    noisy: false,
+    listened: 0,
+    listening: 0,
+    played: 0,
     copies: 7,
     types: [],
     content: [{ format: Text, data: b"before", }],
+  }
+}
+
+///|
+/// Packets that carry their number.
+priv struct Tune {
+  stage : Stage
+  mut number : Int32
+  mut closed : Bool
+}
+
+///|
+impl Desktop for Stage with fn has_sound(self) {
+  self.noisy
+}
+
+///|
+#warnings("-unused_async")
+impl Desktop for Stage with fn listen(self) {
+  if self.broken {
+    fail("no loudspeaker")
+  }
+  if self.ended {
+    raise SharingEnded
+  }
+  self.listened += 1
+  self.listening += 1
+  { stage: self, number: 0, closed: false, }
+}
+
+///|
+impl Sound for Tune with fn sample_rate(_) {
+  48000
+}
+
+///|
+impl Sound for Tune with fn channels(_) {
+  2
+}
+
+///|
+impl Sound for Tune with fn next(self) {
+  @async.sleep(2)
+  if self.closed {
+    return None
+  }
+  self.number += 1
+  self.stage.played += 1
+  Some(Bytes::makei(4, i => (self.number >> (8 * i)).to_byte()))
+}
+
+///|
+impl Sound for Tune with fn close(self) {
+  if !self.closed {
+    self.closed = true
+    self.stage.listening -= 1
   }
 }
 
@@ -288,6 +353,8 @@ priv struct House {
 ///|
 async fn with_house(
   approval~ : @hosting.Approval = Both,
+  sound~ : Bool = false,
+  files_in? : String,
   test_ : async (House) -> Unit,
 ) -> Unit {
   let access = @hosting.Access(
@@ -297,6 +364,7 @@ async fn with_house(
     approval~,
   )
   let stage = stage()
+  stage.noisy = sound
   let notices = []
   @async.with_timeout(9000, () => {
     @async.with_task_group(group => {
@@ -310,6 +378,7 @@ async fn with_house(
         ),
         access~,
         on_notice=notice => notices.push(notice),
+        files_in?,
       )
       test_({ group, service, stage, notices, visitors: 0, })
       group.return_immediately()
@@ -323,6 +392,7 @@ fn House::visit(
   password~ : String = "password",
   toggles~ : Array[@session.Toggle] = [],
   acknowledge_video~ : Bool = false,
+  purpose~ : @session.Purpose = Desktop,
 ) -> Person raise {
   let (here, there) = pipe()
   self.visitors += 1
@@ -338,6 +408,7 @@ fn House::visit(
         password~,
         toggles~,
         acknowledge_video~,
+        purpose~,
         decoders=[VP9],
       ),
     ),
@@ -833,5 +904,126 @@ async test "a viewer that wants no clipboard gets none" {
     @async.sleep(CLIPBOARD_PAUSE * 2)
     house.stage.copy(b"now")
     assert_eq(person.wait(copied), b"now")
+  })
+}
+
+///|
+/// The number of a packet of sound.
+fn heard(event : @session.Event) -> Int32? {
+  if event is Audio(packet) {
+    Some(packet[0].to_int() | (packet[1].to_int() << 8))
+  } else {
+    None
+  }
+}
+
+///|
+fn is_format(event : @session.Event) -> Unit? {
+  match event {
+    AudioFormat(sample_rate=48000, channels=2) => Some(())
+    _ => None
+  }
+}
+
+///|
+async test "sound goes to those who listen, and is recorded once" {
+  with_house(sound=true, house => {
+    let one = house.visit()
+    one.wait(is_format)
+    assert_eq(one.wait(heard), 1)
+    let two = house.visit()
+    let mut formats = 0
+    let first = two.wait(event => {
+      if is_format(event) is Some(_) {
+        formats += 1
+      }
+      heard(event)
+    })
+    assert_true(first > 1 && formats == 1)
+    let deaf = house.visit(toggles=[DisableAudio])
+    deaf.wait(is_video) |> ignore
+    assert_eq((house.stage.listened, house.stage.listening), (1, 1))
+    // Nothing is recorded for nobody.
+    one.link.close()
+    two.link.close()
+    until(() => house.stage.listening == 0)
+    // Until someone wants it again.
+    deaf.session.set_toggle(DisableAudio, false)
+    deaf.flush()
+    deaf.wait(is_format)
+    deaf.wait(heard) |> ignore
+    assert_eq((house.stage.listened, house.stage.listening), (2, 1))
+  })
+}
+
+///|
+async test "sound does not pile up for a slow viewer" {
+  with_house(sound=true, house => {
+    let stuck = house.visit()
+    stuck.wait(heard) |> ignore
+    let quick = house.visit()
+    let played = house.stage.played
+    // The other hears all of it.
+    let mut last = quick.wait(heard)
+    while house.stage.played < played + 300 {
+      let next = quick.wait(heard)
+      assert_eq(next, last + 1)
+      last = next
+    }
+    for client in house.service.clients.values() {
+      assert_true(client.unheard <= MAX_UNHEARD)
+    }
+    // It comes back to the present, not to what it missed.
+    for _ in 0..<(MAX_UNHEARD + 20) {
+      last = stuck.wait(heard)
+    }
+    assert_true(house.stage.played - last < MAX_UNHEARD + 20)
+  })
+}
+
+///|
+async test "sound that fails is reported once, and the picture goes on" {
+  with_house(sound=true, house => {
+    let person = house.visit(toggles=[DisableAudio])
+    person.wait(is_video) |> ignore
+    house.stage.broken = true
+    person.session.set_toggle(DisableAudio, false)
+    person.flush()
+    until(() => {
+      house.notices
+      .iter()
+      .any(n => n is SoundFailed(why) && why.contains("no loudspeaker"))
+    })
+    let before = person.frames
+    while person.frames < before + 20 {
+      person.wait(is_video) |> ignore
+    }
+    house.stage.broken = false
+    person.wait(heard) |> ignore
+    assert_eq(house.notices.iter().filter(n => n is SoundFailed(_)).count(), 1)
+  })
+}
+
+///|
+async test "a viewer that comes for files" {
+  let folder = @fs.realpath(@fs.tmpdir(prefix="desk-host"))
+  defer @fs.remove(folder, recursive=true)
+  @fs.write_text("\{folder}/note.txt", "hello", create_mode=CreateOrTruncate)
+  with_house(files_in=folder, house => {
+    let person = house.visit(purpose=Files(folder~, hidden=false))
+    let names = person.wait(event => {
+      if event is File({ union: FileResponse({ union: Dir(dir), }), }) {
+        Some(dir.entries.map(entry => entry.name))
+      } else {
+        None
+      }
+    })
+    assert_eq(names, ["note.txt"])
+    assert_true(house.notices is [LoggedIn(_, { files: true, .. })])
+    // Nobody watches.
+    assert_eq(house.stage.opened, 0)
+    assert_eq(house.stage.done, [])
+    person.link.close()
+    until(() => house.service.clients.is_empty())
   })
 }

@@ -55,6 +55,7 @@ test "messages survive the trip" {
           id: "1",
           address: "192.0.2.1",
           wrong_password: true,
+          files: true,
         },
       ],
     }),

@@ -1,5 +1,6 @@
 import {
   "desk/clipboard",
+  "desk/host/files",
   "desk/hosting",
   "desk/net",
   "desk/proto",
@@ -7,8 +8,15 @@ import {
   "moonbitlang/core/async",
 }
 
+import {
+  "moonbitlang/core/async/fs",
+} for "wbtest"
+
 supported_targets = "native"
 
 options(
-  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+  "allow-experimental-packages": [
+    "moonbitlang/core/async",
+    "moonbitlang/core/async/fs",
+  ],
 )

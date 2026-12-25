@@ -1,6 +1,6 @@
 # Sharing a Mac
 
-`host/main` lets others see and control this Mac through a RustDesk server. It has shared a real screen, mouse and keyboard with our own viewer on the same Mac. It has not been tried with the RustDesk app, over a network, or on a Retina or second display.
+`host/main` lets others see and control this Mac through a RustDesk server. It has shared a real screen, mouse and keyboard with our own viewer on the same Mac. Sound, the clipboard and files work in tests only. It has not been tried with the RustDesk app, over a network, or on a Retina or second display.
 
 It needs an Apple silicon Mac, MoonBit and Homebrew's `libvpx`. From the repository root:
 
@@ -39,10 +39,16 @@ Once it is packed and allowed, `host/share.sh --server <address> --key <key>` ru
 
 What is copied on this Mac while someone is connected goes to every viewer that wants it, and what a viewer copies arrives here: text, HTML, RTF and images, but not files. What was copied before they came stays here, as does what a password manager marks as private.
 
+## Sound and files
+
+Viewers hear what this Mac plays, but not a microphone. macOS counts this as recording the screen.
+
+A viewer can also log in to copy files, as RustDesk's "Transfer file" does. It then reaches everything this user can, reads and changes it, as in RustDesk. macOS may ask whether the program may open Desktop, Documents or Downloads. Without the permission for Accessibility, viewers can only watch, and get no files either.
+
 ## Without sharing anything
 
 `--pattern` shows viewers a moving pattern and only prints what they do. It needs no permission.
 
 ## Not there yet
 
-Sound, files, a fixed password, a window for approval, connecting without a server, and switching resolutions. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.
+Copying files through the clipboard, connecting without a server, and switching resolutions. This program has no fixed password; [the app](../app/README.md#sharing-this-mac) does, and a window that asks. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.

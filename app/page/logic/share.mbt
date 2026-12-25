@@ -229,21 +229,56 @@ pub fn Share::status(self : Share) -> String {
 ///|
 /// Said wherever the user is while someone is connected.
 pub fn Share::sign(self : Share) -> String? {
-  let many = self.now.connected.length()
-  let who = match self.now.connected {
-    [] => return None
-    [one] => viewer_name(one)
-    [one, two] => "\{viewer_name(one)} and \{viewer_name(two)}"
-    _ => "\{many} viewers"
+  let watching = self.now.connected.filter(viewer => !viewer.files)
+  let copying = self.now.connected.filter(viewer => viewer.files)
+  let parts = []
+  if who(watching) is Some(names) {
+    parts.push(
+      match (self.now.control, watching.length()) {
+        (true, 1) => "\{names} sees and controls this Mac"
+        (true, _) => "\{names} see and control this Mac"
+        (false, 1) => "\{names} sees this Mac's screen"
+        (false, _) => "\{names} see this Mac's screen"
+      },
+    )
   }
-  Some(
-    match (self.now.control, many) {
-      (true, 1) => "\{who} sees and controls this Mac"
-      (true, _) => "\{who} see and control this Mac"
-      (false, 1) => "\{who} sees this Mac's screen"
-      (false, _) => "\{who} see this Mac's screen"
-    },
-  )
+  if who(copying) is Some(names) {
+    parts.push(
+      if copying.length() == 1 {
+        "\{names} reads and changes files on this Mac"
+      } else {
+        "\{names} read and change files on this Mac"
+      },
+    )
+  }
+  if parts.is_empty() {
+    None
+  } else {
+    Some(parts.join(". "))
+  }
+}
+
+///|
+fn who(viewers : Array[@link.Viewer]) -> String? {
+  match viewers {
+    [] => None
+    [one] => Some(viewer_name(one))
+    [one, two] => Some("\{viewer_name(one)} and \{viewer_name(two)}")
+    _ => Some("\{viewers.length()} viewers")
+  }
+}
+
+///|
+/// What to ask about this viewer.
+pub fn Share::asks(self : Share, viewer : @link.Viewer) -> String {
+  let name = viewer_name(viewer)
+  if viewer.files {
+    "Let \{name} read and change files on this Mac?"
+  } else if self.now.control {
+    "Let \{name} see and control this Mac?"
+  } else {
+    "Let \{name} see this Mac's screen?"
+  }
 }
 
 ///|

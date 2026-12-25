@@ -148,7 +148,7 @@ fn connected(model : Model, tell : (@logic.ShareMsg) -> @rabbita.Cmd) -> Html {
                     @html.strong(name),
                     span(
                       class="hint",
-                      "ID \{@logic.group_id(viewer.id)}, from \{viewer.address}",
+                      "ID \{@logic.group_id(viewer.id)}, from \{viewer.address}\{if viewer.files { ", for files" } else { "" }}",
                     ),
                   ]),
                   button(
@@ -389,7 +389,6 @@ fn question(
   emit : @rabbita.Emit[Msg],
 ) -> Html {
   let share = model.share
-  let name = @logic.viewer_name(viewer)
   let others = share.now.asking.length() - 1
   let line = (id, title : String, value : String) => {
     div(class="credential", [
@@ -408,14 +407,7 @@ fn question(
       .aria_describedby("asking-text")
       .tabindex(-1),
     [
-      @html.h1(
-        id="asking-title",
-        if share.now.control {
-          "Let \{name} see and control this Mac?"
-        } else {
-          "Let \{name} see this Mac's screen?"
-        },
-      ),
+      @html.h1(id="asking-title", share.asks(viewer)),
       div(id="asking-text", class="fields", [
         div(class="box", [
           line("asking-name", "Name", viewer.name),

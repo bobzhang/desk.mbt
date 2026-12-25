@@ -473,20 +473,30 @@ async fn drive(
     window.wait("video", watching)
     window.quarters("display 0 after reload", ["F00", "0F0", "00F", "FFF"])
   })
-  check("full screen and back", () => {
-    let height = window.number("innerHeight")
-    window.click("full-screen")
-    window.wait(
-      "full screen",
-      "innerHeight > \{height} && document.getElementById('full-screen').textContent === 'Leave full screen'",
+  // macOS gives no window the whole screen then.
+  let locked = is_locked()
+  if locked {
+    println(
+      "SKIPPED: full screen and back, because this Mac's screen is locked",
     )
-    println("  \{window.text("innerWidth + 'x' + innerHeight")}")
-    window.click("full-screen")
-    window.wait(
-      "the window again",
-      "innerHeight == \{height} && document.getElementById('full-screen').textContent === 'Full screen'",
-    )
-  })
+    // The sound below waits for a click.
+    window.click("display-0")
+  } else {
+    check("full screen and back", () => {
+      let height = window.number("innerHeight")
+      window.click("full-screen")
+      window.wait(
+        "full screen",
+        "innerHeight > \{height} && document.getElementById('full-screen').textContent === 'Leave full screen'",
+      )
+      println("  \{window.text("innerWidth + 'x' + innerHeight")}")
+      window.click("full-screen")
+      window.wait(
+        "the window again",
+        "innerHeight == \{height} && document.getElementById('full-screen').textContent === 'Full screen'",
+      )
+    })
+  }
   check("video keeps up", () => {
     let before = window.number("deskStats.drawn")
     let dropped = window.number("deskStats.dropped")
@@ -532,10 +542,12 @@ async fn drive(
   })
   check("a lost connection comes back by itself", () => {
     let small = window.number("innerHeight")
-    window.click("full-screen")
-    window.wait(
-      "full screen", "document.getElementById('full-screen').textContent === 'Leave full screen'",
-    )
+    if !locked {
+      window.click("full-screen")
+      window.wait(
+        "full screen", "document.getElementById('full-screen').textContent === 'Leave full screen'",
+      )
+    }
     window.click("display-1")
     window.quarters("display 1", ["FF0", "0FF", "F0F", "mmm"])
     window.click("picture")
@@ -601,11 +613,13 @@ async fn drive(
     window.click("files-button")
     window.click("display-0")
     window.quarters("display 0", ["F00", "0F0", "00F", "FFF"])
-    window.click("full-screen")
-    window.wait(
-      "the window again",
-      "innerHeight == \{small} && document.getElementById('full-screen').textContent === 'Full screen'",
-    )
+    if !locked {
+      window.click("full-screen")
+      window.wait(
+        "the window again",
+        "innerHeight == \{small} && document.getElementById('full-screen').textContent === 'Full screen'",
+      )
+    }
   })
   drive_files(window, machine, files.0, files.1)
   check("disconnecting returns to the form", () => {
@@ -806,4 +820,15 @@ async fn main {
     group.return_immediately()
   })
   println("the window works")
+}
+
+///|
+/// Whether someone has to log in at this Mac before it shows its windows.
+async fn is_locked() -> Bool {
+  let session = @process.run(
+    "/usr/sbin/ioreg",
+    ["-n", "Root", "-d1"],
+    stdout=Collect,
+  )
+  session.stdout_text().contains("\"CGSSessionScreenIsLocked\"=Yes")
 }

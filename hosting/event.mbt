@@ -109,6 +109,8 @@ pub(all) struct Caller {
   version : String
   /// Of the connection, as given to `Host`.
   address : String
+  /// It wants to copy files, and not to watch.
+  files : Bool
 }
 
 ///|

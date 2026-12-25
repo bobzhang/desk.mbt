@@ -1,69 +1,4 @@
 ///|
-/// Serves files to one visitor of the oracle, as `host/service.mbt` would.
-async fn serve_files(
-  connection : @net.Connection,
-  access : @hosting.Access,
-  folder : String,
-) -> Unit {
-  defer connection.close()
-  let host = @hosting.Host(
-    @hosting.Config(
-      machine=Machine(username="interop", hostname="here", platform="Mac OS"),
-      displays=[Display(width=800, height=600)],
-      address="203.0.113.9",
-    ),
-    access~,
-    quality=QualityControl(now=@async.now()),
-    now=@async.now(),
-  )
-  let wake = @async.Cond()
-  // A mistake must not reach other files.
-  let files = @serving.FileServer(
-    host,
-    on_output=() => wake.broadcast(),
-    home=folder,
-    root=folder,
-  )
-  @async.with_task_group(group => {
-    let working = group.spawn(no_wait=true, () => files.run())
-    group.spawn_bg(no_wait=true, () => {
-      for ;; {
-        let messages = host.take_outgoing()
-        for message in messages {
-          connection.send(message) catch {
-            // The visitor left, which the loop below sees, too. This can come
-            // together with the end of the group, and is no failure then.
-            _ => return
-          }
-        }
-        if messages.is_empty() {
-          files.sent()
-          wake.wait()
-        }
-      }
-    })
-    while !host.is_closed() {
-      let message = connection.receive() catch {
-        error if @async.is_being_cancelled() => raise error
-        _ => None
-      }
-      guard message is Some(message) else { break }
-      host.receive(message, now=@async.now()) |> ignore
-      if host.is_logged_in() {
-        connection.set_max_length(1 << 26)
-      }
-      files.update()
-      wake.broadcast()
-      files.wait_for_room()
-    }
-    host.lost() |> ignore
-    files.update()
-    working.wait()
-    group.return_immediately()
-  })
-}
-
-///|
 /// We are the machine, and RustDesk's `fs.rs` copies files from and to it.
 async fn visited_for_files(world : World) -> String {
   let (here, there) = world.sides("serving")
@@ -73,6 +8,10 @@ async fn visited_for_files(world : World) -> String {
     permanent=@hosting.hash_password("files-password", salt="pepper"),
     approval=Password,
   )
+  let display = {
+    clip: @fs.read_binary("oracle/testdata/screen0.vp9"),
+    done: [],
+  }
   let states = []
   let changed = @async.Cond()
   let gone = @async.Queue(kind=Unbounded)
@@ -82,6 +21,14 @@ async fn visited_for_files(world : World) -> String {
   write("\{here}/large/b.bin", data)
   let resumed = []
   @async.with_task_group(group => {
+    let service = @host.Service(
+      group,
+      display,
+      machine=Machine(username="interop", hostname="here", platform="Mac OS"),
+      access~,
+      // A mistake must not reach other files.
+      files_in=there,
+    )
     group.spawn_bg(no_wait=true, () => {
       @net.serve(
         server=world.server("registry"),
@@ -95,9 +42,9 @@ async fn visited_for_files(world : World) -> String {
           states.push(status)
           changed.broadcast()
         },
-        (connection, _) => {
+        (connection, address) => {
           let failure : Error? = try {
-            serve_files(connection, access, there)
+            service.serve(connection, address)
             None
           } catch {
             error => Some(error)

@@ -15,6 +15,8 @@ pub(all) enum Notice {
   Chat(Int32, String)
   /// A display cannot be shown. It is tried again.
   CaptureFailed(String)
+  /// The sound cannot be recorded. It is tried again.
+  SoundFailed(String)
 }
 
 ///|
@@ -36,6 +38,10 @@ struct Service {
   /// The count of what need not be sent: it was, or it came from a viewer, or
   /// was there before anyone could want it.
   mut copied : Int64
+  /// All that viewers can reach of the files here, if not everything.
+  files_in : String?
+  mut sound : &Sound?
+  mut listening : Bool
   /// Some viewer took what we sent it, answered or left.
   progress : @async.Cond
 }
@@ -62,6 +68,11 @@ priv struct Client {
   mut position : (Int32, Int32)?
   /// When it last used the mouse.
   mut moved_at : Int64
+  files : @files.FileServer
+  /// Packets of sound that the connection has not taken.
+  mut unheard : Int32
+  /// Its session knows how the present sound comes.
+  mut hears : Bool
 }
 
 ///|
@@ -94,7 +105,8 @@ const MAX_AFTER_LOGIN : Int32 = 1 << 26
 
 ///|
 /// Works until `group` ends. `access` says who gets in; set its passwords at any
-/// time.
+/// time. With `files_in`, an absolute path without symbolic links, viewers reach
+/// only the files in that folder, and else all that this user can.
 pub fn Service::Service(
   group : @async.TaskGroup,
   desktop : &Desktop,
@@ -102,6 +114,7 @@ pub fn Service::Service(
   access~ : @hosting.Access,
   permissions~ : @hosting.Permissions = @hosting.Permissions(),
   on_notice~ : (Notice) -> Unit = _ => (),
+  files_in? : String,
 ) -> Service {
   let (displays, primary) = desktop.displays()
   let clipboard = desktop.clipboard()
@@ -112,6 +125,7 @@ pub fn Service::Service(
     permissions: {
       ..permissions,
       clipboard: permissions.clipboard && clipboard is Some(_),
+      audio: permissions.audio && desktop.has_sound(),
     },
     access,
     quality: @hosting.QualityControl(now=@async.now()),
@@ -122,6 +136,9 @@ pub fn Service::Service(
     primary,
     clipboard,
     copied: 0,
+    files_in,
+    sound: None,
+    listening: false,
     progress: @async.Cond(),
   }
   group.spawn_bg(no_wait=true, () => {
@@ -212,6 +229,17 @@ pub async fn Service::serve(
     quality=self.quality,
     now=@async.now(),
   )
+  let files = @files.FileServer(
+    host,
+    on_output=() => {
+      if self.clients.get(host.id()) is Some(client) {
+        client.idle = false
+        client.wake.broadcast()
+      }
+    },
+    home?=self.files_in,
+    root?=self.files_in,
+  )
   let client = {
     host,
     link,
@@ -225,6 +253,9 @@ pub async fn Service::serve(
     cursor: None,
     position: None,
     moved_at: 0,
+    files,
+    unheard: 0,
+    hears: false,
   }
   self.clients[host.id()] = client
   defer self.forget(client)
@@ -236,6 +267,7 @@ pub async fn Service::serve(
         _ => link.close()
       }
     })
+    group.spawn_bg(no_wait=true, () => files.run())
     group.spawn_bg(no_wait=true, () => {
       while !host.is_closed() {
         client.wake.wait()
@@ -254,6 +286,7 @@ pub async fn Service::serve(
       if host.is_logged_in() {
         link.set_max_length(MAX_AFTER_LOGIN)
       }
+      files.wait_for_room()
     }
     // Lets the farewell out, or finds that the viewer is gone already.
     while self.receive(client) is Some(_) {
@@ -279,6 +312,7 @@ fn Service::forget(self : Service, client : Client) -> Unit {
   client.input.release_all()
   self.clients.remove(client.host.id())
   self.choose_screens()
+  self.choose_sound()
   self.progress.broadcast()
 }
 
@@ -287,14 +321,17 @@ fn Service::forget(self : Service, client : Client) -> Unit {
 async fn Service::write(self : Service, client : Client) -> Unit {
   for ;; {
     let messages = client.host.take_outgoing()
+    let heard = client.unheard
     if !messages.is_empty() {
       client.idle = false
       for message in messages {
         client.link.send(message)
       }
+      client.unheard -= heard
       continue
     }
     client.idle = true
+    client.files.sent()
     if client.behind {
       client.behind = false
       self.restart_video(client, client.host.capturing())
@@ -336,6 +373,7 @@ fn Service::handle(
           client.position = None
         }
         client.streams = Some(streams)
+        self.choose_sound()
       }
       Mouse(event) => {
         client.moved_at = @async.now()
@@ -359,6 +397,7 @@ fn Service::handle(
       Closed(reason) => {
         (self.on_notice)(Left(id, reason))
         self.choose_screens()
+        self.choose_sound()
       }
       // VP9 is all we have, and every viewer knows it.
       DecodingChanged => ()
@@ -366,6 +405,7 @@ fn Service::handle(
       FileClipboard(_) | Restart | ResolutionWanted(..) | Recording(_) => ()
     }
   }
+  client.files.update()
   client.idle = false
   client.wake.broadcast()
   self.progress.broadcast()
@@ -659,5 +699,96 @@ async fn Service::watch_clipboard(
     }
     last = Some(count)
     @async.sleep(CLIPBOARD_PAUSE)
+  }
+}
+
+///|
+/// The most sound that waits for a slow connection, in packets of 10 ms. More of
+/// it would only make everything after it late.
+const MAX_UNHEARD : Int32 = 20
+
+///|
+fn Service::listeners(self : Service) -> Array[Client] {
+  self.clients
+  .values()
+  .filter(client => {
+    client.host.is_logged_in() && client.streams is Some({ audio: true, .. })
+  })
+  .collect()
+}
+
+///|
+/// Records sound exactly while someone listens.
+fn Service::choose_sound(self : Service) -> Unit {
+  if self.listeners().is_empty() {
+    if self.sound is Some(sound) {
+      sound.close()
+    }
+  } else if !self.listening {
+    self.listening = true
+    self.group.spawn_bg(no_wait=true, () => {
+      defer {
+        self.listening = false
+      }
+      self.listen()
+    })
+  }
+}
+
+///|
+/// Until nobody listens any more.
+async fn Service::listen(self : Service) -> Unit {
+  let mut told = ""
+  while !self.listeners().is_empty() {
+    self.listen_once() catch {
+      error if @async.is_being_cancelled() => raise error
+      SharingEnded => {
+        self.disconnect_all()
+        return
+      }
+      error => {
+        let reason = "\{error}"
+        if !self.listeners().is_empty() {
+          if reason != told {
+            told = reason
+            (self.on_notice)(SoundFailed(reason))
+          }
+          @async.sleep(2000)
+        }
+      }
+    }
+  }
+}
+
+///|
+async fn Service::listen_once(self : Service) -> Unit {
+  let sound = self.desktop.listen()
+  defer sound.close()
+  self.sound = Some(sound)
+  defer {
+    self.sound = None
+  }
+  // The decoder must begin anew, too.
+  for client in self.clients.values() {
+    client.hears = false
+  }
+  // They may have left while it started.
+  while !self.listeners().is_empty() {
+    guard sound.next() is Some(packet) else { return }
+    for client in self.listeners() {
+      if !client.hears {
+        client.hears = true
+        client.host.set_audio_format(
+          sample_rate=sound.sample_rate(),
+          channels=sound.channels(),
+        )
+      }
+      if client.unheard < MAX_UNHEARD {
+        client.unheard += 1
+        client.host.send_audio(packet)
+      }
+      client.idle = false
+      client.wake.broadcast()
+    }
   }
 }

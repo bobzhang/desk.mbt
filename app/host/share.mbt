@@ -466,6 +466,7 @@ fn Share::on_notice(self : Share, notice : @desk_host.Notice) -> Unit {
       self.notice("Message from \{from}", text)
     }
     CaptureFailed(why) => self.notice("The screen cannot be shown", why)
+    SoundFailed(why) => self.notice("The sound cannot be sent", why)
   }
   self.changed()
 }
@@ -490,6 +491,7 @@ fn Share::viewer(
     name: caller.name,
     id: caller.id,
     address: caller.address,
+    files: caller.files,
     wrong_password: self.mistaken.contains(number),
   }
 }

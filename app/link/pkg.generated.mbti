@@ -259,6 +259,7 @@ pub(all) struct Viewer {
   name : String
   id : String
   address : String
+  files : Bool
   wrong_password : Bool
 }
 

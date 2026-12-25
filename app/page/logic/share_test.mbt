@@ -6,6 +6,7 @@ fn caller(number : Int32, name~ : String = "ann") -> @link.Viewer {
     id: "987654321",
     address: "192.0.2.7",
     wrong_password: false,
+    files: false,
   }
 }
 
@@ -137,6 +138,20 @@ test "who is connected" {
     sign([caller(1), caller(2, name="")], true),
     Some("ann and 987 654 321 see and control this Mac"),
   )
+  assert_eq(
+    sign([{ ..caller(1), files: true, }], true),
+    Some("ann reads and changes files on this Mac"),
+  )
+  assert_eq(
+    sign([{ ..caller(1), files: true, }, caller(2, name="bob")], false),
+    Some("bob sees this Mac's screen. ann reads and changes files on this Mac"),
+  )
+  let share = play(filled(), [sharing(control=false)]).0.share
+  assert_eq(
+    share.asks({ ..caller(1), files: true, }),
+    "Let ann read and change files on this Mac?",
+  )
+  assert_eq(share.asks(caller(1)), "Let ann see this Mac's screen?")
   assert_eq(
     sign([caller(1), caller(2), caller(3)], false),
     Some("3 viewers see this Mac's screen"),

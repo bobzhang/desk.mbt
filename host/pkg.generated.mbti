@@ -33,10 +33,11 @@ pub(all) enum Notice {
   TemporaryPasswordSpent
   Chat(Int32, String)
   CaptureFailed(String)
+  SoundFailed(String)
 }
 
 type Service
-pub fn Service::Service(@async.TaskGroup, &Desktop, machine~ : @hosting.Machine, access~ : @hosting.Access, permissions? : @hosting.Permissions, on_notice? : (Notice) -> Unit) -> Self
+pub fn Service::Service(@async.TaskGroup, &Desktop, machine~ : @hosting.Machine, access~ : @hosting.Access, permissions? : @hosting.Permissions, on_notice? : (Notice) -> Unit, files_in? : String) -> Self
 pub fn Service::accept(Self, Int32) -> Unit
 pub async fn Service::close(Self) -> Unit
 pub fn Service::disconnect(Self, Int32) -> Unit
@@ -54,6 +55,8 @@ pub(open) trait Desktop {
   fn cursor_position(Self) -> (Int32, Int32)?
   fn lock(Self) -> Unit
   fn clipboard(Self) -> @clipboard.Clipboard? = _
+  fn has_sound(Self) -> Bool = _
+  async fn listen(Self) -> &Sound = _
 }
 
 pub(open) trait Input {
@@ -70,6 +73,13 @@ pub(open) trait Link {
   fn close(Self) -> Unit
 }
 pub impl Link for @net.Connection
+
+pub(open) trait Sound {
+  fn sample_rate(Self) -> UInt32
+  fn channels(Self) -> UInt32
+  async fn next(Self) -> Bytes?
+  fn close(Self) -> Unit
+}
 
 pub(open) trait Video {
   async fn next(Self) -> Frame?

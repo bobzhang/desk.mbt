@@ -108,6 +108,54 @@ impl @host.Desktop for Mac with fn clipboard(self) {
 }
 
 ///|
+/// Not with a pattern, which records nothing of this Mac.
+impl @host.Desktop for Mac with fn has_sound(self) {
+  !self.pattern
+}
+
+///|
+impl @host.Desktop for Mac with fn listen(_) {
+  let sound = @sound.Sound::start(System) catch { error => raise mute(error) }
+  Record(sound)
+}
+
+///|
+fn mute(error : @sound.SoundError) -> Error {
+  match error {
+    NotAllowed => Trouble("macOS does not let this program record the sound")
+    NoDisplay =>
+      Trouble("macOS gives sound only with a display, and there is none")
+    StoppedByUser => @host.SharingEnded
+    Failed(reason) => Trouble(reason)
+  }
+}
+
+///|
+priv struct Record(@sound.Sound)
+
+///|
+impl @host.Sound for Record with fn sample_rate(self) {
+  self.0.sample_rate()
+}
+
+///|
+impl @host.Sound for Record with fn channels(self) {
+  self.0.channels()
+}
+
+///|
+impl @host.Sound for Record with fn next(self) {
+  self.0.next() catch {
+    error => raise mute(error)
+  }
+}
+
+///|
+impl @host.Sound for Record with fn close(self) {
+  self.0.close()
+}
+
+///|
 /// Told to the people at this Mac.
 priv suberror Trouble {
   Trouble(String)
@@ -218,8 +266,9 @@ pub fn open_desktop(
     // Those that are off are still to be written.
     @hosting.Permissions(
       keyboard~,
-      audio=false,
-      file=false,
+      // Who may only watch must not get at files either. A pattern is for trying
+      // things out, and comes without this Mac's files.
+      file=keyboard && !pattern,
       restart=false,
       block_input=false,
     )

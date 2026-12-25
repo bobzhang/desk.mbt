@@ -46,6 +46,7 @@ pub(all) struct Caller {
   platform : String
   version : String
   address : String
+  files : Bool
 }
 
 #derive(Eq, @debug.Debug)

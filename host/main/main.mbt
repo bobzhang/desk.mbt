@@ -106,14 +106,15 @@ fn tell(notice : @host.Notice) -> String {
   }
   match notice {
     Asking(id, caller) =>
-      "Viewer \{id}, \{who(caller)}, asks to control this computer without the password.\nType \"yes \{id}\" to let it in, or \"no \{id}\"."
+      "Viewer \{id}, \{who(caller)}, asks to \{if caller.files { "read and change the files of" } else { "see and control" }} this computer without the password.\nType \"yes \{id}\" to let it in, or \"no \{id}\"."
     LoggedIn(id, caller) =>
-      "Viewer \{id}, \{who(caller)}, now sees and controls this computer. Type \"no \{id}\" to end that."
+      "Viewer \{id}, \{who(caller)}, now \{if caller.files { "reads and changes the files of" } else { "sees and controls" }} this computer. Type \"no \{id}\" to end that."
     Refused(id, reason) => "Viewer \{id} was refused: \{reason}"
     Left(id, reason) => "Viewer \{id} left: \{reason}"
     TemporaryPasswordSpent => "The password was used, or guessed at too often."
     Chat(id, text) => "Viewer \{id} says: \{text}"
     CaptureFailed(reason) => "The screen cannot be shown: \{reason}"
+    SoundFailed(reason) => "The sound cannot be sent: \{reason}"
   }
 }
 

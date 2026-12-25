@@ -301,8 +301,9 @@ async test "a viewer comes through the relay, whoever chose its ID" {
           connect(server~, server_key=public_key_text(1), peer_id=PEER)
         }
         let first = connect()
-        // RustDesk drops what looks like a repeated request.
-        @async.sleep(120)
+        // What looks like a repeated request is dropped. On a busy machine the first
+        // may arrive late, and so closer to the second.
+        @async.sleep(REPEATED_WITHIN.to_int() + 400)
         let second = connect()
         assert_true(
           first.identity() == Some(signing_key(2).public_key().to_bytes()),

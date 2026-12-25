@@ -51,6 +51,21 @@ pub(open) trait Desktop {
   fn lock(Self) -> Unit
   /// `None` if there is none to share. It is asked once.
   fn clipboard(Self) -> @clipboard.Clipboard? = _
+  /// Whether `listen` can be called.
+  fn has_sound(Self) -> Bool = _
+  /// Starts recording what the machine plays. Errors are as with `show`.
+  async fn listen(Self) -> &Sound = _
+}
+
+///|
+impl Desktop with fn has_sound(_) {
+  false
+}
+
+///|
+#warnings("-unused_async")
+impl Desktop with fn listen(_) {
+  fail("no sound")
 }
 
 ///|
@@ -88,4 +103,15 @@ pub(open) trait Input {
   fn key(Self, @proto.KeyEvent) -> Unit
   /// Lifts every key and button this viewer holds.
   fn release_all(Self) -> Unit
+}
+
+///|
+/// Opus packets.
+pub(open) trait Sound {
+  fn sample_rate(Self) -> UInt32
+  fn channels(Self) -> UInt32
+  /// Waits for the next packet. While nobody asks, the source must leave old
+  /// sound out. `None` once it is closed.
+  async fn next(Self) -> Bytes?
+  fn close(Self) -> Unit
 }

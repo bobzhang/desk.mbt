@@ -19,7 +19,7 @@ options(
   "native-stub": [ "terminal.c" ],
   link: {
     "native": {
-      "cc-link-flags": "/opt/homebrew/lib/libvpx.a -framework Foundation -framework CoreGraphics -framework CoreMedia -framework CoreVideo -framework ScreenCaptureKit",
+      "cc-link-flags": "/opt/homebrew/lib/libvpx.a -framework Foundation -framework AudioToolbox -framework CoreGraphics -framework CoreMedia -framework CoreVideo -framework ScreenCaptureKit",
     },
   },
 )

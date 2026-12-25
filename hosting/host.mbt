@@ -361,6 +361,7 @@ fn Host::on_login(
     platform: clean(request.my_platform),
     version: clean(request.version),
     address: self.address,
+    files: files is Some(_),
   }
   self.state = Waiting
   self.caller = Some(caller)

@@ -41,6 +41,8 @@ This uses a second connection to the same machine. It logs in with a hash of the
 - **Without it** a viewer can ask. A question with its name, ID and address comes up, whatever the window shows, and the window stays in front of others until it is answered. Only the address is not the viewer's own claim. "Accept" works after one second, and no key presses it unless it was chosen with Tab.
 - **With a fixed password**, which is optional, someone can connect whenever sharing is on. It needs 8 characters with a capital letter, a small letter and a digit, as in RustDesk. Changing or removing it does not end sessions.
 
+Whoever gets in sees the screen, uses the mouse and keyboard, hears what this Mac plays and shares its clipboard. A viewer can also come for files, and the question says so; it can then read and change everything you can. More is in [host/README.md](../host/README.md).
+
 While anyone is connected, a red bar at the top says who and has the button "Stop sharing". The window's title and the icon in the Dock show how many. Turning sharing off, closing the window and quitting all end every session.
 
 macOS has to allow the app two things. The page says which is missing, and only its button "Have macOS ask" makes macOS ask:

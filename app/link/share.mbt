@@ -54,6 +54,8 @@ pub(all) struct Viewer {
   name : String
   id : String
   address : String
+  /// It copies files instead of watching.
+  files : Bool
   /// It tried a password first, and that was wrong.
   wrong_password : Bool
 }

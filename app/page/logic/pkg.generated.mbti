@@ -278,6 +278,7 @@ pub(all) struct Share {
   armed : Bool
 }
 pub fn Share::Share() -> Self
+pub fn Share::asks(Self, @link.Viewer) -> String
 pub fn Share::is_on(Self) -> Bool
 pub fn Share::must_restart(Self) -> Bool
 pub fn Share::sign(Self) -> String?
