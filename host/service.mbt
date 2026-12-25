@@ -262,8 +262,8 @@ pub async fn Service::serve(
   @async.with_task_group(group => {
     group.spawn_bg(no_wait=true, () => {
       self.write(client) catch {
-        error if @async.is_being_cancelled() => raise error
-        // The connection broke, which `receive` below sees, too.
+        // The connection broke, which `receive` below sees, too. This can come
+        // after the session ended, and must not make a failure of it.
         _ => link.close()
       }
     })
@@ -299,7 +299,6 @@ pub async fn Service::serve(
 ///|
 async fn Service::receive(_ : Service, client : Client) -> Bytes? {
   client.link.receive() catch {
-    error if @async.is_being_cancelled() => raise error
     // It broke, or sent something that does not decrypt.
     _ => None
   }
@@ -480,7 +479,8 @@ async fn Service::show(self : Service, screen : Screen) -> Unit {
   let mut told = ""
   while !screen.stopped {
     self.show_once(screen) catch {
-      error if @async.is_being_cancelled() => raise error
+      // What breaks when all is over is no failure.
+      _ if @async.is_being_cancelled() => return
       SharingEnded => {
         self.disconnect_all()
         return
@@ -741,7 +741,8 @@ async fn Service::listen(self : Service) -> Unit {
   let mut told = ""
   while !self.listeners().is_empty() {
     self.listen_once() catch {
-      error if @async.is_being_cancelled() => raise error
+      // What breaks when all is over is no failure.
+      _ if @async.is_being_cancelled() => return
       SharingEnded => {
         self.disconnect_all()
         return

@@ -1027,3 +1027,47 @@ async test "a viewer that comes for files" {
     until(() => house.service.clients.is_empty())
   })
 }
+
+///|
+/// Its connection breaks just after the viewer left.
+priv struct Brittle {
+  mut left : Bool
+}
+
+///|
+impl Link for Brittle with fn receive(self) {
+  // By then the greeting is on its way.
+  @async.sleep(20)
+  self.left = true
+  None
+}
+
+///|
+impl Link for Brittle with fn send(self, _) {
+  // The error that comes now is not that of a cancelled task.
+  @async.protect_from_cancel(() => {
+    while !self.left {
+      @async.sleep(5)
+    }
+    @async.sleep(20)
+  })
+  fail("broken pipe")
+}
+
+///|
+impl Link for Brittle with fn set_max_length(_, _) {
+
+}
+
+///|
+impl Link for Brittle with fn close(_) {
+
+}
+
+///|
+async test "a connection that breaks while the session ends is no failure" {
+  with_house(house => {
+    house.service.serve({ left: false, }, "192.0.2.1")
+    assert_true(house.service.clients.is_empty())
+  })
+}

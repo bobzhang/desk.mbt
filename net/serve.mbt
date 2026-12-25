@@ -124,7 +124,8 @@ pub async fn serve(
   @async.with_task_group(group => {
     for ;; {
       server.stay_registered(group) catch {
-        error if @async.is_being_cancelled() => raise error
+        // What breaks when all is over is no failure.
+        _ if @async.is_being_cancelled() => return
         NetError::IdTaken => raise IdTaken
         // No network, or no such name. Both can pass.
         _ => server.set_status(Offline)
