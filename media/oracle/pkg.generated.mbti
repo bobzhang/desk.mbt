@@ -6,6 +6,8 @@ pub fn files() -> Int32
 
 pub fn memory() -> Int64
 
+pub fn own_threads() -> Int32
+
 pub fn threads() -> Int32
 
 // Errors

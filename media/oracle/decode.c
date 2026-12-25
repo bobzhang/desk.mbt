@@ -3,6 +3,7 @@
 #include <mach/mach.h>
 #include <math.h>
 #include <moonbit.h>
+#include <string.h>
 #include <unistd.h>
 #include <vpx/vp8dx.h>
 #include <vpx/vpx_decoder.h>
@@ -94,6 +95,23 @@ MOONBIT_FFI_EXPORT int32_t desk_media_threads(void) {
   for (mach_msg_type_number_t i = 0; i < count; i++) mach_port_deallocate(mach_task_self(), threads[i]);
   vm_deallocate(mach_task_self(), (vm_address_t)threads, count * sizeof *threads);
   return count;
+}
+
+// Those that we started, which have names. The system's come and go.
+MOONBIT_FFI_EXPORT int32_t desk_media_own_threads(void) {
+  thread_act_array_t threads;
+  mach_msg_type_number_t count = 0;
+  if (task_threads(mach_task_self(), &threads, &count)) return -1;
+  int32_t ours = 0;
+  for (mach_msg_type_number_t i = 0; i < count; i++) {
+    thread_extended_info_data_t info;
+    mach_msg_type_number_t n = THREAD_EXTENDED_INFO_COUNT;
+    ours += !thread_info(threads[i], THREAD_EXTENDED_INFO, (thread_info_t)&info, &n) &&
+            !strncmp(info.pth_name, "desk.", 5);
+    mach_port_deallocate(mach_task_self(), threads[i]);
+  }
+  vm_deallocate(mach_task_self(), (vm_address_t)threads, count * sizeof *threads);
+  return ours;
 }
 
 MOONBIT_FFI_EXPORT int32_t desk_media_files(void) {

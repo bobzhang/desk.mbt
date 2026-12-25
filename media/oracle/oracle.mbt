@@ -73,6 +73,10 @@ pub fn Decoder::mean(
 pub extern "c" fn threads() -> Int32 = "desk_media_threads"
 
 ///|
+/// Those of them that a capture has started, once they run.
+pub extern "c" fn own_threads() -> Int32 = "desk_media_own_threads"
+
+///|
 /// Open file descriptors.
 pub extern "c" fn files() -> Int32 = "desk_media_files"
 

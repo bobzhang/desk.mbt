@@ -389,7 +389,6 @@ async test "a failure is told apart from closing" {
       fps=30,
       ratio=1,
     )
-    let threads = @oracle.threads()
     let files = @oracle.files()
     @async.with_task_group(group => {
       group.spawn_bg(() => {
@@ -405,7 +404,7 @@ async test "a failure is told apart from closing" {
       break_it(capture.handle, i + 1)
     })
     // It holds nothing even before it is closed.
-    assert_true(@oracle.threads() < threads)
+    assert_eq(own_threads_left(), 0)
     assert_eq(@oracle.files(), files - 2)
     capture.close()
     assert_true(capture.next() is None)
@@ -441,14 +440,31 @@ async test "nothing is left of closed captures" {
     round(i)
   }
   assert_eq(@oracle.files(), files)
-  // The system keeps a few threads of its own, which come and go.
-  assert_true(@oracle.threads() <= threads + 2)
+  // The system's threads come and go, more of them on a busy machine. One that
+  // each round left behind would make 60.
+  let now = @oracle.threads()
+  assert_true(now < threads + 30, msg="\{threads} before, \{now} now")
+  assert_eq(own_threads_left(), 0)
   assert_true(@oracle.memory() - memory < 8_000_000)
 }
 
 ///|
+/// How many threads of captures stay. They end soon, and on a busy machine
+/// later; those of a leak never do.
+async fn own_threads_left() -> Int32 {
+  for _ in 0..<300 {
+    if @oracle.own_threads() == 0 {
+      break
+    }
+    @async.sleep(10)
+  }
+  @oracle.own_threads()
+}
+
+///|
 async test "a dropped capture ends its threads" {
-  let start = async fn(close : Bool) {
+  assert_eq(own_threads_left(), 0)
+  let start = async fn() {
     let capture = Capture::start(
       Pattern(frames=None),
       width=640,
@@ -457,26 +473,13 @@ async test "a dropped capture ends its threads" {
       ratio=1,
     )
     capture.soon(about()) |> ignore
-    if close {
-      capture.close()
-    }
-    @oracle.threads()
+    let running = @oracle.own_threads()
+    // It is dropped after its last use, which must not be before we count.
+    capture.soon(about()) |> ignore
+    running
   }
-  // The system's own threads start with the first one.
-  let threads = start(true)
-  let running = start(false)
-  // They end soon, and on a busy machine later. Those of a leak never do.
-  for _ in 0..<300 {
-    if @oracle.threads() <= threads + 1 {
-      break
-    }
-    @async.sleep(10)
-  }
-  let left = @oracle.threads()
-  assert_true(
-    running > threads + 1 && left <= threads + 1,
-    msg="\{threads} before, \{running} while it ran, \{left} left",
-  )
+  assert_eq(start(), 2)
+  assert_eq(own_threads_left(), 0)
 }
 
 ///|
