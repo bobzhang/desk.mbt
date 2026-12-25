@@ -1,0 +1,23 @@
+// Generated file, DON'T EDIT IT
+package "desk/host/files"
+
+import {
+  "desk/hosting",
+  "desk/transfer",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type FileServer
+pub fn FileServer::FileServer(@hosting.Host, on_output~ : () -> Unit, home? : String, root? : String) -> Self raise @transfer.TransferError
+pub async fn FileServer::run(Self) -> Unit
+pub fn FileServer::sent(Self) -> Unit
+pub fn FileServer::update(Self) -> Unit
+pub async fn FileServer::wait_for_room(Self) -> Unit
+
+// Type aliases
+
+// Traits

@@ -5,14 +5,18 @@ pub(all) struct Limits {
   files : Int32
   /// Transfers and other actions at once.
   jobs : Int32
+  /// Transfers that are carried out at once, the oldest first. The others wait,
+  /// so that they hold neither lists nor open files.
+  active : Int32
 }
 
 ///|
 pub fn Limits::Limits(
   files~ : Int32 = 100_000,
   jobs~ : Int32 = 10_000,
+  active~ : Int32 = @int.MAX_VALUE,
 ) -> Limits {
-  { files, jobs, }
+  { files, jobs, active, }
 }
 
 ///|

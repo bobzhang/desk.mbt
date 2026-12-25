@@ -203,6 +203,9 @@ fn ReceiveJob::push(
     return
   }
   match message {
+    // It has no answer yet, and may have to wait for one.
+    Block(_) if !ctx.viewer && self.state is Inspecting =>
+      return self.fail("the peer sent what it was not asked for", ctx)
     Block(block) => self.waiting += block.data.length()
     // Nothing else would get past an open question.
     Error(reason) if self.state is Asking => return self.on_error(reason, ctx)

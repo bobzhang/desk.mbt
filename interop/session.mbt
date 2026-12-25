@@ -438,6 +438,7 @@ let world_cases : Array[(String, async (World) -> String)] = [
   ("session_again", logged_in_again),
   ("direct", by_address),
   ("hosting", visited),
+  ("hosting_files", visited_for_files),
   ("program", whole_program),
   ("files_list", files_list),
   ("files_download", files_download),

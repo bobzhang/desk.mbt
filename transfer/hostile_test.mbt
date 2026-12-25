@@ -823,3 +823,50 @@ test "random messages never reach other files" {
   // It gets far enough to write files.
   assert_true(written > 100, msg="\{written}")
 }
+
+///|
+test "more transfers than are carried out at once" {
+  let host = new_host(limits=@transfer.Limits(active=2))
+  let disk = Disk([("/a", b"aaaa", 1), ("/b", b"bbbb", 1), ("/c", b"cccc", 1)])
+  let send = (id, path) => {
+    ask(
+      host,
+      disk,
+      Send(@proto.FileTransferSendRequest(id, path, true, 0, Generic, true)),
+    )
+  }
+  assert_true(send(1, "/a") is [Dir(_), Digest(_)])
+  // Uploads wait before they are answered, so the viewer sends nothing yet.
+  assert_eq(ask(host, disk, receive_request(2, "/up", [listed("", 1)])), [])
+  assert_eq(ask(host, disk, receive_request(3, "/up3", [listed("", 1)])), [])
+  let _ = host.receive(digest(3, 0, 1))
+  assert_eq(drain(host, disk), [])
+  assert_eq(send(4, "/b"), [])
+  // Another one than the oldest must not get ahead of it for good.
+  let _ = host.receive(digest(2, 0, 1))
+  assert_true(drain(host, disk) is [])
+  assert_eq(disk.open.length(), 2)
+  let _ = host.receive(block(2, 0, b"x"))
+  let _ = host.receive(done(2))
+  let _ = drain(host, disk)
+  assert_eq(disk.get("/up"), Some(b"x"))
+  assert_eq(disk.open.length(), 2)
+  let _ = host.receive(block(3, 0, b"y"))
+  let _ = host.receive(done(3))
+  let answers = drain(host, disk)
+  assert_true(answers is [.., Dir({ id: 4, .. }), Digest({ id: 4, .. })])
+  assert_eq(disk.get("/up3"), Some(b"y"))
+  // One that waits can be cancelled, and one that does not wait for its answer
+  // ends at once.
+  assert_eq(ask(host, disk, receive_request(5, "/up5", [listed("", 1)])), [])
+  assert_eq(ask(host, disk, receive_request(6, "/up6", [listed("", 1)])), [])
+  let _ = host.receive(digest(5, 0, 1))
+  let _ = host.receive(digest(6, 0, 1))
+  let _ = host.receive(block(6, 0, b"z"))
+  assert_true(drain(host, disk) is [Error({ id: 6, .. })])
+  for id in [5, 1, 4] {
+    let _ = ask(host, disk, Cancel(@proto.FileTransferCancel(id)))
+  }
+  assert_true(host.is_idle())
+  assert_true(disk.open.is_empty())
+}

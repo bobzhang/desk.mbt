@@ -3,6 +3,7 @@ import {
   "desk/files",
   "desk/handshake",
   "desk/host",
+  "desk/host/files" @serving,
   "desk/hosting",
   "desk/input",
   "desk/media/oracle",

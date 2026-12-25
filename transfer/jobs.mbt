@@ -133,6 +133,10 @@ fn Jobs::next(self : Jobs, read : Bool) -> (Int32, Operation)? {
   let count = self.all.length()
   for i in 0..<count {
     let index = (self.turn + i) % count
+    // By age: a peer that carries out one after the other waits for its first.
+    if index >= self.ctx.limits.active {
+      continue
+    }
     let (slot, wish) = match self.all[index] {
       Sending(job) => (job.slot, job.wish(self.ctx.limits))
       Receiving(job) => (job.slot, job.wish())

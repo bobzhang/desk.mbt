@@ -17,6 +17,7 @@ pub mod stream;
 #[allow(dead_code)]
 pub mod tcp;
 
+mod copier;
 mod files;
 /// RustDesk's own `fs.rs`: reads and writes files and folders, and keeps what is unfinished.
 #[allow(dead_code, unexpected_cfgs)]

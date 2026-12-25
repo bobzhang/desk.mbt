@@ -5,7 +5,8 @@
 //! it sends after that is written from RustDesk's client.
 //!
 //! `visit <how> <password> <frames>` on standard input starts a visit. `how` is `punch`, where
-//! the machine picks the relay ID, or `relay`, where the viewer does. The lines that begin with
+//! the machine picks the relay ID, or `relay`, where the viewer does. `files` goes by the first
+//! way, and then on in `copier.rs`. The lines that begin with
 //! `visit` on standard output say how it goes.
 use crate::{
     base_key,
@@ -24,7 +25,10 @@ use anyhow::{anyhow, bail};
 use protobuf::Message as _;
 use std::{
     net::SocketAddr,
-    sync::{Arc, Mutex, OnceLock},
+    sync::{
+        atomic::{AtomicU16, Ordering},
+        Arc, Mutex, OnceLock,
+    },
 };
 use tokio::{
     net::{TcpStream, UdpSocket},
@@ -32,7 +36,10 @@ use tokio::{
 };
 
 /// A viewer somewhere on the Internet, as the server would see it.
-const VIEWER: ([u8; 4], u16) = ([203, 0, 113, 9], 50_000);
+const VIEWER: [u8; 4] = [203, 0, 113, 9];
+
+/// Every visit comes from a new port. The machine takes the same one for a repeated request.
+static PORT: AtomicU16 = AtomicU16::new(50_000);
 
 #[derive(Default)]
 struct Machine {
@@ -187,17 +194,16 @@ async fn visit(
     answers: &mut mpsc::UnboundedReceiver<RelayResponse>,
 ) -> ResultType<()> {
     let [_, how, password, frames] = line.split(' ').collect::<Vec<_>>()[..] else { bail!("bad command") };
-    let frames: usize = frames.parse()?;
     let (id, pk, address) = {
         let machine = MACHINE.lock().unwrap();
         let machine = machine.as_ref().ok_or_else(|| anyhow!("no machine"))?;
         (machine.id.clone(), machine.pk.clone(), machine.address.unwrap())
     };
-    let viewer = SocketAddr::from(VIEWER);
+    let viewer = SocketAddr::from((VIEWER, PORT.fetch_add(1, Ordering::Relaxed)));
     let socket_addr = AddrMangle::encode(viewer).into();
     let mut request = RendezvousMessage::new();
     let ours = "visitor-0123";
-    if how == "punch" {
+    if how != "relay" {
         let nat_type = NatType::ASYMMETRIC.into();
         request.set_punch_hole(PunchHole { socket_addr, relay_server: relay.into(), nat_type, ..Default::default() });
     } else {
@@ -213,7 +219,7 @@ async fn visit(
     if AddrMangle::decode(&answer.socket_addr) != viewer {
         bail!("the answer is for another viewer");
     }
-    let uuid = if how == "punch" {
+    let uuid = if how != "relay" {
         if answer.relay_server != relay || answer.id() != id {
             bail!("wrong answer: {answer:?}");
         }
@@ -231,10 +237,13 @@ async fn visit(
     if !s.is_secured() {
         bail!("not encrypted");
     }
-    session(&mut s, &id, password, frames).await
+    if how == "files" {
+        return crate::copier::session(&mut s, &id, password, frames).await;
+    }
+    session(&mut s, &id, password, frames.parse()?).await
 }
 
-fn sha256(parts: &[&[u8]]) -> Vec<u8> {
+pub fn sha256(parts: &[&[u8]]) -> Vec<u8> {
     let mut hasher = Sha256::new();
     parts.iter().for_each(|part| hasher.update(part));
     hasher.finalize().to_vec()
