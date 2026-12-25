@@ -24,6 +24,7 @@ priv struct Control {
   /// same number lets it skip the second factor after a drop.
   mut last : (String, UInt64)?
   patience : Patience
+  share : Share
 }
 
 ///|
@@ -58,6 +59,7 @@ async fn Control::Control(
   clipboard : @clipboard.Clipboard?,
   patience : Patience,
   files_start : String?,
+  share : Share,
 ) -> Control {
   {
     settings_path,
@@ -79,6 +81,7 @@ async fn Control::Control(
     files: Files(files_start),
     last: None,
     patience,
+    share,
   }
 }
 
@@ -197,6 +200,7 @@ async fn Control::receive(
     }
     ShareClipboard(on) => return self.set_share_clipboard(on)
     Files(message) => return self.on_files(message)
+    Share(message) => return self.share.receive(message)
     Reconnect => return self.reconnect_now()
     _ => ()
   }
@@ -353,6 +357,7 @@ async fn Control::welcome(
   page.send(Saved(server~, key~, peer_id~, address~, direct~))
   page.send(self.watch_state())
   page.send(Status(self.status))
+  self.share.changed()
   // The page takes it for off until told.
   if self.full_screen {
     page.send(FullScreen(true))

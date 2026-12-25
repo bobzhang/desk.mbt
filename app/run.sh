@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds the app and starts it, or with `--test` drives its real window against
-# the Rust test machine and leaves pictures in app/_build/window-test.
+# the Rust test machine and leaves pictures in app/_build/window-test. With
+# `--test share` it only tries sharing this Mac.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -22,6 +23,7 @@ if [ "${1-}" = --test ]; then
   fi
   moon -C app build drive --target native
   mkdir -p app/_build/window-test
-  exec "$built/drive/drive.exe" "$built/main/main.exe" app/dist app/_build/window-test
+  exec "$built/drive/drive.exe" "$built/main/main.exe" app/dist app/_build/window-test \
+    ${2+"$2"}
 fi
 exec "$built/main/main.exe" --dist app/dist "$@"

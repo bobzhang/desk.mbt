@@ -5,6 +5,8 @@ struct Outside {
   player : Player
   speaker : Speaker
   input : Input
+  /// Hands a message to the model.
+  tell : (Msg) -> Unit
 }
 
 ///|
@@ -99,8 +101,12 @@ fn start(tell : (Msg) -> Unit) -> Outside {
     decoders.val = @logic.offer(codec => supported.contains(codec))
     link.open()
   })
-  { link, player, speaker, input, }
+  { link, player, speaker, input, tell, }
 }
+
+///|
+/// How long a question is there before "Accept" works, in milliseconds.
+const READING_TIME : Int32 = 1000
 
 ///|
 /// Does what the model asks for.
@@ -117,12 +123,20 @@ fn Outside::run(self : Outside, action : @logic.Action) -> Unit {
         empty_field("files-password")
         empty_field("files-code")
       }
+      if message is Share(SetPassword(_)) {
+        empty_field("fixed-password")
+        empty_field("fixed-password-again")
+      }
     }
     AskAgain(id) => {
       empty_field(id)
       focus(id)
     }
     Focus(id) => focus(id)
+    Interrupt(id) => interrupt(id)
+    Resume => resume()
+    CountDown(viewer) =>
+      after(READING_TIME, () => (self.tell)(Share(Seen(viewer))))
     Watch(display~) => {
       self.player.watch(display)
       self.speaker.start()
@@ -146,7 +160,7 @@ fn Outside::run(self : Outside, action : @logic.Action) -> Unit {
 ///|
 /// Whether this needs what the next drawing brings.
 fn is_late(action : @logic.Action) -> Bool {
-  action is (AskAgain(_) | Focus(_) | Reveal(_))
+  action is (AskAgain(_) | Focus(_) | Interrupt(_) | Resume | Reveal(_))
 }
 
 ///|

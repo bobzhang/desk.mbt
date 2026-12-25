@@ -3,7 +3,8 @@
 /// beside it, so that a frame or a mouse move never redraws the page.
 ///
 /// Passwords and codes are not in here either. They go from the field to the
-/// native side when submitted.
+/// native side when submitted. Only the one-time password of this Mac is, since
+/// it is there to be shown.
 #derive(Eq, Debug)
 pub(all) struct Model {
   /// Whether the native side is there.
@@ -37,6 +38,8 @@ pub(all) struct Model {
   bitrate : Int32
   full_screen : Bool
   files : Files
+  /// Sharing this Mac, which goes on beside everything else.
+  share : Share
 }
 
 ///|
@@ -70,6 +73,7 @@ pub fn Model::Model() -> Model {
     bitrate: 0,
     full_screen: false,
     files: Files(),
+    share: Share(),
   }
 }
 
@@ -103,6 +107,7 @@ pub(all) enum Msg {
   NoticeDismissed(Int32)
   FullScreenPressed
   Files(FilesMsg)
+  Share(ShareMsg)
 }
 
 ///|
@@ -113,6 +118,12 @@ pub(all) enum Action {
   /// Focus this field and empty it.
   AskAgain(String)
   Focus(String)
+  /// Focus this until `Resume`, which gives the focus back. So nothing typed for
+  /// something else presses a button that just appeared.
+  Interrupt(String)
+  Resume
+  /// Say `Seen` about this viewer when its question could be read.
+  CountDown(Int32)
   /// Show the picture and decode video for this display only.
   Watch(display~ : Int32)
   StopWatching
@@ -235,6 +246,19 @@ pub fn Model::update(self : Model, msg : Msg) -> (Model, Array[Action]) {
     // The toolbar is still there while the connection is lost.
     Files(_) if self.status is Reconnecting(_) => (self, [])
     Files(msg) => self.with_files(self.files.update(msg))
+    Share(Opened) if !(self.status is Idle(_)) => (self, [])
+    Share(msg) => {
+      let (share, actions) = self.share.update(
+        msg,
+        server=self.server,
+        key=self.key,
+      )
+      let model = { ..self, share, }
+      if msg is BackPressed {
+        actions.push(Focus(model.first_field()))
+      }
+      (model, actions)
+    }
   }
 }
 
@@ -382,7 +406,7 @@ fn Model::receive(
           self.direct
         },
       }
-      let actions = if model.status is Idle(_) {
+      let actions = if model.status is Idle(_) && !model.share.shown {
         [Focus(model.first_field())]
       } else {
         []
@@ -421,6 +445,10 @@ fn Model::receive(
     }
     ShareClipboard(share_clipboard) => ({ ..self, share_clipboard, }, [])
     Files(message) => self.with_files(self.files.receive(message))
+    Share(now) => {
+      let (share, actions) = self.share.receive(now)
+      ({ ..self, share, }, actions)
+    }
     CursorShape(_) | CursorSelected(_) => (self, [Cursor(message)])
     // Only for showing where someone else points.
     CursorPosition(_) => (self, [])

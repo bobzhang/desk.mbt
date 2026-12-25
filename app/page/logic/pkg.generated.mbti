@@ -47,13 +47,21 @@ pub fn next_try(attempt~ : Int32, seconds~ : Int32) -> String
 
 pub fn offer((String) -> Bool) -> (Array[String], Bool)
 
+pub fn password_lacks(String) -> Array[String]
+
 pub fn percent(Double, Double) -> Int32
+
+pub fn permission_name(@link.Permission) -> String
+
+pub fn permission_use(@link.Permission) -> String
 
 pub fn size_text(Double) -> String
 
 pub fn transfer_name(@link.Transfer) -> String
 
 pub fn transfer_text(@link.Transfer) -> String
+
+pub fn viewer_name(@link.Viewer) -> String
 
 // Errors
 
@@ -63,6 +71,9 @@ pub(all) enum Action {
   Send(@link.FromPage)
   AskAgain(String)
   Focus(String)
+  Interrupt(String)
+  Resume
+  CountDown(Int32)
   Watch(display~ : Int32)
   StopWatching
   Pause
@@ -157,6 +168,7 @@ pub(all) struct Model {
   bitrate : Int32
   full_screen : Bool
   files : Files
+  share : Share
 }
 pub fn Model::Model() -> Self
 pub fn Model::controls(Self) -> Bool
@@ -204,6 +216,7 @@ pub(all) enum Msg {
   NoticeDismissed(Int32)
   FullScreenPressed
   Files(FilesMsg)
+  Share(ShareMsg)
 }
 
 #derive(Eq, @debug.Debug)
@@ -252,6 +265,42 @@ pub(all) struct Rect {
   height : Double
 }
 pub fn Rect::place(Self, Double, Double) -> @link.Place
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Share {
+  shown : Bool
+  now : @link.Sharing
+  server : String
+  key : String
+  offered : Bool
+  mistake : (String, String)?
+  choosing : Bool
+  armed : Bool
+}
+pub fn Share::Share() -> Self
+pub fn Share::is_on(Self) -> Bool
+pub fn Share::must_restart(Self) -> Bool
+pub fn Share::sign(Self) -> String?
+pub fn Share::status(Self) -> String
+
+pub(all) enum ShareMsg {
+  Opened
+  BackPressed
+  Switched
+  ServerTyped(String)
+  KeyTyped(String)
+  NewPasswordPressed
+  ChoosePressed
+  ChooseCancelled
+  Chosen(password~ : String, again~ : String)
+  RemovePressed
+  AllowPressed(@link.Permission)
+  AcceptPressed(Int32)
+  RefusePressed(Int32)
+  DisconnectPressed(Int32)
+  StopPressed
+  Seen(Int32)
+}
 
 type Speed
 pub fn Speed::Speed() -> Self

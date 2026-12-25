@@ -1,7 +1,12 @@
 import {
   "desk/clipboard",
   "desk/files",
+  "desk/host" @desk_host,
+  "desk/host/mac",
+  "desk/hosting",
   "desk/input",
+  "desk/input/system",
+  "desk/media",
   "desk/net",
   "desk/proto",
   "desk/session",
@@ -28,6 +33,7 @@ import {
   "desk/handshake",
   "desk/wire",
   "moonbitlang/core/async/io",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/crypto/ed25519",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/int",
@@ -35,6 +41,14 @@ import {
 
 supported_targets = "native"
 
+pkgtype(kind: "foreign_library")
+
 options(
   "allow-experimental-packages": true,
+  link: {
+    "native": {
+      // For the tests. A program that uses this package must repeat them.
+      "cc-link-flags": "/opt/homebrew/lib/libvpx.a -framework Foundation -framework CoreGraphics -framework CoreMedia -framework CoreVideo -framework ScreenCaptureKit",
+    },
+  },
 )

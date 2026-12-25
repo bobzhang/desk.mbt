@@ -1,5 +1,5 @@
 ///|
-const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--clipboard <name>] [--files <folder>] [--serve]"
+const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--clipboard <name>] [--files <folder>] [--pattern] [--serve]"
 
 ///|
 const IDENTIFIER = "dev.desk.viewer"
@@ -12,6 +12,8 @@ priv struct Options {
   mut clipboard : String?
   /// To show for files instead of the user's own folders.
   mut files : String?
+  /// To share instead of this Mac's screen, mouse and keyboard.
+  mut pattern : Bool
   mut serve : Bool
 }
 
@@ -24,6 +26,7 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
     settings: None,
     clipboard: None,
     files: None,
+    pattern: false,
     serve: false,
   }
   for rest = args {
@@ -43,6 +46,10 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
       }
       ["--files", folder, .. rest] => {
         options.files = Some(folder)
+        continue rest
+      }
+      ["--pattern", .. rest] => {
+        options.pattern = true
         continue rest
       }
       ["--serve", .. rest] => {
@@ -68,7 +75,7 @@ async fn find_dist() -> String {
 
 ///|
 /// The window, which goes nowhere but to the page. Closing it says goodbye to the
-/// other machine first.
+/// other machine first, and to those that this Mac is shared with.
 fn window(host : @host.Host) -> @proton.WindowConfig {
   @proton.WindowConfig(
     "desk",
@@ -130,6 +137,84 @@ async fn FullScreen::follow(self : FullScreen, on : Bool) -> Unit {
 }
 
 ///|
+/// Keeps the window in front of all others while someone waits to be let in.
+/// macOS may not let the app become active while another one is, but the window
+/// can still lie on top, and Chromium draws nothing in one that is covered.
+fn come_forward(
+  window : @proton.WindowHandle?,
+  app : @proton.ApplicationContext?,
+  asking : Bool,
+) -> Unit {
+  guard window is Some(window) else { return }
+  // Fails when the window is closing.
+  (() => {
+    if asking {
+      if window.is_minimized() {
+        window.restore()
+      }
+      // A window that fills the screen has a space of its own.
+      if !window.is_fullscreen() {
+        window.set_always_on_top(true)
+      }
+      window.show()
+      window.focus()
+      if app is Some(app) {
+        app.dock_bounce(kind=Critical) |> ignore
+      }
+    } else if window.is_always_on_top() {
+      window.set_always_on_top(false)
+    }
+  })() catch {
+    _ => ()
+  }
+}
+
+///|
+/// Shows how many viewers are connected where it can be seen while other windows
+/// cover this one: in the title and on the icon in the Dock.
+fn show_viewers(
+  window : @proton.WindowHandle?,
+  app : @proton.ApplicationContext?,
+  count : Int32,
+) -> Unit {
+  let title = match count {
+    0 => "desk"
+    1 => "desk – 1 viewer connected"
+    _ => "desk – \{count} viewers connected"
+  }
+  let badge = if count == 0 { "" } else { count.to_string() }
+  // Either fails when the app is closing.
+  (() => if window is Some(window) { window.set_title(title) })() catch {
+    _ => ()
+  }
+  (() => if app is Some(app) { app.dock_set_badge(badge) })() catch {
+    _ => ()
+  }
+}
+
+///|
+/// What can be shared. With a pattern, `DESK_DENY` names permissions of macOS to
+/// do without until someone asks for them, for tests.
+fn station(pattern~ : Bool) -> @host.Station {
+  guard pattern else { return @host.Station::mac() }
+  let denied = @env.get_env_var("DESK_DENY").unwrap_or("")
+  @host.Station::pattern(
+    denied=[
+      ..if denied.contains("recording") {
+        [@link.Permission::ScreenRecording]
+      } else {
+        []
+      },
+      ..if denied.contains("control") {
+        [@link.Permission::Accessibility]
+      } else {
+        []
+      },
+    ],
+  )
+}
+
+///|
 /// Where the settings are unless told otherwise. The folder may not exist yet.
 fn default_settings() -> String raise {
   let app = @proton.url("desk", "about:blank")
@@ -154,10 +239,14 @@ async fn main {
   }
   @async.with_task_group(group => {
     let screen = { window: None, wanted: false, }
+    let running : Ref[@proton.ApplicationContext?] = { val: None, }
     let host = @host.Host::start(
       dist~,
       settings~,
       group~,
+      station=station(pattern=options.pattern),
+      come_forward=asking => come_forward(screen.window, running.val, asking),
+      count_viewers=count => show_viewers(screen.window, running.val, count),
       ask_full_screen=on => {
         screen.wanted = on
         group.spawn_bg(no_wait=true, () => screen.follow(on))
@@ -179,6 +268,7 @@ async fn main {
       app.debug()
     }
     app.on_window_created(window => screen.window = Some(window))
+    app.setup(context => running.val = Some(context))
     if @env.get_env_var("DESK_MUTE") is Some("1") {
       // For tests, which must not make a noise. The page notices nothing.
       app.on_web_contents_event((contents, event) => {
@@ -193,6 +283,7 @@ async fn main {
       let on = match event {
         EnterFullScreen => true
         LeaveFullScreen => false
+        Focus => return host.look_again()
         _ => return
       }
       host.full_screen_changed(on) catch {

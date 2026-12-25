@@ -201,7 +201,7 @@ async test "a password, the picture and another display" {
         fail("not watching")
       }
       assert_eq(screens.map(screen => screen.name), ["one", "two"])
-      assert_true(page.next() is Message(CanControl(true)))
+      assert_true(page.next_other() is Message(CanControl(true)))
       let (head, data) = page.frame()
       assert_eq(data, b"first")
       assert_true(head.key && head.codec == 1 && head.pts == 7)
@@ -624,8 +624,10 @@ async test "a page that loads again finds everything" {
       assert_true(
         again.next() is Message(Watch(quality="balanced", view_only=false)),
       )
-      assert_true(again.next() is Message(Status(Watching(current=0, ..))))
-      assert_true(again.next() is Message(CanControl(true)))
+      assert_true(
+        again.next_other() is Message(Status(Watching(current=0, ..))),
+      )
+      assert_true(again.next_other() is Message(CanControl(true)))
       assert_eq(again.until(shape), "77")
       let (head, data) = again.frame()
       assert_true(head.key)
@@ -866,7 +868,7 @@ async test "by address: unencrypted, and view only on our own machine" {
           _ => None
         }
       })
-      assert_true(page.next() is Message(Notice(title="View only", ..)))
+      assert_true(page.next_other() is Message(Notice(title="View only", ..)))
       assert_true(page.status() is Watching(encrypted=false, ..))
       page.send(key("KeyA", "a", true))
       page.send(key("KeyA", "a", false))
@@ -948,21 +950,21 @@ test "the store of cursors is bounded" {
 async test "full screen is the window's to change" {
   with_bench(silent, bench => {
     let page = bench.page()
-    assert_true(page.next() is Message(Status(Idle(error=""))))
+    assert_true(page.next_other() is Message(Status(Idle(error=""))))
     page.send(FullScreen(true))
     // Nothing is said until the window really did it.
     @async.sleep(50)
     assert_eq(bench.asked_full_screen, [true])
     bench.host.full_screen_changed(true)
-    assert_true(page.next() is Message(FullScreen(true)))
+    assert_true(page.next_other() is Message(FullScreen(true)))
     // A page that loads again has to know.
     let again = bench.open()
     again.send(Ready(decoders=["VP9"], full_colour=false))
-    assert_true(again.next() is Message(Saved(_)))
-    assert_true(again.next() is Message(Watch(_)))
-    assert_true(again.next() is Message(Status(_)))
-    assert_true(again.next() is Message(FullScreen(true)))
+    assert_true(again.next_other() is Message(Saved(_)))
+    assert_true(again.next_other() is Message(Watch(_)))
+    assert_true(again.next_other() is Message(Status(_)))
+    assert_true(again.next_other() is Message(FullScreen(true)))
     bench.host.full_screen_changed(false)
-    assert_true(again.next() is Message(FullScreen(false)))
+    assert_true(again.next_other() is Message(FullScreen(false)))
   })
 }

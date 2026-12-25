@@ -1,7 +1,8 @@
 ///|
 /// Drives the real window against the Rust test machine, with the browser's own
-/// input events: `drive <app executable> <dist> <folder for pictures>`, from the
-/// repository root. See app/README.md.
+/// input events: `drive <app executable> <dist> <folder for pictures> [share]`,
+/// from the repository root. With `share` it only tries sharing this Mac. See
+/// app/README.md.
 
 ///|
 priv struct Window {
@@ -698,8 +699,11 @@ async fn drive(
 
 ///|
 async fn main {
-  guard @env.args() is [_, app, dist, pictures, ..] else {
-    println("usage: drive <app executable> <dist> <folder for pictures>")
+  guard @env.args() is [_, app, dist, pictures, .. rest] &&
+    rest is ([] | ["share"]) else {
+    println(
+      "usage: drive <app executable> <dist> <folder for pictures> [share]",
+    )
     @env.exit(2)
   }
   let folder = @fs.tmpdir(prefix="desk-window")
@@ -730,8 +734,10 @@ async fn main {
     }
     let (log, stderr) = @process.read_from_process()
     let settings = "\{pictures}/settings.json"
-    if @fs.exists(settings) {
-      @fs.remove(settings)
+    for file in [settings, "\{pictures}/share.json"] {
+      if @fs.exists(file) {
+        @fs.remove(file)
+      }
     }
     // Not the user's own clipboard, which is none of a test's business.
     let name = "dev.desk.window-test.\{@hex.encode(@env.rand(16).unwrap())}"
@@ -744,8 +750,11 @@ async fn main {
       app,
       [
         "--dist", dist, "--settings", settings, "--clipboard", name, "--files", here,
+        // Never this Mac's own screen.
+         "--pattern",
       ],
       extra_env={
+        "DESK_DENY": "recording control",
         "DESK_DEBUG": "1",
         "DESK_MUTE": "1",
         "PROTON_REMOTE_DEBUGGING_PORT": "0",
@@ -781,9 +790,13 @@ async fn main {
     )
     // The rest must not depend on what else happens on this computer.
     window.send("Emulation.setFocusEmulationEnabled", { "enabled": true })
-    drive(window, { output, input, }, clipboard, ports, (here, there))
-    check("closing the window ends the app", () => {
+    if rest.is_empty() {
+      drive(window, { output, input, }, clipboard, ports, (here, there))
+    }
+    let guest = drive_share(group, window, ports)
+    check("closing the window ends the app and the sessions of others", () => {
       window.page.evaluate("setTimeout(() => window.close(), 0)") |> ignore
+      guest.is_sent_away()
       println("  exit code \{running.wait()}")
     })
     group.return_immediately()

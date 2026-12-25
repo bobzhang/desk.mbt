@@ -1,11 +1,11 @@
 # The app
 
-The desk viewer in a window, on [Proton](https://github.com/moonbit-community/proton). It is a module of its own, so that the core does not depend on Proton.
+The desk viewer in a window, which can also share this Mac, on [Proton](https://github.com/moonbit-community/proton). It is a module of its own, so that the core does not depend on Proton.
 
 | Directory | Contents |
 |---|---|
 | `main/` | The window and the command line |
-| `host/` | Serves the page to that window alone, runs the session, keeps the settings |
+| `host/` | Serves the page to that window alone, runs the session, shares this Mac, keeps the settings |
 | `page/` | The page, in MoonBit with Rabbita: forms, video decoding, mouse and keyboard |
 | `page/logic/` | The parts of the page that need no browser |
 | `link/` | The messages between `host/` and `page/` |
@@ -13,7 +13,7 @@ The desk viewer in a window, on [Proton](https://github.com/moonbit-community/pr
 
 ## Running
 
-This needs Homebrew's `libsodium` and the runtime of Proton 0.12.0, which `proton_cli setup` installs into `~/.proton`. From the repository root:
+This needs Homebrew's `libsodium` and `libvpx`, and the runtime of Proton 0.12.0, which `proton_cli setup` installs into `~/.proton`. From the repository root:
 
 ```bash
 app/run.sh
@@ -21,7 +21,7 @@ app/run.sh
 
 The form asks for the address and public key of a RustDesk server and the ID of the machine. Without a password, the app asks for one later, or someone at the machine can accept. "By address" connects straight to a machine that allows direct IP access, without a server. RustDesk does not encrypt such connections, and the form says so. A connection to the machine the app runs on starts in view only, because with control the pointer would chase its own picture.
 
-Everything but passwords is remembered in `settings.json` in the app's data folder.
+Everything but passwords is remembered in `settings.json` in the app's data folder. What sharing keeps is [below](#sharing-this-mac).
 
 In a session, all keys go to the machine. Ctrl+Alt+Shift+Escape moves the keyboard back to the toolbar.
 
@@ -33,6 +33,27 @@ What is copied on one side can be pasted on the other: text, HTML, RTF and image
 
 This uses a second connection to the same machine. It logs in with a hash of the password that the session already holds in memory, so nobody has to type it again. If someone accepted the session instead, the panel asks. Hiding the panel lets transfers go on; the connection ends with the last one. If it is lost, the session stays, and "Continue" picks up unfinished files where they stopped. Nothing can be removed or renamed from here yet.
 
+## Sharing this Mac
+
+"Share this Mac…" under the form leads to a page with a switch. Sharing is off whenever the app starts, and only that switch turns it on. The first time it needs the address and key of a RustDesk server, and offers those of the form. While it is on, the page shows this Mac's ID, a one-time password and who is connected.
+
+- **With the one-time password** a viewer gets in without anybody accepting. It is good for one login, and then a new one shows.
+- **Without it** a viewer can ask. A question with its name, ID and address comes up, whatever the window shows, and the window stays in front of others until it is answered. Only the address is not the viewer's own claim. "Accept" works after one second, and no key presses it unless it was chosen with Tab.
+- **With a fixed password**, which is optional, someone can connect whenever sharing is on. It needs 8 characters with a capital letter, a small letter and a digit, as in RustDesk. Changing or removing it does not end sessions.
+
+While anyone is connected, a red bar at the top says who and has the button "Stop sharing". The window's title and the icon in the Dock show how many. Turning sharing off, closing the window and quitting all end every session.
+
+macOS has to allow the app two things. The page says which is missing, and only its button "Have macOS ask" makes macOS ask:
+
+- **Screen Recording**, without which sharing does not start.
+- **Accessibility**, without which viewers can only watch. If it is allowed while sharing is on, turn sharing off and on.
+
+Started from a terminal, as `app/run.sh` does, the permissions are those of the terminal.
+
+Next to `settings.json`, `share.json` holds the server, the ID and the key that proves it, and `share-password.json` the hash of the fixed password. Only you can read them. Whoever has the first can pose as this Mac, and whoever has the second can log in. This is not the ID of the [program in `host/`](../host/README.md), which has a file of its own.
+
+`app/run.sh --pattern` shares a moving pattern instead of the screen, and only prints what viewers do. It needs no permission.
+
 ## Testing
 
 ```bash
@@ -43,11 +64,13 @@ moon -C app test page/logic link --target js
 moon -C app test host link --target native
 ```
 
-With the test machine built (see [oracle/README.md](../oracle/README.md)), this opens the window for about 30 seconds and drives it with Chromium's own mouse and keyboard events:
+With the test machine built (see [oracle/README.md](../oracle/README.md)), this opens the window for about 40 seconds and drives it with Chromium's own mouse and keyboard events:
 
 ```bash
 app/run.sh --test
 ```
+
+`app/run.sh --test share` only tries sharing this Mac, in about 15 seconds. Both share the pattern, never the screen, and visit it with our own viewer through a server on this Mac. `DESK_DENY="recording control"` makes the app behave as if macOS did not allow these, until asked; it only works with `--pattern`.
 
 The test uses a clipboard of its own, which `--clipboard <name>` selects, and never the user's. It also copies files between temporary folders only: `--files <folder>` shows that folder instead of the user's own.
 
@@ -99,4 +122,4 @@ The machine's sound waits about 60 ms before it plays, so that packets may come 
 
 ## Not there yet
 
-Removing and renaming files. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
+Sharing this Mac without a server, and with sound, clipboard and files. Removing and renaming files. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.

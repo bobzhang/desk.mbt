@@ -3,20 +3,24 @@ using @html {type Html, type Attrs, div, p, button, label, span}
 
 ///|
 fn view(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
-  let parts : Array[Html] = []
+  // By name, so that a field keeps what is typed while something appears above
+  // it.
+  let parts : Map[String, Html] = Map([])
   if !model.linked {
-    parts.push(
-      p(
-        id="unlinked",
-        class="notice",
-        attrs=Attrs::build().role("status"),
-        "Lost touch with the app. Trying again…",
-      ),
+    parts["unlinked"] = p(
+      id="unlinked",
+      class="notice",
+      attrs=Attrs::build().role("status"),
+      "Lost touch with the app. Trying again…",
     )
+  }
+  if model.share.sign() is Some(text) {
+    parts["sign"] = sign(model, text, emit)
   }
   // One key for each kind of screen, or a field would keep what was typed into
   // the one it replaces.
   let (name, screen) = match model.status {
+    Idle(_) if model.share.shown => ("share", share_page(model, emit))
     Idle(error~) =>
       (
         if model.direct {
@@ -49,17 +53,20 @@ fn view(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
     Watching(_) => ("toolbar", bar(model, model.status, emit))
   }
   if model.has_picture() {
-    parts.push(div(Map([(name, screen)])))
-    parts.push(notices(model, emit))
+    parts["bar"] = div(Map([(name, screen)]))
+    parts["notices"] = notices(model, emit)
     if model.status is Reconnecting(error~, attempt~, seconds~) {
-      parts.push(away(model, error, attempt, seconds, emit))
+      parts["away"] = away(model, error, attempt, seconds, emit)
     }
     if model.files.shown {
-      parts.push(files_panel(model, emit))
+      parts["files"] = files_panel(model, emit)
     }
   } else {
-    parts.push(notices(model, emit))
-    parts.push(div(class="screen", Map([(name, screen)])))
+    parts["notices"] = notices(model, emit)
+    parts["screen"] = div(class="screen", Map([(name, screen)]))
+  }
+  if model.share.now.asking.get(0) is Some(viewer) {
+    parts["asking"] = question(model, viewer, emit)
   }
   div(id="page", parts)
 }
@@ -219,6 +226,7 @@ fn connect_form(
           },
         ),
       ]),
+      share_entry(model, emit),
     ],
   )
 }
