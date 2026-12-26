@@ -11,6 +11,7 @@ int32_t desk_net_dialed(int32_t s) { (void)s; return -1; }
 int32_t desk_net_listen(int32_t s) { (void)s; return -1; }
 int32_t desk_net_accept(int32_t s) { (void)s; return -1; }
 int64_t desk_net_peer(int32_t s) { (void)s; return -1; }
+int64_t desk_net_here(int32_t s) { (void)s; return -1; }
 void desk_net_close(int32_t s) { (void)s; }
 #else
 #include <arpa/inet.h>
@@ -50,7 +51,7 @@ int32_t desk_net_share_port(int32_t s) {
   return setsockopt(s, SOL_SOCKET, SO_REUSEPORT, &on, sizeof on);
 }
 
-// A socket at this address and port, or -1.
+// A socket at this address and port, or -1. Zeros leave the choice to the system.
 int32_t desk_net_socket(uint32_t ip, int32_t port) {
   int s = socket(AF_INET, SOCK_STREAM, 0);
   if (s < 0) return -1;
@@ -93,6 +94,14 @@ int32_t desk_net_accept(int32_t s) {
     return -1;
   }
   return one;
+}
+
+// Our own end, as `desk_net_peer` has the other one.
+int64_t desk_net_here(int32_t s) {
+  struct sockaddr_in here;
+  socklen_t size = sizeof here;
+  if (getsockname(s, (struct sockaddr *)&here, &size) != 0) return -1;
+  return (int64_t)ntohl(here.sin_addr.s_addr) * 65536 + ntohs(here.sin_port);
 }
 
 // The other end: 65536 times its address, plus its port. -1 if there is none.

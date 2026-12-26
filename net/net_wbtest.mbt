@@ -417,7 +417,7 @@ async test "cancelling leaves no socket open" {
     relay : async (Fakes, Connection) -> Unit,
   ) {
     with_fakes(rendezvous, relay, server => {
-      let connected = @async.with_timeout_opt(40, () => {
+      let connected = @async.with_timeout_opt(300, () => {
         connect(server~, server_key=public_key_text(1), peer_id=PEER)
       })
       assert_true(connected is None)
@@ -429,7 +429,7 @@ async test "cancelling leaves no socket open" {
   cancel(
     async fn(fakes, connection) {
       guard next(connection) is PunchHoleRequest(_) else { fail("no request") }
-      @async.sleep(80)
+      @async.sleep(350)
       answer(connection, relay_response(fakes, signed_id=signed_identity()))
     },
     unused,

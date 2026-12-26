@@ -29,6 +29,9 @@ extern "c" fn accept_ffi(socket : Int32) -> Int32 = "desk_net_accept"
 extern "c" fn peer_ffi(socket : Int32) -> Int64 = "desk_net_peer"
 
 ///|
+extern "c" fn here_ffi(socket : Int32) -> Int64 = "desk_net_here"
+
+///|
 extern "c" fn close_ffi(socket : Int32) -> Unit = "desk_net_close"
 
 ///|
@@ -101,10 +104,7 @@ async fn shared(socket : Int32, at : (UInt32, UInt16)) -> Connection? {
     close_ffi(socket)
     return None
   }
-  let remote = @socket.Addr(
-    @socket.IpAddr::v4((peer >> 16).to_uint()),
-    peer.to_uint16(),
-  )
+  let remote = as_addr(peer)
   let here = @socket.Addr(@socket.IpAddr::v4(at.0), at.1)
   let stream = @raw_fd.RawFdStream(as_fd(socket))
   let connection = Connection::over(
@@ -117,13 +117,66 @@ async fn shared(socket : Int32, at : (UInt32, UInt16)) -> Connection? {
 }
 
 ///|
+fn as_addr(end : Int64) -> @socket.Addr {
+  @socket.Addr(@socket.IpAddr::v4((end >> 16).to_uint()), end.to_uint16())
+}
+
+///|
+/// Like `open`, from a port that more sockets can use later. That has to be
+/// settled before connecting: Linux gives a connection that did not ask for it a
+/// port that others may still use for something else.
+async fn open_shareable(
+  address : (String, UInt16),
+  stage : Stage,
+  timeout : Int32,
+  max_length~ : Int32,
+) -> Connection {
+  // It tries every address of a name, and says best what is wrong.
+  let usual = () => open(address, stage, timeout, max_length~)
+  let (host, port) = address
+  let connected = @async.with_timeout(
+    timeout,
+    () => {
+      let there = @socket.Addr::resolve(host, port~) catch {
+        error if @async.is_being_cancelled() => raise error
+        _ => return None
+      }
+      guard v4_number(ip_text(there.ip)) is Some(ip) else { return None }
+      let socket = socket_ffi(0, 0)
+      guard socket >= 0 else { return None }
+      errdefer close_ffi(socket)
+      let mut state = dial_ffi(socket, ip, port.to_int())
+      while state == 0 {
+        state = dialed_ffi(socket)
+        if state == 0 {
+          @async.sleep(1)
+        }
+      }
+      let here = here_ffi(socket)
+      if state < 0 || here < 0 {
+        close_ffi(socket)
+        return None
+      }
+      Some((socket, as_addr(here), there))
+    },
+    error=NetError::Timeout(stage),
+  )
+  guard connected is Some((socket, here, remote)) else { return usual() }
+  let stream = @raw_fd.RawFdStream(as_fd(socket))
+  Connection::over(Shared(stream, here~, remote~), stage, max_length~)
+}
+
+///|
 /// Our address and port at a connection to the server, now open to more sockets.
 /// `None` if there is no way to do that.
 fn Connection::share_port(self : Connection) -> (UInt32, UInt16)? {
-  guard self.tcp is Usual(tcp) && share_port_ffi(tcp.fd()) == 0 else {
-    return None
+  let { ip, port, } = match self.tcp {
+    Shared(_, here~, ..) => here
+    Usual(tcp) => {
+      guard share_port_ffi(tcp.fd()) == 0 else { return None }
+      tcp.local_addr()
+    }
   }
-  let { ip, port, } = tcp.local_addr()
   v4_number(ip_text(ip)).map(ip => (ip, port))
 }
 

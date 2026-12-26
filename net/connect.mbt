@@ -243,7 +243,7 @@ fn decode_key(text : String) -> Bytes raise NetError {
 /// only when it has a token to protect; servers from before the exchange send
 /// nothing first, so waiting for one without need would only cost time.
 async fn Request::open_rendezvous(self : Request) -> Connection {
-  let connection = open(
+  let connection = open_shareable(
     self.server,
     Rendezvous,
     self.timeouts.connect,

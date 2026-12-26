@@ -726,7 +726,7 @@ async test "a door closes" {
   let server = listen()
   defer server.close()
   // The port stays ours for as long as this is open.
-  let connection = open(
+  let connection = open_shareable(
     ("127.0.0.1", server.local_addr().port),
     Rendezvous,
     1000,

@@ -474,7 +474,7 @@ async fn Server::let_through(
 
 ///|
 async fn Server::open_server(self : Server) -> Connection {
-  open(
+  open_shareable(
     self.address,
     Rendezvous,
     self.timeouts.connect,
