@@ -79,10 +79,12 @@ async fn with_program(
 }
 
 ///|
-/// Our viewer watches the pattern and looks at what it shows.
-async fn watch_pattern(remote : @viewer.Remote, frames : Int32) -> Unit {
+/// Our viewer watches the pattern until it can tell which picture it sees. Who
+/// joins while everything moves sees a soft one for a second or so.
+async fn watch_pattern(remote : @viewer.Remote) -> Unit {
   let decoder = @oracle.Decoder()
-  for _ in 0..<frames {
+  let mut seen = ""
+  for n in 1..<=90 {
     let video = wait_for(remote, event => {
       if event is Video(video) {
         Some(video)
@@ -95,14 +97,18 @@ async fn watch_pattern(remote : @viewer.Remote, frames : Int32) -> Unit {
     }
     assert_true(decoder.decode(frame.data))
     assert_eq((decoder.width(), decoder.height()), (1280, 720))
+    // Comparing is slow.
+    guard n % 15 == 0 else { continue }
+    // Which picture this is depends on when we came. Only one can be right.
+    let likeness = Array::makei(600, i => decoder.compare(i.to_int64()).0)
+    likeness.sort()
+    let (next, best) = (likeness[598], likeness[599])
+    if best > next + 5 {
+      return
+    }
+    seen = "\{best} dB, another \{next} dB"
   }
-  // Which picture this is depends on when we came. Only one can be right.
-  let likeness = Array::makei(600, i => decoder.compare(i.to_int64()).0)
-  likeness.sort()
-  let (next, best) = (likeness[598], likeness[599])
-  guard best > next + 5 else {
-    fail("the picture is not the pattern: \{best} dB, another \{next} dB")
-  }
+  fail("the picture is not the pattern: \{seen}")
 }
 
 ///|
@@ -157,7 +163,7 @@ async fn whole_program(world : World) -> String {
     terminal.says("left")
     let remote = connect(next)
     defer remote.abort()
-    watch_pattern(remote, 10)
+    watch_pattern(remote)
     let guest = connect("")
     defer guest.abort()
     assert_false(wait_for(guest, asked))
@@ -170,7 +176,7 @@ async fn whole_program(world : World) -> String {
       Some(number.to_owned())
     })
     terminal.enter("yes \{number}")
-    watch_pattern(guest, 5)
+    watch_pattern(guest)
     terminal.enter("quit")
     let reason = wait_for(guest, event => {
       if event is Closed(reason) {
@@ -219,7 +225,7 @@ async fn real_server(world : World) -> String {
       config=viewer_config(peer_id=id, password~),
     )
     defer remote.abort()
-    watch_pattern(remote, 5)
+    watch_pattern(remote)
     took = @async.now() - begin
     terminal.says("now sees and controls this computer")
     terminal.enter("quit")
@@ -257,7 +263,7 @@ async fn program_by_address(world : World) -> String {
         allow_unencrypted=true,
       )
       defer remote.abort()
-      watch_pattern(remote, 10)
+      watch_pattern(remote)
       remote.disconnect()
       terminal.enter("quit")
     },

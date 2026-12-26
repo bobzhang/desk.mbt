@@ -11,8 +11,8 @@ priv struct Quality {
 }
 
 ///|
-/// As RustDesk does it for VP9, in `vpxcodec.rs` and `static_refresh.rs`, except
-/// for the coarsest quantizer.
+/// As RustDesk does it for VP9 in `vpxcodec.rs`, except for the coarsest quantizer.
+/// After that one, 20 repeats, RustDesk's number, leave small text blurred for good.
 fn Quality::Quality(ratio : Float, width~ : Int32, height~ : Int32) -> Quality {
   let base = Float::from_int(@hosting.base_bitrate(width~, height~))
   let share = Float::from_int((ratio * 100).to_int().clamp(min=0, max=200)) /
@@ -22,10 +22,6 @@ fn Quality::Quality(ratio : Float, width~ : Int32, height~ : Int32) -> Quality {
     // libvpx refuses 0, which is what a tiny picture comes to.
     bitrate: (base * ratio).to_int().max(1),
     q_min: (rest * 36).round().to_int(),
-    repeats: if ratio >= 0.5 {
-      20
-    } else {
-      40
-    },
+    repeats: 45,
   }
 }

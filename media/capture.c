@@ -178,8 +178,9 @@ static vpx_codec_err_t open_encoder(encoder *e, int width, int height, int bitra
 static void adapt_softness(encoder *e, size_t length) {
   int quantizer = 0;  // from 0 to 63
   vpx_codec_control(&e->vpx, VP8E_GET_LAST_QUANTIZER_64, &quantizer);
-  // The bitrate should do for 24 of them a second.
-  int large = !length || (quantizer >= 60 && length * 8 * 24 > (size_t)e->config.rc_target_bitrate * 1000);
+  // A little over the bitrate is no reason yet: scrolling text that still can be
+  // read would get blurred. It must do for 15 of them a second.
+  int large = !length || (quantizer >= 60 && length * 8 * 15 > (size_t)e->config.rc_target_bitrate * 1000);
   int small = length && quantizer <= 50;
   e->large = large ? e->large + 1 : 0;
   e->small = small ? e->small + 1 : 0;
@@ -264,8 +265,9 @@ static void *encoder_main(void *of) {
   CVPixelBufferRef last = NULL;
   uint64_t captured = 0, sent = 0, checked = now_ns();
   int64_t number = 0, last_pts = -1;
-  // RustDesk's rule (video_service/static_refresh.rs) allows `limit` such
-  // frames, and 100 attempts that the encoder leaves out for lack of bitrate.
+  // RustDesk's rule (video_service/static_refresh.rs) with a higher limit: that
+  // many such frames, and 100 attempts that the encoder leaves out for lack of
+  // bitrate.
   int repeated = 0, limit = 0, silent = 0;
 
   pthread_mutex_lock(&m->lock);

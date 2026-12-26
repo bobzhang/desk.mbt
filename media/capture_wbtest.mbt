@@ -131,12 +131,12 @@ test "a screen where everything moves keeps moving" {
     assert_true(beside > moving + 3, msg="\{moving} to \{beside}")
 
     // Then all stops.
-    for _ in 0..<20 {
+    for _ in 0..<45 {
       pts += 100
       show(-1) |> ignore
     }
     let again = decoder.compare(number.to_int64()).0
-    assert_true(again > 30, msg="\{moving} to \{again}")
+    assert_true(again > 36, msg="\{moving} to \{again}")
   }
 }
 
@@ -215,7 +215,7 @@ async test "a still picture gets sharper, then rests, and can be asked for" {
   }
   let still = decoder.compare(9)
   // The last picture itself may have been left out by the encoder.
-  assert_true(repeats is (19..<=20), msg="\{repeats}")
+  assert_true(repeats is (44..<=45), msg="\{repeats}")
   assert_true(still.0 > moved, msg="\{moved} to \{still.0}")
 
   let asked = now()

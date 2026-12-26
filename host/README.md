@@ -76,4 +76,4 @@ A viewer can also log in to copy files, as RustDesk's "Transfer file" does. It t
 
 ## Not there yet
 
-Copying files through the clipboard, and switching resolutions. [The app](../app/README.md#sharing-this-mac) has a window that asks about viewers; this program asks in the terminal. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.
+Copying files through the clipboard, and switching resolutions. [The app](../app/README.md#sharing-this-mac) has a window that asks about viewers; this program asks in the terminal. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, the picture gets soft to keep moving, and sharpens again within a second or two after it stops.
