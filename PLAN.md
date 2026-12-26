@@ -169,7 +169,7 @@ Text and image clipboard, Opus audio, file transfer with resume, terminal, port 
 File transfer is in `transfer/` and `files/`, for viewer and host. Names from the other side can never leave the chosen folder, and a file appears under its name only when it is complete. Zstandard, which files and the clipboard need, is in `zstd/`; the `zstd` command checks it in both directions. The app's panel copies both ways over a second connection, which logs in with what the first one has, and `interop` runs it against RustDesk's own file code, including a cut in the middle. Left: a try with a real RustDesk machine, and removing and renaming in the panel. `files/` has been tested on macOS only.
 Reconnecting works in the app against the oracle's machine; how it behaves is in [app/README.md](app/README.md#when-the-connection-is-lost). Not yet tried with RustDesk itself, with a real network failure or with this computer asleep.
 Sound works in the app against the oracle's machine: Proton's Chromium decodes the Opus packets, and they play about 80 ms after decoding. Not yet tried with RustDesk itself.
-The clipboard is in `clipboard/`. A local copy is sent only while the picture has the keyboard, before any key that could paste it, and never if a password manager marked it. Windows programs that do not take PNG cannot paste an image from here yet: RustDesk sends them RGBA as well.
+The clipboard is in `clipboard/`. A local copy is sent only while the picture has the keyboard, before any key that could paste it, and never if a password manager marked it. Machines with Windows get an image as plain pixels as well as PNG, as from RustDesk, because most programs there cannot paste a PNG; this has not been tried with a real one.
 **Done when** each works against a stock host, including an interrupted and resumed file transfer.
 
 ### Phase 4: macOS host
@@ -185,7 +185,8 @@ The clipboard and sound reach our own viewer code in tests, and RustDesk's `fs.r
 
 **Never run yet:** a stock RustDesk viewer, a network, Retina, several displays, locking, a permission withdrawn or a capture stopped while someone watches.
 Viewers can also connect by address without a server, as with RustDesk's "direct IP access". RustDesk does not encrypt that, so it is off unless asked for each time. The visitor written from RustDesk's client and our own viewer do so in tests, on one machine.
-Left: copying files through the clipboard, a fixed password for the command-line program, and noticing a permission that is given or withdrawn while sharing. RustDesk's rate settings, which we use, stall when everything on the screen moves: 1 frame a second at 1280 x 720 with the default quality. Allowing a coarser picture then could do better than RustDesk.
+The command-line program can keep a fixed password. When macOS allows or withdraws Accessibility while someone watches, viewers gain or lose the mouse, keyboard and files within a second; this is tested with a stand-in for macOS's answer, not with the real setting.
+Left: copying files through the clipboard. RustDesk's rate settings, which we use, stall when everything on the screen moves: 1 frame a second at 1280 x 720 with the default quality. Allowing a coarser picture then could do better than RustDesk.
 **Done when** a stock RustDesk viewer controls the Mac for an hour, and denying each macOS permission gives a clear message.
 
 ### Phase 5: direct connections
