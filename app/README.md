@@ -27,9 +27,25 @@ In a session, all keys go to the machine. Ctrl+Alt+Shift+Escape moves the keyboa
 
 What is copied on one side can be pasted on the other: text, HTML, RTF and images. What the machine copies is put on this computer's clipboard. What is on this computer's clipboard goes to the machine only while the picture has the keyboard, which includes the moment a session starts. Copied files, and what password managers mark as secret, never go. "Share clipboard" in the toolbar turns this off, and "View only" does too. It works on macOS only so far, which may ask whether the app may paste from other apps.
 
+## As an app
+
+```bash
+app/bundle.sh
+```
+
+This packs `app/packed/Desk.app`, which opens from the Finder, without a terminal and without `~/.proton`. It is for this kind of Mac only (Apple silicon) and takes about 415 MB, nearly all of it Chromium. It keeps its settings in the same place as `app/run.sh`, so use one at a time.
+
+macOS asks for its permissions in the name of Desk: the local network when it first connects straight to a machine or looks for some, and for sharing the two [below](#sharing-this-mac). Nobody has signed the app, so macOS may take each newly packed one for another app and ask again, and other Macs refuse to open it when it was downloaded.
+
+To run the window test with it:
+
+```bash
+app/_build/native/debug/build/desk_app/drive/drive.exe "$PWD/app/packed/Desk.app/Contents/MacOS/Desk" "$PWD/app/packed/Desk.app/Contents/Resources/dist" app/_build/window-test
+```
+
 ## Direct or relayed
 
-While you are connected by ID, the toolbar says "Direct" or "Relayed". It is direct when both computers are in the same network, and when their routers let them through to each other, which not all routers do. Everything else goes through the server's relay, which passes it on but cannot read it. Point at "Relayed" to read why it was not direct. In the same network, macOS has to allow the local network, in System Settings under Privacy & Security. It lists the app that desk was started from: whatever has the terminal in it, unless that is Apple's own Terminal, which needs no permission.
+While you are connected by ID, the toolbar says "Direct" or "Relayed". It is direct when both computers are in the same network, and when their routers let them through to each other, which not all routers do. Everything else goes through the server's relay, which passes it on but cannot read it. Point at "Relayed" to read why it was not direct. In the same network, macOS has to allow the local network, in System Settings under Privacy & Security. It lists Desk if that is the [packed app](#as-an-app), and otherwise the app that desk was started from: whatever has the terminal in it, unless that is Apple's own Terminal, which needs no permission.
 
 ## Machines nearby
 
@@ -62,7 +78,7 @@ macOS has to allow the app two things. The page says which is missing, and only 
 - **Screen Recording**, without which sharing does not start.
 - **Accessibility**, without which viewers can only watch. If it is allowed while sharing is on, turn sharing off and on.
 
-Started from a terminal, as `app/run.sh` does, the permissions are those of the terminal.
+Started from a terminal, as `app/run.sh` does, the permissions are those of the terminal. [As an app](#as-an-app), they are its own.
 
 Next to `settings.json`, `share.json` holds the server, the ID and the key that proves it, and `share-password.json` the hash of the fixed password. Only you can read them. Whoever has the first can pose as this Mac, and whoever has the second can log in. This is not the ID of the [program in `host/`](../host/README.md), which has a file of its own.
 
