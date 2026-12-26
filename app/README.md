@@ -158,8 +158,4 @@ The machine's sound waits about 60 ms before it plays, so that packets may come 
 
 ## Not there yet
 
-<<<<<<< HEAD
-Removing and renaming files. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
-=======
-Sharing this Mac without a server, and with sound, clipboard and files. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
->>>>>>> worktree-agent-aa3365e935858eba5
+Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
