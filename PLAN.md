@@ -197,7 +197,7 @@ Left: copying files through the clipboard. RustDesk's rate settings, which we us
 
 macOS keeps programs out of the local network until the user allows it, and answers "No route to host", so the viewer took the relay at first. It holds the app responsible that started the program. Programs started from Apple's Terminal need no permission, which is how this was tried.
 
-**Through routers** both sides punch a hole by TCP: each connects to the other from the port that the server has seen, which the router then leaves open. `net/punch.c` opens those sockets, since `core/async` cannot connect from a chosen port. The viewer tries for one to three seconds and then takes the relay. It only works with routers that keep a port, and we do not test for that first, so a viewer behind another one waits that long. RustDesk's code does it with ours both ways, but only on one machine without a router in between; real routers have not been tried.
+**Through routers** both sides punch a hole by TCP: each connects to the other from the port that the server has seen, which the router then leaves open. `net/punch.c` opens those sockets, since `core/async` cannot connect from a chosen port. The viewer tries for one to three seconds and then takes the relay. The connection to the server claims a port that can be shared before it connects, as RustDesk's does: on Linux, one that asks later may find the port in use by something else. It only works with routers that keep a port, and we do not test for that first, so a viewer behind another one waits that long. RustDesk's code does it with ours both ways, but only on one machine without a router in between; real routers have not been tried.
 
 This came before KCP because RustDesk's open-source server (1.1.16) does not pass on the UDP port that KCP needs. Only RustDesk's own servers do, so for a self-hosted server TCP is the only way.
 
@@ -206,6 +206,8 @@ Everything also works through the relay, so this affects speed, not function. We
 **Done when** two peers behind ordinary home routers connect directly, and fall back to the relay when they cannot.
 
 ### Phase 6: Linux and Windows
+
+All that is not tied to a system runs on Linux, too, and CI tests it there: messages, encryption, sessions, network, files and the host's service. The screen, sound, mouse, keyboard and clipboard are for macOS only so far.
 
 - **Linux:** X11 first, then Wayland through PipeWire and portals.
 - **Windows:** DXGI capture, `SendInput`, then the service, UAC and session handling.

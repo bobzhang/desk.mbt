@@ -480,12 +480,13 @@ async test "goes to no other relay and turns away who does not encrypt" {
       request.secure = true
       request.relay_server = "127.0.0.1:\{other.local_addr().port}"
       hub.tell(RequestRelay(request))
-      @async.sleep(120)
+      // Not a repeated request, also when the first arrives late.
+      @async.sleep(REPEATED_WITHIN.to_int() + 400)
       // The relay is right, but not the ID.
       request.relay_server = ""
       request.uuid = "../x"
       hub.tell(RequestRelay(request))
-      @async.sleep(120)
+      @async.sleep(REPEATED_WITHIN.to_int() + 400)
       // A viewer waits for this answer.
       let viewer = open(
         parse_address(server, 0),
