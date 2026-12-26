@@ -61,6 +61,7 @@ async fn Control::Control(
   clipboard : @clipboard.Clipboard?,
   patience : Patience,
   files_start : String?,
+  trash : @files.Trash?,
   share : Share,
 ) -> Control {
   {
@@ -80,7 +81,7 @@ async fn Control::Control(
     shared: { clipboard, received: None, },
     status: Idle(error=""),
     session: None,
-    files: Files(files_start),
+    files: Files(files_start, trash),
     last: None,
     patience,
     share,
@@ -519,7 +520,7 @@ async fn Control::connect(
     Some((last, id)) if last == target => id
     _ => {
       // Unfinished files can only go on with the same machine.
-      self.files = Files(self.files.start)
+      self.files = Files(self.files.start, self.files.trash)
       random_id()
     }
   }

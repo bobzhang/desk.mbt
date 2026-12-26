@@ -1,5 +1,5 @@
 ///|
-const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--clipboard <name>] [--files <folder>] [--pattern] [--trace-mouse] [--serve]"
+const USAGE = "usage: desk [--dist <built page>] [--settings <file>] [--clipboard <name>] [--files <folder>] [--trash <folder>] [--pattern] [--trace-mouse] [--serve]"
 
 ///|
 const IDENTIFIER = "dev.desk.viewer"
@@ -12,6 +12,8 @@ priv struct Options {
   mut clipboard : String?
   /// To show for files instead of the user's own folders.
   mut files : String?
+  /// Where files of this Mac go when they are removed, instead of the Trash.
+  mut trash : String?
   /// To share instead of this Mac's screen, mouse and keyboard.
   mut pattern : Bool
   /// To print the mouse events that go out.
@@ -28,6 +30,7 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
     settings: None,
     clipboard: None,
     files: None,
+    trash: None,
     pattern: false,
     trace_mouse: false,
     serve: false,
@@ -49,6 +52,10 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
       }
       ["--files", folder, .. rest] => {
         options.files = Some(folder)
+        continue rest
+      }
+      ["--trash", folder, .. rest] => {
+        options.trash = Some(folder)
         continue rest
       }
       ["--pattern", .. rest] => {
@@ -268,6 +275,10 @@ async fn main {
       },
       clipboard?=@system.clipboard(name?=options.clipboard),
       files?=options.files,
+      trash?=match options.trash {
+        Some(folder) => Some(@files.Trash::folder(folder))
+        None => @trash.system()
+      },
     )
     if options.serve {
       // `println` keeps it back when nobody watches.

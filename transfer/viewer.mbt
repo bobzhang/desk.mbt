@@ -10,12 +10,23 @@ struct Viewer {
   peer_version : Int64
   peer : System
   here : System
-  /// Listings the host owes us.
-  mut listings : Int32
+  /// What to do with the listings the host owes us, in order: only the path in
+  /// them tells one from another.
+  listings : @deque.Deque[Asked]
   /// Downloaded folders whose empty folders the host will list.
   folders : Array[EmptyFolders]
   /// Ids of actions that have one answer.
   actions : Map[Int32, Unit]
+  /// Ids of folders whose files are to be listed.
+  counts : Map[Int32, Unit]
+}
+
+///|
+/// A listing on its way.
+priv enum Asked {
+  Shown
+  /// Asked for by ourselves, to look before something changes.
+  Checked(String, (Result[Array[Entry], String]) -> Unit)
 }
 
 ///|
@@ -71,9 +82,10 @@ pub fn Viewer::Viewer(
     peer: System::parse(peer_platform),
     here,
     // The one after the login.
-    listings: 1,
+    listings: Deque([Shown]),
     folders: [],
     actions: Map([]),
+    counts: Map([]),
   }
 }
 
@@ -102,8 +114,19 @@ pub fn Viewer::list_folder(
   path : String,
   hidden~ : Bool = false,
 ) -> Unit {
-  self.listings += 1
+  self.listings.push_back(Shown)
   self.ctx.act(ReadDir(@proto.ReadDir(path, hidden)))
+}
+
+///|
+/// Looks into a folder, hidden files included, without showing it.
+fn Viewer::check_folder(
+  self : Viewer,
+  path : String,
+  done : (Result[Array[Entry], String]) -> Unit,
+) -> Unit {
+  self.listings.push_back(Checked(path, done))
+  self.ctx.act(ReadDir(@proto.ReadDir(path, true)))
 }
 
 ///|
@@ -119,7 +142,7 @@ fn Viewer::act(
 
 ///|
 /// Creates a folder at the host, with those above it. Ends with `Completed` or
-/// `Failed`, like `remove_file` and `rename`.
+/// `Failed`.
 pub fn Viewer::create_folder(
   self : Viewer,
   path : String,
@@ -129,39 +152,141 @@ pub fn Viewer::create_folder(
 }
 
 ///|
-pub fn Viewer::remove_file(
-  self : Viewer,
-  path : String,
-) -> Int32 raise TransferError {
-  check_path(path)
-  self.act(id => RemoveFile(@proto.FileRemoveFile(id, path, 0)))
-}
-
-///|
+/// Gives something in `folder` at the host another name, unless that is taken.
+/// Ends with `Completed` or `Failed`.
+///
+/// RustDesk's hosts replace what has the name already, except on Android, so this
+/// looks first. Something that takes the name in the moment after that is lost.
 pub fn Viewer::rename(
   self : Viewer,
-  path : String,
+  folder : String,
+  entry : Entry,
   name : String,
 ) -> Int32 raise TransferError {
-  check_path(path)
+  check_path(folder)
+  check_existing(entry.name, self.peer is Windows)
   check_part(name, self.peer is Windows)
-  self.act(id => Rename(@proto.FileRename(id, path, name)))
+  if name == entry.name {
+    raise bad_name(name, "is the name it has")
+  }
+  let id = self.ctx.new_id()
+  let fail = reason => self.ctx.emit(Failed(id~, reason~))
+  let path = join_path(folder, entry.name, system=self.peer)
+  let go = () => {
+    self.actions[id] = ()
+    self.ctx.act(Rename(@proto.FileRename(id, path, name)))
+  }
+  self.check_folder(folder, listed => {
+    let entries = match listed {
+      Ok(entries) => entries
+      Err(reason) => return fail(reason)
+    }
+    let found = entries.iter().find_first(other => other.name == entry.name)
+    guard found is Some({ kind, .. }) else {
+      return fail("it is not there any more")
+    }
+    if kind != entry.kind {
+      return fail("it has changed since it was listed")
+    }
+    // Many disks ignore case.
+    let lower = name.to_lower()
+    if entries
+      .iter()
+      .any(other => other.name != entry.name && other.name.to_lower() == lower) {
+      return fail(TAKEN)
+    }
+    if self.peer is Windows || entry.name.to_lower() == lower {
+      return go()
+    }
+    // A Mac also takes different spellings of "é" for the same name. Only the
+    // disk itself knows.
+    self.check_folder(join_path(folder, name, system=self.peer), probed => {
+      match probed {
+        Err(reason) if is_missing(reason) => go()
+        Err(reason) if reason.contains("os error 20)") => fail(TAKEN)
+        Err(reason) if reason == "not a folder" => fail(TAKEN)
+        Ok(_) => fail(TAKEN)
+        Err(reason) => fail(reason)
+      }
+    })
+  })
+  id
 }
 
 ///|
-/// Removes a folder at the host with everything in it. Ends with `Finished` or
-/// `Failed`; there is a `FileFailed` for each file that stays.
-pub fn Viewer::remove_folder(
+const TAKEN : String = "the name is taken"
+
+///|
+/// Whether a host says that nothing is there: RustDesk on Unix, or ours.
+fn is_missing(reason : String) -> Bool {
+  reason.contains("(os error 2)") || reason == "no such file or folder"
+}
+
+///|
+/// Asks for all files below a folder at the host, to tell the user what removing
+/// it means. Ends with `Counted` or `Failed`.
+pub fn Viewer::list_files(
   self : Viewer,
   path : String,
 ) -> Int32 raise TransferError {
   check_path(path)
   let id = self.ctx.new_id()
-  self.jobs.all.push(
-    Removing(RemoveJob(id~, path~, host=self.peer, here=self.here)),
-  )
+  self.counts[id] = ()
   self.ctx.act(AllFiles(@proto.ReadAllFiles(id, path, true)))
   id
+}
+
+///|
+/// Removes things in `folder` at the host for good. Links go, but never what is
+/// behind them. Ask the user first, with the files of folders from `list_files`:
+/// a folder that has got others since stays as it is.
+///
+/// Ends with `Finished`, or with `Failed` if the rest was given up. There is a
+/// `FileFailed` for each file or folder that stays.
+pub fn Viewer::remove(
+  self : Viewer,
+  folder : String,
+  items : Array[Doomed],
+) -> Int32 raise TransferError {
+  check_path(folder)
+  for item in items {
+    check_existing(item.entry.name, self.peer is Windows)
+    if item.entry.kind is Drive {
+      raise bad_name(item.entry.name, "is a drive")
+    }
+    for file in item.files {
+      split_existing(file.name, self.peer) |> ignore
+    }
+  }
+  let id = self.ctx.new_id()
+  let job = RemoveJob(id~, folder~, host=self.peer, items)
+  self.jobs.all.push(Removing(job))
+  self.look_for(job)
+  id
+}
+
+///|
+/// Lets a removal see the folder it works in.
+fn Viewer::look_for(self : Viewer, job : RemoveJob) -> Unit {
+  self.check_folder(job.folder, listed => {
+    if !job.over {
+      job.on_folder(listed, self.ctx)
+    }
+  })
+}
+
+///|
+/// Takes something from the host for a removal.
+fn Viewer::tell_removal(
+  self : Viewer,
+  job : RemoveJob,
+  tell : () -> Unit,
+) -> Unit {
+  let before = job.state is Verifying
+  tell()
+  if job.state is Verifying && !before {
+    self.look_for(job)
+  }
 }
 
 ///|
@@ -278,6 +403,7 @@ pub fn Viewer::answer(
 /// Ends a transfer or the removal of a folder, without an event. The unfinished
 /// file is removed, complete ones stay.
 pub fn Viewer::cancel(self : Viewer, id : Int32) -> Unit {
+  self.counts.remove(id)
   guard self.jobs.find(id) is Some(job) else { return }
   self.ctx.act(Cancel(@proto.FileTransferCancel(id)))
   self.folders.retain(folder => folder.id != id)
@@ -304,6 +430,8 @@ fn Viewer::take_events(self : Viewer) -> Array[Event] {
 pub fn Viewer::stop(self : Viewer) -> Unit {
   self.folders.clear()
   self.actions.clear()
+  self.counts.clear()
+  self.listings.clear()
   self.jobs.stop()
 }
 
@@ -347,7 +475,8 @@ fn Viewer::on_response(
       match self.jobs.find(done.id) {
         Some(Receiving(job)) => job.push(Done(done.file_num), ctx)
         Some(Sending(job)) => job.on_done(ctx)
-        Some(Removing(job)) => job.on_answer(done.file_num, None, ctx)
+        Some(Removing(job)) =>
+          self.tell_removal(job, () => job.on_answer(done.file_num, None, ctx))
         None => {
           if self.actions.contains(done.id) {
             self.actions.remove(done.id)
@@ -380,17 +509,24 @@ fn Viewer::on_error(self : Viewer, error : @proto.FileTransferError) -> Unit {
       ctx.emit(Failed(id=error.id, reason~))
       job.stop()
     }
-    Some(Removing(job)) => job.on_answer(error.file_num, Some(error.error), ctx)
+    Some(Removing(job)) =>
+      self.tell_removal(job, () => {
+        job.on_answer(error.file_num, Some(error.error), ctx)
+      })
     None =>
-      if self.actions.contains(error.id) {
+      if self.actions.contains(error.id) || self.counts.contains(error.id) {
         self.actions.remove(error.id)
+        self.counts.remove(error.id)
         ctx.emit(Failed(id=error.id, reason~))
       } else if ctx.folders.get(error.id) is Some(path) {
         ctx.folders.remove(error.id)
         ctx.emit(FolderFailed(path~, reason~))
-      } else if error.id == 0 && self.listings > 0 {
-        self.listings -= 1
-        ctx.emit(ListingFailed(reason))
+      } else if error.id == 0 {
+        match self.listings.pop_front() {
+          Some(Shown) => ctx.emit(ListingFailed(reason))
+          Some(Checked(_, done)) => done(Err(reason))
+          None => ()
+        }
       }
   }
 }
@@ -400,11 +536,29 @@ fn Viewer::on_folder(self : Viewer, folder : @proto.FileDirectory) -> Unit {
   let ctx = self.ctx
   let entries = folder.entries.map(entry => Entry::from_proto(entry))
   if folder.id <= 0 {
-    guard self.listings > 0 else { return }
-    self.listings -= 1
-    match check_listing(entries, self.peer, ctx.limits) {
-      None => ctx.emit(Folder(path=folder.path, entries~))
-      Some(reason) => ctx.emit(ListingFailed(reason))
+    let wrong = check_listing(entries, self.peer, ctx.limits)
+    match (self.listings.pop_front(), wrong) {
+      (Some(Shown), None) => ctx.emit(Folder(path=folder.path, entries~))
+      (Some(Shown), Some(reason)) => ctx.emit(ListingFailed(reason))
+      (Some(Checked(_, done)), Some(reason)) => done(Err(reason))
+      (Some(Checked(path, done)), None) =>
+        done(
+          if path == folder.path {
+            Ok(entries)
+          } else {
+            Err("the machine listed another folder")
+          },
+        )
+      (None, _) => ()
+    }
+    return
+  }
+  if self.counts.contains(folder.id) {
+    self.counts.remove(folder.id)
+    let id = folder.id
+    match check_files(entries, self.peer, ctx.limits) {
+      None => ctx.emit(Counted(id~, files=entries))
+      Some(reason) => ctx.emit(Failed(id~, reason~))
     }
     return
   }
@@ -421,9 +575,26 @@ fn Viewer::on_folder(self : Viewer, folder : @proto.FileDirectory) -> Unit {
         ctx.act(ReadEmptyDirs(@proto.ReadEmptyDirs(job.source, job.hidden)))
       }
     }
-    Some(Removing(job)) => job.on_list(entries, ctx)
+    Some(Removing(job)) =>
+      self.tell_removal(job, () => job.on_files(entries, ctx))
     _ => ()
   }
+}
+
+///|
+/// Checks the names of all files below a folder, of which removing makes paths at
+/// the host.
+fn check_files(files : Array[Entry], peer : System, limits : Limits) -> String? {
+  if files.length() > limits.files {
+    return Some("too many files: \{files.length()}")
+  }
+  for file in files {
+    let _ = split_existing(file.name, peer) catch {
+      _ if file.name == "" => return Some("not a folder")
+      _ => return Some("refused the name \{shorten(file.name.escape())}")
+    }
+  }
+  None
 }
 
 ///|

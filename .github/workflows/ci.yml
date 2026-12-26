@@ -30,7 +30,7 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - run: moon test --target native proto crypto zstd wire handshake session hosting transfer files clipboard clipboard/system input net host host/files viewer
+      - run: moon test --target native proto crypto zstd wire handshake session hosting transfer files files/trash clipboard clipboard/system input net host host/files viewer
 
   test:
     # Apple silicon: the native tests link /opt/homebrew/lib/libsodium.a.
@@ -47,7 +47,7 @@ jobs:
       # The zstd command checks our own Zstandard.
       - run: brew install libsodium libvpx zstd
       # Not a plain `moon fmt`, which would also check vendor/.
-      - run: moon fmt --check proto crypto zstd zstd/samples zstd/bench zstd/oracle wire handshake session hosting transfer files clipboard clipboard/system input input/system media media/oracle media/sound media/sound/oracle host host/files host/mac host/main net viewer interop
+      - run: moon fmt --check proto crypto zstd zstd/samples zstd/bench zstd/oracle wire handshake session hosting transfer files files/trash clipboard clipboard/system input input/system media media/oracle media/sound media/sound/oracle host host/files host/mac host/main net viewer interop
       - run: moon test --target all
 
   app:

@@ -9,7 +9,7 @@
 //! - `up,<from>,<to>,<how>` and `down,<from>,<to>,<how>`. `how` is `ask` where no file is there
 //!   yet, `replace` or `keep` for files that are, `resume` to go on and keep them, or `cut` to
 //!   leave without a word after 12 blocks.
-//! - `create,<path>`, `rename,<path>,<name>` and `remove,<folder>`
+//! - `create,<path>`, `rename,<path>,<name>`, `remove,<folder>` and `unlink,<file>`
 use crate::{
     fs::{self, new_send_confirm, DigestCheckResult, TransferJob},
     message::*,
@@ -108,6 +108,12 @@ pub async fn session(s: &mut Stream, id: &str, password: &str, task: &str) -> Re
                 let id = copier.next_id();
                 let request = FileRename { id, path: path.into(), new_name: name.into(), ..Default::default() };
                 copier.act(|a| a.set_rename(request)).await?;
+                copier.report(id).await?;
+            }
+            ["unlink", path] => {
+                let id = copier.next_id();
+                let request = FileRemoveFile { id, path: path.into(), file_num: 0, ..Default::default() };
+                copier.act(|a| a.set_remove_file(request)).await?;
                 copier.report(id).await?;
             }
             ["remove", path] => {

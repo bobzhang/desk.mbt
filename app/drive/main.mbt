@@ -288,7 +288,7 @@ async fn drive(
   machine : Machine,
   clipboard : @clipboard.Clipboard,
   ports : Map[String, String],
-  files : (String, String),
+  files : (String, String, String),
 ) -> Unit {
   let server = "127.0.0.1:\{ports["rendezvous"]}"
   let watching = "globalThis.deskStats && deskStats.drawn > 20"
@@ -622,6 +622,7 @@ async fn drive(
     }
   })
   drive_files(window, machine, files.0, files.1)
+  drive_removing(window, files)
   check("disconnecting returns to the form", () => {
     window.click("disconnect")
     machine.expect("a goodbye", union => {
@@ -754,6 +755,8 @@ async fn main {
   // Never the user's own files.
   let (here, there) = ("\{folder}/here", "\{folder}/there")
   make_files(here, there)
+  let trash = "\{folder}/trash"
+  @fs.mkdir(trash)
   @async.with_task_group(group => {
     let (output, stdout) = @process.read_from_process()
     let (stdin, input) = @process.write_to_process()
@@ -793,6 +796,7 @@ async fn main {
       app,
       [
         "--dist", dist, "--settings", settings, "--clipboard", name, "--files", here,
+        "--trash", trash,
         // Never this Mac's own screen.
          "--pattern",
       ],
@@ -836,7 +840,7 @@ async fn main {
     // The rest must not depend on what else happens on this computer.
     window.send("Emulation.setFocusEmulationEnabled", { "enabled": true })
     if rest.is_empty() {
-      drive(window, { output, input, }, clipboard, ports, (here, there))
+      drive(window, { output, input, }, clipboard, ports, (here, there, trash))
     }
     let guest = drive_share(group, window, ports)
     check("closing the window ends the app and the sessions of others", () => {

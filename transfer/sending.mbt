@@ -87,6 +87,7 @@ fn SendJob::wish(self : SendJob, limits : Limits) -> Operation? {
           self.source,
           hidden=self.hidden,
           special=false,
+          follow=true,
           limit=limits.files,
         ),
       )

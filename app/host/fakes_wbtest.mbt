@@ -271,6 +271,7 @@ async fn with_bench(
   clipboard? : @clipboard.Clipboard,
   patience~ : Patience = Patience(),
   station~ : Station = Station::pattern(),
+  trash~ : Bool = true,
 ) -> Unit {
   let folder = @fs.tmpdir(prefix="desk-host")
   defer @fs.remove(folder, recursive=true)
@@ -284,6 +285,7 @@ async fn with_bench(
         create_mode=CreateOrTruncate,
       )
       @fs.mkdir("\{folder}/files")
+      @fs.mkdir("\{folder}/trash")
       let asked_full_screen = []
       let counts = []
       let came_forward = []
@@ -298,6 +300,11 @@ async fn with_bench(
         clipboard?,
         patience~,
         files="\{folder}/files",
+        trash?=if trash {
+          Some(@files.Trash::folder("\{folder}/trash"))
+        } else {
+          None
+        },
       )
       group.spawn_bg(no_wait=true, () => host.run())
       test_({ host, folder, machine, asked_full_screen, came_forward, counts, })

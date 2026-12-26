@@ -11,6 +11,8 @@ priv struct Far {
   mut watched : Int32
   /// Messages of a files session after which the connection breaks.
   mut cut_after : Int32
+  /// Counts the messages from now on.
+  cut : @async.Queue[Unit]
   /// Whether it wants a second factor from sessions for files.
   mut code : Bool
   /// Whether it takes back the right to files, asked for by the test.
@@ -82,6 +84,9 @@ async fn Far::serve_files(
           self.goodbyes += 1
         }
         host.receive(@proto.Message(union~)) |> ignore
+        if self.cut.try_get() is Some(_) {
+          left = self.cut_after
+        }
         left -= 1
         if left <= 0 {
           break
@@ -117,6 +122,7 @@ async fn with_far(
   test_ : async (Bench, Far) -> Unit,
   approve~ : Bool = false,
   patience~ : Patience = Patience(),
+  trash~ : Bool = true,
 ) -> Unit {
   let folder = @fs.tmpdir(prefix="desk-far")
   defer @fs.remove(folder, recursive=true)
@@ -126,11 +132,12 @@ async fn with_far(
     goodbyes: 0,
     watched: 0,
     cut_after: @int.MAX_VALUE,
+    cut: @async.Queue(kind=Unbounded),
     code: false,
     revoke: @async.Queue(kind=Unbounded),
     drop: @async.Queue(kind=Unbounded),
   }
-  with_bench(peer => far.serve(peer, approve~), patience~, bench => {
+  with_bench(peer => far.serve(peer, approve~), patience~, trash~, bench => {
     test_(bench, far)
   })
 }
@@ -358,6 +365,281 @@ async test "going through folders" {
 }
 
 ///|
+/// The next word about a removal that is as wanted.
+async fn Client::removal(
+  self : Client,
+  wanted : (@link.Removal) -> Bool,
+) -> @link.Removal {
+  self.told(message => {
+    match message {
+      Removing(Some(removal)) if wanted(removal) => Some(removal)
+      _ => None
+    }
+  })
+}
+
+///|
+async fn Client::no_removal(self : Client) -> Unit {
+  self.told(message => if message is Removing(None) { Some(()) } else { None })
+}
+
+///|
+/// Asks to remove rows, and waits for the question.
+async fn Client::ask_to_remove(
+  self : Client,
+  side : @link.Side,
+  list : Int32,
+  rows : Array[(Int32, Int32)],
+) -> @link.Removal {
+  self.files(Remove(side, list~, rows~))
+  self.removal(removal => removal.stage is Asking)
+}
+
+///|
+async fn names_in(folder : String) -> Array[String] {
+  let names = @fs.readdir(folder, include_hidden=true)
+  names.sort_by(String::lexical_compare)
+  names
+}
+
+///|
+async test "removing from the machine, only after a question" {
+  with_far((bench, far) => {
+    put("\{far.folder}/tree/deep/a", b"a")
+    put("\{far.folder}/tree/.b", b"b")
+    @fs.mkdir("\{far.folder}/void")
+    put("\{far.folder}/c.txt", b"c")
+    put("\{bench.folder}/files/mine", b"m")
+    @fs.symlink(target="\{bench.folder}/files", "\{far.folder}/way")
+    let page = bench.watching()
+    let (_, there) = page.open_files()
+    // tree, void, way, c.txt
+    let asked = page.ask_to_remove(There, there, [(0, 3)])
+    assert_eq(asked.items, [
+      { name: "tree", kind: Folder, files: 2, },
+      { name: "void", kind: Folder, files: 0, },
+      { name: "way", kind: Link, files: 0, },
+      { name: "c.txt", kind: File, files: 0, },
+    ])
+    assert_eq((asked.count, asked.files, asked.trash), (4, 2, false))
+    assert_eq((asked.side, asked.folder), (There, far.folder))
+    // The answer to another question does not count, and no is no.
+    page.files(ConfirmRemoval(asked.id + 1))
+    page.files(EndRemoval(asked.id))
+    page.no_removal()
+    page.files(ConfirmRemoval(asked.id))
+    let asked = page.ask_to_remove(There, there, [(0, 1), (3, 3)])
+    assert_eq(names_in(far.folder).length(), 4)
+    page.files(ConfirmRemoval(asked.id))
+    assert_eq(page.listing(There).2, 1)
+    page.no_removal()
+    assert_eq(names_in(far.folder), ["way"])
+    assert_eq(names_in("\{bench.folder}/files"), ["mine"])
+  })
+}
+
+///|
+async test "removing from this computer, with a Trash and without one" {
+  for trash in [true, false] {
+    with_far(trash~, (bench, far) => {
+      let near = "\{bench.folder}/files"
+      put("\{near}/tree/deep/a", b"a")
+      put("\{near}/tree/b", b"b")
+      put("\{near}/c", b"c")
+      put("\{far.folder}/tree/b", b"far")
+      put("\{bench.folder}/outside/precious", b"p")
+      @fs.symlink(target="\{bench.folder}/outside", "\{near}/way")
+      @fs.symlink(target="\{bench.folder}/outside", "\{near}/tree/way")
+      let page = bench.watching()
+      let (here, _) = page.open_files()
+      let asked = page.ask_to_remove(Here, here, [(0, 2)])
+      assert_eq((asked.count, asked.files, asked.trash), (3, 2, trash))
+      assert_eq(asked.computer, "")
+      page.files(ConfirmRemoval(asked.id))
+      assert_eq(page.listing(Here).2, 0)
+      page.no_removal()
+      assert_eq(names_in(near), [])
+      if trash {
+        assert_eq(names_in("\{bench.folder}/trash"), ["c", "tree", "way"])
+        assert_eq(names_in("\{bench.folder}/trash/tree"), ["b", "deep", "way"])
+      }
+      assert_eq(names_in("\{bench.folder}/outside"), ["precious"])
+      assert_eq(names_in("\{far.folder}/tree"), ["b"])
+    })
+  }
+}
+
+///|
+async test "what changes between the question and the answer stays" {
+  for side in [@link.Side::There, Here] {
+    for trash in [true, false] {
+      with_far(trash~, (bench, far) => {
+        let folder = match side {
+          Here => "\{bench.folder}/files"
+          There => far.folder
+        }
+        let outside = "\{bench.folder}/outside"
+        put("\{outside}/a", b"p")
+        for name in ["gone/a", "linked/a", "more/a", "plain"] {
+          put("\{folder}/\{name}", b"x")
+        }
+        let page = bench.watching()
+        let (here, there) = page.open_files()
+        let list = if side is Here { here } else { there }
+        let asked = page.ask_to_remove(side, list, [(0, 3)])
+        @fs.remove("\{folder}/gone", recursive=true)
+        @fs.remove("\{folder}/linked", recursive=true)
+        @fs.symlink(target=outside, "\{folder}/linked")
+        put("\{folder}/more/new", b"n")
+        page.files(ConfirmRemoval(asked.id))
+        let over = page.removal(removal => removal.stage is Over)
+        let problems = over.problems.copy()
+        problems.sort_by(String::lexical_compare)
+        assert_eq(problems, [
+          "“gone”: it is not there any more",
+          "“linked”: \{CHANGED}",
+          "“more”: \{CHANGED}",
+        ])
+        assert_eq(names_in(folder), ["linked", "more"])
+        assert_eq(names_in("\{folder}/more"), ["a", "new"])
+        assert_eq(names_in(outside), ["a"])
+        page.files(EndRemoval(over.id))
+        page.no_removal()
+      })
+    }
+  }
+}
+
+///|
+async test "a question goes away with the folder it is about" {
+  with_far((bench, far) => {
+    put("\{far.folder}/a/b", b"b")
+    @fs.mkdir("\{bench.folder}/files/a")
+    let page = bench.watching()
+    let (here, there) = page.open_files()
+    let near = page.ask_to_remove(Here, here, [(0, 0)])
+    page.files(Show(Here, Into(list=here, row=0)))
+    page.no_removal()
+    page.files(ConfirmRemoval(near.id))
+    let asked = page.ask_to_remove(There, there, [(0, 0)])
+    page.files(Show(There, Into(list=there, row=0)))
+    page.no_removal()
+    let (inside, _, _) = page.listing(There)
+    page.files(ConfirmRemoval(asked.id))
+    // Rows of a listing that is no longer shown.
+    page.files(Remove(There, list=there, rows=[(0, 0)]))
+    assert_eq(page.trouble(), (There, READ_AGAIN))
+    page.files(Rename(There, list=there, row=0, name="x"))
+    assert_eq(page.trouble(), (There, READ_AGAIN))
+    page.files(Rename(There, list=inside, row=0, name="c"))
+    page.listing(There) |> ignore
+    assert_eq(names_in("\{far.folder}/a"), ["c"])
+    assert_eq(names_in("\{bench.folder}/files"), ["a"])
+  })
+}
+
+///|
+async test "a removal that is cut off does not go on with the next connection" {
+  with_far((bench, far) => {
+    for i in 0..<300 {
+      put("\{far.folder}/many/\{i}", b"")
+    }
+    let page = bench.watching()
+    let (_, there) = page.open_files()
+    let asked = page.ask_to_remove(There, there, [(0, 0)])
+    assert_eq(asked.files, 300)
+    far.cut_after = 60
+    far.cut.put(())
+    page.files(ConfirmRemoval(asked.id))
+    let over = page.removal(removal => removal.stage is Over)
+    assert_eq(over.problems.length(), 1)
+    assert_eq(far.watched, 0)
+    // The machine may still be busy with what it got.
+    @async.sleep(100)
+    let left = names_in("\{far.folder}/many").length()
+    assert_true(0 < left && left < 300)
+    far.cut_after = @int.MAX_VALUE
+    let (_, there) = page.open_files()
+    page.files(ConfirmRemoval(asked.id))
+    page.rows(There, there) |> ignore
+    @async.sleep(100)
+    assert_eq(names_in("\{far.folder}/many").length(), left)
+    // A question is gone altogether.
+    let asked = page.ask_to_remove(There, there, [(0, 0)])
+    assert_eq(asked.files, left)
+    page.files(Close)
+    page.no_removal()
+    page.open_files() |> ignore
+    page.files(ConfirmRemoval(asked.id))
+    @async.sleep(100)
+    assert_eq(names_in("\{far.folder}/many").length(), left)
+  })
+}
+
+///|
+async test "stopping a removal" {
+  with_far((bench, far) => {
+    for i in 0..<3000 {
+      put("\{far.folder}/many/\{i}", b"")
+    }
+    let page = bench.watching()
+    let (_, there) = page.open_files()
+    let asked = page.ask_to_remove(There, there, [(0, 0)])
+    page.files(ConfirmRemoval(asked.id))
+    // Another one has to wait.
+    page.files(Remove(There, list=there, rows=[(0, 0)]))
+    assert_eq(page.trouble().0, There)
+    page.files(EndRemoval(asked.id))
+    let over = page.removal(removal => removal.stage is Over)
+    assert_eq(over.problems.length(), 1)
+    page.listing(There) |> ignore
+    @async.sleep(100)
+    let left = names_in("\{far.folder}/many").length()
+    assert_true(left > 0)
+    @async.sleep(100)
+    assert_eq(names_in("\{far.folder}/many").length(), left)
+  })
+}
+
+///|
+async test "renaming on both sides" {
+  with_far((bench, far) => {
+    let near = "\{bench.folder}/files"
+    for folder in [near, far.folder] {
+      put("\{folder}/a", b"a")
+      put("\{folder}/b", b"b")
+    }
+    put("\{bench.folder}/outside", b"o")
+    let page = bench.watching()
+    let (here, there) = page.open_files()
+    for side in [@link.Side::Here, There] {
+      let folder = if side is Here { near } else { far.folder }
+      let list = if side is Here { here } else { there }
+      for name in ["", " ", "/", ".", "..", "../outside", "x/y", "a\u{0}"] {
+        page.files(Rename(side, list~, row=0, name~))
+        assert_eq(page.trouble().0, side)
+      }
+      assert_eq(names_in(folder), ["a", "b"])
+      page.files(Rename(side, list~, row=0, name="b"))
+      let (at, text) = page.trouble()
+      assert_eq(at, side)
+      assert_true(text.contains("the name is taken"))
+      // It is read again in any case.
+      let (list, _, _) = page.listing(side)
+      assert_eq(@fs.read_binary("\{folder}/b"), b"b")
+      page.files(Rename(side, list~, row=0, name="A"))
+      let (list, _, _) = page.listing(side)
+      page.files(Rename(side, list~, row=0, name=" c "))
+      page.listing(side) |> ignore
+      assert_eq(names_in(folder), ["b", "c"])
+      page.files(CreateFolder(side, name="b"))
+      assert_true(page.trouble().1.contains("already there"))
+    }
+    assert_eq(names_in(bench.folder).contains("outside"), true)
+  })
+}
+
+///|
 async test "files that are already there" {
   with_far((bench, far) => {
     let near = "\{bench.folder}/files"
@@ -580,7 +862,7 @@ test "only one direction at a time, and few at once" {
     compress=@zstd.compress,
     decompress=(data, limit) => @zstd.decompress(data, limit~),
   )
-  let files = Files(None)
+  let files = Files(None, None)
   let items = count => {
     Array::makei(count, i => {
       let item : Item = {

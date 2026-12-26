@@ -253,7 +253,8 @@ fn Jobs::progress(self : Jobs, now : Int64) -> Array[Progress] {
           }
           job.tally.progress(job.file, offset, now)
         }
-        Removing(job) => job.tally.progress(job.answered, 0, now)
+        Removing(job) =>
+          job.tally.progress(job.sent.front().unwrap_or(0), 0, now)
       },
     )
   }

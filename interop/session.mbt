@@ -478,6 +478,8 @@ let world_cases : Array[(String, async (World) -> String)] = [
   ("files_conflict_upload", w => files_conflict(w, upload=true)),
   ("files_many", files_many),
   ("files_manage", files_manage),
+  ("files_careful", files_careful),
+  ("files_remove_cut", files_remove_cut),
   ("files_credential", files_credential),
   ("unknown_id", w => refused(w, server_key(), "999999999", IdNotFound)),
   ("offline_id", w => refused(w, server_key(), "222222222", Offline)),

@@ -11,6 +11,9 @@ struct Host {
   root : (String, Array[String])?
   /// The viewer can send files and look around, and no more.
   one_way : Bool
+  /// The folder whose files were asked for last, and the number of that. Our
+  /// viewers remove the files under the same number.
+  mut emptying : (Int32, String)?
 }
 
 ///|
@@ -40,16 +43,19 @@ pub fn Host::Host(
     here,
     root,
     one_way,
+    emptying: None,
   }
 }
 
 ///|
 /// A path the viewer named, split where symbolic links are allowed before and
-/// forbidden after. The last `own` components are forbidden to be links.
+/// forbidden after. The last `own` components are forbidden to be links. With
+/// `existing` they are only removed or renamed; see `split_existing`.
 fn Host::place(
   self : Host,
   path : String,
   own~ : Int32,
+  existing~ : Bool = false,
 ) -> Place raise TransferError {
   let (start, parts) = split_absolute(path, self.here)
   let free = match self.root {
@@ -67,10 +73,33 @@ fn Host::place(
     raise BadPath("\{path.escape()}: not a file or folder")
   }
   for part in parts[free:] {
-    check_part(part, self.here is Windows)
+    if existing {
+      check_existing(part, self.here is Windows)
+    } else {
+      check_part(part, self.here is Windows)
+    }
   }
   let folder = start + parts[:free].join("/")
   { folder, parts: parts[free:].to_owned(), }
+}
+
+///|
+/// The place of a file to remove. If the viewer is emptying a folder, no link may
+/// have come up on the way from there to the file.
+fn Host::doomed_place(
+  self : Host,
+  id : Int32,
+  path : String,
+) -> Place raise TransferError {
+  let own = if self.emptying is Some((number, folder)) &&
+    number == id &&
+    path.strip_prefix(folder + "/") is Some(rest) {
+    let (_, parts) = split_absolute("/\{rest}", Unix)
+    parts.length() + 1
+  } else {
+    1
+  }
+  self.place(path, own~, existing=true)
 }
 
 ///|
@@ -153,8 +182,14 @@ pub fn Host::receive(self : Host, message : @proto.Message) -> Array[Event] {
 }
 
 ///|
-fn Host::refuse(self : Host, id : Int32, reason : String) -> Unit {
-  self.ctx.send_error(id, reason, -1)
+fn Host::refuse(
+  self : Host,
+  action : @proto.FileAction_Union,
+  reason : String,
+) -> Unit {
+  // A viewer that removes many files has to know which one stays.
+  let file = if action is RemoveFile({ file_num, .. }) { file_num } else { -1 }
+  self.ctx.send_error(action_id(action), reason, file)
   self.ctx.emit(Refused(reason))
 }
 
@@ -172,11 +207,11 @@ fn Host::on_action(self : Host, action : @proto.FileAction_Union) -> Unit {
     | ReadDir(_)
     | ReadEmptyDirs(_)) &&
     self.jobs.is_full() {
-    return self.refuse(action_id(action), "too many transfers")
+    return self.refuse(action, "too many transfers")
   }
   if self.one_way &&
     action is (Send(_) | Create(_) | RemoveDir(_) | RemoveFile(_) | Rename(_)) {
-    return self.refuse(action_id(action), "one-way-file-transfer-tip")
+    return self.refuse(action, "one-way-file-transfer-tip")
   }
   try {
     match action {
@@ -186,7 +221,13 @@ fn Host::on_action(self : Host, action : @proto.FileAction_Union) -> Unit {
         let place = self.place(request.path, own=0)
         let limit = ctx.limits.files
         self.jobs.add_task(
-          ListTree(place, hidden=request.include_hidden, special=false, limit~),
+          ListTree(
+            place,
+            hidden=request.include_hidden,
+            special=false,
+            follow=true,
+            limit~,
+          ),
           reply => {
             // RustDesk says nothing when it fails.
             guard reply is Tree(folders~, ..) else { return }
@@ -201,10 +242,18 @@ fn Host::on_action(self : Host, action : @proto.FileAction_Union) -> Unit {
         )
       }
       AllFiles(request) => {
+        // Viewers ask this to remove them all, so nothing behind a link counts.
         let place = self.place(request.path, own=0)
+        self.emptying = Some((request.id, request.path))
         let limit = ctx.limits.files
         self.jobs.add_task(
-          ListTree(place, hidden=request.include_hidden, special=true, limit~),
+          ListTree(
+            place,
+            hidden=request.include_hidden,
+            special=true,
+            follow=false,
+            limit~,
+          ),
           reply => {
             match reply {
               Tree(files~, ..) => {
@@ -222,12 +271,17 @@ fn Host::on_action(self : Host, action : @proto.FileAction_Union) -> Unit {
       Create({ id, path, }) =>
         self.run(id, 0, CreateFolder(self.place(path, own=1)))
       RemoveFile({ id, path, file_num, }) =>
-        self.run(id, file_num, RemoveFile(self.place(path, own=1)))
+        self.run(id, file_num, RemoveFile(self.doomed_place(id, path)))
       RemoveDir({ id, path, recursive, }) =>
-        self.run(id, 0, RemoveFolder(self.place(path, own=1), recursive~))
+        self.run(
+          id,
+          0,
+          RemoveFolder(self.place(path, own=1, existing=true), recursive~),
+        )
       Rename({ id, path, new_name, }) => {
         check_part(new_name, self.here is Windows)
-        self.run(id, 0, Rename(self.place(path, own=1), name=new_name))
+        let place = self.place(path, own=1, existing=true)
+        self.run(id, 0, Rename(place, name=new_name))
       }
       Send(request) => self.on_send(request)
       Receive(request) => self.on_receive(request)
@@ -245,7 +299,7 @@ fn Host::on_action(self : Host, action : @proto.FileAction_Union) -> Unit {
       NotSet => ()
     }
   } catch {
-    error => self.refuse(action_id(action), explain(error))
+    error => self.refuse(action, explain(error))
   }
 }
 

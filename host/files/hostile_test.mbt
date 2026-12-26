@@ -237,9 +237,17 @@ async test "a machine that shares one folder" {
     @fs.symlink(target=folder.here, "\{there}/out")
     for path in [folder.here, "\{there}/out", "\{there}x"] {
       stranger.refused(ReadDir(@proto.ReadDir(path, true)))
-      stranger.refused(AllFiles(@proto.ReadAllFiles(1, path, true)))
+      if path != "\{there}/out" {
+        stranger.refused(AllFiles(@proto.ReadAllFiles(1, path, true)))
+      }
       stranger.refused(Create(@proto.FileDirCreate(1, "\{path}/new")))
       stranger.refused(download(1, path))
+    }
+    // Whoever wants to remove the link learns nothing of what is behind it.
+    stranger.act(AllFiles(@proto.ReadAllFiles(1, "\{there}/out", true)))
+    guard stranger.next()
+      is [FileResponse({ union: Dir({ id: 1, entries: [], .. }), })] else {
+      fail("not an empty list")
     }
     stranger.act(ReadDir(@proto.ReadDir("", false)))
     guard stranger.next() is [FileResponse({ union: Dir({ path, .. }), })] else {

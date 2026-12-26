@@ -418,31 +418,82 @@ async test "listing" {
 }
 
 ///|
+/// What the user would be asked about, in a folder of the host.
+async fn Pair::doom(
+  self : Pair,
+  folder : String,
+  names : Array[String],
+) -> Array[@transfer.Doomed] {
+  let all = []
+  self.viewer.list_folder(folder, hidden=true)
+  self.run()
+  guard self.events.pop() is Some(Folder(entries~, ..)) else {
+    fail("no listing")
+  }
+  for name in names {
+    guard entries.iter().find_first(entry => entry.name == name) is Some(entry) else {
+      fail("no \{name}")
+    }
+    let files = if entry.kind is Folder {
+      self.viewer.list_files("\{folder}/\{name}") |> ignore
+      self.run()
+      guard self.events.pop() is Some(Counted(files~, ..)) else {
+        fail("not counted")
+      }
+      files
+    } else {
+      []
+    }
+    all.push(@transfer.Doomed::{ entry, files, })
+  }
+  all
+}
+
+///|
+/// Gets the listing that follows a login.
+async fn Pair::enter(self : Pair) -> Unit {
+  self.host.open_folder("", hidden=false)
+  self.run()
+  self.events.clear()
+}
+
+///|
 async test "creating, renaming and removing" {
   with_pair(pair => {
     pair.write("there/d/a", b"a")
     pair.write("there/d/b", b"b")
     pair.write("there/d/sub/.c", b"c")
+    pair.write("there/d/back\\slash", b"c")
     pair.write("there/kept", b"kept")
+    @fs.mkdir("\{pair.root}/there/d/hollow/inner", recursive=true)
     pair.link("there/kept", "there/d/link")
     pair.link("there", "there/d/sub/up")
+    pair.enter()
     let root = "\{pair.root}/there"
+    let d = root + "/d"
+    let a = pair.doom(d, ["a"])[0].entry
     let _ = pair.viewer.create_folder(root + "/x/y")
-    let taken = pair.viewer.rename(root + "/d/a", "b")
-    let _ = pair.viewer.rename(root + "/d/a", "z")
-    let _ = pair.viewer.rename(root + "/d/z", "Z")
-    let _ = pair.viewer.remove_file(root + "/d/b")
-    let folder = pair.viewer.remove_file(root + "/x")
+    let taken = pair.viewer.rename(d, a, "b")
+    let linked = pair.viewer.rename(d, a, "link")
+    let _ = pair.viewer.rename(d, a, "z")
+    pair.run()
+    let _ = pair.viewer.rename(d, { ..a, name: "z", }, "Z")
     pair.run()
     assert_eq(pair.events.filter(event => event is Failed(..)), [
       Failed(id=taken, reason="the name is taken"),
-      Failed(id=folder, reason="this is a folder"),
+      Failed(id=linked, reason="the name is taken"),
     ])
-    assert_eq(pair.names("there/d"), ["Z", "link", "sub"])
-    assert_true(pair.exists("there/x/y"))
-    let id = pair.viewer.remove_folder(root + "/d")
+    pair.viewer.remove(d, pair.doom(d, ["b"])) |> ignore
     pair.run()
-    assert_eq(pair.finished(id), Some((2, 0, 0)))
+    assert_eq(pair.names("there/d"), [
+      "Z", "back\\slash", "hollow", "link", "sub",
+    ])
+    assert_true(pair.exists("there/x/y"))
+    let doomed = pair.doom(root, ["d"])
+    assert_eq(doomed[0].files.length(), 3)
+    let id = pair.viewer.remove(root, doomed)
+    pair.run()
+    assert_eq(pair.finished(id), Some((4, 0, 0)))
     assert_true(!pair.exists("there/d"))
     assert_eq(pair.read("there/kept"), b"kept")
     // Only the link goes, not what is behind it.
@@ -450,6 +501,107 @@ async test "creating, renaming and removing" {
     let place : @transfer.Place = { folder: root, parts: ["link"], }
     assert_eq(pair.there.run(RemoveFolder(place, recursive=true)), Finished)
     assert_true(!pair.exists("there/link") && pair.exists("there/x/y"))
+  })
+}
+
+///|
+async test "links to other places are removed without going there" {
+  with_pair(pair => {
+    pair.write("outside/precious", b"mine")
+    pair.write("there/d/inside", b"i")
+    pair.link("outside", "there/folder")
+    pair.link("outside/precious", "there/file")
+    pair.link("outside/nothing", "there/dangling")
+    pair.link("outside", "there/d/deep")
+    pair.enter()
+    let root = "\{pair.root}/there"
+    // A viewer that takes a link for a folder finds nothing in it.
+    let _ = pair.viewer.list_files(root + "/folder")
+    pair.run()
+    assert_true(pair.events.pop() is Some(Counted(files=[], ..)))
+    let doomed = pair.doom(root, ["folder", "file", "dangling", "d"])
+    let id = pair.viewer.remove(root, doomed)
+    pair.run()
+    assert_eq(pair.finished(id), Some((5, 0, 0)))
+    assert_eq(pair.names("there"), [])
+    assert_eq(pair.names("outside"), ["precious"])
+  })
+}
+
+///|
+async test "a folder that became a link before the answer" {
+  with_pair(pair => {
+    for path in ["outside/a", "outside/sub/a", "there/d/a", "there/e/sub/a"] {
+      pair.write(path, b"a")
+    }
+    pair.enter()
+    let root = "\{pair.root}/there"
+    let doomed = pair.doom(root, ["d", "e"])
+    @fs.remove("\{root}/d", recursive=true)
+    pair.link("outside", "there/d")
+    @fs.remove("\{root}/e/sub", recursive=true)
+    pair.link("outside/sub", "there/e/sub")
+    let id = pair.viewer.remove(root, doomed)
+    pair.run()
+    // The link in the second folder is removed with it.
+    assert_eq(pair.finished(id), Some((1, 2, 1)))
+    assert_eq(pair.names("there"), ["d"])
+    assert_eq(pair.names("outside"), ["a", "sub"])
+    assert_eq(pair.names("outside/sub"), ["a"])
+  })
+}
+
+///|
+async test "what cannot be removed stays and is named" {
+  with_pair(pair => {
+    pair.write("there/d/a", b"a")
+    pair.write("there/d/locked/b", b"b")
+    pair.enter()
+    let root = "\{pair.root}/there"
+    let doomed = pair.doom(root, ["d"])
+    @fs.chmod("\{root}/d/locked", 0o555)
+    let id = pair.viewer.remove(root, doomed)
+    pair.run()
+    @fs.chmod("\{root}/d/locked", 0o755)
+    assert_eq(pair.finished(id), Some((1, 0, 2)))
+    assert_true(
+      pair.events.contains(
+        FileFailed(id~, file=1, name="d/locked/b", reason="permission denied"),
+      ) ||
+      pair.events.contains(
+        FileFailed(id~, file=0, name="d/locked/b", reason="permission denied"),
+      ),
+    )
+    assert_eq(pair.names("there/d"), ["locked"])
+    assert_eq(pair.names("there/d/locked"), ["b"])
+  })
+}
+
+///|
+async test "throwing away" {
+  with_pair(pair => {
+    pair.write("outside/precious", b"mine")
+    pair.write("here/d/a", b"a")
+    pair.link("outside", "here/link")
+    pair.link("here/d", "here/way")
+    @fs.mkdir("\{pair.root}/trash")
+    let folder = "\{pair.root}/here"
+    let place = parts => @transfer.Place::{ folder, parts, }
+    assert_false(pair.here.has_trash(folder))
+    assert_true(pair.here.throw_away(place(["d"])) is Failed(_))
+    let disk = @files.Disk(trash=@files.Trash::folder("\{pair.root}/trash"))
+    assert_true(disk.has_trash(folder))
+    for parts in [[], [".."], ["../outside"], ["way", "a"], ["none"], [""]] {
+      assert_true(disk.throw_away(place(parts)) is Failed(_))
+    }
+    assert_eq(disk.throw_away(place(["d"])), Finished)
+    assert_eq(disk.throw_away(place(["link"])), Finished)
+    pair.write("here/d/a", b"again")
+    assert_eq(disk.throw_away(place(["d"])), Finished)
+    assert_eq(pair.names("here"), ["way"])
+    assert_eq(pair.names("trash"), ["d", "d 2", "link"])
+    assert_eq(pair.read("trash/d 2/a"), b"again")
+    assert_eq(pair.names("outside"), ["precious"])
   })
 }
 
@@ -467,9 +619,11 @@ async test "pipes are not sent, but removed with their folder" {
     assert_eq(pair.finished(id), Some((1, 0, 0)))
     let pipe : @transfer.Place = { folder: path, parts: [".pipe"], }
     assert_true(pair.there.run(OpenSource(slot=9, pipe)) is Failed(_))
-    let id = pair.viewer.remove_folder(path)
+    pair.enter()
+    let above = "\{pair.root}/there"
+    let id = pair.viewer.remove(above, pair.doom(above, ["d"]))
     pair.run()
-    assert_eq(pair.finished(id), Some((2, 0, 0)))
+    assert_eq(pair.finished(id), Some((3, 0, 0)))
     assert_true(!pair.exists("there/d"))
   })
 }
@@ -591,7 +745,7 @@ async test "names the logic would not give" {
         Rename({ ..place, parts: ["f"], }, name=parts.join("/")),
         RemoveFile(place),
         RemoveFolder(place, recursive=true),
-        ListTree(place, hidden=true, special=true, limit=9),
+        ListTree(place, hidden=true, special=true, follow=true, limit=9),
       ]
       for operation in operations {
         assert_true(pair.here.run(operation) is Failed(_))

@@ -25,7 +25,19 @@ fn files_panel(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
   @html.section(
     id="files",
     attrs=Attrs::build().aria_label("Files").tabindex(-1),
-    Map([(name, content), ("transfers", files_transfers(files, tell))]),
+    Map([
+      (name, content),
+      // Otherwise it is on its side.
+      (
+        "removal",
+        if files.is_ready() {
+          @html.nothing
+        } else {
+          files_removal(files, tell)
+        },
+      ),
+      ("transfers", files_transfers(files, tell)),
+    ]),
   )
 }
 
@@ -186,7 +198,15 @@ fn files_side(
         "New folder",
         "New folder",
         pane.list == 0,
-        Naming(Some(side)),
+        NewFolderPressed(side),
+      ),
+      small("rename", "Rename", "Rename (F2)", count != 1, RenamePressed(side)),
+      small(
+        "remove",
+        "Delete…",
+        "Delete (Command and Backspace)",
+        count == 0,
+        RemovePressed(side),
       ),
       button(
         id="\{id}-copy",
@@ -202,8 +222,13 @@ fn files_side(
       ),
     ]),
     path_field(side, pane, title, tell),
-    if files.naming == Some(side) {
-      name_field(side, tell)
+    if files.naming is Some(naming) && naming.side() == side {
+      name_field(naming, tell)
+    } else {
+      @html.nothing
+    },
+    if files.removal is Some(removal) && removal.side == side {
+      files_removal(files, tell)
     } else {
       @html.nothing
     },
@@ -245,39 +270,169 @@ fn path_field(
 
 ///|
 fn name_field(
-  side : @link.Side,
+  naming : @logic.Naming,
   tell : (@logic.FilesMsg) -> @rabbita.Cmd,
 ) -> Html {
+  let (key, name, title, press) = match naming {
+    NewFolder(_) => ("new", "", "Name of the new folder", "Create")
+    Rename(_, row~, name~, ..) =>
+      ("row \{row}", name, "New name of “\{name}”", "Rename")
+  }
   @html.form(
     class="path",
     on_submit=@cmd.custom_cmd(scheduler => {
-      scheduler.add(tell(Named(side, name=field("files-name"))))
+      scheduler.add(tell(Named(field("files-name"))))
     }),
-    [
-      @html.input(
-        id="files-name",
-        placeholder="Name of the new folder",
-        auto_complete="off",
-        attrs=Attrs::build()
-          .aria_label("Name of the new folder")
-          .attribute("spellcheck", "false")
-          .on_keydown(event => {
-            if event.key() == "Escape" {
-              tell(Naming(None))
-            } else {
-              @cmd.none
-            }
-          }),
+    Map([
+      // Another name, another field.
+      (
+        key,
+        @html.input(
+          id="files-name",
+          value=name,
+          placeholder=title,
+          auto_complete="off",
+          attrs=Attrs::build()
+            .aria_label(title)
+            .attribute("spellcheck", "false")
+            .attribute("autocapitalize", "off")
+            .on_keydown(event => {
+              if event.key() == "Escape" {
+                tell(NamingCancelled)
+              } else {
+                @cmd.none
+              }
+            }),
+        ),
       ),
-      button(id="files-create", type_="submit", "Create"),
+      ("create", button(id="files-create", type_="submit", press)),
+      (
+        "cancel",
+        button(
+          id="files-no-name",
+          type_="button",
+          on_click=tell(NamingCancelled),
+          "Cancel",
+        ),
+      ),
+    ]),
+  )
+}
+
+///|
+/// The question whether to remove something, and then how that goes.
+fn files_removal(
+  files : @logic.Files,
+  tell : (@logic.FilesMsg) -> @rabbita.Cmd,
+) -> Html {
+  guard files.removal is Some(removal) else { return @html.nothing }
+  let id = removal.id
+  if removal.stage is Asking {
+    return removal_question(removal, tell)
+  }
+  let text = @logic.removal_text(removal)
+  let over = removal.stage is Over
+  let parts = [
+    div(class="transfer-line", [
+      span(
+        id="files-removal-text",
+        class="name",
+        attrs=Attrs::build().role(if over { "alert" } else { "status" }),
+        text,
+      ),
       button(
-        id="files-no-name",
+        id="files-removal-end",
         type_="button",
-        on_click=tell(Naming(None)),
+        on_click=tell(RemovalEnded(id)),
+        match removal.stage {
+          Over => "Dismiss"
+          Running => "Stop"
+          _ => "Cancel"
+        },
+      ),
+    ]),
+  ]
+  if removal.problems.length() > 0 {
+    parts.push(problem_list(removal.problems, removal.more_problems))
+  }
+  div(id="files-removal", class="removal", parts)
+}
+
+///|
+/// "Cancel" gets the keyboard, so that Return and Escape both leave everything as
+/// it is.
+fn removal_question(
+  removal : @link.Removal,
+  tell : (@logic.FilesMsg) -> @rabbita.Cmd,
+) -> Html {
+  let id = removal.id
+  let parts = [p(@html.strong(@logic.removal_question(removal)))]
+  if removal.count > 1 {
+    let items = removal.items.map(item => @html.li(@logic.removal_item(item)))
+    if removal.count > removal.items.length() {
+      items.push(@html.li("and \{removal.count - removal.items.length()} more"))
+    }
+    parts.push(@html.ul(items))
+  }
+  parts.push(
+    p(
+      id="files-removal-warning",
+      "In \{removal.folder}. \{@logic.removal_warning(removal)}",
+    ),
+  )
+  parts.push(
+    div(class="actions", [
+      button(
+        id="files-keep",
+        type_="button",
+        on_click=tell(RemovalEnded(id)),
         "Cancel",
       ),
-    ],
+      button(
+        id="files-remove",
+        class="danger",
+        type_="button",
+        attrs=Attrs::build().on_click(event => {
+          // The second press of a double click was meant for something else.
+          if clicks(event) > 1 {
+            @cmd.none
+          } else {
+            tell(RemovalConfirmed(id))
+          }
+        }),
+        if removal.trash {
+          "Move to Trash"
+        } else {
+          "Delete"
+        },
+      ),
+    ]),
   )
+  div(
+    id="files-removal",
+    class="removal",
+    attrs=Attrs::build()
+      .role("alertdialog")
+      .aria_label(@logic.removal_question(removal))
+      .aria_describedby("files-removal-warning")
+      .on_keydown(event => {
+        if event.key() == "Escape" {
+          tell(RemovalEnded(id))
+        } else {
+          @cmd.none
+        }
+      }),
+    parts,
+  )
+}
+
+///|
+fn problem_list(texts : Array[String], more : Int32) -> Html {
+  let problems = texts.map(text => @html.li(text))
+  if more > 0 {
+    problems.push(@html.li("and \{more} more"))
+  }
+  @html.ul(class="problems", problems)
 }
 
 ///|
@@ -481,11 +636,7 @@ fn files_transfer(
     parts.push(files_question(transfer, question, tell))
   }
   if transfer.problems.length() > 0 {
-    let problems = transfer.problems.map(problem => @html.li(problem))
-    if transfer.more_problems > 0 {
-      problems.push(@html.li("and \{transfer.more_problems} more"))
-    }
-    parts.push(@html.ul(class="problems", problems))
+    parts.push(problem_list(transfer.problems, transfer.more_problems))
   }
   div(id~, class="transfer", attrs=Attrs::build().role("listitem"), parts)
 }

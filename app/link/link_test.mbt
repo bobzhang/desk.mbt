@@ -23,6 +23,9 @@ test "messages survive the trip" {
     Decoding(display=0, fps=None, queued=3),
     Decoding(display=0, fps=Some(90), queued=0),
     Share(Start(server="s", key="k", direct=false)),
+    Files(Rename(Here, list=1, row=2, name="n")),
+    Files(Remove(There, list=1, rows=[(0, 3), (5, 5)])),
+    Files(ConfirmRemoval(1)),
     Share(Accept(viewer=3)),
     Share(AskSystem(Accessibility)),
   ]
@@ -44,6 +47,26 @@ test "messages survive the trip" {
       ),
     ),
     Sound(false),
+    Files(Removing(None)),
+    Files(
+      Removing(
+        Some({
+          id: 1,
+          side: Here,
+          folder: "/x",
+          computer: "",
+          items: [{ name: "n", kind: Link, files: 0, }],
+          count: 1,
+          files: 0,
+          trash: true,
+          stage: Asking,
+          done: 0,
+          total: 1,
+          problems: ["p"],
+          more_problems: 0,
+        }),
+      ),
+    ),
     CursorShape(id="18446744073709551615", width=1, height=2, hot_x=3, hot_y=4),
     Share(Sharing()),
     Share({

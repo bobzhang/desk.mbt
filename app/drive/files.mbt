@@ -143,3 +143,85 @@ async fn drive_files(
     assert_eq(first, 56)
   })
 }
+
+///|
+/// A new folder, another name for it, and removing it, on both sides. What goes
+/// from here lands in the folder `trash`.
+async fn drive_removing(
+  window : Window,
+  files : (String, String, String),
+) -> Unit {
+  let (here, there, trash) = files
+  let question = "document.getElementById('files-remove')"
+  check("a folder is made and gets another name, on both sides", () => {
+    window.click("files-button")
+    for side in [("here", here), ("there", there)] {
+      let (side, folder) = side
+      window.click("files-\{side}-new")
+      window.fill("files-name", "First name")
+      window.click("files-create")
+      window.click(window.row(side, "First name"))
+      window.click("files-\{side}-rename")
+      window.wait(
+        "the old name in the field", "document.activeElement?.id === 'files-name' && document.activeElement.value === 'First name'",
+      )
+      window.fill("files-name", "Second name")
+      window.type_key("Enter", "\r", 13)
+      window.row(side, "Second name") |> ignore
+      assert_true(@fs.kind("\{folder}/Second name") is Directory)
+      assert_false(@fs.exists("\{folder}/First name"))
+    }
+  })
+  check("removing it needs more than Return, on both sides", () => {
+    // Links lead out of it, and must not be followed.
+    let outside = "\{here}/Music/outside"
+    @fs.mkdir(outside)
+    let put = async fn(path : String) {
+      @fs.write_binary(path, b"keep me", create_mode=CreateOrTruncate)
+    }
+    put("\{outside}/precious")
+    for side in [("here", here), ("there", there)] {
+      let (side, folder) = side
+      let doomed = "\{folder}/Second name"
+      @fs.mkdir("\{doomed}/below")
+      put("\{doomed}/below/a.txt")
+      put("\{doomed}/b.txt")
+      @fs.symlink(target=outside, "\{doomed}/way out")
+      let ask = async fn() {
+        window.wait(
+          "the easy answer", "document.activeElement?.id === 'files-keep'",
+        )
+        window.says("files-removal", "“Second name” with 2 files in it")
+      }
+      window.click(window.row(side, "Second name"))
+      window.click("files-\{side}-remove")
+      ask()
+      window.picture("14-remove-\{side}")
+      window.type_key("Enter", "\r", 13)
+      window.wait("no question", "!\{question}")
+      // Command and Backspace.
+      window.key("Backspace", "Backspace", 8, modifiers=4)
+      ask()
+      window.key("Escape", "Escape", 27)
+      window.wait("no question", "!\{question}")
+      assert_true(@fs.exists("\{doomed}/below/a.txt"))
+      window.click("files-\{side}-remove")
+      ask()
+      window.click("files-remove")
+      window.wait(
+        "the folder gone from the list",
+        "![...document.querySelectorAll('#files-\{side} .name')].some(name => name.textContent === 'Second name')",
+      )
+      window.wait(
+        "nothing left to say", "!document.getElementById('files-removal')",
+      )
+      assert_false(@fs.exists(doomed))
+      assert_true(@fs.exists("\{outside}/precious"))
+    }
+    // Only what was here can be put back.
+    assert_eq(@fs.readdir(trash, include_hidden=true), ["Second name"])
+    assert_true(@fs.exists("\{trash}/Second name/below/a.txt"))
+    window.click("files-button")
+    window.wait("no panel", "!document.getElementById('files')")
+  })
+}

@@ -55,6 +55,14 @@ pub fn permission_name(@link.Permission) -> String
 
 pub fn permission_use(@link.Permission) -> String
 
+pub fn removal_item(@link.RemovalItem) -> String
+
+pub fn removal_question(@link.Removal) -> String
+
+pub fn removal_text(@link.Removal) -> String
+
+pub fn removal_warning(@link.Removal) -> String
+
 pub fn size_text(Double) -> String
 
 pub fn transfer_name(@link.Transfer) -> String
@@ -98,7 +106,8 @@ pub(all) struct Files {
   hidden : Bool
   here : Pane
   there : Pane
-  naming : @link.Side?
+  naming : Naming?
+  removal : @link.Removal?
   transfers : Array[@link.Transfer]
 }
 pub fn Files::Files() -> Self
@@ -123,8 +132,13 @@ pub(all) enum FilesMsg {
   RowOpened(@link.Side, Int32)
   Moved(@link.Side, Move)
   CopyPressed(@link.Side)
-  Naming(@link.Side?)
-  Named(@link.Side, name~ : String)
+  NewFolderPressed(@link.Side)
+  RenamePressed(@link.Side)
+  Named(String)
+  NamingCancelled
+  RemovePressed(@link.Side)
+  RemovalConfirmed(Int32)
+  RemovalEnded(Int32)
   Answered(@link.Transfer, @link.Question, overwrite~ : Bool, all~ : Bool)
   CancelPressed(Int32)
   ContinuePressed(Int32)
@@ -186,6 +200,8 @@ pub(all) enum Move {
   Up
   Toggle
   All
+  Rename
+  Remove
 }
 
 type Moves
@@ -222,6 +238,13 @@ pub(all) enum Msg {
   Files(FilesMsg)
   Share(ShareMsg)
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Naming {
+  NewFolder(@link.Side)
+  Rename(@link.Side, list~ : Int32, row~ : Int32, name~ : String)
+}
+pub fn Naming::side(Self) -> @link.Side
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Nearby {

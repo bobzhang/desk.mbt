@@ -146,6 +146,33 @@ async fn visited_for_files(world : World) -> String {
     assert_eq(said[4], "failed Permission denied")
     assert_eq(said[5], "failed Permission denied")
     assert_false(@fs.exists("\{here}/outside"))
+    // RustDesk takes a link to a folder for a folder, and would empty it.
+    write("\{here}/precious", b"p")
+    @fs.mkdir("\{there}/empty/inner", recursive=true)
+    write("\{there}/single", b"s")
+    write("\{there}/mixed/sub/a", b"a")
+    @fs.symlink(target=here, "\{there}/mixed/way")
+    @fs.symlink(target=here, "\{there}/way")
+    @fs.symlink(target="\{here}/precious", "\{there}/file")
+    let said = visit([
+      "unlink,\{there}/single",
+      "remove,\{there}/empty",
+      "unlink,\{there}/file",
+      "remove,\{there}/way",
+      "remove,\{there}/mixed",
+      "unlink,\{there}/none",
+      "unlink,\{there}/up",
+      "remove,\{there}/../serving",
+      "rename,\{there}/up/b,../b",
+      "rename,\{there}/up/b,",
+    ])
+    assert_eq(said[:5], ["did", "did", "did", "did", "did"])
+    assert_true(said[5:].iter().all(line => line.has_prefix("failed ")))
+    for name in ["single", "empty", "file", "way", "mixed"] {
+      assert_false(@fs.exists("\{there}/\{name}"))
+    }
+    assert_eq(@fs.read_binary("\{here}/precious"), b"p")
+    assert_eq(@fs.read_binary("\{there}/up/b"), b"new")
     world.input.write(@utf8.encode("visit files wrong /\n"))
     assert_eq(world.reports.visit(), "refused Wrong Password")
     group.return_immediately()
