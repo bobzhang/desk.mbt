@@ -194,18 +194,37 @@ async fn Hub::join(self : Hub, connection : Connection) -> Unit {
 }
 
 ///|
-/// One port for TCP and UDP. Somebody else can have the second one of it.
-async fn listen_twice() -> (@socket.TcpServer, @socket.UdpServer) {
+/// One port for a server by TCP and UDP, and the next one for its relay, where a
+/// machine looks for it. They are below those that systems hand out by
+/// themselves, which other tests get at the same time.
+async fn listen_thrice() -> (
+  @socket.TcpServer,
+  @socket.UdpServer,
+  @socket.TcpServer,
+) {
   for left = 20; ; left = left - 1 {
-    let tcp = listen()
-    let udp = @socket.UdpServer(tcp.local_addr()) catch {
+    let random = @handshake.system_random(2)
+    let at = 20_000 + ((random[0].to_int() << 8) | random[1].to_int()) % 12_000
+    let ip = @socket.IpAddr("127.0.0.1")
+    let mut tcp = None
+    let mut udp = None
+    let relay = try {
+      tcp = Some(@socket.TcpServer(Addr(ip, at.to_uint16())))
+      udp = Some(@socket.UdpServer(Addr(ip, at.to_uint16())))
+      @socket.TcpServer(Addr(ip, (at + 1).to_uint16()))
+    } catch {
       error => {
-        tcp.close()
+        if tcp is Some(tcp) {
+          tcp.close()
+        }
+        if udp is Some(udp) {
+          udp.close()
+        }
         guard left > 0 && !@async.is_being_cancelled() else { raise error }
         continue left - 1
       }
     }
-    return (tcp, udp)
+    return (tcp.unwrap(), udp.unwrap(), relay)
   }
 }
 
@@ -220,11 +239,11 @@ async fn with_hub(
   test_ : async (Hub, String) -> Unit,
 ) -> Unit {
   // The server is asked by UDP and by TCP on the same port.
-  let (tcp, udp) = listen_twice()
+  let (tcp, udp, relay) = listen_thrice()
   let port = tcp.local_addr().port
   let hub = {
     udp,
-    fakes: { rendezvous: tcp, relay: listen(), },
+    fakes: { rendezvous: tcp, relay, },
     machine: None,
     heard: [],
     viewer: None,

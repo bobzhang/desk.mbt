@@ -17,6 +17,21 @@ env:
   MOONBIT_INSTALL_VERSION: 1.0.0-rc3+59b6157b9
 
 jobs:
+  linux:
+    # All that is not tied to macOS. The packages for the screen, the sound and
+    # the mouse and keyboard are, so far.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: moon test --target native proto crypto zstd wire handshake session hosting transfer files clipboard clipboard/system input net host host/files viewer
+
   test:
     # Apple silicon: the native tests link /opt/homebrew/lib/libsodium.a.
     runs-on: macos-15
