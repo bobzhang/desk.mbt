@@ -23,9 +23,26 @@ pub(all) struct Files {
   hidden : Bool
   here : Pane
   there : Pane
-  /// The side that is asked for the name of a new folder.
-  naming : @link.Side?
+  /// What the user is asked a name for.
+  naming : Naming?
+  /// What is being removed, or the question whether to.
+  removal : @link.Removal?
   transfers : Array[@link.Transfer]
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) enum Naming {
+  NewFolder(@link.Side)
+  /// A row of a listing, and what it is called now.
+  Rename(@link.Side, list~ : Int32, row~ : Int32, name~ : String)
+}
+
+///|
+pub fn Naming::side(self : Naming) -> @link.Side {
+  match self {
+    NewFolder(side) | Rename(side, ..) => side
+  }
 }
 
 ///|
@@ -79,6 +96,7 @@ pub fn Files::Files() -> Files {
     here: Pane(),
     there: Pane(),
     naming: None,
+    removal: None,
     transfers: [],
   }
 }
@@ -98,9 +116,16 @@ pub(all) enum FilesMsg {
   RowOpened(@link.Side, Int32)
   Moved(@link.Side, Move)
   CopyPressed(@link.Side)
-  /// Asks for the name of a new folder, or no longer.
-  Naming(@link.Side?)
-  Named(@link.Side, name~ : String)
+  /// Asks for the name of a new folder.
+  NewFolderPressed(@link.Side)
+  RenamePressed(@link.Side)
+  Named(String)
+  NamingCancelled
+  /// Asks whether to remove what is selected.
+  RemovePressed(@link.Side)
+  RemovalConfirmed(Int32)
+  /// No, stop, or seen.
+  RemovalEnded(Int32)
   Answered(@link.Transfer, @link.Question, overwrite~ : Bool, all~ : Bool)
   CancelPressed(Int32)
   ContinuePressed(Int32)
@@ -126,6 +151,8 @@ pub(all) enum Move {
   Up
   Toggle
   All
+  Rename
+  Remove
 }
 
 ///|
@@ -142,6 +169,7 @@ pub fn list_key(
     "a" | "A" if command => Some(All)
     "ArrowUp" if command => Some(Up)
     "ArrowDown" if command => Some(Open)
+    "Backspace" if command => Some(Remove)
     _ if command => None
     "ArrowUp" => Some(By(-1, shift~))
     "ArrowDown" => Some(By(1, shift~))
@@ -152,6 +180,8 @@ pub fn list_key(
     "Enter" => Some(Open)
     "Backspace" => Some(Up)
     " " => Some(Toggle)
+    "Delete" => Some(Remove)
+    "F2" => Some(Rename)
     _ => None
   }
 }
@@ -187,9 +217,15 @@ pub fn Files::is_ready(self : Files) -> Bool {
 }
 
 ///|
-/// Whether something is copied or waits for its turn.
+/// Whether something is copied or removed, or waits for its turn.
 pub fn Files::is_busy(self : Files) -> Bool {
+  self.is_removing() ||
   self.transfers.iter().any(transfer => transfer.stage is (Waiting | Running))
+}
+
+///|
+fn Files::is_removing(self : Files) -> Bool {
+  self.removal is Some({ stage: Running, .. })
 }
 
 ///|
@@ -206,6 +242,8 @@ pub fn Files::label(self : Files) -> String {
     "Files"
   } else if self.asks() {
     "Files: question"
+  } else if self.is_removing() {
+    "Files: removing"
   } else if self.is_busy() {
     let mut bytes = 0.0
     let mut total = 0.0
@@ -217,7 +255,8 @@ pub fn Files::label(self : Files) -> String {
       }
     }
     "Files: \{percent(bytes, total)}%"
-  } else if self.transfers
+  } else if self.removal is Some(_) ||
+    self.transfers
     .iter()
     .any(transfer => transfer.stage is Interrupted || transfer.failed > 0) {
     "Files: unfinished"
@@ -275,24 +314,43 @@ pub fn Files::update(self : Files, msg : FilesMsg) -> (Files, Array[Action]) {
     RowOpened(side, row) => (self, self.open_row(side, row))
     Moved(side, key) => self.move_cursor(side, key)
     CopyPressed(side) => self.copy(side)
-    Naming(Some(_) as side) =>
-      ({ ..self, naming: side, }, [AskAgain("files-name")])
-    Naming(None) => {
+    NewFolderPressed(side) =>
+      ({ ..self, naming: Some(NewFolder(side)), }, [AskAgain("files-name")])
+    RenamePressed(side) => self.ask_for_name(side)
+    Named(name) => self.name(name)
+    NamingCancelled => {
       let id = match self.naming {
-        Some(side) => list_id(side)
+        Some(naming) => list_id(naming.side())
         None => "files"
       }
       ({ ..self, naming: None, }, [Focus(id)])
     }
-    Named(side, name~) =>
-      if name.trim() == "" {
-        (self, [Focus("files-name")])
-      } else {
-        let pane = { ..self.pane(side), trouble: "", }
-        (
-          { ..self.with_pane(side, pane), naming: None, },
-          [send(CreateFolder(side, name~)), Focus(list_id(side))],
-        )
+    RemovePressed(side) => self.ask_to_remove(side)
+    RemovalConfirmed(id) =>
+      match self.removal {
+        Some({ stage: Asking, .. } as removal) if removal.id == id =>
+          // A second press must not meet another question.
+          (
+            { ..self, removal: Some({ ..removal, stage: Running, }), },
+            [send(ConfirmRemoval(id)), Focus(list_id(removal.side))],
+          )
+        _ => (self, [])
+      }
+    RemovalEnded(id) =>
+      match self.removal {
+        Some(removal) if removal.id == id => {
+          // The native side still tells how one ends that is stopped.
+          let removal_left = if removal.stage is Running {
+            self.removal
+          } else {
+            None
+          }
+          (
+            { ..self, removal: removal_left, },
+            [send(EndRemoval(id)), Focus(list_id(removal.side))],
+          )
+        }
+        _ => (self, [])
       }
     Answered(transfer, question, overwrite~, all~) => {
       // The next question must not come under the same press.
@@ -356,10 +414,72 @@ fn Files::connect(self : Files) -> (Files, Array[Action]) {
 /// connection.
 fn Files::hide(self : Files) -> (Files, Array[Action]) {
   let actions = [Focus("picture")]
+  // Nobody would see the question.
+  let removal = match self.removal {
+    Some({ stage: Counting | Asking, id, .. }) => {
+      actions.push(send(EndRemoval(id)))
+      None
+    }
+    removal => removal
+  }
   if !(self.is_ready() && self.is_busy()) {
     actions.push(send(Close))
   }
-  ({ ..self, shown: false, naming: None, }, actions)
+  ({ ..self, shown: false, naming: None, removal, }, actions)
+}
+
+///|
+/// Asks for another name for the one thing that is selected.
+fn Files::ask_for_name(
+  self : Files,
+  side : @link.Side,
+) -> (Files, Array[Action]) {
+  let pane = self.pane(side)
+  guard self.is_ready() &&
+    pane.picks is [(row, last)] &&
+    row == last &&
+    pane.row(row) is Some({ name, .. }) else {
+    return (self, [])
+  }
+  let naming = Naming::Rename(side, list=pane.list, row~, name~)
+  ({ ..self, naming: Some(naming), }, [Focus("files-name")])
+}
+
+///|
+fn Files::name(self : Files, name : String) -> (Files, Array[Action]) {
+  guard self.naming is Some(naming) else { return (self, []) }
+  if name.trim() == "" {
+    return (self, [Focus("files-name")])
+  }
+  let side = naming.side()
+  let files = {
+    ..self.with_pane(side, { ..self.pane(side), trouble: "", }),
+    naming: None,
+  }
+  let actions = []
+  match naming {
+    NewFolder(_) => actions.push(send(CreateFolder(side, name~)))
+    Rename(_, list~, row~, name=old) =>
+      if name != old {
+        actions.push(send(Rename(side, list~, row~, name~)))
+      }
+  }
+  actions.push(Focus(list_id(side)))
+  (files, actions)
+}
+
+///|
+/// The native side counts what is in the folders and then asks.
+fn Files::ask_to_remove(
+  self : Files,
+  side : @link.Side,
+) -> (Files, Array[Action]) {
+  let pane = self.pane(side)
+  guard self.is_ready() && pane.picks.length() > 0 else { return (self, []) }
+  (
+    self.with_pane(side, { ..pane, trouble: "", }),
+    [send(Remove(side, list=pane.list, rows=pane.picks)), Focus(list_id(side))],
+  )
 }
 
 ///|
@@ -485,6 +605,8 @@ fn Files::move_cursor(
   match key {
     Up => if pane.has_up { self.update(Show(side, Up)) } else { (self, []) }
     Open => (self, self.open_row(side, pane.cursor))
+    Rename => self.ask_for_name(side)
+    Remove => self.ask_to_remove(side)
     _ if pane.count == 0 => (self, [])
     Toggle => (self.with_pane(side, pane.press(pane.cursor, Toggle)), [])
     All => (self.with_pane(side, { ..pane, picks: [(0, pane.count - 1)], }), [])
@@ -552,11 +674,21 @@ pub fn Files::receive(
         // The same folder, read again.
         let last = (count - 1).max(0)
         let cursor = old.cursor.min(last)
-        ({ ..pane, top: old.top.min(last), cursor, anchor: cursor, }, [])
+        // What went wrong still holds.
+        let trouble = old.trouble
+        (
+          { ..pane, top: old.top.min(last), cursor, anchor: cursor, trouble, },
+          [],
+        )
       } else {
         (pane, [Reveal(side, 0)])
       }
-      let (files, asked) = { ..self, hidden, }.look(side, pane)
+      // The row may be another thing now.
+      let naming = match self.naming {
+        Some(Rename(of, ..)) if of == side => None
+        naming => naming
+      }
+      let (files, asked) = { ..self, hidden, naming, }.look(side, pane)
       (files, [..actions, ..asked])
     }
     Rows(side, list~, first~, rows~) => {
@@ -579,6 +711,17 @@ pub fn Files::receive(
     Trouble(side, trouble) =>
       (self.with_pane(side, { ..self.pane(side), trouble, }), [])
     Transfers(transfers) => self.follow({ ..self, transfers, })
+    Removing(removal) => {
+      let next = { ..self, removal, }
+      let (next, actions) = self.follow(next)
+      if next.shown &&
+        next.removal is Some({ stage: Asking, id, .. }) &&
+        !(self.removal is Some({ stage: Asking, id: old, .. }) && old == id) {
+        // The answer that does no harm.
+        actions.push(Focus("files-keep"))
+      }
+      (next, actions)
+    }
   }
 }
 
@@ -611,6 +754,70 @@ fn Files::follow(self : Files, next : Files) -> (Files, Array[Action]) {
 }
 
 ///|
+fn files_text(count : Int32) -> String {
+  if count == 1 {
+    "1 file"
+  } else {
+    "\{count} files"
+  }
+}
+
+///|
+/// What one thing is that is to be removed.
+pub fn removal_item(item : @link.RemovalItem) -> String {
+  let name = "“\{item.name}”"
+  match item.kind {
+    File => "the file \{name}"
+    Folder if item.files == 0 => "the folder \{name}, which holds no files"
+    Folder => "the folder \{name} with \{files_text(item.files)} in it"
+    Link => "the link \{name}, not what it leads to"
+  }
+}
+
+///|
+/// The question before something is removed: what, and on which computer. More
+/// than one thing is listed below it.
+pub fn removal_question(removal : @link.Removal) -> String {
+  let place = match removal.side {
+    Here => "this computer"
+    There if removal.computer == "" => "the other machine"
+    There => "the other machine, “\{removal.computer}”"
+  }
+  let what = match removal.items {
+    [item] if removal.count == 1 => removal_item(item)
+    _ if removal.files == 0 => "these \{removal.count} items"
+    _ =>
+      "these \{removal.count} items, with \{files_text(removal.files)} in folders"
+  }
+  if removal.trash {
+    "Move to the Trash on \{place}: \{what}?"
+  } else {
+    "Delete for good on \{place}: \{what}?"
+  }
+}
+
+///|
+/// What follows from a yes.
+pub fn removal_warning(removal : @link.Removal) -> String {
+  match (removal.side, removal.trash) {
+    (_, true) => "You can put it back from there."
+    (Here, _) => "There is no Trash for this folder. This cannot be undone."
+    (There, _) => "This cannot be undone."
+  }
+}
+
+///|
+/// How a removal goes that is not a question.
+pub fn removal_text(removal : @link.Removal) -> String {
+  match removal.stage {
+    Counting => "Counting the files…"
+    Asking => ""
+    Running => "Removing: \{removal.done} of \{removal.total}"
+    Over => "Not everything was removed."
+  }
+}
+
+///|
 /// Sizes like Finder's: "1.2 MB".
 pub fn size_text(bytes : Double) -> String {
   if bytes < 1000 {
@@ -640,7 +847,6 @@ pub fn size_text(bytes : Double) -> String {
 /// One line on how a transfer goes.
 pub fn transfer_text(transfer : @link.Transfer) -> String {
   let parts = []
-  let files = count => if count == 1 { "1 file" } else { "\{count} files" }
   match transfer.stage {
     Waiting => parts.push("Waiting")
     Running => {
@@ -659,7 +865,7 @@ pub fn transfer_text(transfer : @link.Transfer) -> String {
     }
     Interrupted => parts.push("Interrupted")
     Cancelled => parts.push("Cancelled")
-    Over => parts.push("Done: \{files(transfer.done)}")
+    Over => parts.push("Done: \{files_text(transfer.done)}")
   }
   if transfer.skipped > 0 {
     parts.push("\{transfer.skipped} skipped")

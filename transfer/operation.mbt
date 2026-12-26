@@ -52,9 +52,16 @@ pub(all) enum Operation {
   /// with `Folder`.
   ListFolder(Place, hidden~ : Bool)
   /// List all regular files below a folder, or the one file, without following
-  /// links. With `special`, include sockets, pipes and devices. Fail with more
-  /// than `limit` files or empty folders. Answer with `Tree`.
-  ListTree(Place, hidden~ : Bool, special~ : Bool, limit~ : Int32)
+  /// links. If the place itself is a link, list what is behind it with `follow`,
+  /// and else nothing. With `special`, include sockets, pipes and devices. Fail
+  /// with more than `limit` files or empty folders. Answer with `Tree`.
+  ListTree(
+    Place,
+    hidden~ : Bool,
+    special~ : Bool,
+    follow~ : Bool,
+    limit~ : Int32,
+  )
   /// Create a folder and those above it, or accept that it exists.
   CreateFolder(Place)
   /// Remove a file or a link.

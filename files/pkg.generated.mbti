@@ -11,9 +11,17 @@ import {
 
 // Types and methods
 type Disk
-pub fn Disk::Disk(home? : String) -> Self
+pub fn Disk::Disk(home? : String, trash? : Trash) -> Self
 pub fn Disk::close(Self) -> Unit
+pub fn Disk::has_trash(Self, String) -> Bool
 pub async fn Disk::run(Self, @transfer.Operation) -> @transfer.Reply
+pub async fn Disk::throw_away(Self, @transfer.Place) -> @transfer.Reply
+
+pub(all) struct Trash {
+  takes : (String) -> Bool
+  put : async (String) -> Unit
+}
+pub fn Trash::folder(String) -> Self
 
 // Type aliases
 

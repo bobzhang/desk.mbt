@@ -10,6 +10,7 @@ priv suberror Refused {
 /// which you get them, and use one `Disk` for each session.
 struct Disk {
   home : String
+  trash : Trash?
   open : Map[Int32, OpenFile]
 }
 
@@ -22,13 +23,14 @@ priv struct OpenFile {
 }
 
 ///|
-/// `home` is listed when the peer names no folder.
-pub fn Disk::Disk(home? : String) -> Disk {
+/// `home` is listed when the peer names no folder. `trash` is only for
+/// `throw_away`: what `run` removes is gone for good.
+pub fn Disk::Disk(home? : String, trash? : Trash) -> Disk {
   let home = match home {
     Some(home) => home
     None => @env.get_env_var("HOME").unwrap_or("/")
   }
-  { home, open: Map([]), }
+  { home, trash, open: Map([]), }
 }
 
 ///|
@@ -37,7 +39,12 @@ pub async fn Disk::run(
   self : Disk,
   operation : @transfer.Operation,
 ) -> @transfer.Reply {
-  self.perform(operation) catch {
+  answer(() => self.perform(operation))
+}
+
+///|
+async fn answer(work : async () -> @transfer.Reply) -> @transfer.Reply {
+  work() catch {
     error if @async.is_being_cancelled() => raise error
     Refused(reason) => Failed(reason)
     @os_error.OsError(kind, ..) as error => Failed(explain(kind, error))
@@ -84,8 +91,15 @@ async fn Disk::perform(
       let path = check(place)
       Folder(path~, entries=list_folder(path, hidden))
     }
-    ListTree(place, hidden~, special~, limit~) =>
-      list_tree(check(place), hidden, special, limit)
+    ListTree(place, hidden~, special~, follow~, limit~) => {
+      let whole = follow || place.parts.length() == 0
+      let path = if whole { check(place) } else { check_above(place) }
+      if !follow && @fs.kind(path, follow_symlink=false) is SymLink {
+        Tree(files=[], folders=[], unreadable=[])
+      } else {
+        list_tree(path, hidden, special, limit)
+      }
+    }
     CreateFolder(place) => {
       make_folders(place, place.parts.length())
       Finished

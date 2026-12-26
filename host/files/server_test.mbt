@@ -285,6 +285,28 @@ async fn Visitor::folder(self : Visitor) -> Result[(String, String), String] {
 }
 
 ///|
+/// Something in a folder of the machine.
+async fn Visitor::entry(
+  self : Visitor,
+  folder : String,
+  name : String,
+) -> @transfer.Entry {
+  self.transfer.list_folder(folder, hidden=true)
+  for ;; {
+    let found = self.until(event => {
+      match event {
+        Folder(path~, entries~) if path == folder =>
+          Some(entries.iter().find_first(entry => entry.name == name))
+        ListingFailed(_) => Some(None)
+        _ => None
+      }
+    })
+    guard found is Some(Some(entry)) else { fail("no \{name}") }
+    return entry
+  }
+}
+
+///|
 /// The connection is gone. Nothing of ours stays open.
 async fn Visitor::leave(self : Visitor) -> Unit {
   self.machine.to_viewer.close()
@@ -600,15 +622,27 @@ async test "creating, renaming and removing" {
       assert_eq(visitor.finish(transfer.create_folder("\{there}/a/b")), ok)
       write("\{there}/a/b/file", b"1")
       write("\{there}/a/other", b"2")
-      assert_eq(visitor.finish(transfer.rename("\{there}/a/b/file", "x")), ok)
+      let file = visitor.entry("\{there}/a/b", "file")
+      let folder = visitor.entry("\{there}/a", "b")
+      let other = visitor.entry("\{there}/a", "other")
+      let all = visitor.entry(there, "a")
+      assert_eq(visitor.finish(transfer.rename("\{there}/a/b", file, "x")), ok)
       assert_eq(names("\{there}/a/b"), ["x"])
       assert_eq(
-        visitor.finish(transfer.rename("\{there}/a/b", "other")),
+        visitor.finish(transfer.rename("\{there}/a", folder, "other")),
         Err("the name is taken"),
       )
       assert_eq(read("\{there}/a/other"), b"2")
-      assert_eq(visitor.finish(transfer.remove_file("\{there}/a/other")), ok)
-      assert_eq(visitor.finish(transfer.remove_folder("\{there}/a")), ok)
+      let doomed = @transfer.Doomed::{ entry: other, files: [], }
+      assert_eq(visitor.finish(transfer.remove("\{there}/a", [doomed])), ok)
+      let doomed = @transfer.Doomed::{
+        entry: all,
+        files: [{ ..file, name: "b/x", }],
+      }
+      assert_eq(
+        visitor.finish(transfer.remove(there, [doomed])),
+        Ok({ done: 2, skipped: 0, failed: 0, }),
+      )
       assert_eq(names(there), [])
     })
   })

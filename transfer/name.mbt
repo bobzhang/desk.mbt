@@ -41,6 +41,27 @@ fn bad_name(name : StringView, why : String) -> TransferError {
 /// Checks one component of a path. `windows` adds the rules of Windows, where
 /// some characters and names reach something other than a file of that name.
 fn check_part(part : StringView, windows : Bool) -> Unit raise TransferError {
+  check_plain(part, windows)
+  if is_partial_name(part) {
+    raise bad_name(part, "is reserved for unfinished files")
+  }
+}
+
+///|
+/// Checks one component of the path of something that is there already.
+fn check_existing(
+  part : StringView,
+  windows : Bool,
+) -> Unit raise TransferError {
+  if windows {
+    check_plain(part, true)
+  } else if part is ("" | "." | "..") || part.contains_any(chars="/\u{0}") {
+    raise bad_name(part, "not a file name")
+  }
+}
+
+///|
+fn check_plain(part : StringView, windows : Bool) -> Unit raise TransferError {
   if part is ("" | "." | "..") {
     raise bad_name(part, "not a file name")
   }
@@ -62,9 +83,6 @@ fn check_part(part : StringView, windows : Bool) -> Unit raise TransferError {
     if is_reserved(part) {
       raise bad_name(part, "is the name of a device")
     }
-  }
-  if is_partial_name(part) {
-    raise bad_name(part, "is reserved for unfinished files")
   }
 }
 

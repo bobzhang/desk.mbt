@@ -48,6 +48,14 @@ pub(all) enum FilesFromPage {
     into~ : Int32,
   )
   CreateFolder(Side, name~ : String)
+  Rename(Side, list~ : Int32, row~ : Int32, name~ : String)
+  /// Asks to remove rows of a listing. Nothing happens to them before the answer
+  /// to the question, which comes as a `Removal`.
+  Remove(Side, list~ : Int32, rows~ : Array[(Int32, Int32)])
+  /// Yes to the question of this removal.
+  ConfirmRemoval(Int32)
+  /// No to the question, or stops a removal, or takes one that is over from view.
+  EndRemoval(Int32)
   /// Answers a `Question`. With `all`, the rest of the transfer is treated alike.
   Answer(
     transfer~ : Int32,
@@ -154,6 +162,64 @@ pub(all) struct Transfer {
 }
 
 ///|
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) enum ItemKind {
+  File
+  Folder
+  /// Only the link itself is removed.
+  Link
+}
+
+///|
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) struct RemovalItem {
+  /// To be shown only, as in `Row`.
+  name : String
+  kind : ItemKind
+  /// In the folder and those below it.
+  files : Int32
+}
+
+///|
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) enum RemovalStage {
+  /// Counts what is in the folders.
+  Counting
+  /// Waits for the user's answer.
+  Asking
+  Running
+  /// It was stopped, or something stays.
+  Over
+}
+
+///|
+/// How many things a question names at most.
+pub const NAMED : Int32 = 10
+
+///|
+/// Things that the user wants to remove from one folder.
+#derive(Eq, Debug, ToJson, FromJson)
+pub(all) struct Removal {
+  id : Int32
+  side : Side
+  folder : String
+  /// What the machine calls itself. Empty for this computer.
+  computer : String
+  /// The first things, how many there are, and the files in all folders.
+  items : Array[RemovalItem]
+  count : Int32
+  files : Int32
+  /// They go to the Trash. Without this they are gone for good.
+  trash : Bool
+  stage : RemovalStage
+  /// Files and folders dealt with, and all of them.
+  done : Int32
+  total : Int32
+  problems : Array[String]
+  more_problems : Int32
+}
+
+///|
 /// What the page shows about files.
 #derive(Eq, Debug, ToJson, FromJson)
 pub(all) enum FilesToPage {
@@ -171,6 +237,8 @@ pub(all) enum FilesToPage {
   Rows(Side, list~ : Int32, first~ : Int32, rows~ : Array[Row])
   /// Something asked of this side failed. It shows what it showed before.
   Trouble(Side, String)
+  /// What is being removed, if anything.
+  Removing(Removal?)
   /// All transfers, oldest first. It comes at most four times a second.
   Transfers(Array[Transfer])
 }

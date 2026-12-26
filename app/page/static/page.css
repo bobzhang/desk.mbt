@@ -717,6 +717,7 @@ button:is([aria-pressed="true"], [aria-expanded="true"]) {
 
 .side-head {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   align-items: center;
 }
@@ -913,6 +914,33 @@ button:is([aria-pressed="true"], [aria-expanded="true"]) {
 
 .question .actions {
   margin: 0;
+}
+
+.removal {
+  max-height: 60%;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.removal p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.removal ul {
+  margin: 4px 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.removal .danger {
+  color: var(--danger);
+}
+
+.removal .actions {
+  margin: 8px 0 0;
 }
 
 .problems {

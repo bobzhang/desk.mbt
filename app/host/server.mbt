@@ -27,7 +27,8 @@ struct Host {
 /// Listens on a free port of this computer. The sessions run in `group`. The page
 /// asks with `ask_full_screen` that the window fill the screen, or stop. Without a
 /// `clipboard` nothing is shared. Tests give a folder in `files`, so that they
-/// never see the user's own.
+/// never see the user's own. What is removed from this computer goes to `trash`;
+/// without that it is gone for good, and the question says so.
 ///
 /// `station` is what the page can share. `come_forward` is told `true` each time
 /// someone asks to be let in, so that the window comes to the front, and `false`
@@ -43,6 +44,7 @@ pub async fn Host::start(
   clipboard? : @clipboard.Clipboard,
   patience~ : Patience = Patience(),
   files? : String,
+  trash? : @files.Trash,
 ) -> Host {
   let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
   errdefer server.close()
@@ -54,7 +56,7 @@ pub async fn Host::start(
     count_viewers~,
   )
   let control = Control(
-    settings, group, ask_full_screen, clipboard, patience, files, share,
+    settings, group, ask_full_screen, clipboard, patience, files, trash, share,
   )
   group.spawn_bg(no_wait=true, () => {
     share.report(message => control.tell(message))

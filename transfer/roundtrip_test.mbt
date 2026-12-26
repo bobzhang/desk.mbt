@@ -160,7 +160,7 @@ test "listings" {
       entry(".secret", File, 1, 5),
       entry("note", File, 2, 6),
     ]),
-    ListingFailed("no such folder"),
+    ListingFailed("no such file or folder"),
     Folder(path="/other", entries=[entry("x", File, 0, 7)]),
   ])
 }
@@ -168,46 +168,116 @@ test "listings" {
 ///|
 test "creating, renaming and removing" {
   let pair = pair(there=[
-    ("/d/a", b"a", 1),
-    ("/d/b", b"b", 1),
-    ("/d/sub/c", b"c", 1),
-    ("/d/sub/broken", b"c", 1),
+    ("/t/d/a", b"a", 1),
+    ("/t/d/b", b"b", 1),
+    ("/t/d/sub/c", b"c", 1),
+    ("/t/d/sub/broken", b"c", 1),
   ])
-  let create = pair.viewer.create_folder("/d/new/er")
-  let taken = pair.viewer.rename("/d/a", "b")
-  let rename = pair.viewer.rename("/d/a", "z")
-  let remove = pair.viewer.remove_file("/d/b")
+  pair.enter()
+  let a = pair.entry("/t/d", "a")
+  let create = pair.viewer.create_folder("/t/d/new/er")
+  let taken = pair.viewer.rename("/t/d", a, "b")
+  let folder = pair.viewer.rename("/t/d", a, "SUB")
+  let rename = pair.viewer.rename("/t/d", a, "z")
   pair.run()
-  assert_eq(pair.events, [
+  let b = pair.entry("/t/d", "b")
+  let again = pair.viewer.rename("/t/d", a, "y")
+  let case = pair.viewer.rename("/t/d", { ..a, name: "z", }, "Z")
+  let remove = pair.viewer.remove("/t/d", [{ entry: b, files: [], }])
+  pair.run()
+  let started = (event : @transfer.Event) => {
+    event is (Started(..) | FileDone(..))
+  }
+  assert_eq(pair.events.filter(event => !started(event)), [
     Completed(id=create),
-    Failed(id=taken, reason="cannot rename"),
+    Failed(id=taken, reason="the name is taken"),
+    Failed(id=folder, reason="the name is taken"),
     Completed(id=rename),
-    Completed(id=remove),
+    Failed(id=again, reason="it is not there any more"),
+    Completed(id=case),
+    Finished(id=remove, { done: 1, skipped: 0, failed: 0, }),
   ])
-  assert_true(pair.there.folders.contains("/d/new/er/"))
+  assert_true(pair.there.folders.contains("/t/d/new/er/"))
   assert_eq(pair.there.files.keys().to_array(), [
-    "/d/sub/c", "/d/sub/broken", "/d/z",
+    "/t/d/sub/c", "/t/d/sub/broken", "/t/d/Z",
   ])
+  pair.events.clear()
   pair.there.broken = "broken"
-  let partly = pair.viewer.remove_folder("/d")
+  let partly = pair.viewer.remove("/t/d", pair.doom("/t/d", ["sub", "Z"]))
   pair.run()
-  assert_eq(failed_names(pair.events), ["sub/broken"])
-  assert_eq(pair.events.last(), Some(Failed(id=partly, reason="not empty")))
+  // The folder says itself that it is still there.
+  assert_eq(failed_names(pair.events), ["sub/broken", "sub"])
+  pair.check_finished(partly, (2, 0, 2))
   pair.there.broken = "\u{0}"
-  let all = pair.viewer.remove_folder("/d")
+  let all = pair.viewer.remove("/t", pair.doom("/t", ["d"]))
   pair.run()
-  pair.check_finished(all, (1, 0, 0))
+  pair.check_finished(all, (2, 0, 0))
   assert_true(pair.there.files.is_empty())
-  assert_true(!pair.there.folders.contains("/d/"))
+  assert_true(!pair.there.folders.contains("/t/d/"))
 }
 
 ///|
 test "removing many files" {
-  let files = Array::makei(100, i => ("/d/\{i}", b"", 0UL))
-  let pair = pair(there=files)
-  let id = pair.viewer.remove_folder("/d")
+  let files = Array::makei(100, i => ("/t/d/\{i}", b"", 0UL))
+  let pair = pair(there=[("/t/e", b"", 0), ..files])
+  pair.enter()
+  let id = pair.viewer.remove("/t", pair.doom("/t", ["d", "e"]))
   pair.run()
-  pair.check_finished(id, (100, 0, 0))
+  pair.check_finished(id, (102, 0, 0))
+}
+
+///|
+test "what changes between the question and the answer" {
+  let pair = pair(there=[
+    ("/t/d/more/a", b"a", 1),
+    ("/t/d/less/a", b"a", 1),
+    ("/t/d/less/b", b"b", 1),
+    ("/t/d/gone", b"g", 1),
+    ("/t/d/other", b"o", 1),
+    ("/t/d/plain", b"p", 1),
+  ])
+  pair.enter()
+  let doomed = pair.doom("/t/d", ["more", "less", "gone", "other", "plain"])
+  assert_eq(doomed.map(item => item.files.length()), [1, 2, 0, 0, 0])
+  pair.there.put("/t/d/more/new", b"n", 2)
+  pair.there.files.remove("/t/d/less/a")
+  pair.there.files.remove("/t/d/gone")
+  pair.there.files.remove("/t/d/other")
+  pair.there.put("/t/d/other/inside", b"i", 2)
+  let id = pair.viewer.remove("/t/d", doomed)
+  pair.run()
+  assert_eq(failed_names(pair.events), ["gone", "other", "more"])
+  pair.check_finished(id, (3, 2, 3))
+  assert_eq(pair.there.files.keys().to_array(), [
+    "/t/d/more/a", "/t/d/more/new", "/t/d/other/inside",
+  ])
+}
+
+///|
+test "a removal that is cut or cancelled does not go on by itself" {
+  let files = Array::makei(100, i => ("/t/d/\{i}", b"", 0UL))
+  let pair = pair(there=files)
+  pair.enter()
+  let doomed = pair.doom("/t", ["d"])
+  pair.budget = 20
+  pair.viewer.remove("/t", doomed) |> ignore
+  pair.run()
+  let left = pair.there.files.length()
+  assert_true(0 < left && left < 100)
+  pair.reconnect()
+  pair.enter()
+  assert_eq(pair.there.files.length(), left)
+  assert_eq(pair.events, [])
+  // The question is no longer about what is there now, but about nothing new.
+  let id = pair.viewer.remove("/t", doomed)
+  pair.budget = 20
+  pair.run()
+  pair.viewer.cancel(id)
+  pair.budget = @int.MAX_VALUE
+  pair.run()
+  let kept = pair.there.files.length()
+  assert_true(0 < kept && kept < left)
+  pair.check_quiet()
 }
 
 ///|

@@ -54,7 +54,8 @@ pub(all) enum Event {
   Conflict(Conflict)
   FileDone(id~ : Int32, file~ : Int32, name~ : String)
   FileSkipped(id~ : Int32, file~ : Int32, name~ : String)
-  /// This file is left out. The transfer goes on.
+  /// This file is left out, or stays when removing. The rest goes on. `file` is
+  /// -1 for a folder that was not touched.
   FileFailed(id~ : Int32, file~ : Int32, name~ : String, reason~ : String)
   /// An empty folder could not be created, or a folder in an upload not be
   /// listed. Its transfer goes on.
@@ -63,7 +64,9 @@ pub(all) enum Event {
   Finished(id~ : Int32, Totals)
   /// The transfer or action ended early.
   Failed(id~ : Int32, reason~ : String)
-  /// Creating, removing or renaming is done.
+  /// The answer to `list_files`: what is below a folder, without links.
+  Counted(id~ : Int32, files~ : Array[Entry])
+  /// Creating or renaming is done.
   Completed(id~ : Int32)
   /// The peer asked for something we do not allow.
   Refused(String)

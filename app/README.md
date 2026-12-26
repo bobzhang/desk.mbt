@@ -57,7 +57,11 @@ Nothing is asked before you press it. The first time, macOS may ask whether the 
 
 "Files" in the toolbar opens this computer's folders next to the machine's; the picture stays below. Select with the mouse or the keyboard, with Shift and Command as usual, then "Send" or "Receive". Enter opens a folder and Backspace leaves it. A file that is already there is never replaced without asking. A file shows up under its name only once it is complete.
 
-This uses a second connection to the same machine. It logs in with a hash of the password that the session already holds in memory, so nobody has to type it again. If someone accepted the session instead, the panel asks. Hiding the panel lets transfers go on; the connection ends with the last one. If it is lost, the session stays, and "Continue" picks up unfinished files where they stopped. Nothing can be removed or renamed from here yet.
+This uses a second connection to the same machine. It logs in with a hash of the password that the session already holds in memory, so nobody has to type it again. If someone accepted the session instead, the panel asks. Hiding the panel lets transfers go on; the connection ends with the last one. If it is lost, the session stays, and "Continue" picks up unfinished files where they stopped.
+
+"New folder", "Rename" (F2) and "Delete…" (Command+Backspace) are above each list. A new name never replaces something that is there.
+
+Before anything is deleted, the panel says what, on which computer, and how many files the folders hold. Return and Escape both leave everything as it is. On this Mac things move to the Trash; on a disk without one, and always on the other machine, they are gone for good, and the question says so. Of a link only the link goes. A folder that got new files between the question and the answer stays, and so does whatever turned into something else. If the connection is lost in the middle, the rest stays and nothing goes on by itself.
 
 ## Sharing this Mac
 
@@ -104,7 +108,7 @@ app/run.sh --test
 
 `app/run.sh --test share` only tries sharing this Mac, in about 15 seconds. Both share the pattern, never the screen, and visit it with our own viewer through a server on this Mac. `DESK_DENY="recording control"` makes the app behave as if macOS did not allow these, until asked; it only works with `--pattern`.
 
-The test uses a clipboard of its own, which `--clipboard <name>` selects, and never the user's. It also copies files between temporary folders only: `--files <folder>` shows that folder instead of the user's own.
+The test uses a clipboard of its own, which `--clipboard <name>` selects, and never the user's. It also copies files between temporary folders only: `--files <folder>` shows that folder instead of the user's own, and `--trash <folder>` takes what is deleted there instead of the user's Trash. Use both together.
 
 ## Testing control on a second machine
 
@@ -154,4 +158,4 @@ The machine's sound waits about 60 ms before it plays, so that packets may come 
 
 ## Not there yet
 
-Sharing this Mac without a server, and with sound, clipboard and files. Removing and renaming files. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.
+Sharing this Mac without a server, and with sound, clipboard and files. Codecs are VP8, VP9 and AV1, because Proton's Chromium has no decoder for H.264 and H.265.

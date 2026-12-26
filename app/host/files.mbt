@@ -15,6 +15,9 @@ const MAX_ORDERS : Int32 = 256
 const NO_FILES : String = "The other machine does not allow transferring files."
 
 ///|
+const READ_AGAIN : String = "This folder was read again meanwhile. Choose once more."
+
+///|
 /// What one side of the panel shows.
 priv struct Pane {
   /// The number of the listing, so that late messages about an earlier one are
@@ -36,6 +39,8 @@ priv struct Files {
   /// Where this computer's side starts instead of the user's own folders. For
   /// tests.
   start : String?
+  /// Where files of this computer go when they are removed.
+  trash : @files.Trash?
   here : Pane
   there : Pane
   mut hidden : Bool
@@ -45,12 +50,17 @@ priv struct Files {
   mut last_batch : Int32
   /// What the page was last told about the transfers.
   mut reported : Array[@link.Transfer]
+  mut removal : Removal?
+  mut last_removal : Int32
+  /// The same for the removal.
+  mut reported_removal : @link.Removal?
 }
 
 ///|
-fn Files::Files(start : String?) -> Files {
+fn Files::Files(start : String?, trash : @files.Trash?) -> Files {
   {
     start,
+    trash,
     here: Pane(),
     there: Pane(),
     hidden: false,
@@ -59,6 +69,9 @@ fn Files::Files(start : String?) -> Files {
     batches: [],
     last_batch: 0,
     reported: [],
+    removal: None,
+    last_removal: 0,
+    reported_removal: None,
   }
 }
 
@@ -83,6 +96,7 @@ priv struct Line {
   disk : @files.Disk
   mut viewer : @transfer.Viewer?
   mut peer : @transfer.System
+  mut hostname : String
   mut task : @async.Task[Unit]?
   mut connected : Bool
   /// The last login carried a password, or what we had of one.
@@ -98,7 +112,7 @@ priv struct Line {
 }
 
 ///|
-fn Line::Line(session : Session, home : String?) -> Line {
+fn Line::Line(session : Session, home : String?, trash : @files.Trash?) -> Line {
   {
     session,
     orders: Deque([]),
@@ -106,9 +120,10 @@ fn Line::Line(session : Session, home : String?) -> Line {
     arrived_bytes: 0,
     wake: @async.Cond(),
     room: @async.Cond(),
-    disk: @files.Disk(home?),
+    disk: @files.Disk(home?, trash?),
     viewer: None,
     peer: Unix,
+    hostname: "",
     task: None,
     connected: false,
     with_password: false,
@@ -169,6 +184,10 @@ async fn Control::on_files(
       files.batches.retain(batch => batch.id != transfer || !batch.is_over())
       self.report_transfers()
     }
+    EndRemoval(id) if files.removal(id) is Some(removal) && removal.is_over() => {
+      files.removal = None
+      self.report_transfers()
+    }
     _ => if files.line is Some(line) { line.order(FromPage(message)) }
   }
 }
@@ -202,6 +221,8 @@ async fn Control::show_files(self : Control) -> Unit {
   // A connection that just ended has stopped some since the last report.
   files.reported = files.report()
   self.tell_files(Transfers(files.reported))
+  files.reported_removal = files.removal.map(Removal::to_link)
+  self.tell_files(Removing(files.reported_removal))
 }
 
 ///|
@@ -216,7 +237,7 @@ async fn Control::open_files(self : Control) -> Unit {
   if !desktop.may_transfer {
     return self.set_files_state(Closed(error=NO_FILES))
   }
-  let line = Line(session, files.start)
+  let line = Line(session, files.start, files.trash)
   files.line = Some(line)
   files.state = Connecting
   line.task = Some(
@@ -244,6 +265,7 @@ fn Files::drop_line(self : Files, error : String) -> Unit {
   for batch in self.batches {
     batch.stop(Interrupted)
   }
+  self.drop_removal()
 }
 
 ///|
@@ -424,6 +446,10 @@ async fn Control::work(
     while self.step(line, remote, read=false) {
 
     }
+    // A long download must not hold up a removal.
+    if line.viewer is Some(viewer) {
+      self.remove_step(line, viewer) |> ignore
+    }
   }
 }
 
@@ -447,6 +473,10 @@ async fn Control::step(
         session.send(message)
       }
     })
+  }
+  // Not before looking whether the user wants to stop it.
+  if read && self.remove_step(line, viewer) {
+    return true
   }
   guard viewer.next_operation(read~) is Some((number, operation)) else {
     return false
@@ -479,14 +509,9 @@ async fn Control::on_files_event(
     MessageBox(title~, text~, ..) => self.tell(Notice(title~, text~))
     LoggedIn(peer) => {
       line.peer = @transfer.System::parse(peer.platform)
+      line.hostname = peer.hostname
       line.viewer = Some(
-        @transfer.Viewer(
-          peer_version=peer.version,
-          peer_platform=peer.platform,
-          here=Unix,
-          compress=@zstd.compress,
-          decompress=(data, limit) => @zstd.decompress(data, limit~),
-        ),
+        new_viewer(version=peer.version, platform=peer.platform),
       )
       self.set_files_state(Ready)
       // The machine sends a listing by itself.
@@ -514,6 +539,7 @@ async fn Control::on_transfer_events(
     match event {
       Folder(path~, entries~) => {
         files.there.show(path, entries)
+        self.forget_question(There, path)
         self.show_pane(There)
         continue
       }
@@ -521,7 +547,7 @@ async fn Control::on_transfer_events(
         self.trouble(There, file_reason(reason))
         continue
       }
-      // Only creating a folder ends like this.
+      // Only creating a folder and renaming end like this.
       Completed(_) => {
         viewer.list_folder(files.there.path, hidden=files.hidden)
         continue
@@ -541,9 +567,16 @@ async fn Control::on_transfer_events(
       _ => ()
     }
     guard job_of(event) is Some(job) else { continue }
+    if files.removal is Some({ inner: None, job: Some(number), .. } as removal) &&
+      number == job {
+      self.on_removal_event(line, viewer, removal, event)
+      continue
+    }
     guard files.find_job(job) is Some((batch, item)) else {
+      // The same two. The listing may be older than what went wrong.
       if event is Failed(reason~, ..) {
-        self.trouble(There, file_reason(reason))
+        self.trouble(There, "Not done: \{file_reason(reason)}.")
+        viewer.list_folder(files.there.path, hidden=files.hidden)
       }
       continue
     }
@@ -566,6 +599,7 @@ fn job_of(event : @transfer.Event) -> Int32? {
     | FileSkipped(id~, ..)
     | FileFailed(id~, ..)
     | Finished(_, id~)
+    | Counted(id~, ..)
     | Failed(id~, ..)
     | Conflict({ id, .. }) => Some(id)
     _ => None
@@ -598,13 +632,18 @@ fn Files::report(self : Files) -> Array[@link.Transfer] {
 }
 
 ///|
-/// Tells the page about the transfers, if there is news.
+/// Tells the page about the transfers and what is removed, if there is news.
 async fn Control::report_transfers(self : Control) -> Unit {
   let files = self.files
   let report = files.report()
   if report != files.reported {
     files.reported = report
     self.tell_files(Transfers(report))
+  }
+  let removal = files.removal.map(Removal::to_link)
+  if removal != files.reported_removal {
+    files.reported_removal = removal
+    self.tell_files(Removing(removal))
   }
 }
 
@@ -686,6 +725,14 @@ async fn Control::on_order(
     }
     CreateFolder(side, name~) =>
       self.create_folder(line, viewer, side, name.trim().to_owned())
+    Rename(side, list~, row~, name~) =>
+      self.rename(line, viewer, side, list, row, name.trim().to_owned())
+    Remove(side, list~, rows~) => {
+      self.ask_to_remove(line, side, list, rows)
+      self.report_transfers()
+    }
+    ConfirmRemoval(id) => self.confirm_removal(viewer, id)
+    EndRemoval(id) => self.end_removal(line, viewer, id)
     Answer(transfer~, job~, file~, overwrite~, all~) => {
       guard files.batch(transfer) is Some(batch) &&
         batch.questions.search_by(question => {
@@ -771,6 +818,7 @@ async fn Control::list_here(
   match line.disk.run(ListFolder({ folder: path, parts: [], }, hidden~)) {
     Folder(path~, entries~) => {
       pane.show(path, entries)
+      self.forget_question(Here, path)
       self.show_pane(Here)
     }
     Failed(reason) => {
@@ -811,13 +859,11 @@ async fn Control::create_folder(
   let files = self.files
   let pane = files.pane(side)
   guard pane.list > 0 else { return }
-  let peer : @transfer.System = if side is Here { Unix } else { line.peer }
-  let parts = @transfer.split_name(name, peer~, here=Unix) catch { _ => [] }
-  if parts != [name] {
-    return self.trouble(
-      side,
-      "“\{shown(name)}” cannot be the name of a folder.",
-    )
+  if !is_name(name, side, line.peer) {
+    return self.trouble(side, "\{quoted(name)} cannot be the name of a folder.")
+  }
+  if pane.entries.iter().any(entry => entry.name == name) {
+    return self.trouble(side, "\{quoted(name)} is already there.")
   }
   if side is There {
     let path = @transfer.join_path(pane.path, name, system=line.peer)
@@ -980,35 +1026,46 @@ fn Pane::rows(self : Pane, first : Int32) -> Array[@link.Row] {
 
 ///|
 /// The entries in ranges of rows. Ranges have to come in order.
-fn Pane::items(
+fn Pane::picked(
   self : Pane,
   ranges : Array[(Int32, Int32)],
-  system~ : @transfer.System,
-) -> Array[Item] {
-  let items : Array[Item] = []
+) -> Array[@transfer.Entry] {
+  let entries = []
   let mut next = 0
   for range in ranges {
     let (first, last) = range
     for row in first.max(next)..<=last.min(self.entries.length() - 1) {
       next = row + 1
-      let entry = self.entries[row]
-      if entry.kind is Drive {
-        continue
-      }
-      items.push({
-        path: @transfer.join_path(self.path, entry.name, system~),
-        name: entry.name,
-        state: Waiting,
-        size: if entry.kind is File {
-          Some(entry.size)
-        } else {
-          None
-        },
-        files: no_files,
-      })
+      entries.push(self.entries[row])
     }
   }
-  items
+  entries
+}
+
+///|
+/// The same, to be copied. A drive cannot be.
+fn Pane::items(
+  self : Pane,
+  ranges : Array[(Int32, Int32)],
+  system~ : @transfer.System,
+) -> Array[Item] {
+  self
+  .picked(ranges)
+  .filter(entry => !(entry.kind is Drive))
+  .map(entry => {
+    let item : Item = {
+      path: @transfer.join_path(self.path, entry.name, system~),
+      name: entry.name,
+      state: Waiting,
+      size: if entry.kind is File {
+        Some(entry.size)
+      } else {
+        None
+      },
+      files: no_files,
+    }
+    item
+  })
 }
 
 ///|
@@ -1065,6 +1122,7 @@ fn file_reason(text : String) -> String {
       "one-way-file-transfer-tip", "the other machine only takes files and gives none",
     ),
     ("File exists", "the name is taken"),
+    ("too many files", "it holds too many files to do this from here"),
   ]
   for reason in known {
     if text.contains(reason.0) {

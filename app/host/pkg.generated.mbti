@@ -3,6 +3,7 @@ package "desk_app/host"
 
 import {
   "desk/clipboard",
+  "desk/files",
   "desk/hosting",
   "desk_app/link",
   "moonbitlang/core/async",
@@ -22,7 +23,7 @@ pub fn Host::look_again(Self) -> Unit
 pub fn Host::owns(Self, String) -> Bool
 pub async fn Host::run(Self) -> Unit
 pub async fn Host::shut_down(Self) -> Unit
-pub async fn Host::start(dist~ : String, settings~ : String, group~ : @async.TaskGroup, station~ : Station, ask_full_screen? : (Bool) -> Unit, come_forward? : (Bool) -> Unit, count_viewers? : (Int32) -> Unit, clipboard? : @clipboard.Clipboard, patience? : Patience, files? : String) -> Self
+pub async fn Host::start(dist~ : String, settings~ : String, group~ : @async.TaskGroup, station~ : Station, ask_full_screen? : (Bool) -> Unit, come_forward? : (Bool) -> Unit, count_viewers? : (Int32) -> Unit, clipboard? : @clipboard.Clipboard, patience? : Patience, files? : String, trash? : @files.Trash) -> Self
 pub fn Host::url(Self) -> String
 
 type Patience

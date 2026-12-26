@@ -41,6 +41,12 @@ pub(all) struct Conflict {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Doomed {
+  entry : Entry
+  files : Array[Entry]
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Entry {
   kind : Kind
   name : String
@@ -61,6 +67,7 @@ pub(all) enum Event {
   FolderFailed(path~ : String, reason~ : String)
   Finished(id~ : Int32, Totals)
   Failed(id~ : Int32, reason~ : String)
+  Counted(id~ : Int32, files~ : Array[Entry])
   Completed(id~ : Int32)
   Refused(String)
 }
@@ -96,7 +103,7 @@ pub fn Limits::Limits(files? : Int32, jobs? : Int32, active? : Int32) -> Self
 #derive(Eq, @debug.Debug)
 pub(all) enum Operation {
   ListFolder(Place, hidden~ : Bool)
-  ListTree(Place, hidden~ : Bool, special~ : Bool, limit~ : Int32)
+  ListTree(Place, hidden~ : Bool, special~ : Bool, follow~ : Bool, limit~ : Int32)
   CreateFolder(Place)
   RemoveFile(Place)
   RemoveFolder(Place, recursive~ : Bool)
@@ -168,13 +175,13 @@ pub fn Viewer::complete(Self, Int32, Reply) -> Array[Event]
 pub fn Viewer::create_folder(Self, String) -> Int32 raise TransferError
 pub fn Viewer::download(Self, String, into~ : String, name? : String, hidden? : Bool, resuming? : Bool, overwrite? : Bool) -> Int32 raise TransferError
 pub fn Viewer::is_idle(Self) -> Bool
+pub fn Viewer::list_files(Self, String) -> Int32 raise TransferError
 pub fn Viewer::list_folder(Self, String, hidden? : Bool) -> Unit
 pub fn Viewer::next_operation(Self, read? : Bool) -> (Int32, Operation)?
 pub fn Viewer::progress(Self, now~ : Int64) -> Array[Progress]
 pub fn Viewer::receive(Self, @proto.Message) -> Array[Event]
-pub fn Viewer::remove_file(Self, String) -> Int32 raise TransferError
-pub fn Viewer::remove_folder(Self, String) -> Int32 raise TransferError
-pub fn Viewer::rename(Self, String, String) -> Int32 raise TransferError
+pub fn Viewer::remove(Self, String, Array[Doomed]) -> Int32 raise TransferError
+pub fn Viewer::rename(Self, String, Entry, String) -> Int32 raise TransferError
 pub fn Viewer::stop(Self) -> Unit
 pub fn Viewer::take_outgoing(Self) -> Array[@proto.Message]
 pub fn Viewer::upload(Self, String, target~ : String, hidden? : Bool, resuming? : Bool, overwrite? : Bool) -> Int32 raise TransferError

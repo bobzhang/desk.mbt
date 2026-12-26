@@ -119,8 +119,9 @@ fn Disk::try_run(
   match operation {
     ListFolder(place, hidden~) => {
       let path = self.check(place)
+      guard !self.files.contains(path) else { raise DiskError("not a folder") }
       guard self.folders.contains(path + "/") else {
-        raise DiskError("no such folder")
+        raise DiskError("no such file or folder")
       }
       let entries = []
       for name, _ in self.folders {
@@ -497,6 +498,58 @@ fn Pair::check_quiet(self : Pair) -> Unit raise {
   assert_true(self.host.is_idle())
   assert_true(self.here.open.is_empty())
   assert_true(self.there.open.is_empty())
+}
+
+///|
+/// Gets the listing that follows a login.
+fn Pair::enter(self : Pair) -> Unit raise {
+  self.host.open_folder("", hidden=false)
+  self.run()
+  self.events.clear()
+}
+
+///|
+/// What is in a folder of the host.
+fn Pair::list(self : Pair, folder : String) -> Array[@transfer.Entry] raise {
+  self.viewer.list_folder(folder, hidden=true)
+  self.run()
+  guard self.events.pop() is Some(Folder(entries~, ..)) else {
+    fail("no listing")
+  }
+  entries
+}
+
+///|
+fn Pair::entry(
+  self : Pair,
+  folder : String,
+  name : String,
+) -> @transfer.Entry raise {
+  guard self.list(folder).iter().find_first(entry => entry.name == name)
+    is Some(entry) else {
+    fail("no \{name}")
+  }
+  entry
+}
+
+///|
+/// What the user would be asked about.
+fn Pair::doom(
+  self : Pair,
+  folder : String,
+  names : Array[String],
+) -> Array[@transfer.Doomed] raise {
+  names.map(name => {
+    let entry = self.entry(folder, name)
+    guard entry.kind is Folder else { return { entry, files: [], } }
+    let id = self.viewer.list_files("\{folder}/\{name}")
+    self.run()
+    guard self.events.pop() is Some(Counted(id=counted, files~)) &&
+      counted == id else {
+      fail("not counted")
+    }
+    { entry, files, }
+  })
 }
 
 ///|

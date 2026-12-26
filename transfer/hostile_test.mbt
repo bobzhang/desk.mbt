@@ -753,6 +753,265 @@ fn random_message(dice : Dice) -> @proto.Message {
 }
 
 ///|
+fn folder_entry(name : String) -> @transfer.Entry {
+  entry(name, Folder, 0, 0)
+}
+
+///|
+/// The answer to a look at a folder.
+fn shown(path : String, entries : Array[@proto.FileEntry]) -> @proto.Message {
+  respond(Dir(@proto.FileDirectory(0, path, entries)))
+}
+
+///|
+/// What the viewer asks of a host whose messages the test makes up.
+fn asks(viewer : @transfer.Viewer) -> Array[@proto.FileAction_Union] {
+  viewer
+  .take_outgoing()
+  .filter_map(message => {
+    if message.union is FileAction(action) {
+      Some(action.union)
+    } else {
+      None
+    }
+  })
+}
+
+///|
+/// A viewer that has got its first listing.
+fn settled(platform~ : String = "Linux") -> @transfer.Viewer {
+  let viewer = new_viewer(platform~)
+  viewer.receive(shown("/", [])) |> ignore
+  viewer
+}
+
+///|
+fn folder_named(name : String) -> @proto.FileEntry {
+  @proto.FileEntry(Dir, name, false, 0, 1)
+}
+
+///|
+test "names that must not be removed or renamed" {
+  for platform in ["Linux", "Windows"] {
+    let viewer = settled(platform~)
+    let refused = (action : () -> Int32 raise) => {
+      let id = action() catch { _ => 0 }
+      assert_eq(id, 0)
+    }
+    for name in ["", ".", "..", "/", "a/b", "../x", "/x", "a\u{0}"] {
+      let one = entry(name, File, 1, 1)
+      refused(() => viewer.remove("/d", [{ entry: one, files: [], }]))
+      refused(() => viewer.rename("/d", one, "x"))
+      refused(() => viewer.rename("/d", entry("x", File, 1, 1), name))
+    }
+    for name in ["", "..", "../x", "/x", "a/../../x", "a//b", "a\u{0}"] {
+      refused(() => {
+        viewer.remove("/d", [
+          { entry: folder_entry("x"), files: [entry(name, File, 1, 1)], },
+        ])
+      })
+    }
+    refused(() => viewer.remove("", []))
+    refused(() => {
+      viewer.remove("/", [{ entry: entry("C:", Drive, 0, 0), files: [], }])
+    })
+    refused(() => viewer.rename("/d", entry("x", File, 1, 1), "x"))
+    assert_eq(asks(viewer), [])
+  }
+  let viewer = settled(platform="Windows")
+  for name in ["a:b", "..\\x", "NUL", "x."] {
+    let id = viewer.remove("C:\\d", [
+      { entry: entry(name, File, 1, 1), files: [], },
+    ]) catch {
+      _ => 0
+    }
+    assert_eq(id, 0)
+  }
+}
+
+///|
+test "bad names in the list of what a folder holds" {
+  for name in ["../x", "/x", "a/../../x", "a\u{0}", "", "."] {
+    let viewer = settled()
+    let id = viewer.list_files("/d")
+    let events = viewer.receive(dir(id, [listed("good", 1), listed(name, 1)]))
+    assert_true(events is [Failed(..)])
+  }
+}
+
+///|
+test "a link that took the place of a folder is not gone through" {
+  let viewer = settled()
+  let doomed : @transfer.Doomed = {
+    entry: folder_entry("d"),
+    files: [entry("a", File, 1, 1)],
+  }
+  let id = viewer.remove("/x", [doomed])
+  assert_true(asks(viewer) is [ReadDir({ path: "/x", include_hidden: true, })])
+  let link = @proto.FileEntry(DirLink, "d", false, 0, 1)
+  let events = viewer.receive(shown("/x", [link]))
+  assert_eq(failed_names(events), ["d"])
+  assert_eq(
+    events.last(),
+    Some(Finished(id~, { done: 0, skipped: 1, failed: 1, })),
+  )
+  assert_eq(asks(viewer), [])
+}
+
+///|
+test "links are removed themselves" {
+  let link = entry("l", FolderLink, 0, 0)
+  let listing = shown("/x", [@proto.FileEntry(DirLink, "l", false, 0, 1)])
+  for platform in ["Linux", "Windows"] {
+    let viewer = settled(platform~)
+    viewer.remove("/x", [{ entry: link, files: [], }]) |> ignore
+    asks(viewer) |> ignore
+    viewer.receive(listing) |> ignore
+    match asks(viewer) {
+      [RemoveFile({ path: "/x/l", .. })] => assert_eq(platform, "Linux")
+      // Windows removes them like empty folders.
+      [RemoveDir({ path: "/x\\l", recursive: false, .. })] =>
+        assert_eq(platform, "Windows")
+      other => fail("\{Repr(other)}")
+    }
+  }
+}
+
+///|
+test "the listing of another folder is not taken" {
+  let viewer = settled()
+  let id = viewer.remove("/x", [{ entry: entry("a", File, 1, 1), files: [], }])
+  let rename = viewer.rename("/x", entry("a", File, 1, 1), "b")
+  asks(viewer) |> ignore
+  for id in [id, rename] {
+    let events = viewer.receive(shown("/y", [listed("a", 1)]))
+    assert_true(events is [Failed(id=other, ..)] && other == id)
+  }
+  assert_eq(asks(viewer), [])
+}
+
+///|
+/// Like RustDesk, which says that a folder is removed when it is not.
+test "a folder that stays though the host says otherwise" {
+  let viewer = settled()
+  let id = viewer.remove("/x", [{ entry: folder_entry("d"), files: [], }])
+  viewer.receive(shown("/x", [folder_named("d")])) |> ignore
+  viewer.receive(dir(id, [])) |> ignore
+  assert_true(
+    asks(viewer) is [.., RemoveDir({ path: "/x/d", recursive: true, .. })],
+  )
+  assert_eq(viewer.receive(done(id)), [])
+  assert_true(asks(viewer) is [ReadDir({ path: "/x", .. })])
+  let events = viewer.receive(shown("/x", [folder_named("d")]))
+  assert_eq(events, [
+    FileFailed(id~, file=0, name="d", reason="some of it is still there"),
+    Finished(id~, { done: 0, skipped: 0, failed: 1, }),
+  ])
+  assert_true(viewer.is_idle())
+}
+
+///|
+test "a removal refused as a whole ends" {
+  let viewer = settled()
+  let entries = ["a", "b", "c"].map(name => entry(name, File, 1, 1))
+  let id = viewer.remove(
+    "/x",
+    entries.map(entry => @transfer.Doomed::{ entry, files: [], }),
+  )
+  let listing = ["a", "b", "c"].map(name => listed(name, 1))
+  viewer.receive(shown("/x", listing)) |> ignore
+  // RustDesk's option for one direction only answers for file 0 each time.
+  let tip = "one-way-file-transfer-tip"
+  let error = respond(Error(@proto.FileTransferError(id, tip, 0, false)))
+  assert_true(viewer.receive(error) is [FileFailed(name="a", ..)])
+  assert_eq(viewer.receive(error), [Failed(id~, reason=tip)])
+  assert_eq(viewer.receive(error), [])
+  assert_true(viewer.is_idle())
+}
+
+///|
+/// A RustDesk host would replace what has the name.
+test "renaming looks first whether the name is free" {
+  let start = platform => {
+    let viewer = settled(platform~)
+    let id = viewer.rename("/x", entry("a", File, 1, 1), "é")
+    viewer.receive(shown("/x", [listed("a", 1)])) |> ignore
+    asks(viewer) |> ignore
+    (viewer, id)
+  }
+  let error = text => {
+    respond(Error(@proto.FileTransferError(0, text, -1, false)))
+  }
+  let answers = [
+    (error("No such file or directory (os error 2)"), None),
+    (error("Not a directory (os error 20)"), Some("the name is taken")),
+    (shown("/x/é", []), Some("the name is taken")),
+    // Nobody knows, so nothing happens.
+    (
+      error("Permission denied (os error 13)"),
+      Some("Permission denied (os error 13)"),
+    ),
+  ]
+  for answer in answers {
+    let (message, reason) = answer
+    let (viewer, id) = start("Linux")
+    let events = viewer.receive(message)
+    match reason {
+      None => {
+        assert_eq(events, [])
+        assert_true(
+          asks(viewer) is [Rename({ path: "/x/a", new_name: "é", .. })],
+        )
+        assert_eq(viewer.receive(done(id)), [Completed(id~)])
+      }
+      Some(reason) => {
+        assert_eq(events, [Failed(id~, reason~)])
+        assert_eq(asks(viewer), [])
+      }
+    }
+  }
+}
+
+///|
+test "a host removes and renames leftovers, but makes none" {
+  let part = "a.0123456789abcdef.part"
+  let host = new_host()
+  let disk = Disk([
+    ("/d/\{part}", b"", 1),
+    ("/d/a\\b", b"", 1),
+    ("/d/c", b"", 1),
+  ])
+  let remove = path => {
+    ask(host, disk, RemoveFile(@proto.FileRemoveFile(1, path, 7)))
+  }
+  let rename = (path, name) => {
+    ask(host, disk, Rename(@proto.FileRename(1, path, name)))
+  }
+  assert_true(rename("/d/c", part) is [Error(_)])
+  assert_true(rename("/d/c", "x\\y") is [Error(_)])
+  assert_true(remove("/d/\{part}") is [Done({ file_num: 7, .. })])
+  assert_true(rename("/d/a\\b", "ab") is [Done(_)])
+  // Its number tells the viewer what stays.
+  assert_true(remove("/d/../c") is [Error({ file_num: 7, .. })])
+  assert_eq(disk.files.keys().to_array(), ["/d/c", "/d/ab"])
+}
+
+///|
+test "a host does not empty what is behind a link that came up since" {
+  let host = new_host()
+  let disk = Disk([("/d/sub/a", b"", 1), ("/d/b", b"", 1)])
+  let remove = (id, path) => {
+    ask(host, disk, RemoveFile(@proto.FileRemoveFile(id, path, 0)))
+  }
+  ask(host, disk, AllFiles(@proto.ReadAllFiles(1, "/d", true))) |> ignore
+  disk.links["/d/sub"] = ()
+  assert_true(remove(1, "/d/sub/a") is [Error(_)])
+  assert_true(remove(1, "/d/b") is [Done(_)])
+  // Someone who looks into the linked folder itself may remove files there.
+  assert_true(remove(2, "/d/sub/a") is [Done(_)])
+}
+
+///|
 test "random messages never reach other files" {
   let dice = { state: 7, }
   let mut written = 0
@@ -768,7 +1027,11 @@ test "random messages never reach other files" {
     let host = new_host(root="/home/d")
     let _ = viewer.download("/d", into="/home", resuming=dice.roll(2) == 0)
     let _ = viewer.upload("/home/d", target="/up")
-    let _ = viewer.remove_folder("/d")
+    let _ = viewer.remove("/", [
+      { entry: folder_entry("d"), files: [entry("f1", File, 3, 1)], },
+    ])
+    let _ = viewer.rename("/", entry("a", File, 3, 1), "b")
+    let _ = viewer.list_files("/d")
     if dice.roll(2) == 0 {
       let files = Array::makei(3, i => listed("f\{i}", 3))
       let _ = viewer.receive(dir(1, files))

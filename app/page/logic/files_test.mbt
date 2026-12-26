@@ -300,20 +300,161 @@ test "a question is answered once" {
 ///|
 test "a new folder needs a name" {
   let (model, actions) = play(browsing(), [
-    Files(Naming(Some(There))),
-    Files(Named(There, name=" ")),
+    Files(NewFolderPressed(There)),
+    Files(Named(" ")),
   ])
   assert_eq(actions, [AskAgain("files-name"), Focus("files-name")])
-  let (left, actions) = play(model, [Files(Naming(None))])
+  let (left, actions) = play(model, [Files(NamingCancelled)])
   assert_eq(actions, [Focus("files-there")])
   assert_true(left.files.naming is None)
-  let (model, actions) = play(model, [Files(Named(There, name="new"))])
+  let (model, actions) = play(model, [Files(Named("new"))])
   assert_eq(actions, [
     asked(CreateFolder(There, name="new")),
     Focus("files-there"),
   ])
   let (model, _) = play(model, [files_said(Trouble(There, "no permission"))])
   assert_eq(model.files.there.trouble, "no permission")
+}
+
+///|
+let removal : @link.Removal = {
+  id: 5,
+  side: There,
+  folder: "/there",
+  computer: "far",
+  items: [{ name: "photos", kind: Folder, files: 12, }],
+  count: 1,
+  files: 12,
+  trash: false,
+  stage: Asking,
+  done: 0,
+  total: 0,
+  problems: [],
+  more_problems: 0,
+}
+
+///|
+test "one thing gets another name" {
+  let (_, actions) = play(browsing(), [
+    Files(RenamePressed(There)),
+    Files(RowPressed(There, 2, Only)),
+    Files(RowPressed(There, 3, Toggle)),
+    Files(RenamePressed(There)),
+  ])
+  assert_false(actions.contains(Focus("files-name")))
+  let (model, actions) = play(browsing(), [
+    Files(RowPressed(There, 3, Only)),
+    Files(Moved(There, Rename)),
+  ])
+  assert_eq(actions.last(), Some(Focus("files-name")))
+  assert_true(model.files.naming is Some(Rename(There, row=3, name="3", ..)))
+  let (_, actions) = play(model, [Files(Named("x"))])
+  assert_eq(actions, [
+    asked(Rename(There, list=1, row=3, name="x")),
+    Focus("files-there"),
+  ])
+  let (_, actions) = play(model, [Files(Named("3"))])
+  assert_eq(actions, [Focus("files-there")])
+  // What is in this row now may be something else.
+  let (model, _) = play(model, [listing(There, 2, 10, path="/there")])
+  assert_true(model.files.naming is None)
+}
+
+///|
+test "removing needs an answer, and the easy one is no" {
+  let (model, actions) = play(browsing(), [
+    Files(RemovePressed(There)),
+    Files(RowPressed(There, 1, Only)),
+    Files(Moved(There, Remove)),
+  ])
+  assert_eq(actions, [
+    Focus("files-there"),
+    asked(Remove(There, list=1, rows=[(1, 1)])),
+    Focus("files-there"),
+  ])
+  // Not without a question.
+  let (_, actions) = play(model, [Files(RemovalConfirmed(5))])
+  assert_eq(actions, [])
+  let (model, actions) = play(model, [
+    files_said(Removing(Some({ ..removal, stage: Counting, }))),
+    Files(RemovalConfirmed(5)),
+    files_said(Removing(Some(removal))),
+    files_said(Removing(Some(removal))),
+    Files(RemovalConfirmed(4)),
+  ])
+  assert_eq(actions, [Focus("files-keep")])
+  let (kept, actions) = play(model, [Files(RemovalEnded(5))])
+  assert_eq(actions, [asked(EndRemoval(5)), Focus("files-there")])
+  assert_eq(kept.files.removal, None)
+  let (model, actions) = play(model, [
+    Files(RemovalConfirmed(5)),
+    Files(RemovalConfirmed(5)),
+  ])
+  assert_eq(actions, [asked(ConfirmRemoval(5)), Focus("files-there")])
+  assert_true(model.files.is_busy())
+  // It goes on without the panel, which then closes the connection.
+  let (model, actions) = play(model, [Files(Pressed)])
+  assert_eq(actions, [Focus("picture")])
+  assert_eq(model.files.label(), "Files: removing")
+  let (_, actions) = play(model, [files_said(Removing(None))])
+  assert_eq(actions, [asked(Close)])
+}
+
+///|
+test "hiding the panel is no" {
+  let (model, actions) = play(browsing(), [
+    files_said(Removing(Some(removal))),
+    Files(Pressed),
+  ])
+  assert_eq(actions, [
+    Focus("files-keep"),
+    Focus("picture"),
+    asked(EndRemoval(5)),
+    asked(Close),
+  ])
+  assert_eq(model.files.removal, None)
+}
+
+///|
+test "what went wrong is still there after reading again" {
+  let (model, _) = play(browsing(), [
+    files_said(Trouble(There, "no permission")),
+    listing(There, 2, 10, path="/there"),
+  ])
+  assert_eq(model.files.there.trouble, "no permission")
+  let (model, _) = play(model, [listing(There, 3, 10, path="/else")])
+  assert_eq(model.files.there.trouble, "")
+}
+
+///|
+test "how removing is asked about" {
+  let texts = removal => {
+    "\{@logic.removal_question(removal)} \{@logic.removal_warning(removal)}"
+  }
+  assert_eq(
+    texts(removal),
+    "Delete for good on the other machine, “far”: the folder “photos” with 12 files in it? This cannot be undone.",
+  )
+  let here = { ..removal, side: Here, computer: "", trash: true, }
+  assert_eq(
+    texts({ ..here, items: [{ name: "a", kind: Link, files: 0, }], files: 0, }),
+    "Move to the Trash on this computer: the link “a”, not what it leads to? You can put it back from there.",
+  )
+  assert_eq(
+    texts({ ..here, trash: false, count: 3, files: 1, }),
+    "Delete for good on this computer: these 3 items, with 1 file in folders? There is no Trash for this folder. This cannot be undone.",
+  )
+  assert_eq(
+    @logic.removal_item({ name: "b", kind: Folder, files: 0, }),
+    "the folder “b”, which holds no files",
+  )
+  let key = (name, command) => {
+    @logic.list_key(name, shift=false, command~, page=10)
+  }
+  assert_eq(key("Backspace", true), Some(Remove))
+  assert_eq(key("Backspace", false), Some(Up))
+  assert_eq(key("Delete", false), Some(Remove))
+  assert_eq(key("F2", false), Some(Rename))
 }
 
 ///|

@@ -9,6 +9,8 @@ import {
 // Values
 pub const KIND_AT : Int32 = 3
 
+pub const NAMED : Int32 = 10
+
 pub const ROWS : Int32 = 200
 
 pub const SOUND : Byte = b'\x01'
@@ -31,6 +33,10 @@ pub(all) enum FilesFromPage {
   Look(Side, list~ : Int32, first~ : Int32)
   Copy(from~ : Side, list~ : Int32, rows~ : Array[(Int32, Int32)], into~ : Int32)
   CreateFolder(Side, name~ : String)
+  Rename(Side, list~ : Int32, row~ : Int32, name~ : String)
+  Remove(Side, list~ : Int32, rows~ : Array[(Int32, Int32)])
+  ConfirmRemoval(Int32)
+  EndRemoval(Int32)
   Answer(transfer~ : Int32, job~ : Int32, file~ : Int32, overwrite~ : Bool, all~ : Bool)
   Cancel(transfer~ : Int32)
   Continue(transfer~ : Int32)
@@ -54,6 +60,7 @@ pub(all) enum FilesToPage {
   Folder(Side, list~ : Int32, path~ : String, rows~ : Int32, has_up~ : Bool, hidden~ : Bool)
   Rows(Side, list~ : Int32, first~ : Int32, rows~ : Array[Row])
   Trouble(Side, String)
+  Removing(Removal?)
   Transfers(Array[Transfer])
 }
 
@@ -98,6 +105,13 @@ pub(all) struct Held {
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum ItemKind {
+  File
+  Folder
+  Link
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Nearby {
   id : String
   hostname : String
@@ -130,6 +144,38 @@ pub(all) struct Question {
   modified : Double
   existing_size : Double
   existing_modified : Double
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Removal {
+  id : Int32
+  side : Side
+  folder : String
+  computer : String
+  items : Array[RemovalItem]
+  count : Int32
+  files : Int32
+  trash : Bool
+  stage : RemovalStage
+  done : Int32
+  total : Int32
+  problems : Array[String]
+  more_problems : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct RemovalItem {
+  name : String
+  kind : ItemKind
+  files : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum RemovalStage {
+  Counting
+  Asking
+  Running
+  Over
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)

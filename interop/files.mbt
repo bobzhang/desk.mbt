@@ -416,6 +416,84 @@ async fn files_conflict(world : World, upload~ : Bool) -> String {
 }
 
 ///|
+/// What the user would be asked about, in a folder of the machine.
+async fn Copier::doom(
+  self : Copier,
+  folder : String,
+  names : Array[String],
+) -> Array[@transfer.Doomed] {
+  let all = []
+  for name in names {
+    let entry = self.entry(folder, name)
+    let files = if entry.kind is Folder {
+      let id = self.viewer.list_files("\{folder}/\{name}")
+      let counted = self.until(event => {
+        match event {
+          Counted(id=over, files~) if over == id => Some(Ok(files))
+          Failed(reason~, ..) => Some(Err(reason))
+          _ => None
+        }
+      })
+      guard counted is Some(Ok(files)) else { fail("not counted") }
+      files
+    } else {
+      []
+    }
+    all.push(@transfer.Doomed::{ entry, files, })
+  }
+  all
+}
+
+///|
+async fn Copier::entry(
+  self : Copier,
+  folder : String,
+  name : String,
+) -> @transfer.Entry {
+  self.viewer.list_folder(folder, hidden=true)
+  // An earlier listing can still be on its way.
+  for ;; {
+    let (path, entries) = self.folder()
+    if path == folder {
+      guard entries.iter().find_first(entry => entry.name == name)
+        is Some(entry) else {
+        fail("no \{name} in \{folder}")
+      }
+      return entry
+    }
+  }
+}
+
+///|
+/// How an action ends, and what stays: names and reasons.
+async fn Copier::outcome(self : Copier, id : Int32) -> Array[String] {
+  let said = []
+  self.until(event => {
+    match event {
+      FileFailed(name~, reason~, ..) => {
+        said.push("\{name}: \{reason}")
+        None
+      }
+      Failed(id=over, reason~) if over == id => {
+        said.push(reason)
+        Some(())
+      }
+      Finished(id=over, _) | Completed(id=over) if over == id => Some(())
+      _ => None
+    }
+  })
+  |> ignore
+  said
+}
+
+///|
+async fn names_in(folder : String) -> Array[String] {
+  let names = @fs.readdir(folder, include_hidden=true)
+  names.sort_by(String::lexical_compare)
+  names
+}
+
+///|
 async fn files_manage(world : World) -> String {
   let (_, there) = world.sides("manage")
   let copier = Copier::open(world)
@@ -423,12 +501,138 @@ async fn files_manage(world : World) -> String {
   let viewer = copier.viewer
   copier.finish(viewer.create_folder("\{there}/new/er")) |> ignore
   write("\{there}/new/er/file", b"1")
-  copier.finish(viewer.rename("\{there}/new/er/file", "other")) |> ignore
-  assert_true(@fs.exists("\{there}/new/er/other"))
-  copier.finish(viewer.remove_folder("\{there}/new")) |> ignore
+  let er = "\{there}/new/er"
+  let file = copier.entry(er, "file")
+  copier.finish(viewer.rename(er, file, "other")) |> ignore
+  assert_true(@fs.exists("\{er}/other"))
+  // A folder with things in it, an empty one, and a file.
+  make_tree("\{there}/tree") |> ignore
+  @fs.mkdir("\{there}/hollow")
+  write("\{there}/single", b"s")
+  let doomed = copier.doom(there, ["new", "tree", "hollow", "single"])
+  assert_eq(doomed.map(item => item.files.length()), [1, 7, 0, 0])
+  let totals = copier.finish(viewer.remove(there, doomed))
+  assert_eq(totals, { done: 12, skipped: 0, failed: 0, })
   copier.leave(world)
-  assert_false(@fs.exists("\{there}/new"))
-  "created, renamed and removed"
+  assert_eq(names_in(there), [])
+  "created, renamed and removed \{totals.done}"
+}
+
+///|
+/// RustDesk's own code replaces files when renaming, goes through links, and says
+/// that a folder is gone when it is not. None of that may do harm.
+async fn files_careful(world : World) -> String {
+  let (here, there) = world.sides("careful")
+  let copier = Copier::open(world)
+  defer copier.remote.abort()
+  let viewer = copier.viewer
+  let precious = "\{here}/precious"
+  write("\{precious}/a", b"a")
+  // Names that are taken: by a file, a folder, a link to nothing, and in
+  // another spelling, which a Mac takes for the same.
+  for name in ["a", "b", "folder/x", "e\u{301}t\u{e9}"] {
+    write("\{there}/\{name}", @utf8.encode(name))
+  }
+  @fs.symlink(target="nothing", "\{there}/dangling")
+  let a = copier.entry(there, "a")
+  for name in ["b", "B", "folder", "dangling", "\u{e9}te\u{301}"] {
+    assert_eq(copier.outcome(viewer.rename(there, a, name)), [
+      "the name is taken",
+    ])
+  }
+  assert_eq(@fs.read_binary("\{there}/b"), b"b")
+  assert_eq(copier.outcome(viewer.rename(there, a, "A")), [])
+  assert_eq(names_in(there), ["A", "b", "dangling", "e\u{301}t\u{e9}", "folder"])
+  // Links to a folder, to a file and to nothing, and one deep inside.
+  @fs.symlink(target=precious, "\{there}/way")
+  @fs.symlink(target="\{precious}/a", "\{there}/file")
+  @fs.symlink(target=precious, "\{there}/folder/way")
+  let doomed = copier.doom(there, ["way", "file", "dangling", "folder"])
+  assert_eq(copier.outcome(viewer.remove(there, doomed)), [])
+  assert_eq(names_in(there), ["A", "b", "e\u{301}t\u{e9}"])
+  // What changes between the question and the answer.
+  for name in ["more/a", "linked/a", "deep/sub/a", "gone"] {
+    write("\{there}/\{name}", b"x")
+  }
+  let doomed = copier.doom(there, ["more", "linked", "deep", "gone"])
+  write("\{there}/more/b", b"new")
+  @fs.remove("\{there}/gone")
+  @fs.remove("\{there}/linked", recursive=true)
+  @fs.symlink(target=precious, "\{there}/linked")
+  @fs.remove("\{there}/deep/sub", recursive=true)
+  @fs.symlink(target=precious, "\{there}/deep/sub")
+  let changed = "it has changed since the question"
+  assert_eq(copier.outcome(viewer.remove(there, doomed)), [
+    "linked: \{changed}",
+    "gone: it is not there any more",
+    "more: \{changed}",
+  ])
+  assert_eq(names_in(there), ["A", "b", "e\u{301}t\u{e9}", "linked", "more"])
+  assert_eq(names_in("\{there}/more"), ["a", "b"])
+  // Something in it cannot be removed.
+  write("\{there}/half/open", b"x")
+  write("\{there}/half/closed/x", b"x")
+  let doomed = copier.doom(there, ["half"])
+  @fs.chmod("\{there}/half/closed", 0o555)
+  let said = copier.outcome(viewer.remove(there, doomed))
+  @fs.chmod("\{there}/half/closed", 0o755)
+  assert_eq(said.length(), 2)
+  assert_true(said[0].has_prefix("half/closed/x: Permission denied"))
+  assert_eq(said[1], "half: some of it is still there")
+  assert_eq(names_in("\{there}/half"), ["closed"])
+  // A folder that cannot be looked into is not in the list, and RustDesk says
+  // that all went well.
+  let doomed = copier.doom(there, ["half"])
+  @fs.chmod("\{there}/half/closed", 0)
+  let blind = copier.doom(there, ["half"])
+  assert_eq((doomed[0].files.length(), blind[0].files.length()), (1, 0))
+  let said = copier.outcome(viewer.remove(there, blind))
+  @fs.chmod("\{there}/half/closed", 0o755)
+  assert_eq(said, ["half: some of it is still there"])
+  copier.leave(world)
+  assert_eq(names_in(precious), ["a"])
+  assert_eq(@fs.read_binary("\{precious}/a"), b"a")
+  "nothing replaced, and nothing behind links removed"
+}
+
+///|
+/// The connection breaks while a folder is removed, and the next one does not go
+/// on with that.
+async fn files_remove_cut(world : World) -> String {
+  let (_, there) = world.sides("remove_cut")
+  for i in 0..<400 {
+    write("\{there}/many/\{i}", b"")
+  }
+  let copier = Copier::open(world)
+  let doomed = copier.doom(there, ["many"])
+  copier.viewer.remove(there, doomed) |> ignore
+  let mut done = 0
+  copier.until(event => {
+    if event is FileDone(..) {
+      done += 1
+    }
+    if done == 50 {
+      Some(())
+    } else {
+      None
+    }
+  })
+  |> ignore
+  copier.cut()
+  @async.sleep(200)
+  let left = names_in("\{there}/many").length()
+  assert_true(0 < left && left <= 350)
+  let copier = Copier::open(world)
+  defer copier.remote.abort()
+  copier.folder() |> ignore
+  copier.doom(there, ["many"]) |> ignore
+  assert_eq(names_in("\{there}/many").length(), left)
+  // Only a new answer does.
+  copier.finish(copier.viewer.remove(there, copier.doom(there, ["many"])))
+  |> ignore
+  copier.leave(world)
+  assert_eq(names_in(there), [])
+  "\{left} of 400 files left after the cut, and none after asking again"
 }
 
 ///|
