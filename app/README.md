@@ -76,7 +76,7 @@ While anyone is connected, a red bar at the top says who and has the button "Sto
 macOS has to allow the app two things. The page says which is missing, and only its button "Have macOS ask" makes macOS ask:
 
 - **Screen Recording**, without which sharing does not start.
-- **Accessibility**, without which viewers can only watch. If it is allowed while sharing is on, turn sharing off and on.
+- **Accessibility**, without which viewers can only watch. If that changes while someone watches, it counts within a second.
 
 Started from a terminal, as `app/run.sh` does, the permissions are those of the terminal. [As an app](#as-an-app), they are its own.
 

@@ -49,12 +49,20 @@ pub(open) trait Desktop {
   fn cursor(Self) -> @session.Cursor?
   fn cursor_position(Self) -> (Int32, Int32)?
   fn lock(Self) -> Unit
+  /// Whether the system lets us use the mouse and keyboard now. It is asked every
+  /// second, for people can change that while someone watches.
+  fn may_control(Self) -> Bool = _
   /// `None` if there is none to share. It is asked once.
   fn clipboard(Self) -> @clipboard.Clipboard? = _
   /// Whether `listen` can be called.
   fn has_sound(Self) -> Bool = _
   /// Starts recording what the machine plays. Errors are as with `show`.
   async fn listen(Self) -> &Sound = _
+}
+
+///|
+impl Desktop with fn may_control(_) {
+  true
 }
 
 ///|

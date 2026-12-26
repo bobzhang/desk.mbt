@@ -156,10 +156,10 @@ async fn turn_on(window : Window, server : String) -> String {
   window.shows("allow-control")
   window.click("share-switch")
   window.says("share-status", "Viewers can connect.")
-  // Allowed only now, which needs a new start.
-  window.click("allow-control")
-  window.shows("share-restart")
+  // Allowed only now, which counts at once.
   window.picture("16-share-only-watching")
+  window.click("allow-control")
+  window.is_gone("allow-control")
   window.click("share-switch")
   window.says("share-status", "Off.")
   window.click("share-switch")

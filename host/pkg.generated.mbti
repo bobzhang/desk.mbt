@@ -34,6 +34,7 @@ pub(all) enum Notice {
   Chat(Int32, String)
   CaptureFailed(String)
   SoundFailed(String)
+  ControlChanged(Bool)
 }
 
 type Service
@@ -54,6 +55,7 @@ pub(open) trait Desktop {
   fn cursor(Self) -> @session.Cursor?
   fn cursor_position(Self) -> (Int32, Int32)?
   fn lock(Self) -> Unit
+  fn may_control(Self) -> Bool = _
   fn clipboard(Self) -> @clipboard.Clipboard? = _
   fn has_sound(Self) -> Bool = _
   async fn listen(Self) -> &Sound = _

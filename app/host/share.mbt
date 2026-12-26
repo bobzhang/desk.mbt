@@ -5,7 +5,7 @@ priv struct Share {
   station : Station
   /// Of `@mac.Settings`: the server, this Mac's ID and what proves it.
   path : String
-  /// Of `FixedPassword`.
+  /// Of `@mac.save_password`.
   password_path : String
   group : @async.TaskGroup
   /// Shows the window to whoever is at this Mac, or lets others cover it again.
@@ -56,17 +56,6 @@ const MAX_IDS : Int32 = 5
 const LAST_WORDS : Int32 = 1500
 
 ///|
-/// Kept in a file of its own, because `@mac.Settings` has no place for it.
-/// Whoever reads the hash can log in with it.
-#derive(ToJson, FromJson)
-priv struct FixedPassword {
-  /// The one it was hashed with. With another one it is of no use.
-  salt : String
-  /// In hexadecimal.
-  hash : String
-}
-
-///|
 async fn Share::Share(
   station~ : Station,
   folder~ : String,
@@ -111,7 +100,10 @@ async fn Share::load(self : Share) -> @mac.Settings? {
   self.settings = @mac.Settings::load(self.path)
   if self.settings is Some(settings) {
     // Without it nobody gets in who should not.
-    self.fixed_password = read_password(self.password_path, settings.salt) catch {
+    self.fixed_password = @mac.load_password(
+      self.password_path,
+      salt=settings.salt,
+    ) catch {
       error if @async.is_being_cancelled() => raise error
       _ => None
     }
@@ -132,18 +124,6 @@ async fn Share::load_or_make(self : Share) -> @mac.Settings {
   settings.save(self.path)
   self.settings = Some(settings)
   settings
-}
-
-///|
-async fn read_password(path : String, salt : String) -> Bytes? {
-  guard @fs.exists(path) else { return None }
-  let saved : FixedPassword = @json.from_json(@json.parse(@fs.read_text(path)))
-  let hash = @hex.decode(saved.hash)
-  if saved.salt == salt && hash.length() == 32 {
-    Some(hash)
-  } else {
-    None
-  }
 }
 
 ///|
@@ -345,7 +325,7 @@ async fn Share::serve(
       run, "macOS does not let desk record the screen, so there is nothing to share.",
     )
   }
-  run.control = permissions.keyboard
+  run.control = desktop.may_control()
   let machine = @mac.describe()
   let mut settings = { ..old, server, key, }
   for _ in 0..<MAX_IDS {
@@ -548,6 +528,10 @@ fn Share::on_notice(self : Share, notice : @desk_host.Notice) -> Unit {
     }
     CaptureFailed(why) => self.notice("The screen cannot be shown", why)
     SoundFailed(why) => self.notice("The sound cannot be sent", why)
+    ControlChanged(control) =>
+      if self.run is Some(run) {
+        run.control = control
+      }
   }
   self.changed()
 }
@@ -583,18 +567,9 @@ async fn Share::set_password(self : Share, password : String) -> Unit {
   guard password != "" else { return }
   let hash = (() => {
     let settings = self.load_or_make()
-    let hash = @hosting.hash_password(password, salt=settings.salt)
-    let saved : FixedPassword = {
-      salt: settings.salt,
-      hash: @hex.encode(hash),
-    }
     self.saving.acquire()
     defer self.saving.release()
-    write_private(
-      self.password_path,
-      ToJson::to_json(saved).stringify(indent=2),
-    )
-    hash
+    @mac.save_password(self.password_path, password, salt=settings.salt)
   })() catch {
     error if @async.is_being_cancelled() => raise error
     error => return self.notice("The password was not saved", "\{error}")
@@ -608,7 +583,7 @@ async fn Share::remove_password(self : Share) -> Unit {
   self.use_password(None)
   self.saving.acquire()
   defer self.saving.release()
-  (() => if @fs.exists(self.password_path) { @fs.remove(self.password_path) })() catch {
+  @mac.remove_password(self.password_path) catch {
     error if @async.is_being_cancelled() => raise error
     error =>
       self.notice(

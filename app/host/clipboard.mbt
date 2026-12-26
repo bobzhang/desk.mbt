@@ -98,7 +98,8 @@ fn Control::offer_clipboard(self : Control, session : Session) -> Unit {
   guard clipboard.read(relayed~) is Some(items) else { return }
   session.clipboard_count = Some(count)
   let { version, platform, .. } = desktop.peer
-  if @clipboard.message(items, version~, platform~) is Some(message) {
+  if @clipboard.message(items, version~, platform~, pixels=clipboard.pixels)
+    is Some(message) {
     session.act(viewer => viewer.send(message))
   }
 }

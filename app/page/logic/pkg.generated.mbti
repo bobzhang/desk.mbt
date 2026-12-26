@@ -49,8 +49,6 @@ pub fn next_try(attempt~ : Int32, seconds~ : Int32) -> String
 
 pub fn offer((String) -> Bool) -> (Array[String], Bool)
 
-pub fn password_lacks(String) -> Array[String]
-
 pub fn percent(Double, Double) -> Int32
 
 pub fn permission_name(@link.Permission) -> String
@@ -295,7 +293,6 @@ pub(all) struct Share {
 pub fn Share::Share() -> Self
 pub fn Share::asks(Self, @link.Viewer) -> String
 pub fn Share::is_on(Self) -> Bool
-pub fn Share::must_restart(Self) -> Bool
 pub fn Share::sign(Self) -> String?
 pub fn Share::status(Self) -> String
 

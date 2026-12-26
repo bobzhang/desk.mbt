@@ -45,20 +45,20 @@ pub fn Settings::identity(self : Settings) -> @net.Identity raise {
 }
 
 ///|
-/// Writes next to the file and then renames, so that a crash leaves either the
-/// old settings or the new ones. Nobody else on this computer may read them.
 pub async fn Settings::save(self : Settings, path : String) -> Unit {
+  write_private(path, ToJson::to_json(self).stringify(indent=2))
+}
+
+///|
+/// Writes next to the file and then renames, so that a crash leaves either the
+/// old text or the new one. Nobody else on this computer may read it.
+async fn write_private(path : String, text : String) -> Unit {
   let parent = @path.Path(path).dirname().to_string()
   if parent != "" {
     @fs.mkdir(parent, permission=0o700, recursive=true, allow_existing=true)
   }
   let part = "\{path}.part"
-  @fs.write_text(
-    part,
-    ToJson::to_json(self).stringify(indent=2),
-    create_mode=CreateOrTruncate,
-    permission=0o600,
-  )
+  @fs.write_text(part, text, create_mode=CreateOrTruncate, permission=0o600)
   @fs.rename(part, path, replace=true)
 }
 

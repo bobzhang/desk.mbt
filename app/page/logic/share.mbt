@@ -142,9 +142,9 @@ fn Share::choose(
 ) -> (Share, Array[Action]) {
   // As in RustDesk, whose viewers do the same with what is typed there.
   let password = password.trim().to_owned()
-  let lacks = password_lacks(password)
-  if !lacks.is_empty() {
-    let why = "This password is too weak. It needs \{list(lacks)}."
+  let lacks = @hosting.password_lacks(password)
+  if lacks != "" {
+    let why = "This password is too weak. It needs \{lacks}."
     return (
       { ..self, mistake: Some(("fixed-password", why)), },
       [Focus("fixed-password")],
@@ -163,31 +163,6 @@ fn Share::choose(
     { ..self, choosing: false, mistake: None, },
     [Send(Share(SetPassword(password~))), Focus("choose-password")],
   )
-}
-
-///|
-/// What a fixed password still needs, by RustDesk's rules. Only letters from A to
-/// Z count as such here.
-pub fn password_lacks(password : String) -> Array[String] {
-  let has = (kind : (Char) -> Bool) => password.iter().any(kind)
-  [
-    (password.length() >= 8, "at least 8 characters"),
-    (has(c => c.is_ascii_digit()), "a digit"),
-    (has(c => c.is_ascii_uppercase()), "a capital letter"),
-    (has(c => c.is_ascii_lowercase()), "a small letter"),
-  ]
-  .filter(rule => !rule.0)
-  .map(rule => rule.1)
-}
-
-///|
-/// "a, b and c"
-fn list(words : Array[String]) -> String {
-  match words {
-    [] => ""
-    [only] => only
-    [.. first, last] => "\{first.to_owned().join(", ")} and \{last}"
-  }
 }
 
 ///|
@@ -318,13 +293,4 @@ pub fn permission_use(permission : @link.Permission) -> String {
     Accessibility =>
       "Without it viewers can only watch, not use the mouse and keyboard."
   }
-}
-
-///|
-/// macOS allows control by now, but this began without.
-pub fn Share::must_restart(self : Share) -> Bool {
-  self.is_on() &&
-  !(self.now.state is Starting) &&
-  !self.now.control &&
-  !self.now.missing.contains(Accessibility)
 }

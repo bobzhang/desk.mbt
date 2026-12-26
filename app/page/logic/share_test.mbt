@@ -162,17 +162,6 @@ test "who is connected" {
 
 ///|
 test "a fixed password is as strong as RustDesk wants it" {
-  for
-    row in [
-      ("", 4),
-      ("abc", 3),
-      ("abcdefgh", 2),
-      ("Abcdefgh", 1),
-      ("Abcdef1", 1),
-      ("Abcdefg1", 0),
-    ] {
-    assert_eq(@logic.password_lacks(row.0).length(), row.1)
-  }
   let (model, _) = play(filled(), [Share(Opened), Share(ChoosePressed)])
   assert_true(model.share.choosing)
   let (weak, actions) = play(model, [Share(Chosen(password="abc", again="abc"))])
@@ -198,15 +187,6 @@ test "a fixed password is as strong as RustDesk wants it" {
     Send(Share(SetPassword(password="Abcdefg1"))),
     Focus("choose-password"),
   ])
-}
-
-///|
-test "control that macOS allowed late needs a new start" {
-  let restart = message => play(filled(), [message]).0.share.must_restart()
-  assert_true(restart(sharing(control=false)))
-  assert_false(restart(sharing(control=false, missing=[Accessibility])))
-  assert_false(restart(sharing(control=true)))
-  assert_false(restart(sharing(state=Off(error=""), control=false)))
 }
 
 ///|

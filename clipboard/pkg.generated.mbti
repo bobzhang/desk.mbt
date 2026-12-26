@@ -13,9 +13,11 @@ pub const OWNER_TYPE : String = "dyn.com.rustdesk.owner"
 
 pub fn may_share(Array[String], relayed~ : Bool) -> Bool
 
-pub fn message(Array[Item], version~ : String, platform~ : String) -> @proto.Message?
+pub fn message(Array[Item], version~ : String, platform~ : String, pixels? : (Bytes) -> Pixels?) -> @proto.Message?
 
-pub fn packed(Array[Item]) -> Array[@proto.Clipboard]
+pub fn packed(Array[Item], pixels? : (Bytes) -> Pixels?) -> Array[@proto.Clipboard]
+
+pub fn pixels_for(String, (Bytes) -> Pixels?) -> ((Bytes) -> Pixels?)?
 
 pub fn received(Array[@proto.Clipboard]) -> Array[Item]
 
@@ -27,6 +29,7 @@ pub(all) struct Clipboard {
   types : () -> Array[String]
   get : (Format) -> Bytes?
   put : (Array[Item]) -> Int64
+  pixels : (Bytes) -> Pixels?
 }
 pub fn Clipboard::read(Self, relayed~ : Bool) -> Array[Item]?
 
@@ -42,6 +45,13 @@ pub(all) enum Format {
 #derive(Eq, @debug.Debug)
 pub(all) struct Item {
   format : Format
+  data : Bytes
+}
+
+#derive(Eq)
+pub(all) struct Pixels {
+  width : Int32
+  height : Int32
   data : Bytes
 }
 

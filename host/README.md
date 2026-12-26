@@ -12,9 +12,10 @@ It shows this Mac's ID and a password that is good for one login, after which it
 
 - `yes <n>` to let viewer n in,
 - `no <n>` to turn viewer n away or to end its session,
+- `password <text>` to also let in whoever knows this password, now and in later runs. It needs 8 characters with a capital letter, a small letter and a digit, as in RustDesk. `password off` removes it. The terminal shows what you type.
 - `quit` to stop sharing.
 
-The server, its key and the ID are kept in `~/Library/Application Support/desk/host.json`, which only you can read, so later runs need no options. Whoever has that file can pose as this Mac.
+The server, its key and the ID are kept in `~/Library/Application Support/desk/host.json`, which only you can read, so later runs need no options. Whoever has that file can pose as this Mac. `host-password.json` next to it holds the hash of the fixed password, and whoever has that can log in.
 
 A viewer connects straight to this Mac if it can, encrypted like all others: in the same network, or through the routers on both sides. When the server says that one is coming, a port opens for it for some seconds, and only someone who goes through the handshake and logs in gets further. macOS's firewall may ask about that. A viewer that cannot get through takes the relay.
 
@@ -47,7 +48,7 @@ macOS must allow the program that runs this, such as Terminal, two things under 
 - **Screen Recording**, without which it does not start.
 - **Accessibility**, without which viewers can only watch.
 
-With `--ask` macOS asks about those that are missing. Start the program again after allowing them.
+With `--ask` macOS asks about those that are missing. After allowing Screen Recording, start the program again. Accessibility counts within a second, also when it is taken away while someone watches: viewers can then only watch.
 
 A terminal that is allowed this passes it on to everything that runs in it. To allow the host alone, pack it as an app with `host/bundle.sh` and start that:
 
@@ -61,7 +62,7 @@ Once it is packed and allowed, `host/share.sh --server <address> --key <key>` ru
 
 ## The clipboard
 
-What is copied on this Mac while someone is connected goes to every viewer that wants it, and what a viewer copies arrives here: text, HTML, RTF and images, but not files. What was copied before they came stays here, as does what a password manager marks as private.
+What is copied on this Mac while someone is connected goes to every viewer that wants it, and what a viewer copies arrives here: text, HTML, RTF and images, but not files. Viewers on Windows get images as plain pixels, too, because most programs there cannot paste a PNG. What was copied before they came stays here, as does what a password manager marks as private.
 
 ## Sound and files
 
@@ -75,4 +76,4 @@ A viewer can also log in to copy files, as RustDesk's "Transfer file" does. It t
 
 ## Not there yet
 
-Copying files through the clipboard, and switching resolutions. This program has no fixed password; [the app](../app/README.md#sharing-this-mac) does, and a window that asks. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.
+Copying files through the clipboard, and switching resolutions. [The app](../app/README.md#sharing-this-mac) has a window that asks about viewers; this program asks in the terminal. With several displays, each is sent in points, not in all the pixels of a Retina display. When everything on the screen moves at once, video slows to a few frames a second, because the encoder keeps to RustDesk's bitrates.

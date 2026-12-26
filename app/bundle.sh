@@ -59,10 +59,12 @@ done
 # Clones, which take no space of their own on the same disk.
 cp -cR "$runtime" "$app/Contents/Resources/proton"
 cp -R app/dist "$app/Contents/Resources/dist"
+cp app/icon/Desk.icns "$app/Contents/Resources/Desk.icns"
 # Tells Proton that this is a packed app. The identifier must be that of the
 # program, in app/main/main.mbt.
 echo '{"identifier":"dev.desk.viewer"}' > "$app/Contents/Resources/proton-package.json"
 plist "$app/Contents/Info.plist" dev.desk.viewer Desk \
-  '<key>NSLocalNetworkUsageDescription</key><string>To connect straight to machines in your network, and to find them.</string>'
+  '<key>CFBundleIconFile</key><string>Desk</string>
+  <key>NSLocalNetworkUsageDescription</key><string>To connect straight to machines in your network, and to find them.</string>'
 codesign --force --sign - "$app"
 echo "$app"

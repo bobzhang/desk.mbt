@@ -54,6 +54,8 @@ priv struct Stage {
   /// What viewers did.
   done : Array[String]
   mut noisy : Bool
+  /// macOS lets us use the mouse.
+  mut free : Bool
   /// Recordings opened, not closed, and packets asked for.
   mut listened : Int32
   mut listening : Int32
@@ -80,6 +82,7 @@ fn stage() -> Stage {
     position: (5, 6),
     done: [],
     noisy: false,
+    free: true,
     listened: 0,
     listening: 0,
     played: 0,
@@ -171,6 +174,7 @@ impl Desktop for Stage with fn clipboard(self) {
       self.done.push("clipboard")
       self.copies
     },
+    pixels: _ => None,
   })
 }
 
@@ -227,6 +231,11 @@ impl Desktop for Stage with fn cursor_position(self) {
 ///|
 impl Desktop for Stage with fn lock(self) {
   self.done.push("lock")
+}
+
+///|
+impl Desktop for Stage with fn may_control(self) {
+  self.free
 }
 
 ///|
@@ -458,6 +467,71 @@ async test "a viewer logs in, watches, controls and leaves" {
     // Nothing the viewer held stays down.
     assert_true(house.stage.done.last() == Some("release"))
     assert_true(house.notices is [LoggedIn(1, _), Left(1, "Peer close")])
+  })
+}
+
+///|
+async test "the system takes control away and gives it" {
+  with_house(house => {
+    let person = house.visit()
+    let told = on => {
+      person.wait(event => {
+        if event is PermissionChanged(Keyboard, now) && now == on {
+          Some(())
+        } else {
+          None
+        }
+      })
+    }
+    // Whether what it does arrives.
+    let click = x => {
+      let mouse = @proto.MouseEvent::default()
+      mouse.x = x
+      person.session.send(@proto.Message(union=MouseEvent(mouse)))
+      person.flush()
+    }
+    person.wait(is_video) |> ignore
+    click(1)
+    until(() => house.stage.done.contains("mouse 1,0"))
+    house.stage.free = false
+    told(false)
+    assert_true(house.stage.done.last() == Some("release"))
+    click(2)
+    // It goes on watching.
+    person.wait(is_video) |> ignore
+    house.stage.free = true
+    told(true)
+    click(3)
+    until(() => house.stage.done.contains("mouse 3,0"))
+    assert_false(house.stage.done.contains("mouse 2,0"))
+    assert_true(
+      house.notices
+      is [LoggedIn(1, _), ControlChanged(false), ControlChanged(true)],
+    )
+  })
+}
+
+///|
+async test "who may only watch gets no files" {
+  with_house(house => {
+    let reader = house.visit(purpose=Files(folder="", hidden=false))
+    reader.wait(event => if event is LoggedIn(_) { Some(()) } else { None })
+    house.stage.free = false
+    // The session for files ends, and nobody gets another.
+    until(() => house.service.clients.is_empty())
+    let refused = house.visit(purpose=Files(folder="", hidden=false))
+    refused.wait(event => {
+      if event is LoginFailed(_, ..) {
+        Some(())
+      } else {
+        None
+      }
+    })
+    assert_eq(house.service.viewers(), 0)
+    house.stage.free = true
+    until(() => house.notices.last() is Some(ControlChanged(true)))
+    let reader = house.visit(purpose=Files(folder="", hidden=false))
+    reader.wait(event => if event is LoggedIn(_) { Some(()) } else { None })
   })
 }
 

@@ -43,13 +43,6 @@ fn share_page(model : Model, emit : @rabbita.Emit[Msg]) -> Html {
       model, permission, tell,
     )
   }
-  if share.must_restart() {
-    sections["restart"] = p(
-      id="share-restart",
-      class="warning",
-      "macOS allows the mouse and keyboard now. Turn sharing off and on again to let viewers use them.",
-    )
-  }
   if on {
     sections["credentials"] = credentials(model, tell)
     sections["connected"] = connected(model, tell)

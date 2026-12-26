@@ -11,9 +11,15 @@ import {
 // Values
 pub async fn describe() -> @hosting.Machine
 
-pub fn open_desktop(pattern~ : Bool, ask~ : Bool) -> (&@host.Desktop, @hosting.Permissions)?
+pub async fn load_password(String, salt~ : String) -> Bytes?
+
+pub fn open_desktop(pattern~ : Bool, ask~ : Bool, may_control? : () -> Bool) -> (&@host.Desktop, @hosting.Permissions)?
 
 pub fn random_text(Int32) -> String raise
+
+pub async fn remove_password(String) -> Unit
+
+pub async fn save_password(String, String, salt~ : String) -> Bytes
 
 // Errors
 

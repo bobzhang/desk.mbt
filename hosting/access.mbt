@@ -74,6 +74,26 @@ pub fn hash_password(password : String, salt~ : String) -> Bytes {
 }
 
 ///|
+/// What a fixed password still needs, or nothing: "a digit and a capital letter", by RustDesk's rules. Only letters from A to
+/// Z count as such here.
+pub fn password_lacks(password : String) -> String {
+  let has = (kind : (Char) -> Bool) => password.iter().any(kind)
+  let lacks = [
+      (password.length() >= 8, "at least 8 characters"),
+      (has(c => c.is_ascii_digit()), "a digit"),
+      (has(c => c.is_ascii_uppercase()), "a capital letter"),
+      (has(c => c.is_ascii_lowercase()), "a small letter"),
+    ]
+    .filter(rule => !rule.0)
+    .map(rule => rule.1)
+  match lacks {
+    [] => ""
+    [only] => only
+    [.. first, last] => "\{first.to_owned().join(", ")} and \{last}"
+  }
+}
+
+///|
 /// `id` is this machine's, `salt` any random text that stays the same as long as
 /// the permanent password does. `permanent` comes from `hash_password`.
 pub fn Access::Access(

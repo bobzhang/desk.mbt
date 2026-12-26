@@ -22,6 +22,10 @@ extern "c" fn get(name : Bytes, kind : Bytes, limit : Int32) -> Bytes = "desk_pa
 extern "c" fn tiff_as_png(name : Bytes, limit : Int32) -> Bytes = "desk_pasteboard_tiff_as_png"
 
 ///|
+#borrow(png)
+extern "c" fn pixels(png : Bytes, limit : Int32) -> Bytes = "desk_pasteboard_pixels"
+
+///|
 extern "c" fn new_item() -> PasteboardItem = "desk_pasteboard_item"
 
 ///|
@@ -90,6 +94,17 @@ pub fn clipboard(
         item.add(@utf8.encode(@clipboard.OWNER_TYPE), OWNER)
       }
       put(name, item)
+    },
+    pixels: png => {
+      let data = pixels(png, @clipboard.MAX_CONTENT)
+      guard data.length() > 8 else { return None }
+      let number = at => {
+        data[at].to_int() |
+        (data[at + 1].to_int() << 8) |
+        (data[at + 2].to_int() << 16) |
+        (data[at + 3].to_int() << 24)
+      }
+      Some({ width: number(0), height: number(4), data: data[8:].to_owned(), })
     },
   })
 }

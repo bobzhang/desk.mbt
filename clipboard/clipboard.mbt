@@ -32,6 +32,19 @@ pub(all) struct Clipboard {
   get : (Format) -> Bytes?
   /// Replaces everything, and gives the count this change led to.
   put : (Array[Item]) -> Int64
+  /// Unpacks a PNG. `None` if it is broken or the pixels take more than
+  /// `MAX_CONTENT`.
+  pixels : (Bytes) -> Pixels?
+}
+
+///|
+/// Red, green, blue and alpha, a byte each and the colours not multiplied with
+/// alpha, in rows from the top.
+#derive(Eq)
+pub(all) struct Pixels {
+  width : Int32
+  height : Int32
+  data : Bytes
 }
 
 ///|

@@ -242,3 +242,18 @@ test "names of strangers are made fit for showing" {
   assert_eq(clean("a\u{0}b\nc\u{202E}d\u{200B}e\u{9B}"), "abcde")
   assert_eq(clean("🖥".repeat(1000)).to_array().length(), 64)
 }
+
+///|
+test "what a fixed password needs" {
+  assert_eq(password_lacks("Abcdefg1"), "")
+  assert_eq(password_lacks("Abcdefgh"), "a digit")
+  assert_eq(password_lacks("abcdefg1"), "a capital letter")
+  assert_eq(
+    password_lacks("abc"),
+    "at least 8 characters, a digit and a capital letter",
+  )
+  assert_eq(
+    password_lacks(""),
+    "at least 8 characters, a digit, a capital letter and a small letter",
+  )
+}

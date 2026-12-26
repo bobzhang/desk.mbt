@@ -45,6 +45,7 @@ fn Board::clipboard(self : Board) -> @clipboard.Clipboard {
       self.count += 1
       self.count
     },
+    pixels: _ => None,
   }
 }
 

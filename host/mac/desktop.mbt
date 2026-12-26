@@ -2,6 +2,7 @@
 /// This Mac: its screens, or a pattern, and its mouse and keyboard.
 priv struct Mac {
   pattern : Bool
+  allowed : () -> Bool
   /// Shared by all viewers. `None` with a pattern: nothing is carried out then.
   control : @input.Machine?
   cursor : @input.CursorWatch
@@ -14,9 +15,10 @@ priv struct Mac {
 let pattern_size : (Int32, Int32) = (1280, 720)
 
 ///|
-fn Mac::Mac(pattern~ : Bool) -> Mac {
+fn Mac::Mac(pattern~ : Bool, allowed~ : () -> Bool) -> Mac {
   {
     pattern,
+    allowed,
     control: if pattern {
       None
     } else {
@@ -98,6 +100,11 @@ impl @host.Desktop for Mac with fn lock(self) {
   } else {
     @input.lock_screen()
   }
+}
+
+///|
+impl @host.Desktop for Mac with fn may_control(self) {
+  (self.allowed)()
 }
 
 ///|
@@ -256,24 +263,24 @@ impl @host.Input for Notes with fn release_all(_) {
 }
 
 ///|
-/// What macOS allows this program, after asking the user for the rest if `ask`.
-/// `None` if there is nothing to share.
+/// This Mac and what viewers may do with it, after asking the user for what macOS
+/// does not allow yet if `ask`. `None` if there is nothing to share. With a
+/// pattern `may_control` answers in place of macOS.
 pub fn open_desktop(
   pattern~ : Bool,
   ask~ : Bool,
+  may_control~ : () -> Bool = () => true,
 ) -> (&@host.Desktop, @hosting.Permissions)? {
-  let permissions = keyboard => {
-    // Those that are off are still to be written.
-    @hosting.Permissions(
-      keyboard~,
-      // Who may only watch must not get at files either. A pattern is for trying
-      // things out, and comes without this Mac's files.
-      file=keyboard && !pattern,
-      restart=false,
-      block_input=false,
-    )
+  // Those that are off are still to be written.
+  let permissions = @hosting.Permissions(
+    // A pattern is for trying things out, and comes without this Mac's files.
+    file=!pattern,
+    restart=false,
+    block_input=false,
+  )
+  guard !pattern else {
+    return Some((Mac(pattern~, allowed=may_control), permissions))
   }
-  guard !pattern else { return Some((Mac(pattern~), permissions(true))) }
   let record = @media.may_record() || (ask && @media.ask_to_record())
   let control = @input.may_control() || (ask && @input.ask_to_control())
   if !record {
@@ -283,20 +290,20 @@ pub fn open_desktop(
   }
   if !control {
     println(
-      "macOS does not let this program use the mouse and keyboard, so viewers could only watch.",
+      "macOS does not let this program use the mouse and keyboard, so viewers can only watch until it does.",
     )
   }
   if !record || !control {
     println(
       if ask {
-        "Allow both in System Settings, Privacy & Security, under Screen Recording and Accessibility, then start this again."
+        "Allow both in System Settings, Privacy & Security, under Screen Recording and Accessibility. After allowing Screen Recording, start this again."
       } else {
         "Start this with --ask to have macOS ask you about it."
       },
     )
   }
   guard record else { return None }
-  Some((Mac(pattern~), permissions(control)))
+  Some((Mac(pattern~, allowed=@input.may_control), permissions))
 }
 
 ///|

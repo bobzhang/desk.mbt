@@ -17,6 +17,8 @@ pub(all) enum Notice {
   CaptureFailed(String)
   /// The sound cannot be recorded. It is tried again.
   SoundFailed(String)
+  /// The system now lets viewers use the mouse and keyboard, or no longer does.
+  ControlChanged(Bool)
 }
 
 ///|
@@ -26,7 +28,10 @@ struct Service {
   group : @async.TaskGroup
   desktop : &Desktop
   machine : @hosting.Machine
-  permissions : @hosting.Permissions
+  /// What viewers may do while the system lets them use mouse and keyboard.
+  granted : @hosting.Permissions
+  /// Whether it does.
+  mut control : Bool
   access : @hosting.Access
   quality : @hosting.QualityControl
   on_notice : (Notice) -> Unit
@@ -105,7 +110,8 @@ const MAX_AFTER_LOGIN : Int32 = 1 << 26
 
 ///|
 /// Works until `group` ends. `access` says who gets in; set its passwords at any
-/// time. With `files_in`, an absolute path without symbolic links, viewers reach
+/// time. Of `permissions`, those for the keyboard and for files only hold while
+/// `Desktop::may_control` does. With `files_in`, an absolute path without symbolic links, viewers reach
 /// only the files in that folder, and else all that this user can.
 pub fn Service::Service(
   group : @async.TaskGroup,
@@ -122,11 +128,12 @@ pub fn Service::Service(
     group,
     desktop,
     machine,
-    permissions: {
+    granted: {
       ..permissions,
       clipboard: permissions.clipboard && clipboard is Some(_),
       audio: permissions.audio && desktop.has_sound(),
     },
+    control: desktop.may_control(),
     access,
     quality: @hosting.QualityControl(now=@async.now()),
     on_notice,
@@ -157,6 +164,17 @@ pub fn Service::Service(
     group.spawn_bg(no_wait=true, () => service.watch_clipboard(clipboard))
   }
   service
+}
+
+///|
+/// Who may only watch must not get at files either.
+fn Service::permissions(self : Service) -> @hosting.Permissions {
+  let { granted, control, .. } = self
+  {
+    ..granted,
+    keyboard: granted.keyboard && control,
+    file: granted.file && control,
+  }
 }
 
 ///|
@@ -222,7 +240,7 @@ pub async fn Service::serve(
       machine=self.machine,
       displays=self.displays,
       primary=self.primary,
-      permissions=self.permissions,
+      permissions=self.permissions(),
       address~,
     ),
     access=self.access,
@@ -590,6 +608,7 @@ fn Service::tick(self : Service) -> Unit {
     }
     self.choose_screens()
   }
+  self.check_control()
   for client in self.clients.values().collect() {
     self.handle(client, client.host.tick(now~))
   }
@@ -605,6 +624,29 @@ fn Service::tick(self : Service) -> Unit {
     }
   }
   self.report_bitrate()
+}
+
+///|
+/// Tells the viewers and the people here when the system's answer changes.
+fn Service::check_control(self : Service) -> Unit {
+  let control = self.desktop.may_control()
+  guard control != self.control else { return }
+  self.control = control
+  let { keyboard, file, .. } = self.permissions()
+  for client in self.clients.values().collect() {
+    for
+      change in [
+        (@proto.PermissionInfo_Permission::Keyboard, keyboard),
+        (File, file),
+      ] {
+      // Only permissions that do not exist are refused.
+      let events = client.host.set_permission(change.0, change.1) catch {
+        _ => []
+      }
+      self.handle(client, events)
+    }
+  }
+  (self.on_notice)(ControlChanged(control))
 }
 
 ///|
@@ -689,9 +731,16 @@ async fn Service::watch_clipboard(
       // if it is changing right now, and the next look finds it.
       if clipboard.read(relayed=false) is Some(items) {
         self.copied = count
-        let entries = @clipboard.packed(items)
+        let entries = Lazy(() => @clipboard.packed(items))
+        let with_pixels = Lazy(() => {
+          @clipboard.packed(items, pixels=clipboard.pixels)
+        })
         for client in wanting {
-          client.host.send_clipboard(entries)
+          let on_windows = client.host.caller()
+            is Some({ platform: "Windows", .. })
+          client.host.send_clipboard(
+            (if on_windows { with_pixels } else { entries }).force(),
+          )
           client.idle = false
           client.wake.broadcast()
         }

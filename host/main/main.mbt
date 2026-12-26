@@ -20,6 +20,8 @@ const USAGE : String =
   #|
   #|  yes <n>   let viewer n in without the password
   #|  no <n>    turn viewer n away, or end its session
+  #|  password <text>   also let in whoever knows this one, now and later
+  #|  password off      no longer do that
   #|  quit      stop sharing
   #|
 
@@ -96,12 +98,19 @@ fn Options::parse(args : ArrayView[String]) -> Options? {
 priv enum Command {
   Accept(Int32)
   Disconnect(Int32)
+  /// `None` for having no fixed one.
+  Password(String?)
   Quit
   Unknown
 }
 
 ///|
 fn Command::parse(line : StringView) -> Command {
+  // Spaces may be part of it, but not around it, as in RustDesk.
+  if line.trim().strip_prefix("password ") is Some(rest) {
+    let password = rest.trim().to_owned()
+    return Password(if password == "off" { None } else { Some(password) })
+  }
   let words = line
     .trim()
     .split(" ")
@@ -141,6 +150,9 @@ fn tell(notice : @host.Notice) -> String {
     Chat(id, text) => "Viewer \{id} says: \{text}"
     CaptureFailed(reason) => "The screen cannot be shown: \{reason}"
     SoundFailed(reason) => "The sound cannot be sent: \{reason}"
+    ControlChanged(true) => "macOS now lets viewers use the mouse and keyboard."
+    ControlChanged(false) =>
+      "macOS no longer lets viewers use the mouse and keyboard, so they can only watch. Accessibility in System Settings, Privacy & Security, changes that."
   }
 }
 
@@ -183,11 +195,26 @@ async fn main {
     @env.exit(2)
   }
   settings.save(path)
+  let password_path = "\{path.strip_suffix(".json").unwrap_or(path)}-password.json"
+  let password = @mac.load_password(password_path, salt=settings.salt) catch {
+    error if @async.is_being_cancelled() => raise error
+    error => {
+      println("The fixed password in \{password_path} cannot be read: \{error}")
+      None
+    }
+  }
+  let password = Ref(password)
+  if password.val is Some(_) {
+    println(
+      "There is a fixed password as well. Type \"password off\" to remove it.",
+    )
+  }
   guard @mac.open_desktop(pattern=options.pattern, ask=options.ask)
     is Some((desktop, permissions)) else {
     @env.exit(1)
   }
-  while share(settings, options, desktop, permissions) is IdTaken {
+  while share(settings, options, desktop, permissions, password, password_path)
+        is IdTaken {
     println("Another machine has the ID \{settings.id}. Taking a new one.")
     settings = { ..settings, id: @net.Identity::random().id, }
     settings.save(path)
@@ -207,9 +234,40 @@ async fn share(
   options : Options,
   desktop : &@host.Desktop,
   permissions : @hosting.Permissions,
+  password : Ref[Bytes?],
+  password_path : String,
 ) -> End {
   let machine = @mac.describe()
-  let access = @hosting.Access(id=settings.id, salt=settings.salt)
+  let access = @hosting.Access(
+    id=settings.id,
+    salt=settings.salt,
+    permanent?=password.val,
+  )
+  let set_password = (text : String?) => {
+    let lacks = text.map_or("", @hosting.password_lacks)
+    if lacks != "" {
+      println("This password is too weak. It needs \{lacks}.")
+      return
+    }
+    // A removed one must not let anybody in, even if its file stays.
+    if text is None {
+      password.val = None
+      access.set_permanent_password(None)
+    }
+    match text {
+      Some(text) => {
+        password.val = Some(
+          @mac.save_password(password_path, text, salt=settings.salt),
+        )
+        access.set_permanent_password(password.val)
+        println("The fixed password works from now on.")
+      }
+      None => {
+        @mac.remove_password(password_path)
+        println("There is no fixed password any more.")
+      }
+    }
+  }
   let new_password = () => {
     let password = @mac.random_text(8)
     access.set_temporary_password(password)
@@ -238,11 +296,19 @@ async fn share(
         match Command::parse(line) {
           Accept(id) => service.accept(id)
           Disconnect(id) => service.disconnect(id)
+          Password(text) =>
+            set_password(text) catch {
+              error if @async.is_being_cancelled() => raise error
+              error => println("\{password_path} cannot be changed: \{error}")
+            }
           Quit => {
             service.close()
             group.return_immediately()
           }
-          Unknown => println("Type \"yes <n>\", \"no <n>\" or \"quit\".")
+          Unknown =>
+            println(
+              "Type \"yes <n>\", \"no <n>\", \"password <text>\" or \"quit\".",
+            )
         }
       }
     })

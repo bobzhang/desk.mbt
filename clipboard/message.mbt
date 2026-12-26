@@ -11,14 +11,15 @@ fn takes_many(version : String, platform : String) -> Bool {
 
 ///|
 /// The message that puts these on the machine's clipboard. An older machine gets
-/// the text alone, and `None` if there is none.
+/// the text alone, and `None` if there is none. `pixels` is that of `Clipboard`.
 pub fn message(
   items : Array[Item],
   version~ : String,
   platform~ : String,
+  pixels~ : (Bytes) -> Pixels? = _ => None,
 ) -> @proto.Message? {
   if takes_many(version, platform) {
-    let all = packed(items)
+    let all = packed(items, pixels?=pixels_for(platform, pixels))
     guard all.length() > 0 else { return None }
     Some(@proto.Message(union=MultiClipboards(@proto.MultiClipboards(all))))
   } else {
@@ -31,9 +32,54 @@ pub fn message(
 }
 
 ///|
-/// As RustDesk sends them.
-pub fn packed(items : Array[Item]) -> Array[@proto.Clipboard] {
-  items.filter_map(pack)
+/// As RustDesk sends them. With `pixels`, an image goes out both ways, since most
+/// programs on Windows cannot paste a PNG; see `pixels_for`.
+pub fn packed(
+  items : Array[Item],
+  pixels? : (Bytes) -> Pixels?,
+) -> Array[@proto.Clipboard] {
+  let all = []
+  for item in items {
+    if pixels is Some(pixels) &&
+      item.format is Png &&
+      pixels(item.data) is Some({ width, height, data, }) {
+      let clipboard : @proto.Clipboard = Default::default()
+      clipboard.format = ImageRgba
+      clipboard.width = width
+      clipboard.height = height
+      squeeze(clipboard, data)
+      all.push(clipboard)
+    }
+    if pack(item) is Some(clipboard) {
+      all.push(clipboard)
+    }
+  }
+  all
+}
+
+///|
+/// Only machines with Windows get the pixels, which are far larger than the PNG.
+pub fn pixels_for(
+  platform : String,
+  pixels : (Bytes) -> Pixels?,
+) -> ((Bytes) -> Pixels?)? {
+  if platform == "Windows" {
+    Some(pixels)
+  } else {
+    None
+  }
+}
+
+///|
+/// Compressed if that makes it smaller.
+fn squeeze(clipboard : @proto.Clipboard, data : Bytes) -> Unit {
+  let packed = @zstd.compress(data)
+  if packed.length() < data.length() {
+    clipboard.content = packed
+    clipboard.compress = true
+  } else {
+    clipboard.content = data
+  }
 }
 
 ///|
@@ -46,13 +92,10 @@ fn pack(item : Item) -> @proto.Clipboard? {
     Png => ImagePng
     Tiff => return None
   }
-  clipboard.content = item.data
-  if !(item.format is Png) {
-    let packed = @zstd.compress(item.data)
-    if packed.length() < item.data.length() {
-      clipboard.content = packed
-      clipboard.compress = true
-    }
+  if item.format is Png {
+    clipboard.content = item.data
+  } else {
+    squeeze(clipboard, item.data)
   }
   Some(clipboard)
 }

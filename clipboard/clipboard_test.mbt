@@ -193,7 +193,37 @@ fn board(
       }
     },
     put: _ => 0,
+    pixels: _ => None,
   }
+}
+
+///|
+test "Windows gets the pixels of an image as well" {
+  let items = [item(Text, b"a"), item(Png, png)]
+  let pixels = (_ : Bytes) => {
+    Some(@clipboard.Pixels::{
+      width: 40,
+      height: 1,
+      data: Bytes::make(160, b'\x07'),
+    })
+  }
+  let formats = (platform, pixels) => {
+    guard @clipboard.message(items, version="1.5.5", platform~, pixels~)
+      is Some({ union: MultiClipboards({ clipboards, }), }) else {
+      return []
+    }
+    clipboards.map(entry => entry.format)
+  }
+  // In RustDesk's order.
+  assert_eq(formats("Windows", pixels), [Text, ImageRgba, ImagePng])
+  assert_eq(formats("Mac OS", pixels), [Text, ImagePng])
+  // Too large or broken.
+  assert_eq(formats("Windows", _ => None), [Text, ImagePng])
+  let sent = @clipboard.packed([item(Png, png)], pixels~)
+  assert_true(sent[0].compress && sent[0].content.length() < 160)
+  assert_eq((sent[0].width, sent[0].height), (40, 1))
+  // We would take it ourselves.
+  assert_eq(@clipboard.received([sent[0]]).length(), 1)
 }
 
 ///|

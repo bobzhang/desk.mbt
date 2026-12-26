@@ -3,7 +3,12 @@ test "what people type" {
   assert_eq(Command::parse("yes 3"), Accept(3))
   assert_eq(Command::parse("  no   12 "), Disconnect(12))
   assert_eq(Command::parse("quit"), Quit)
-  for line in ["", "yes", "yes x", "no 1 2", "maybe 1"] {
+  assert_eq(
+    Command::parse("password  My pass 12 "),
+    Password(Some("My pass 12")),
+  )
+  assert_eq(Command::parse("password off"), Password(None))
+  for line in ["password", "", "yes", "yes x", "no 1 2", "maybe 1"] {
     assert_eq(Command::parse(line), Unknown)
   }
 }

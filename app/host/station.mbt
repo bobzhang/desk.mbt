@@ -64,12 +64,13 @@ pub fn Station::pattern(
     ask: permission => denied.retain(other => other != permission),
     open: () => {
       guard !denied.contains(ScreenRecording) &&
-        @mac.open_desktop(pattern=true, ask=false)
-        is Some((desktop, permissions)) else {
+        @mac.open_desktop(pattern=true, ask=false, may_control=() => {
+          !denied.contains(Accessibility)
+        })
+        is Some(opened) else {
         return None
       }
-      let keyboard = !denied.contains(Accessibility)
-      Some((desktop, { ..permissions, keyboard, }))
+      Some(opened)
     },
     port: 0,
     only_here: true,

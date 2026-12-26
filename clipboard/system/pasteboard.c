@@ -39,6 +39,11 @@ static int ready(void) {
 // result, then those of its arguments.
 #define CALL(result, ...) ((result(*)(id, void *, ##__VA_ARGS__))send_message)
 
+// CGRect.
+struct frame {
+  double x, y, width, height;
+};
+
 static id string(const void *text, int32_t length) {
   id made = CALL(id)(get_class("NSString"), selector("alloc"));
   made = CALL(id, const void *, unsigned long, unsigned long)(
@@ -125,6 +130,61 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t desk_pasteboard_tiff_as_png(moonbit_bytes_t n
   return out;
 }
 
+// Width and height, four bytes each, and then the pixels as red, green, blue and
+// alpha, not multiplied. Nothing if they take more than `limit` bytes. CoreGraphics
+// comes with AppKit.
+MOONBIT_FFI_EXPORT moonbit_bytes_t desk_pasteboard_pixels(moonbit_bytes_t png, int32_t limit) {
+  void *(*make_space)(const void *) = (void *(*)(const void *))dlsym(RTLD_DEFAULT, "CGColorSpaceCreateWithName");
+  void *(*make_canvas)(void *, size_t, size_t, size_t, size_t, void *, uint32_t) =
+      (void *(*)(void *, size_t, size_t, size_t, size_t, void *, uint32_t))dlsym(RTLD_DEFAULT, "CGBitmapContextCreate");
+  void (*draw)(void *, struct frame, void *) =
+      (void (*)(void *, struct frame, void *))dlsym(RTLD_DEFAULT, "CGContextDrawImage");
+  void (*free_space)(void *) = (void (*)(void *))dlsym(RTLD_DEFAULT, "CGColorSpaceRelease");
+  void (*free_canvas)(void *) = (void (*)(void *))dlsym(RTLD_DEFAULT, "CGContextRelease");
+  const void **srgb = (const void **)dlsym(RTLD_DEFAULT, "kCGColorSpaceSRGB");
+  moonbit_bytes_t out = 0;
+  if (!make_space || !make_canvas || !draw || !free_space || !free_canvas || !srgb) return moonbit_make_bytes(0, 0);
+
+  void *pool = pool_push();
+  id data = CALL(id, const void *, unsigned long)(get_class("NSData"), selector("dataWithBytes:length:"), png,
+                                                  (unsigned long)Moonbit_array_length(png));
+  id image = CALL(id, id)(get_class("NSBitmapImageRep"), selector("imageRepWithData:"), data);
+  long width = image ? CALL(long)(image, selector("pixelsWide")) : 0;
+  long height = image ? CALL(long)(image, selector("pixelsHigh")) : 0;
+  if (width > 0 && height > 0 && width <= INT16_MAX && height <= INT16_MAX &&
+      (int64_t)width * height * 4 <= (int64_t)limit) {
+    int32_t size = (int32_t)(width * height * 4);
+    out = moonbit_make_bytes(size + 8, 0);
+    uint8_t *pixels = (uint8_t *)out + 8;
+    void *space = make_space(*srgb);
+    // 1 is kCGImageAlphaPremultipliedLast: it cannot draw to anything else.
+    void *canvas = make_canvas(pixels, (size_t)width, (size_t)height, 8, (size_t)width * 4, space, 1);
+    void *drawn = CALL(void *)(image, selector("CGImage"));
+    int done = canvas && drawn;
+    if (done) draw(canvas, (struct frame){0, 0, (double)width, (double)height}, drawn);
+    if (canvas) free_canvas(canvas);
+    if (space) free_space(space);
+    for (int32_t i = 0; done && i < size; i += 4) {
+      uint32_t alpha = pixels[i + 3];
+      if (alpha == 0 || alpha == 255) continue;
+      for (int c = 0; c < 3; c++) {
+        uint32_t plain = (pixels[i + c] * 255u + alpha / 2) / alpha;
+        pixels[i + c] = plain > 255 ? 255 : (uint8_t)plain;
+      }
+    }
+    for (int i = 0; i < 4; i++) {
+      out[i] = (uint8_t)(width >> (8 * i));
+      out[i + 4] = (uint8_t)(height >> (8 * i));
+    }
+    if (!done) {
+      moonbit_decref(out);
+      out = 0;
+    }
+  }
+  pool_pop(pool);
+  return out ? out : moonbit_make_bytes(0, 0);
+}
+
 // `desk_pasteboard_put` takes the item back.
 MOONBIT_FFI_EXPORT void *desk_pasteboard_item(void) {
   return CALL(id)(CALL(id)(get_class("NSPasteboardItem"), selector("alloc")), selector("init"));
@@ -166,6 +226,9 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t desk_pasteboard_get(moonbit_bytes_t name, moo
   return moonbit_make_bytes(0, 0);
 }
 MOONBIT_FFI_EXPORT moonbit_bytes_t desk_pasteboard_tiff_as_png(moonbit_bytes_t name, int32_t limit) {
+  return moonbit_make_bytes(0, 0);
+}
+MOONBIT_FFI_EXPORT moonbit_bytes_t desk_pasteboard_pixels(moonbit_bytes_t png, int32_t limit) {
   return moonbit_make_bytes(0, 0);
 }
 MOONBIT_FFI_EXPORT void *desk_pasteboard_item(void) { return 0; }

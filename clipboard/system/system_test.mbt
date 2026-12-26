@@ -72,6 +72,31 @@ test "RGBA from a machine is an image here, and can leave as PNG" {
 }
 
 ///|
+test "the pixels of a PNG come back as they were" {
+  with_private((clipboard, _) => {
+    // Rows differ, and so do the channels. The second pixel is half transparent.
+    let pixels = b"\xff\x00\x00\xff\x40\x80\xc0\x80\x00\x00\x00\x00" +
+      b"\x01\x02\x03\xff\x00\xff\x00\xff\x00\x00\xff\xff"
+    let sent = @proto.Clipboard::Clipboard(false, pixels, 3, 2, ImageRgba, "")
+    (clipboard.put)(@clipboard.received([sent])) |> ignore
+    guard (clipboard.get)(Png) is Some(png) &&
+      (clipboard.pixels)(png) is Some({ width, height, data, }) else {
+      fail("not an image")
+    }
+    assert_eq((width, height, data.length()), (3, 2, 24))
+    for i in 0..<24 {
+      // Rounding, where it is transparent.
+      let off = (data[i].to_int() - pixels[i].to_int()).abs()
+      assert_true(off <= (if i / 4 == 1 { 2 } else { 0 }))
+    }
+    for broken in [b"", b"no image", png[:png.length() / 2].to_owned()] {
+      (clipboard.pixels)(broken) |> ignore
+    }
+    assert_true((clipboard.pixels)(b"no image") is None)
+  })
+}
+
+///|
 test "broken images do no harm" {
   with_private((clipboard, _) => {
     (clipboard.put)([{ format: Tiff, data: b"II*\x00broken", }]) |> ignore

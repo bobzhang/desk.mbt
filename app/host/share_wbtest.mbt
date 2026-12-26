@@ -469,10 +469,9 @@ async test "what macOS does not allow" {
     let on = hub.share(page)
     assert_false(on.control)
     page.send(Share(AskSystem(Accessibility)))
-    // It counts from the next start on.
-    assert_false(page.sharing(sharing => sharing.missing.is_empty()).control)
-    page.send(Share(Stop))
-    assert_true(hub.share(page).control)
+    // Without a new start.
+    page.sharing(sharing => sharing.missing.is_empty() && sharing.control)
+    |> ignore
   })
 }
 
