@@ -131,8 +131,9 @@ void *screen_open(media *m, uint32_t display, int width, int height, int fps) {
     config.colorMatrix = kCGDisplayStreamYCbCrMatrix_ITU_R_601_4;
     config.colorSpaceName = kCGColorSpaceSRGB;
     config.minimumFrameInterval = CMTimeMake(1, fps);
-    // We hold up to three: waiting, being encoded, and replaced just now.
-    config.queueDepth = 5;
+    // We hold up to four: waiting, being encoded, the one before that, and
+    // replaced just now.
+    config.queueDepth = 6;
     config.showsCursor = NO;
     screen->config = config;
     [SCShareableContent getShareableContentWithCompletionHandler:^(SCShareableContent *content, NSError *error) {

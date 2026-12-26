@@ -98,7 +98,6 @@ pub async fn Capture::start(
     valid_fps(fps),
     quality.bitrate,
     quality.q_min,
-    quality.q_max,
     quality.repeats,
     fd,
   )
@@ -215,12 +214,7 @@ pub fn Capture::request_key_frame(self : Capture) -> Unit {
 pub fn Capture::set_quality(self : Capture, ratio : Float) -> Unit {
   let quality = Quality(ratio, width=self.width, height=self.height)
   self.bitrate = quality.bitrate
-  self.handle.set_quality(
-    quality.bitrate,
-    quality.q_min,
-    quality.q_max,
-    quality.repeats,
-  )
+  self.handle.set_quality(quality.bitrate, quality.q_min, quality.repeats)
 }
 
 ///|

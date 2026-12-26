@@ -25,6 +25,7 @@
 #include <vpx/vpx_encoder.h>
 
 #include "picture.h"
+#include "soften.h"
 
 #define MS 1000000ull
 #define NEVER UINT64_MAX
@@ -46,7 +47,7 @@ struct media {
   int stopping, source_ready, encoder_ready;
   int failure;
   char failure_text[256];
-  int fps, bitrate, q_min, q_max, repeats, new_quality, want_key;
+  int fps, bitrate, q_min, repeats, new_quality, want_key;
   CVPixelBufferRef slot;
   uint64_t slot_at;
   int64_t slot_number, offered;
@@ -114,14 +115,39 @@ static int thread_count(void) {
   return count;
 }
 
-// RustDesk's settings, from libs/scrap/src/common/vpxcodec.rs, but for two:
-// no frames are held back, where RustDesk flushes the encoder after each, and
-// the colours are declared, because browsers otherwise guess by picture size.
-static vpx_codec_err_t open_encoder(vpx_codec_ctx_t *vpx, vpx_codec_enc_cfg_t *c, media *m) {
+typedef struct {
+  vpx_codec_ctx_t vpx;
+  vpx_codec_enc_cfg_t config;
+  softener softener;
+  // How often pictures are halved, and how many in a row were too large for
+  // that, or small enough for less.
+  int softness, large, small;
+} encoder;
+
+typedef struct {
+  uint8_t *data;  // NULL if the encoder left the picture out
+  size_t length;
+  int key;
+} encoded;
+
+static void close_encoder(encoder *e) {
+  vpx_codec_destroy(&e->vpx);
+  softener_free(&e->softener);
+}
+
+// RustDesk's settings, from libs/scrap/src/common/vpxcodec.rs, but for these:
+// - No frames are held back, where RustDesk flushes the encoder after each.
+// - The colours are declared, because browsers otherwise guess by picture size.
+// - It knows that this is a screen, and so finds text again that scrolled far.
+// - Pictures may be as coarse as VP9 allows, which is the default. RustDesk's
+//   limit makes the encoder leave out most pictures when everything moves.
+static vpx_codec_err_t open_encoder(encoder *e, int width, int height, int bitrate, int q_min) {
+  memset(e, 0, sizeof *e);
+  vpx_codec_enc_cfg_t *c = &e->config;
   vpx_codec_err_t bad = vpx_codec_enc_config_default(vpx_codec_vp9_cx(), c, 0);
   if (bad) return bad;
-  c->g_w = m->width;
-  c->g_h = m->height;
+  c->g_w = width;
+  c->g_h = height;
   c->g_timebase.num = 1;
   c->g_timebase.den = 1000;
   c->g_threads = thread_count();
@@ -131,36 +157,88 @@ static vpx_codec_err_t open_encoder(vpx_codec_ctx_t *vpx, vpx_codec_enc_cfg_t *c
   c->rc_dropframe_thresh = 25;
   c->rc_end_usage = VPX_CBR;
   c->kf_mode = VPX_KF_DISABLED;
-  c->rc_target_bitrate = m->bitrate;
-  c->rc_min_quantizer = m->q_min;
-  c->rc_max_quantizer = m->q_max;
-  if ((bad = vpx_codec_enc_init(vpx, vpx_codec_vp9_cx(), c, 0))) return bad;
-  vpx_codec_control(vpx, VP8E_SET_CPUUSED, 7);
-  vpx_codec_control(vpx, VP9E_SET_ROW_MT, 1);
-  vpx_codec_control(vpx, VP9E_SET_TILE_COLUMNS, 4);
-  vpx_codec_control(vpx, VP9E_SET_COLOR_SPACE, VPX_CS_BT_601);
+  c->rc_target_bitrate = bitrate;
+  c->rc_min_quantizer = q_min;
+  if (softener_make(&e->softener, width, height)) return VPX_CODEC_MEM_ERROR;
+  if ((bad = vpx_codec_enc_init(&e->vpx, vpx_codec_vp9_cx(), c, 0))) {
+    softener_free(&e->softener);
+    return bad;
+  }
+  vpx_codec_control(&e->vpx, VP8E_SET_CPUUSED, 7);
+  vpx_codec_control(&e->vpx, VP9E_SET_ROW_MT, 1);
+  vpx_codec_control(&e->vpx, VP9E_SET_TILE_COLUMNS, 4);
+  vpx_codec_control(&e->vpx, VP9E_SET_COLOR_SPACE, VPX_CS_BT_601);
+  vpx_codec_control(&e->vpx, VP9E_SET_TUNE_CONTENT, VP9E_CONTENT_SCREEN);
   return VPX_CODEC_OK;
 }
 
-static vpx_codec_err_t encode(vpx_codec_ctx_t *vpx, media *m, CVPixelBufferRef frame, int64_t pts, int key) {
+// Decides how soft the next picture is, from how the encoder did with this one.
+// When everything moves, even the coarsest quantizer can take several times the
+// bitrate. Soft pictures then keep it, where the encoder would leave most out.
+static void adapt_softness(encoder *e, size_t length) {
+  int quantizer = 0;  // from 0 to 63
+  vpx_codec_control(&e->vpx, VP8E_GET_LAST_QUANTIZER_64, &quantizer);
+  // The bitrate should do for 24 of them a second.
+  int large = !length || (quantizer >= 60 && length * 8 * 24 > (size_t)e->config.rc_target_bitrate * 1000);
+  int small = length && quantizer <= 50;
+  e->large = large ? e->large + 1 : 0;
+  e->small = small ? e->small + 1 : 0;
+  // One large picture is not yet motion: another window may have come up.
+  if (e->large >= 2 && e->softness < SOFTEST) e->softness++;
+  else if (e->small >= 5 && e->softness > 0) e->softness--;
+  else return;
+  e->large = e->small = 0;
+}
+
+static nv12 planes_of(CVPixelBufferRef frame) {
+  return (nv12){{CVPixelBufferGetBaseAddressOfPlane(frame, 0), CVPixelBufferGetBaseAddressOfPlane(frame, 1)},
+                {CVPixelBufferGetBytesPerRowOfPlane(frame, 0), CVPixelBufferGetBytesPerRowOfPlane(frame, 1)}};
+}
+
+// `before` is the picture before this one, or NULL if the screen is still, which
+// makes the picture sharp again. The caller frees what `out` gets.
+static vpx_codec_err_t encode(encoder *e, CVPixelBufferRef frame, CVPixelBufferRef before, int64_t pts, int key, encoded *out) {
+  memset(out, 0, sizeof *out);
+  if (!before) e->softness = e->large = e->small = 0;
   if (CVPixelBufferLockBaseAddress(frame, kCVPixelBufferLock_ReadOnly)) return VPX_CODEC_INVALID_PARAM;
+  nv12 planes = planes_of(frame);
+  if (e->softness) {
+    if (CVPixelBufferLockBaseAddress(before, kCVPixelBufferLock_ReadOnly)) {
+      CVPixelBufferUnlockBaseAddress(frame, kCVPixelBufferLock_ReadOnly);
+      return VPX_CODEC_INVALID_PARAM;
+    }
+    planes = soften(&e->softener, planes, planes_of(before), e->softness);
+    CVPixelBufferUnlockBaseAddress(before, kCVPixelBufferLock_ReadOnly);
+  }
   vpx_image_t image;
   memset(&image, 0, sizeof image);
   image.fmt = VPX_IMG_FMT_NV12;
   image.cs = VPX_CS_BT_601;
-  image.w = image.d_w = m->width;
-  image.h = image.d_h = m->height;
+  image.w = image.d_w = e->config.g_w;
+  image.h = image.d_h = e->config.g_h;
   image.x_chroma_shift = image.y_chroma_shift = 1;
   image.bit_depth = 8;
   image.bps = 12;
-  image.planes[0] = CVPixelBufferGetBaseAddressOfPlane(frame, 0);
-  image.planes[1] = CVPixelBufferGetBaseAddressOfPlane(frame, 1);
+  image.planes[0] = (uint8_t *)planes.data[0];
+  image.planes[1] = (uint8_t *)planes.data[1];
   image.planes[2] = image.planes[1] + 1;
-  image.stride[0] = (int)CVPixelBufferGetBytesPerRowOfPlane(frame, 0);
-  image.stride[1] = image.stride[2] = (int)CVPixelBufferGetBytesPerRowOfPlane(frame, 1);
-  vpx_codec_err_t bad = vpx_codec_encode(vpx, &image, pts, 1, key ? VPX_EFLAG_FORCE_KF : 0, VPX_DL_REALTIME);
+  image.stride[0] = (int)planes.stride[0];
+  image.stride[1] = image.stride[2] = (int)planes.stride[1];
+  vpx_codec_err_t bad = vpx_codec_encode(&e->vpx, &image, pts, 1, key ? VPX_EFLAG_FORCE_KF : 0, VPX_DL_REALTIME);
   CVPixelBufferUnlockBaseAddress(frame, kCVPixelBufferLock_ReadOnly);
-  return bad;
+  if (bad) return bad;
+  vpx_codec_iter_t at = NULL;
+  const vpx_codec_cx_pkt_t *p;
+  // At most one, as no frames are held back.
+  while ((p = vpx_codec_get_cx_data(&e->vpx, &at))) {
+    if (p->kind != VPX_CODEC_CX_FRAME_PKT || out->data) continue;
+    out->length = p->data.frame.sz;
+    out->key = (p->data.frame.flags & VPX_FRAME_IS_KEY) != 0;
+    out->data = malloc(out->length);
+    if (out->data) memcpy(out->data, p->data.frame.buf, out->length);
+  }
+  if (before) adapt_softness(e, out->length);
+  return VPX_CODEC_OK;
 }
 
 static void fail_encoder(media *m, vpx_codec_ctx_t *vpx, vpx_codec_err_t bad) {
@@ -174,10 +252,8 @@ static void *encoder_main(void *of) {
   media *m = of;
   pthread_setname_np("desk.encoder");
   pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
-  vpx_codec_ctx_t vpx;
-  vpx_codec_enc_cfg_t config;
-  memset(&vpx, 0, sizeof vpx);
-  vpx_codec_err_t bad = open_encoder(&vpx, &config, m);
+  encoder e;
+  vpx_codec_err_t bad = open_encoder(&e, m->width, m->height, m->bitrate, m->q_min);
   if (bad) {
     fail_encoder(m, NULL, bad);
     return NULL;
@@ -186,7 +262,7 @@ static void *encoder_main(void *of) {
   // The picture encoded last. The screen sends nothing while it is still, so it
   // is kept for a key frame, and to send it again: each time a little sharper.
   CVPixelBufferRef last = NULL;
-  uint64_t captured = 0, encoded = 0, checked = now_ns();
+  uint64_t captured = 0, sent = 0, checked = now_ns();
   int64_t number = 0, last_pts = -1;
   // RustDesk's rule (video_service/static_refresh.rs) allows `limit` such
   // frames, and 100 attempts that the encoder leaves out for lack of bitrate.
@@ -214,7 +290,7 @@ static void *encoder_main(void *of) {
       if (!turn && last && repeated < limit && silent < 100) {
         // Two frames' time, or a slow source would find its turn taken.
         uint64_t pause = 2000 * MS / m->fps;
-        uint64_t due = encoded + (pause > 100 * MS ? pause : 100 * MS);
+        uint64_t due = sent + (pause > 100 * MS ? pause : 100 * MS);
         turn = now >= due;
         if (due < next) next = due;
       }
@@ -239,48 +315,35 @@ static void *encoder_main(void *of) {
     if (fresh || key) repeated = limit = silent = 0;
     int new_quality = m->new_quality;
     m->new_quality = 0;
-    config.rc_target_bitrate = m->bitrate;
-    config.rc_min_quantizer = m->q_min;
-    config.rc_max_quantizer = m->q_max;
+    e.config.rc_target_bitrate = m->bitrate;
+    e.config.rc_min_quantizer = m->q_min;
     pthread_mutex_unlock(&m->lock);
 
-    if (old) CVPixelBufferRelease(old);
     int64_t pts = (int64_t)((captured - m->start) / MS);
     if (pts <= last_pts) pts = last_pts + 1;
     last_pts = pts;
-    if (new_quality) bad = vpx_codec_enc_config_set(&vpx, &config);
-    if (!bad) bad = encode(&vpx, m, last, pts, key);
+    encoded out;
+    if (new_quality) bad = vpx_codec_enc_config_set(&e.vpx, &e.config);
+    if (!bad) bad = encode(&e, last, old, pts, key, &out);
+    if (old) CVPixelBufferRelease(old);
     if (bad) {
-      fail_encoder(m, &vpx, bad);
+      fail_encoder(m, &e.vpx, bad);
       pthread_mutex_lock(&m->lock);
       break;
     }
-    uint8_t *data = NULL;
-    size_t length = 0;
-    int is_key = 0;
-    vpx_codec_iter_t at = NULL;
-    const vpx_codec_cx_pkt_t *p;
-    // At most one, as no frames are held back.
-    while ((p = vpx_codec_get_cx_data(&vpx, &at))) {
-      if (p->kind != VPX_CODEC_CX_FRAME_PKT || data) continue;
-      length = p->data.frame.sz;
-      is_key = (p->data.frame.flags & VPX_FRAME_IS_KEY) != 0;
-      data = malloc(length);
-      if (data) memcpy(data, p->data.frame.buf, length);
-    }
-    encoded = now_ns();
+    sent = now_ns();
 
     pthread_mutex_lock(&m->lock);
-    if (data) {
+    if (out.data) {
       if (!fresh && !key) repeated++;
-      m->packet.data = data;
-      m->packet.length = length;
+      m->packet.data = out.data;
+      m->packet.length = out.length;
       m->packet.pts = pts;
-      m->packet.key = is_key;
+      m->packet.key = out.key;
       m->packet.repeated = !fresh;
       m->packet.number = number;
       m->packet.captured = captured;
-      m->packet.took = encoded - now;
+      m->packet.took = sent - now;
       wake_reader(m);
     } else {
       silent++;
@@ -288,25 +351,53 @@ static void *encoder_main(void *of) {
   }
   pthread_mutex_unlock(&m->lock);
   if (last) CVPixelBufferRelease(last);
-  vpx_codec_destroy(&vpx);
+  close_encoder(&e);
   return NULL;
+}
+
+typedef struct {
+  picture picture;
+  CVPixelBufferPoolRef pool;
+} pattern;
+
+static void close_pattern(pattern *p) {
+  CVPixelBufferPoolRelease(p->pool);
+  picture_free(&p->picture);
+}
+
+static int open_pattern(pattern *p, int width, int height) {
+  memset(p, 0, sizeof *p);
+  NSDictionary *format = @{
+    (id)kCVPixelBufferPixelFormatTypeKey : @(kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange),
+    (id)kCVPixelBufferWidthKey : @(width),
+    (id)kCVPixelBufferHeightKey : @(height),
+  };
+  if (!picture_make(&p->picture, width, height) &&
+      !CVPixelBufferPoolCreate(NULL, NULL, (__bridge CFDictionaryRef)format, &p->pool))
+    return 0;
+  close_pattern(p);
+  return -1;
+}
+
+// Picture `n`, or NULL. The caller releases it.
+static CVPixelBufferRef draw_pattern(pattern *p, int n) {
+  CVPixelBufferRef frame = NULL;
+  if (CVPixelBufferPoolCreatePixelBuffer(NULL, p->pool, &frame)) return NULL;
+  CVPixelBufferLockBaseAddress(frame, 0);
+  uint8_t *uv = CVPixelBufferGetBaseAddressOfPlane(frame, 1);
+  picture_draw(&p->picture, n, CVPixelBufferGetBaseAddressOfPlane(frame, 0), CVPixelBufferGetBytesPerRowOfPlane(frame, 0), uv,
+               uv + 1, CVPixelBufferGetBytesPerRowOfPlane(frame, 1), 2);
+  CVPixelBufferUnlockBaseAddress(frame, 0);
+  return frame;
 }
 
 static void *generator_main(void *of) {
   media *m = of;
   pthread_setname_np("desk.pattern");
   pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
-  picture p = {0};
-  CVPixelBufferPoolRef pool = NULL;
-  NSDictionary *format = @{
-    (id)kCVPixelBufferPixelFormatTypeKey : @(kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange),
-    (id)kCVPixelBufferWidthKey : @(m->width),
-    (id)kCVPixelBufferHeightKey : @(m->height),
-  };
-  if (picture_make(&p, m->width, m->height) ||
-      CVPixelBufferPoolCreate(NULL, NULL, (__bridge CFDictionaryRef)format, &pool)) {
+  pattern p;
+  if (open_pattern(&p, m->width, m->height)) {
     media_fail(m, FAILED, "no memory for the pattern");
-    picture_free(&p);
     return NULL;
   }
   media_ready(m);
@@ -323,13 +414,8 @@ static void *generator_main(void *of) {
     uint64_t period = 1000 * MS / m->fps;
     next = next + period > now ? next + period : now + period;
     pthread_mutex_unlock(&m->lock);
-    CVPixelBufferRef frame = NULL;
-    if (CVPixelBufferPoolCreatePixelBuffer(NULL, pool, &frame) == 0) {
-      CVPixelBufferLockBaseAddress(frame, 0);
-      uint8_t *uv = CVPixelBufferGetBaseAddressOfPlane(frame, 1);
-      picture_draw(&p, n, CVPixelBufferGetBaseAddressOfPlane(frame, 0), CVPixelBufferGetBytesPerRowOfPlane(frame, 0), uv,
-                   uv + 1, CVPixelBufferGetBytesPerRowOfPlane(frame, 1), 2);
-      CVPixelBufferUnlockBaseAddress(frame, 0);
+    CVPixelBufferRef frame = draw_pattern(&p, n);
+    if (frame) {
       media_offer(m, frame);
       CVPixelBufferRelease(frame);
       n++;
@@ -339,8 +425,7 @@ static void *generator_main(void *of) {
     pthread_mutex_lock(&m->lock);
   }
   pthread_mutex_unlock(&m->lock);
-  CVPixelBufferPoolRelease(pool);
-  picture_free(&p);
+  close_pattern(&p);
   return NULL;
 }
 
@@ -371,8 +456,7 @@ static void media_finalize(void *m) { media_close(m); }
 
 // `fd` receives the end of the pipe to read, or -1.
 MOONBIT_FFI_EXPORT media *desk_media_open(int32_t pattern, uint32_t display, int32_t frames, int32_t width, int32_t height,
-                                          int32_t fps, int32_t bitrate, int32_t q_min, int32_t q_max, int32_t repeats,
-                                          int32_t *fd) {
+                                          int32_t fps, int32_t bitrate, int32_t q_min, int32_t repeats, int32_t *fd) {
   media *m = moonbit_make_external_object(media_finalize, sizeof(media));
   memset(m, 0, sizeof(media));
   m->width = width;
@@ -382,7 +466,6 @@ MOONBIT_FFI_EXPORT media *desk_media_open(int32_t pattern, uint32_t display, int
   m->fps = fps;
   m->bitrate = bitrate;
   m->q_min = q_min;
-  m->q_max = q_max;
   m->repeats = repeats;
   m->start = now_ns();
   m->pipe = -1;
@@ -461,12 +544,11 @@ MOONBIT_FFI_EXPORT void desk_media_want_key(media *m) {
   pthread_mutex_unlock(&m->lock);
 }
 
-MOONBIT_FFI_EXPORT void desk_media_set_quality(media *m, int32_t bitrate, int32_t q_min, int32_t q_max, int32_t repeats) {
+MOONBIT_FFI_EXPORT void desk_media_set_quality(media *m, int32_t bitrate, int32_t q_min, int32_t repeats) {
   if (m->closed) return;
   pthread_mutex_lock(&m->lock);
   m->bitrate = bitrate;
   m->q_min = q_min;
-  m->q_max = q_max;
   m->repeats = repeats;
   m->new_quality = 1;
   pthread_mutex_unlock(&m->lock);
@@ -486,3 +568,42 @@ MOONBIT_FFI_EXPORT void desk_media_set_fps(media *m, int32_t fps) {
 // Only the tests call these.
 MOONBIT_FFI_EXPORT void desk_media_break(media *m, int32_t kind) { media_fail(m, kind, "for a test"); }
 MOONBIT_FFI_EXPORT int64_t desk_media_now(void) { return (int64_t)now_ns(); }
+
+// The encoder alone, given numbers of the pattern's pictures one by one with
+// times of the test's choosing, so that a slow machine changes nothing.
+typedef struct {
+  encoder encoder;
+  pattern pattern;
+  CVPixelBufferRef last;
+} trial;
+
+static void trial_finalize(void *of) {
+  trial *t = of;
+  if (t->last) CVPixelBufferRelease(t->last);
+  close_pattern(&t->pattern);
+  close_encoder(&t->encoder);
+}
+
+MOONBIT_FFI_EXPORT trial *desk_media_trial(int32_t width, int32_t height, int32_t bitrate, int32_t q_min) {
+  trial *t = moonbit_make_external_object(trial_finalize, sizeof(trial));
+  memset(t, 0, sizeof *t);
+  if (open_encoder(&t->encoder, width, height, bitrate, q_min) || open_pattern(&t->pattern, width, height)) abort();
+  return t;
+}
+
+// The frame, or nothing if the encoder left it out. A `number` below 0 is the
+// last picture again.
+MOONBIT_FFI_EXPORT moonbit_bytes_t desk_media_trial_encode(trial *t, int32_t number, int64_t pts) {
+  CVPixelBufferRef before = NULL;
+  if (number >= 0) {
+    before = t->last;
+    t->last = draw_pattern(&t->pattern, number);
+  }
+  encoded out;
+  if (!t->last || encode(&t->encoder, t->last, before, pts, 0, &out)) abort();
+  if (before) CVPixelBufferRelease(before);
+  moonbit_bytes_t data = moonbit_make_bytes((int32_t)out.length, 0);
+  if (out.data) memcpy(data, out.data, out.length);
+  free(out.data);
+  return data;
+}

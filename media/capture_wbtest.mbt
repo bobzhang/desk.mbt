@@ -20,32 +20,124 @@ fn about() -> FixedArray[Int64] {
 ///|
 /// The rates RustDesk's own code gives, from running it.
 test "quality is mapped as RustDesk does" {
-  let cases : Array[(Float, Int32, Int32, Int32)] = [
-    (0.1, 34, 55, 207),
-    (0.2, 32, 54, 414),
-    (0.25, 32, 54, 518),
-    (0.5, 27, 51, 1036),
-    (0.67, 24, 50, 1388),
-    (1, 18, 47, 2073),
-    (1.25, 14, 44, 2591),
-    (1.5, 9, 42, 3109),
-    (2, 0, 37, 4146),
-    (40, 0, 37, 82920),
+  let cases : Array[(Float, Int32, Int32)] = [
+    (0.1, 34, 207),
+    (0.2, 32, 414),
+    (0.25, 32, 518),
+    (0.5, 27, 1036),
+    (0.67, 24, 1388),
+    (1, 18, 2073),
+    (1.25, 14, 2591),
+    (1.5, 9, 3109),
+    (2, 0, 4146),
+    (40, 0, 82920),
   ]
   for one in cases {
     let quality = Quality(one.0, width=1920, height=1080)
-    assert_eq(
-      (quality.q_min, quality.q_max, quality.bitrate),
-      (one.1, one.2, one.3),
-    )
+    assert_eq((quality.q_min, quality.bitrate), (one.1, one.2))
   }
   // Every thousandth up to 2.1, folded into one number.
   let mut all = 0UL
   for i in 0..<=2100 {
     let quality = Quality(Float::from_int(i) / 1000, width=1, height=1)
-    all = all * 1000003 + (quality.q_min * 100 + quality.q_max).to_uint64()
+    all = all * 1000003 + quality.q_min.to_uint64()
   }
-  assert_eq(all, 8489865463509413901)
+  assert_eq(all, 715241991836920850)
+}
+
+///|
+/// The encoder alone, which takes the pattern's pictures by their number at the
+/// times it is told.
+priv type Trial
+
+///|
+extern "c" fn Trial::Trial(
+  width : Int32,
+  height : Int32,
+  bitrate : Int32,
+  q_min : Int32,
+) -> Trial = "desk_media_trial"
+
+///|
+/// Nothing if the encoder left the picture out. A `number` below 0 is the last
+/// picture again.
+#borrow(self)
+extern "c" fn Trial::encode(self : Trial, number : Int32, pts : Int64) -> Bytes = "desk_media_trial_encode"
+
+///|
+/// Everything moves: 44 rows further with each picture, 30 a second. The result
+/// does not depend on how fast the machine is.
+test "a screen where everything moves keeps moving" {
+  for size in [(1280, 720), (1920, 1080)] {
+    let (width, height) = size
+    let quality = Quality(0.67, width~, height~)
+    let trial = Trial(width, height, quality.bitrate, quality.q_min)
+    let decoder = @oracle.Decoder()
+    let mut pts = 0L
+    let show = (number : Int32) => {
+      let data = trial.encode(number, pts)
+      if data.length() > 0 {
+        assert_true(decoder.decode(data))
+        assert_eq((decoder.width(), decoder.height()), size)
+        // Two bits that start every frame, and two for profile 0.
+        assert_eq(data[0] >> 4, b'\x08')
+      }
+      data.length()
+    }
+    // As sharp as a still screen gets.
+    show(0) |> ignore
+    for _ in 0..<20 {
+      pts += 100
+      show(-1) |> ignore
+    }
+    let still = decoder.compare(0).0
+    assert_true(still > 41, msg="\{still}")
+
+    let begin = pts
+    let mut frames = 0
+    let mut gap = 0L
+    let mut last = pts
+    let mut bytes = 0
+    for i in 1..<=150 {
+      pts = begin + i.to_int64() * 1000 / 30
+      let length = show(i * 11)
+      if length > 0 {
+        frames += 1
+        bytes += length
+        gap = gap.max(pts - last)
+        last = pts
+      }
+    }
+    let rate = bytes * 8 / 5000
+    assert_true(frames >= 100, msg="\{frames} frames in 5 seconds")
+    assert_true(gap <= 200, msg="\{gap} ms without a frame")
+    assert_true(
+      rate <= quality.bitrate * 5 / 4,
+      msg="\{rate} kbit/s of \{quality.bitrate}",
+    )
+    // Coarse, but this picture and not another.
+    let (moving, _, _) = decoder.compare(1650)
+    assert_true(moving > decoder.compare(1639).0 + 1.5, msg="\{moving}")
+
+    // The text is the same every 256 pictures, so now only the block moves, and
+    // what is still is sharp again before the rest.
+    let mut number = 1650
+    for _ in 0..<4 {
+      number += 256
+      pts += 33
+      show(number) |> ignore
+    }
+    let beside = decoder.compare(number.to_int64()).0
+    assert_true(beside > moving + 3, msg="\{moving} to \{beside}")
+
+    // Then all stops.
+    for _ in 0..<20 {
+      pts += 100
+      show(-1) |> ignore
+    }
+    let again = decoder.compare(number.to_int64()).0
+    assert_true(again > 30, msg="\{moving} to \{again}")
+  }
 }
 
 ///|

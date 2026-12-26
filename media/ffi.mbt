@@ -20,7 +20,6 @@ extern "c" fn open(
   fps : Int32,
   bitrate : Int32,
   q_min : Int32,
-  q_max : Int32,
   repeats : Int32,
   fd : FixedArray[Int32],
 ) -> Handle = "desk_media_open"
@@ -55,7 +54,6 @@ extern "c" fn Handle::set_quality(
   self : Handle,
   bitrate : Int32,
   q_min : Int32,
-  q_max : Int32,
   repeats : Int32,
 ) -> Unit = "desk_media_set_quality"
 
