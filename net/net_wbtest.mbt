@@ -441,6 +441,7 @@ async test "cancelling leaves no socket open" {
 async fn with_pair(
   body : async (Connection, Connection) -> Unit,
   secured~ : Bool = true,
+  limit~ : Int32 = 3000,
 ) -> Unit {
   let server = listen()
   defer server.close()
@@ -463,14 +464,15 @@ async fn with_pair(
     near.channel.secure(@wire.Cipher(key, Initiator, transcript))
     far.channel.secure(@wire.Cipher(key, Responder, transcript))
   }
-  @async.with_timeout(3000, () => body(near, far))
+  @async.with_timeout(limit, () => body(near, far))
 }
 
 ///|
 /// Long messages fill the socket, so writers have to wait in the middle of one.
 /// Any mix-up of bytes or counters stops the far end from decrypting.
 async test "many tasks send while one receives" {
-  with_pair((near, far) => {
+  // It encrypts 13 MB, which takes a slow machine a second by itself.
+  with_pair(limit=20_000, (near, far) => {
     @async.with_task_group(group => {
       for task in 0..<8 {
         group.spawn_bg(() => {
