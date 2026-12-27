@@ -178,7 +178,9 @@ async fn visited(world : World) -> String {
       }
       assert_true(@string.parse_int(frames) >= 60)
       assert_true(@string.parse_int(bytes) > 1000)
-      while service.viewers() > 0 {
+      // Keys are let go at the goodbye, and to be sure once more when all of the
+      // session is gone, which is a little later.
+      while service.viewers() > 0 || display.done.length() < 4 {
         @async.sleep(5)
       }
       assert_eq(display.done, ["mouse 11 22", "key 246", "release", "release"])
