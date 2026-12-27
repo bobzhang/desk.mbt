@@ -1,15 +1,15 @@
 import {
-  "desk/files" @disk,
-  "desk/hosting",
-  "desk/proto",
-  "desk/transfer",
-  "desk/zstd",
+  "bobzhang/desk/files" @disk,
+  "bobzhang/desk/hosting",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/transfer",
+  "bobzhang/desk/zstd",
   "moonbitlang/core/async",
   "moonbitlang/core/deque",
 }
 
 import {
-  "desk/session",
+  "bobzhang/desk/session",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/int",
 } for "test"

@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "desk/media/sound/oracle"
+package "bobzhang/desk/media/sound/oracle"
 
 // Values
 pub fn tone_threads() -> Int32

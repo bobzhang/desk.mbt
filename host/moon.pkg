@@ -1,10 +1,10 @@
 import {
-  "desk/clipboard",
-  "desk/host/files",
-  "desk/hosting",
-  "desk/net",
-  "desk/proto",
-  "desk/session",
+  "bobzhang/desk/clipboard",
+  "bobzhang/desk/host/files",
+  "bobzhang/desk/hosting",
+  "bobzhang/desk/net",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/session",
   "moonbitlang/core/async",
 }
 

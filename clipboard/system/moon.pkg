@@ -1,10 +1,10 @@
 import {
-  "desk/clipboard",
+  "bobzhang/desk/clipboard",
   "moonbitlang/core/encoding/utf8",
 }
 
 import {
-  "desk/proto",
+  "bobzhang/desk/proto",
   "moonbitlang/core/encoding/hex",
   "moonbitlang/core/env",
 } for "test"

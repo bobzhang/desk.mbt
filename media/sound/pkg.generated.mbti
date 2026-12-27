@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "desk/media/sound"
+package "bobzhang/desk/media/sound"
 
 import {
   "moonbitlang/core/debug",

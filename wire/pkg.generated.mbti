@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "desk/wire"
+package "bobzhang/desk/wire"
 
 import {
   "moonbitlang/core/debug",

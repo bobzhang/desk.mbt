@@ -112,7 +112,7 @@ XSalsa20-Poly1305 and BLAKE2b are written in MoonBit, so native and the browser 
 
 ### Protobuf
 
-The official generator and runtime are vendored in `vendor/` and joined through `moon.work`, with five fixes listed in `vendor/README.md`. They fix wrong lengths for `sint32` fields and make the runtime refuse hostile or cut-off input. `proto/generate.sh` regenerates the messages.
+The official generator is vendored in `vendor/`, and its runtime is copied to `protobuf/`, so that the package on mooncakes.io has the fixes too. There are five fixes listed in `vendor/README.md`. They fix wrong lengths for `sint32` fields and make the runtime refuse hostile or cut-off input. `proto/generate.sh` regenerates the messages.
 
 `moonbitstack/moonproto` 0.4.1, the community generator, remains the fallback. It decoded everything correctly in Phase 0, but was 3 to 5 times slower and generates over twice the code.
 

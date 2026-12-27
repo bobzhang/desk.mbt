@@ -14,4 +14,5 @@ protoc --plugin=protoc-gen-mbt="$(find vendor/protoc-gen-mbt/_build/native/relea
   message.proto rendezvous.proto
 find "$out" -name moon.pkg -exec cat {} +
 cp "$(find "$out" -name message.mbt)" "$(find "$out" -name rendezvous.mbt)" proto/
+cp vendor/protoc-gen-mbt/lib/*.mbt vendor/protoc-gen-mbt/lib/moon.pkg protobuf/
 moon fmt proto

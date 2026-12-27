@@ -1,5 +1,5 @@
 ///|
-const PROGRAM : String = "_build/native/release/build/desk/host/main/main.exe"
+const PROGRAM : String = "_build/native/release/build/host/main/main.exe"
 
 ///|
 /// The host program, as someone at a terminal sees it.

@@ -1,8 +1,8 @@
 // Generated file, DON'T EDIT IT
-package "desk/files/trash"
+package "bobzhang/desk/files/trash"
 
 import {
-  "desk/files",
+  "bobzhang/desk/files",
 }
 
 // Values

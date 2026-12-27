@@ -1,7 +1,7 @@
 import {
-  "desk/handshake",
-  "desk/proto",
-  "desk/session",
+  "bobzhang/desk/handshake",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/session",
   "moonbitlang/core/crypto/hmac",
   "moonbitlang/core/crypto/sha256",
   "moonbitlang/core/crypto/subtle",

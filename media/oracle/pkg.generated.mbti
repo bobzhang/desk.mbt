@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "desk/media/oracle"
+package "bobzhang/desk/media/oracle"
 
 // Values
 pub fn files() -> Int32

@@ -1,8 +1,8 @@
 // Generated file, DON'T EDIT IT
-package "desk/media"
+package "bobzhang/desk/media"
 
 import {
-  "desk/hosting",
+  "bobzhang/desk/hosting",
   "moonbitlang/core/debug",
 }
 

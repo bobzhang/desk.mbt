@@ -1,8 +1,8 @@
 import {
-  "desk/input",
-  "desk/proto",
-  "desk/session",
-  "desk/zstd",
+  "bobzhang/desk/input",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/session",
+  "bobzhang/desk/zstd",
   "moonbitlang/core/double",
   "moonbitlang/core/encoding/utf16",
 }

@@ -30,7 +30,11 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - run: moon test --target native proto crypto zstd wire handshake session hosting transfer files files/trash clipboard clipboard/system input net host host/files viewer
+      - run: moon test --target native proto protobuf crypto zstd wire handshake session hosting transfer files files/trash clipboard clipboard/system input net host host/files viewer
+      # The protobuf runtime's own tests, and that ours is the same.
+      - run: for file in vendor/protoc-gen-mbt/lib/*.mbt; do cmp "$file" "protobuf/$(basename "$file")"; done
+      - run: moon update
+      - run: moon -C vendor/protoc-gen-mbt test lib lib/test --target all
 
   test:
     # Apple silicon: the native tests link /opt/homebrew/lib/libsodium.a.

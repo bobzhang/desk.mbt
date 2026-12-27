@@ -1,5 +1,5 @@
 import {
-  "desk/hosting",
+  "bobzhang/desk/hosting",
   "moonbitlang/core/async",
   "moonbitlang/core/async/raw_fd",
   "moonbitlang/core/async/types",
@@ -7,7 +7,7 @@ import {
 }
 
 import {
-  "desk/media/oracle",
+  "bobzhang/desk/media/oracle",
 } for "wbtest"
 
 supported_targets = "native"

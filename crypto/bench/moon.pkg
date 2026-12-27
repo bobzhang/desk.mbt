@@ -1,5 +1,5 @@
 import {
-  "desk/crypto",
+  "bobzhang/desk/crypto",
   "moonbitlang/core/bench",
 }
 

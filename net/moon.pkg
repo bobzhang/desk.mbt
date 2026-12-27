@@ -1,7 +1,7 @@
 import {
-  "desk/handshake",
-  "desk/proto",
-  "desk/wire",
+  "bobzhang/desk/handshake",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/wire",
   "moonbitlang/core/async",
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/os_error",
@@ -16,7 +16,7 @@ import {
 }
 
 import {
-  "desk/crypto",
+  "bobzhang/desk/crypto",
   "moonbitlang/core/crypto/ecdh",
   "moonbitlang/core/debug",
 } for "wbtest"

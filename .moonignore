@@ -1,0 +1,28 @@
+# What the package on mooncakes.io leaves out. This replaces .gitignore there, so
+# it starts with the same.
+# RustDesk's source, fetched by oracle/fetch-rustdesk.sh
+/.repos/
+
+# Build output and downloaded packages
+_build/
+target/
+.mooncakes/
+
+.DS_Store
+
+# Working copies made by Claude Code
+/.claude/worktrees/
+
+# The app's page, built by app/build.sh
+/app/dist/
+# The host as an app, packed by host/bundle.sh
+/host/dist/
+# The viewer as an app, packed by app/bundle.sh
+/app/packed/
+
+/PLAN.md
+/app/
+/experiments/
+/interop/
+/oracle/
+/vendor/

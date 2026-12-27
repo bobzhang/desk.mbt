@@ -1,7 +1,7 @@
 import {
-  "desk/clipboard/system",
-  "desk/files",
-  "desk/files/trash",
+  "bobzhang/desk/clipboard/system",
+  "bobzhang/desk/files",
+  "bobzhang/desk/files/trash",
   "desk_app/host",
   "desk_app/link",
   "moonbit-community/proton",

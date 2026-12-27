@@ -1,6 +1,6 @@
 import {
   "moonbitlang/core/buffer",
-  "moonbitlang/protobuf" @lib,
+  "bobzhang/desk/protobuf" @lib,
 }
 
 import {

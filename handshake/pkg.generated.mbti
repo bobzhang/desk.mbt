@@ -1,8 +1,8 @@
 // Generated file, DON'T EDIT IT
-package "desk/handshake"
+package "bobzhang/desk/handshake"
 
 import {
-  "desk/wire",
+  "bobzhang/desk/wire",
   "moonbitlang/core/debug",
 }
 

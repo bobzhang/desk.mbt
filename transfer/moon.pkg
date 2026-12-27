@@ -1,6 +1,6 @@
 import {
-  "desk/proto",
-  "desk/session",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/session",
   "moonbitlang/core/crypto/sha256",
   "moonbitlang/core/deque",
   "moonbitlang/core/encoding/hex",
@@ -9,8 +9,8 @@ import {
 }
 
 import {
-  "desk/zstd",
-  "desk/zstd/samples",
+  "bobzhang/desk/zstd",
+  "bobzhang/desk/zstd/samples",
   "moonbitlang/core/int",
   "moonbitlang/core/encoding/utf8",
 } for "test"

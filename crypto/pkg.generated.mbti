@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "desk/crypto"
+package "bobzhang/desk/crypto"
 
 import {
   "moonbitlang/core/debug",

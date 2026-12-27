@@ -2,9 +2,9 @@
 package "desk_app/host"
 
 import {
-  "desk/clipboard",
-  "desk/files",
-  "desk/hosting",
+  "bobzhang/desk/clipboard",
+  "bobzhang/desk/files",
+  "bobzhang/desk/hosting",
   "desk_app/link",
   "moonbitlang/core/async",
   "moonbitlang/core/debug",
@@ -34,7 +34,7 @@ type Settings
 pub(all) struct Station {
   missing : () -> Array[@link.Permission]
   ask : (@link.Permission) -> Unit
-  open : () -> (&@desk/host.Desktop, @hosting.Permissions)?
+  open : () -> (&@bobzhang/desk/host.Desktop, @hosting.Permissions)?
   port : UInt16
   only_here : Bool
   nearby_port : UInt16

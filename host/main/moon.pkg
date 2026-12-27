@@ -1,8 +1,8 @@
 import {
-  "desk/host",
-  "desk/host/mac",
-  "desk/hosting",
-  "desk/net",
+  "bobzhang/desk/host",
+  "bobzhang/desk/host/mac",
+  "bobzhang/desk/hosting",
+  "bobzhang/desk/net",
   "moonbitlang/core/async",
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/stdio",

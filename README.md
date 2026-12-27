@@ -9,6 +9,7 @@ The other side, sharing a Mac, works with our own viewer: from the app's window 
 | Directory | Contents |
 |---|---|
 | `proto/` | RustDesk's protobuf messages, generated |
+| `protobuf/` | The runtime they need, with fixes |
 | `crypto/` | XSalsa20-Poly1305 and keyed BLAKE2b |
 | `zstd/` | Zstandard, both ways |
 | `wire/` | Frames and the encrypted stream |
@@ -25,8 +26,46 @@ The other side, sharing a Mac, works with our own viewer: from the app's window 
 | `viewer/` | Joins a connection and a session |
 | `app/` | The app: window, page and settings |
 | `oracle/`, `interop/` | Live tests against RustDesk's source |
-| `vendor/` | The protobuf generator and runtime, with fixes |
+| `vendor/` | The protobuf generator, with fixes |
 | `experiments/` | Throwaway code that settled questions in the plan |
+
+## Use it as a library
+
+```bash
+moon add bobzhang/desk
+```
+
+This is a viewer that logs in and tells what arrives. `viewer` and `net` need a native build; `proto`, `crypto`, `zstd`, `wire`, `handshake`, `session`, `hosting` and `transfer` do no I/O and run on every backend. The package leaves out the app and the live tests, which are in [the repository](https://github.com/bobzhang/desk.mbt).
+
+```moonbit
+async fn main {
+  let remote = @viewer.Remote::connect(
+    server="rustdesk.example.com",
+    server_key="the server's public key",
+    config=@session.Config(
+      peer_id="123456789",
+      my_id="desk-example",
+      my_name="Example",
+      platform="Mac OS",
+      session_id=1,
+      password="secret",
+    ),
+  )
+  defer remote.abort()
+  while remote.next() is Some(events) {
+    for event in events {
+      match event {
+        LoggedIn(peer) => println("connected to \{peer.hostname}")
+        PasswordNeeded(_) => println("the password is wrong or missing")
+        Video(video) => println("\{video.frames.length()} frames")
+        _ => ()
+      }
+    }
+  }
+}
+```
+
+It imports `bobzhang/desk/viewer`, `bobzhang/desk/session` and `moonbitlang/core/async`. `media`, `host/mac` and `clipboard/system` do their work on macOS only; `media` links `libvpx` from Homebrew.
 
 ## Testing
 
@@ -46,4 +85,4 @@ The app has [its own tests](app/README.md). The live tests need Rust as well; se
 
 ## Licence
 
-AGPL-3.0-only, like RustDesk, whose message definitions this uses. See [LICENSE](LICENSE). `vendor/protoc-gen-mbt` is Apache-2.0; see [its licence](vendor/protoc-gen-mbt/LICENSE).
+AGPL-3.0-only, like RustDesk, whose message definitions this uses. See [LICENSE](LICENSE). `protobuf/` and `vendor/protoc-gen-mbt` are Apache-2.0; see [their licence](protobuf/LICENSE).

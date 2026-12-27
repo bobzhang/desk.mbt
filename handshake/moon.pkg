@@ -1,11 +1,11 @@
 import {
-  "desk/crypto",
-  "desk/proto",
-  "desk/wire",
+  "bobzhang/desk/crypto",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/wire",
   "moonbitlang/core/crypto/ecdh",
   "moonbitlang/core/crypto/ed25519",
   "moonbitlang/core/env",
-  "moonbitlang/protobuf" @lib,
+  "bobzhang/desk/protobuf" @lib,
 }
 
 import {

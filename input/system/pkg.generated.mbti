@@ -1,10 +1,10 @@
 // Generated file, DON'T EDIT IT
-package "desk/input/system"
+package "bobzhang/desk/input/system"
 
 import {
-  "desk/input",
-  "desk/proto",
-  "desk/session",
+  "bobzhang/desk/input",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/session",
   "moonbitlang/core/debug",
 }
 

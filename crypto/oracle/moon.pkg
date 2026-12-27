@@ -1,5 +1,5 @@
 import {
-  "desk/crypto",
+  "bobzhang/desk/crypto",
   "moonbitlang/core/crypto/ecdh",
   "moonbitlang/core/crypto/ed25519",
   "moonbitlang/core/encoding/hex",

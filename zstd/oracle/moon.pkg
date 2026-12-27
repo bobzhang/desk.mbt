@@ -1,6 +1,6 @@
 import {
-  "desk/zstd",
-  "desk/zstd/samples",
+  "bobzhang/desk/zstd",
+  "bobzhang/desk/zstd/samples",
   "moonbitlang/core/async",
   "moonbitlang/core/async/process",
 } for "test"

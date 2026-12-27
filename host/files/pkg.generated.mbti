@@ -1,9 +1,9 @@
 // Generated file, DON'T EDIT IT
-package "desk/host/files"
+package "bobzhang/desk/host/files"
 
 import {
-  "desk/hosting",
-  "desk/transfer",
+  "bobzhang/desk/hosting",
+  "bobzhang/desk/transfer",
 }
 
 // Values

@@ -1,6 +1,6 @@
 import {
-  "desk/net",
-  "desk/session",
+  "bobzhang/desk/net",
+  "bobzhang/desk/session",
   "moonbitlang/core/async",
 }
 

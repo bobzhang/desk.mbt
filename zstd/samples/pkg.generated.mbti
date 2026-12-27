@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "desk/zstd/samples"
+package "bobzhang/desk/zstd/samples"
 
 import {
   "moonbitlang/core/random",

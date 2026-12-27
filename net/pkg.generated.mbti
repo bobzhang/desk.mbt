@@ -1,9 +1,9 @@
 // Generated file, DON'T EDIT IT
-package "desk/net"
+package "bobzhang/desk/net"
 
 import {
-  "desk/handshake",
-  "desk/proto",
+  "bobzhang/desk/handshake",
+  "bobzhang/desk/proto",
   "moonbitlang/core/debug",
 }
 

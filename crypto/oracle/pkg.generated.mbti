@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "desk/crypto/oracle"
+package "bobzhang/desk/crypto/oracle"
 
 // Values
 pub fn random(Int32) -> Bytes

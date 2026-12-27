@@ -1,9 +1,9 @@
 // Generated file, DON'T EDIT IT
-package "desk/viewer"
+package "bobzhang/desk/viewer"
 
 import {
-  "desk/net",
-  "desk/session",
+  "bobzhang/desk/net",
+  "bobzhang/desk/session",
 }
 
 // Values

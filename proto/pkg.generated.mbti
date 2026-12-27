@@ -1,9 +1,9 @@
 // Generated file, DON'T EDIT IT
-package "desk/proto"
+package "bobzhang/desk/proto"
 
 import {
+  "bobzhang/desk/protobuf",
   "moonbitlang/core/debug",
-  "moonbitlang/protobuf",
 }
 
 // Values
@@ -31,10 +31,10 @@ pub fn AudioFormat::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) 
 pub fn AudioFormat::size_of(Self) -> UInt32
 pub fn AudioFormat::to_repr(Self) -> @debug.Repr
 pub fn AudioFormat::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for AudioFormat
 pub impl @protobuf.Read for AudioFormat
 pub impl @protobuf.Sized for AudioFormat
 pub impl @protobuf.Write for AudioFormat
+pub impl Default for AudioFormat
 
 #derive(Eq, @debug.Debug)
 pub(all) struct AudioFrame {
@@ -52,10 +52,10 @@ pub fn AudioFrame::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn AudioFrame::size_of(Self) -> UInt32
 pub fn AudioFrame::to_repr(Self) -> @debug.Repr
 pub fn AudioFrame::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for AudioFrame
 pub impl @protobuf.Read for AudioFrame
 pub impl @protobuf.Sized for AudioFrame
 pub impl @protobuf.Write for AudioFrame
+pub impl Default for AudioFrame
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Auth2FA {
@@ -75,10 +75,10 @@ pub fn Auth2FA::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> S
 pub fn Auth2FA::size_of(Self) -> UInt32
 pub fn Auth2FA::to_repr(Self) -> @debug.Repr
 pub fn Auth2FA::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for Auth2FA
 pub impl @protobuf.Read for Auth2FA
 pub impl @protobuf.Sized for Auth2FA
 pub impl @protobuf.Write for Auth2FA
+pub impl Default for Auth2FA
 
 #derive(Eq, @debug.Debug)
 pub(all) struct BackNotification {
@@ -98,10 +98,10 @@ pub fn BackNotification::read_with_limit(@protobuf.LimitedReader[&@protobuf.Read
 pub fn BackNotification::size_of(Self) -> UInt32
 pub fn BackNotification::to_repr(Self) -> @debug.Repr
 pub fn BackNotification::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for BackNotification
 pub impl @protobuf.Read for BackNotification
 pub impl @protobuf.Sized for BackNotification
 pub impl @protobuf.Write for BackNotification
+pub impl Default for BackNotification
 
 #derive(Eq, @debug.Debug)
 pub(all) enum BackNotification_BlockInputState {
@@ -121,8 +121,8 @@ pub fn BackNotification_BlockInputState::not_equal(Self, Self) -> Bool
 pub fn BackNotification_BlockInputState::size_of(Self) -> UInt32
 pub fn BackNotification_BlockInputState::to_enum(Self) -> @protobuf.Enum
 pub fn BackNotification_BlockInputState::to_repr(Self) -> @debug.Repr
-pub impl Default for BackNotification_BlockInputState
 pub impl @protobuf.Sized for BackNotification_BlockInputState
+pub impl Default for BackNotification_BlockInputState
 
 #derive(Eq, @debug.Debug)
 pub(all) enum BackNotification_PrivacyModeState {
@@ -148,8 +148,8 @@ pub fn BackNotification_PrivacyModeState::not_equal(Self, Self) -> Bool
 pub fn BackNotification_PrivacyModeState::size_of(Self) -> UInt32
 pub fn BackNotification_PrivacyModeState::to_enum(Self) -> @protobuf.Enum
 pub fn BackNotification_PrivacyModeState::to_repr(Self) -> @debug.Repr
-pub impl Default for BackNotification_PrivacyModeState
 pub impl @protobuf.Sized for BackNotification_PrivacyModeState
+pub impl Default for BackNotification_PrivacyModeState
 
 #derive(Eq, @debug.Debug)
 pub(all) enum BackNotification_Union {
@@ -183,10 +183,10 @@ pub fn CaptureDisplays::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reade
 pub fn CaptureDisplays::size_of(Self) -> UInt32
 pub fn CaptureDisplays::to_repr(Self) -> @debug.Repr
 pub fn CaptureDisplays::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CaptureDisplays
 pub impl @protobuf.Read for CaptureDisplays
 pub impl @protobuf.Sized for CaptureDisplays
 pub impl @protobuf.Write for CaptureDisplays
+pub impl Default for CaptureDisplays
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ChatMessage {
@@ -204,10 +204,10 @@ pub fn ChatMessage::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) 
 pub fn ChatMessage::size_of(Self) -> UInt32
 pub fn ChatMessage::to_repr(Self) -> @debug.Repr
 pub fn ChatMessage::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ChatMessage
 pub impl @protobuf.Read for ChatMessage
 pub impl @protobuf.Sized for ChatMessage
 pub impl @protobuf.Write for ChatMessage
+pub impl Default for ChatMessage
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Chroma {
@@ -224,8 +224,8 @@ pub fn Chroma::not_equal(Self, Self) -> Bool
 pub fn Chroma::size_of(Self) -> UInt32
 pub fn Chroma::to_enum(Self) -> @protobuf.Enum
 pub fn Chroma::to_repr(Self) -> @debug.Repr
-pub impl Default for Chroma
 pub impl @protobuf.Sized for Chroma
+pub impl Default for Chroma
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Clipboard {
@@ -248,10 +248,10 @@ pub fn Clipboard::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) ->
 pub fn Clipboard::size_of(Self) -> UInt32
 pub fn Clipboard::to_repr(Self) -> @debug.Repr
 pub fn Clipboard::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for Clipboard
 pub impl @protobuf.Read for Clipboard
 pub impl @protobuf.Sized for Clipboard
 pub impl @protobuf.Write for Clipboard
+pub impl Default for Clipboard
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ClipboardFormat {
@@ -273,8 +273,8 @@ pub fn ClipboardFormat::not_equal(Self, Self) -> Bool
 pub fn ClipboardFormat::size_of(Self) -> UInt32
 pub fn ClipboardFormat::to_enum(Self) -> @protobuf.Enum
 pub fn ClipboardFormat::to_repr(Self) -> @debug.Repr
-pub impl Default for ClipboardFormat
 pub impl @protobuf.Sized for ClipboardFormat
+pub impl Default for ClipboardFormat
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Cliprdr {
@@ -292,10 +292,10 @@ pub fn Cliprdr::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> S
 pub fn Cliprdr::size_of(Self) -> UInt32
 pub fn Cliprdr::to_repr(Self) -> @debug.Repr
 pub fn Cliprdr::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for Cliprdr
 pub impl @protobuf.Read for Cliprdr
 pub impl @protobuf.Sized for Cliprdr
 pub impl @protobuf.Write for Cliprdr
+pub impl Default for Cliprdr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrFile {
@@ -314,10 +314,10 @@ pub fn CliprdrFile::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) 
 pub fn CliprdrFile::size_of(Self) -> UInt32
 pub fn CliprdrFile::to_repr(Self) -> @debug.Repr
 pub fn CliprdrFile::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrFile
 pub impl @protobuf.Read for CliprdrFile
 pub impl @protobuf.Sized for CliprdrFile
 pub impl @protobuf.Write for CliprdrFile
+pub impl Default for CliprdrFile
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrFileContentsRequest {
@@ -342,10 +342,10 @@ pub fn CliprdrFileContentsRequest::read_with_limit(@protobuf.LimitedReader[&@pro
 pub fn CliprdrFileContentsRequest::size_of(Self) -> UInt32
 pub fn CliprdrFileContentsRequest::to_repr(Self) -> @debug.Repr
 pub fn CliprdrFileContentsRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrFileContentsRequest
 pub impl @protobuf.Read for CliprdrFileContentsRequest
 pub impl @protobuf.Sized for CliprdrFileContentsRequest
 pub impl @protobuf.Write for CliprdrFileContentsRequest
+pub impl Default for CliprdrFileContentsRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrFileContentsResponse {
@@ -365,10 +365,10 @@ pub fn CliprdrFileContentsResponse::read_with_limit(@protobuf.LimitedReader[&@pr
 pub fn CliprdrFileContentsResponse::size_of(Self) -> UInt32
 pub fn CliprdrFileContentsResponse::to_repr(Self) -> @debug.Repr
 pub fn CliprdrFileContentsResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrFileContentsResponse
 pub impl @protobuf.Read for CliprdrFileContentsResponse
 pub impl @protobuf.Sized for CliprdrFileContentsResponse
 pub impl @protobuf.Write for CliprdrFileContentsResponse
+pub impl Default for CliprdrFileContentsResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrFiles {
@@ -386,10 +386,10 @@ pub fn CliprdrFiles::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn CliprdrFiles::size_of(Self) -> UInt32
 pub fn CliprdrFiles::to_repr(Self) -> @debug.Repr
 pub fn CliprdrFiles::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrFiles
 pub impl @protobuf.Read for CliprdrFiles
 pub impl @protobuf.Sized for CliprdrFiles
 pub impl @protobuf.Write for CliprdrFiles
+pub impl Default for CliprdrFiles
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrFormat {
@@ -408,10 +408,10 @@ pub fn CliprdrFormat::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn CliprdrFormat::size_of(Self) -> UInt32
 pub fn CliprdrFormat::to_repr(Self) -> @debug.Repr
 pub fn CliprdrFormat::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrFormat
 pub impl @protobuf.Read for CliprdrFormat
 pub impl @protobuf.Sized for CliprdrFormat
 pub impl @protobuf.Write for CliprdrFormat
+pub impl Default for CliprdrFormat
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrMonitorReady {
@@ -428,10 +428,10 @@ pub fn CliprdrMonitorReady::read_with_limit(@protobuf.LimitedReader[&@protobuf.R
 pub fn CliprdrMonitorReady::size_of(Self) -> UInt32
 pub fn CliprdrMonitorReady::to_repr(Self) -> @debug.Repr
 pub fn CliprdrMonitorReady::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrMonitorReady
 pub impl @protobuf.Read for CliprdrMonitorReady
 pub impl @protobuf.Sized for CliprdrMonitorReady
 pub impl @protobuf.Write for CliprdrMonitorReady
+pub impl Default for CliprdrMonitorReady
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrServerFormatDataRequest {
@@ -449,10 +449,10 @@ pub fn CliprdrServerFormatDataRequest::read_with_limit(@protobuf.LimitedReader[&
 pub fn CliprdrServerFormatDataRequest::size_of(Self) -> UInt32
 pub fn CliprdrServerFormatDataRequest::to_repr(Self) -> @debug.Repr
 pub fn CliprdrServerFormatDataRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrServerFormatDataRequest
 pub impl @protobuf.Read for CliprdrServerFormatDataRequest
 pub impl @protobuf.Sized for CliprdrServerFormatDataRequest
 pub impl @protobuf.Write for CliprdrServerFormatDataRequest
+pub impl Default for CliprdrServerFormatDataRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrServerFormatDataResponse {
@@ -471,10 +471,10 @@ pub fn CliprdrServerFormatDataResponse::read_with_limit(@protobuf.LimitedReader[
 pub fn CliprdrServerFormatDataResponse::size_of(Self) -> UInt32
 pub fn CliprdrServerFormatDataResponse::to_repr(Self) -> @debug.Repr
 pub fn CliprdrServerFormatDataResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrServerFormatDataResponse
 pub impl @protobuf.Read for CliprdrServerFormatDataResponse
 pub impl @protobuf.Sized for CliprdrServerFormatDataResponse
 pub impl @protobuf.Write for CliprdrServerFormatDataResponse
+pub impl Default for CliprdrServerFormatDataResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrServerFormatList {
@@ -492,10 +492,10 @@ pub fn CliprdrServerFormatList::read_with_limit(@protobuf.LimitedReader[&@protob
 pub fn CliprdrServerFormatList::size_of(Self) -> UInt32
 pub fn CliprdrServerFormatList::to_repr(Self) -> @debug.Repr
 pub fn CliprdrServerFormatList::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrServerFormatList
 pub impl @protobuf.Read for CliprdrServerFormatList
 pub impl @protobuf.Sized for CliprdrServerFormatList
 pub impl @protobuf.Write for CliprdrServerFormatList
+pub impl Default for CliprdrServerFormatList
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrServerFormatListResponse {
@@ -513,10 +513,10 @@ pub fn CliprdrServerFormatListResponse::read_with_limit(@protobuf.LimitedReader[
 pub fn CliprdrServerFormatListResponse::size_of(Self) -> UInt32
 pub fn CliprdrServerFormatListResponse::to_repr(Self) -> @debug.Repr
 pub fn CliprdrServerFormatListResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrServerFormatListResponse
 pub impl @protobuf.Read for CliprdrServerFormatListResponse
 pub impl @protobuf.Sized for CliprdrServerFormatListResponse
 pub impl @protobuf.Write for CliprdrServerFormatListResponse
+pub impl Default for CliprdrServerFormatListResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CliprdrTryEmpty {
@@ -533,10 +533,10 @@ pub fn CliprdrTryEmpty::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reade
 pub fn CliprdrTryEmpty::size_of(Self) -> UInt32
 pub fn CliprdrTryEmpty::to_repr(Self) -> @debug.Repr
 pub fn CliprdrTryEmpty::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CliprdrTryEmpty
 pub impl @protobuf.Read for CliprdrTryEmpty
 pub impl @protobuf.Sized for CliprdrTryEmpty
 pub impl @protobuf.Write for CliprdrTryEmpty
+pub impl Default for CliprdrTryEmpty
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Cliprdr_Union {
@@ -575,10 +575,10 @@ pub fn CloseTerminal::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn CloseTerminal::size_of(Self) -> UInt32
 pub fn CloseTerminal::to_repr(Self) -> @debug.Repr
 pub fn CloseTerminal::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CloseTerminal
 pub impl @protobuf.Read for CloseTerminal
 pub impl @protobuf.Sized for CloseTerminal
 pub impl @protobuf.Write for CloseTerminal
+pub impl Default for CloseTerminal
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CodecAbility {
@@ -600,10 +600,10 @@ pub fn CodecAbility::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn CodecAbility::size_of(Self) -> UInt32
 pub fn CodecAbility::to_repr(Self) -> @debug.Repr
 pub fn CodecAbility::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CodecAbility
 pub impl @protobuf.Read for CodecAbility
 pub impl @protobuf.Sized for CodecAbility
 pub impl @protobuf.Write for CodecAbility
+pub impl Default for CodecAbility
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ConfigUpdate {
@@ -622,10 +622,10 @@ pub fn ConfigUpdate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn ConfigUpdate::size_of(Self) -> UInt32
 pub fn ConfigUpdate::to_repr(Self) -> @debug.Repr
 pub fn ConfigUpdate::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ConfigUpdate
 pub impl @protobuf.Read for ConfigUpdate
 pub impl @protobuf.Sized for ConfigUpdate
 pub impl @protobuf.Write for ConfigUpdate
+pub impl Default for ConfigUpdate
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ConnType {
@@ -646,8 +646,8 @@ pub fn ConnType::not_equal(Self, Self) -> Bool
 pub fn ConnType::size_of(Self) -> UInt32
 pub fn ConnType::to_enum(Self) -> @protobuf.Enum
 pub fn ConnType::to_repr(Self) -> @debug.Repr
-pub impl Default for ConnType
 pub impl @protobuf.Sized for ConnType
+pub impl Default for ConnType
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ControlKey {
@@ -744,8 +744,8 @@ pub fn ControlKey::not_equal(Self, Self) -> Bool
 pub fn ControlKey::size_of(Self) -> UInt32
 pub fn ControlKey::to_enum(Self) -> @protobuf.Enum
 pub fn ControlKey::to_repr(Self) -> @debug.Repr
-pub impl Default for ControlKey
 pub impl @protobuf.Sized for ControlKey
+pub impl Default for ControlKey
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ControlPermissions {
@@ -763,10 +763,10 @@ pub fn ControlPermissions::read_with_limit(@protobuf.LimitedReader[&@protobuf.Re
 pub fn ControlPermissions::size_of(Self) -> UInt32
 pub fn ControlPermissions::to_repr(Self) -> @debug.Repr
 pub fn ControlPermissions::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ControlPermissions
 pub impl @protobuf.Read for ControlPermissions
 pub impl @protobuf.Sized for ControlPermissions
 pub impl @protobuf.Write for ControlPermissions
+pub impl Default for ControlPermissions
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ControlPermissions_Permission {
@@ -795,8 +795,8 @@ pub fn ControlPermissions_Permission::not_equal(Self, Self) -> Bool
 pub fn ControlPermissions_Permission::size_of(Self) -> UInt32
 pub fn ControlPermissions_Permission::to_enum(Self) -> @protobuf.Enum
 pub fn ControlPermissions_Permission::to_repr(Self) -> @debug.Repr
-pub impl Default for ControlPermissions_Permission
 pub impl @protobuf.Sized for ControlPermissions_Permission
+pub impl Default for ControlPermissions_Permission
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ControlledContext {
@@ -814,10 +814,10 @@ pub fn ControlledContext::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn ControlledContext::size_of(Self) -> UInt32
 pub fn ControlledContext::to_repr(Self) -> @debug.Repr
 pub fn ControlledContext::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ControlledContext
 pub impl @protobuf.Read for ControlledContext
 pub impl @protobuf.Sized for ControlledContext
 pub impl @protobuf.Write for ControlledContext
+pub impl Default for ControlledContext
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CursorData {
@@ -840,10 +840,10 @@ pub fn CursorData::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn CursorData::size_of(Self) -> UInt32
 pub fn CursorData::to_repr(Self) -> @debug.Repr
 pub fn CursorData::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CursorData
 pub impl @protobuf.Read for CursorData
 pub impl @protobuf.Sized for CursorData
 pub impl @protobuf.Write for CursorData
+pub impl Default for CursorData
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CursorPosition {
@@ -862,10 +862,10 @@ pub fn CursorPosition::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn CursorPosition::size_of(Self) -> UInt32
 pub fn CursorPosition::to_repr(Self) -> @debug.Repr
 pub fn CursorPosition::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for CursorPosition
 pub impl @protobuf.Read for CursorPosition
 pub impl @protobuf.Sized for CursorPosition
 pub impl @protobuf.Write for CursorPosition
+pub impl Default for CursorPosition
 
 #derive(Eq, @debug.Debug)
 pub(all) struct DisplayInfo {
@@ -891,10 +891,10 @@ pub fn DisplayInfo::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) 
 pub fn DisplayInfo::size_of(Self) -> UInt32
 pub fn DisplayInfo::to_repr(Self) -> @debug.Repr
 pub fn DisplayInfo::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for DisplayInfo
 pub impl @protobuf.Read for DisplayInfo
 pub impl @protobuf.Sized for DisplayInfo
 pub impl @protobuf.Write for DisplayInfo
+pub impl Default for DisplayInfo
 
 #derive(Eq, @debug.Debug)
 pub(all) struct DisplayResolution {
@@ -913,10 +913,10 @@ pub fn DisplayResolution::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn DisplayResolution::size_of(Self) -> UInt32
 pub fn DisplayResolution::to_repr(Self) -> @debug.Repr
 pub fn DisplayResolution::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for DisplayResolution
 pub impl @protobuf.Read for DisplayResolution
 pub impl @protobuf.Sized for DisplayResolution
 pub impl @protobuf.Write for DisplayResolution
+pub impl Default for DisplayResolution
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ElevationRequest {
@@ -934,10 +934,10 @@ pub fn ElevationRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Read
 pub fn ElevationRequest::size_of(Self) -> UInt32
 pub fn ElevationRequest::to_repr(Self) -> @debug.Repr
 pub fn ElevationRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ElevationRequest
 pub impl @protobuf.Read for ElevationRequest
 pub impl @protobuf.Sized for ElevationRequest
 pub impl @protobuf.Write for ElevationRequest
+pub impl Default for ElevationRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ElevationRequestWithLogon {
@@ -956,10 +956,10 @@ pub fn ElevationRequestWithLogon::read_with_limit(@protobuf.LimitedReader[&@prot
 pub fn ElevationRequestWithLogon::size_of(Self) -> UInt32
 pub fn ElevationRequestWithLogon::to_repr(Self) -> @debug.Repr
 pub fn ElevationRequestWithLogon::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ElevationRequestWithLogon
 pub impl @protobuf.Read for ElevationRequestWithLogon
 pub impl @protobuf.Sized for ElevationRequestWithLogon
 pub impl @protobuf.Write for ElevationRequestWithLogon
+pub impl Default for ElevationRequestWithLogon
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ElevationRequest_Union {
@@ -993,10 +993,10 @@ pub fn EncodedVideoFrame::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn EncodedVideoFrame::size_of(Self) -> UInt32
 pub fn EncodedVideoFrame::to_repr(Self) -> @debug.Repr
 pub fn EncodedVideoFrame::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for EncodedVideoFrame
 pub impl @protobuf.Read for EncodedVideoFrame
 pub impl @protobuf.Sized for EncodedVideoFrame
 pub impl @protobuf.Write for EncodedVideoFrame
+pub impl Default for EncodedVideoFrame
 
 #derive(Eq, @debug.Debug)
 pub(all) struct EncodedVideoFrames {
@@ -1014,10 +1014,10 @@ pub fn EncodedVideoFrames::read_with_limit(@protobuf.LimitedReader[&@protobuf.Re
 pub fn EncodedVideoFrames::size_of(Self) -> UInt32
 pub fn EncodedVideoFrames::to_repr(Self) -> @debug.Repr
 pub fn EncodedVideoFrames::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for EncodedVideoFrames
 pub impl @protobuf.Read for EncodedVideoFrames
 pub impl @protobuf.Sized for EncodedVideoFrames
 pub impl @protobuf.Write for EncodedVideoFrames
+pub impl Default for EncodedVideoFrames
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Features {
@@ -1037,10 +1037,10 @@ pub fn Features::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> 
 pub fn Features::size_of(Self) -> UInt32
 pub fn Features::to_repr(Self) -> @debug.Repr
 pub fn Features::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for Features
 pub impl @protobuf.Read for Features
 pub impl @protobuf.Sized for Features
 pub impl @protobuf.Write for Features
+pub impl Default for Features
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FetchLocalAddr {
@@ -1062,10 +1062,10 @@ pub fn FetchLocalAddr::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn FetchLocalAddr::size_of(Self) -> UInt32
 pub fn FetchLocalAddr::to_repr(Self) -> @debug.Repr
 pub fn FetchLocalAddr::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FetchLocalAddr
 pub impl @protobuf.Read for FetchLocalAddr
 pub impl @protobuf.Sized for FetchLocalAddr
 pub impl @protobuf.Write for FetchLocalAddr
+pub impl Default for FetchLocalAddr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileAction {
@@ -1083,10 +1083,10 @@ pub fn FileAction::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn FileAction::size_of(Self) -> UInt32
 pub fn FileAction::to_repr(Self) -> @debug.Repr
 pub fn FileAction::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileAction
 pub impl @protobuf.Read for FileAction
 pub impl @protobuf.Sized for FileAction
 pub impl @protobuf.Write for FileAction
+pub impl Default for FileAction
 
 #derive(Eq, @debug.Debug)
 pub(all) enum FileAction_Union {
@@ -1128,10 +1128,10 @@ pub fn FileDirCreate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn FileDirCreate::size_of(Self) -> UInt32
 pub fn FileDirCreate::to_repr(Self) -> @debug.Repr
 pub fn FileDirCreate::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileDirCreate
 pub impl @protobuf.Read for FileDirCreate
 pub impl @protobuf.Sized for FileDirCreate
 pub impl @protobuf.Write for FileDirCreate
+pub impl Default for FileDirCreate
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileDirectory {
@@ -1151,10 +1151,10 @@ pub fn FileDirectory::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn FileDirectory::size_of(Self) -> UInt32
 pub fn FileDirectory::to_repr(Self) -> @debug.Repr
 pub fn FileDirectory::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileDirectory
 pub impl @protobuf.Read for FileDirectory
 pub impl @protobuf.Sized for FileDirectory
 pub impl @protobuf.Write for FileDirectory
+pub impl Default for FileDirectory
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileEntry {
@@ -1176,10 +1176,10 @@ pub fn FileEntry::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) ->
 pub fn FileEntry::size_of(Self) -> UInt32
 pub fn FileEntry::to_repr(Self) -> @debug.Repr
 pub fn FileEntry::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileEntry
 pub impl @protobuf.Read for FileEntry
 pub impl @protobuf.Sized for FileEntry
 pub impl @protobuf.Write for FileEntry
+pub impl Default for FileEntry
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileRemoveDir {
@@ -1199,10 +1199,10 @@ pub fn FileRemoveDir::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn FileRemoveDir::size_of(Self) -> UInt32
 pub fn FileRemoveDir::to_repr(Self) -> @debug.Repr
 pub fn FileRemoveDir::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileRemoveDir
 pub impl @protobuf.Read for FileRemoveDir
 pub impl @protobuf.Sized for FileRemoveDir
 pub impl @protobuf.Write for FileRemoveDir
+pub impl Default for FileRemoveDir
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileRemoveFile {
@@ -1222,10 +1222,10 @@ pub fn FileRemoveFile::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn FileRemoveFile::size_of(Self) -> UInt32
 pub fn FileRemoveFile::to_repr(Self) -> @debug.Repr
 pub fn FileRemoveFile::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileRemoveFile
 pub impl @protobuf.Read for FileRemoveFile
 pub impl @protobuf.Sized for FileRemoveFile
 pub impl @protobuf.Write for FileRemoveFile
+pub impl Default for FileRemoveFile
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileRename {
@@ -1245,10 +1245,10 @@ pub fn FileRename::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn FileRename::size_of(Self) -> UInt32
 pub fn FileRename::to_repr(Self) -> @debug.Repr
 pub fn FileRename::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileRename
 pub impl @protobuf.Read for FileRename
 pub impl @protobuf.Sized for FileRename
 pub impl @protobuf.Write for FileRename
+pub impl Default for FileRename
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileResponse {
@@ -1266,10 +1266,10 @@ pub fn FileResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn FileResponse::size_of(Self) -> UInt32
 pub fn FileResponse::to_repr(Self) -> @debug.Repr
 pub fn FileResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileResponse
 pub impl @protobuf.Read for FileResponse
 pub impl @protobuf.Sized for FileResponse
 pub impl @protobuf.Write for FileResponse
+pub impl Default for FileResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) enum FileResponse_Union {
@@ -1306,10 +1306,10 @@ pub fn FileTransfer::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn FileTransfer::size_of(Self) -> UInt32
 pub fn FileTransfer::to_repr(Self) -> @debug.Repr
 pub fn FileTransfer::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileTransfer
 pub impl @protobuf.Read for FileTransfer
 pub impl @protobuf.Sized for FileTransfer
 pub impl @protobuf.Write for FileTransfer
+pub impl Default for FileTransfer
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileTransferBlock {
@@ -1331,10 +1331,10 @@ pub fn FileTransferBlock::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn FileTransferBlock::size_of(Self) -> UInt32
 pub fn FileTransferBlock::to_repr(Self) -> @debug.Repr
 pub fn FileTransferBlock::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileTransferBlock
 pub impl @protobuf.Read for FileTransferBlock
 pub impl @protobuf.Sized for FileTransferBlock
 pub impl @protobuf.Write for FileTransferBlock
+pub impl Default for FileTransferBlock
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileTransferCancel {
@@ -1352,10 +1352,10 @@ pub fn FileTransferCancel::read_with_limit(@protobuf.LimitedReader[&@protobuf.Re
 pub fn FileTransferCancel::size_of(Self) -> UInt32
 pub fn FileTransferCancel::to_repr(Self) -> @debug.Repr
 pub fn FileTransferCancel::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileTransferCancel
 pub impl @protobuf.Read for FileTransferCancel
 pub impl @protobuf.Sized for FileTransferCancel
 pub impl @protobuf.Write for FileTransferCancel
+pub impl Default for FileTransferCancel
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileTransferDigest {
@@ -1380,10 +1380,10 @@ pub fn FileTransferDigest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Re
 pub fn FileTransferDigest::size_of(Self) -> UInt32
 pub fn FileTransferDigest::to_repr(Self) -> @debug.Repr
 pub fn FileTransferDigest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileTransferDigest
 pub impl @protobuf.Read for FileTransferDigest
 pub impl @protobuf.Sized for FileTransferDigest
 pub impl @protobuf.Write for FileTransferDigest
+pub impl Default for FileTransferDigest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileTransferDone {
@@ -1402,10 +1402,10 @@ pub fn FileTransferDone::read_with_limit(@protobuf.LimitedReader[&@protobuf.Read
 pub fn FileTransferDone::size_of(Self) -> UInt32
 pub fn FileTransferDone::to_repr(Self) -> @debug.Repr
 pub fn FileTransferDone::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileTransferDone
 pub impl @protobuf.Read for FileTransferDone
 pub impl @protobuf.Sized for FileTransferDone
 pub impl @protobuf.Write for FileTransferDone
+pub impl Default for FileTransferDone
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileTransferError {
@@ -1426,10 +1426,10 @@ pub fn FileTransferError::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn FileTransferError::size_of(Self) -> UInt32
 pub fn FileTransferError::to_repr(Self) -> @debug.Repr
 pub fn FileTransferError::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileTransferError
 pub impl @protobuf.Read for FileTransferError
 pub impl @protobuf.Sized for FileTransferError
 pub impl @protobuf.Write for FileTransferError
+pub impl Default for FileTransferError
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileTransferReceiveRequest {
@@ -1451,10 +1451,10 @@ pub fn FileTransferReceiveRequest::read_with_limit(@protobuf.LimitedReader[&@pro
 pub fn FileTransferReceiveRequest::size_of(Self) -> UInt32
 pub fn FileTransferReceiveRequest::to_repr(Self) -> @debug.Repr
 pub fn FileTransferReceiveRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileTransferReceiveRequest
 pub impl @protobuf.Read for FileTransferReceiveRequest
 pub impl @protobuf.Sized for FileTransferReceiveRequest
 pub impl @protobuf.Write for FileTransferReceiveRequest
+pub impl Default for FileTransferReceiveRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FileTransferSendConfirmRequest {
@@ -1474,10 +1474,10 @@ pub fn FileTransferSendConfirmRequest::read_with_limit(@protobuf.LimitedReader[&
 pub fn FileTransferSendConfirmRequest::size_of(Self) -> UInt32
 pub fn FileTransferSendConfirmRequest::to_repr(Self) -> @debug.Repr
 pub fn FileTransferSendConfirmRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileTransferSendConfirmRequest
 pub impl @protobuf.Read for FileTransferSendConfirmRequest
 pub impl @protobuf.Sized for FileTransferSendConfirmRequest
 pub impl @protobuf.Write for FileTransferSendConfirmRequest
+pub impl Default for FileTransferSendConfirmRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) enum FileTransferSendConfirmRequest_Union {
@@ -1514,10 +1514,10 @@ pub fn FileTransferSendRequest::read_with_limit(@protobuf.LimitedReader[&@protob
 pub fn FileTransferSendRequest::size_of(Self) -> UInt32
 pub fn FileTransferSendRequest::to_repr(Self) -> @debug.Repr
 pub fn FileTransferSendRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for FileTransferSendRequest
 pub impl @protobuf.Read for FileTransferSendRequest
 pub impl @protobuf.Sized for FileTransferSendRequest
 pub impl @protobuf.Write for FileTransferSendRequest
+pub impl Default for FileTransferSendRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) enum FileTransferSendRequest_FileType {
@@ -1534,8 +1534,8 @@ pub fn FileTransferSendRequest_FileType::not_equal(Self, Self) -> Bool
 pub fn FileTransferSendRequest_FileType::size_of(Self) -> UInt32
 pub fn FileTransferSendRequest_FileType::to_enum(Self) -> @protobuf.Enum
 pub fn FileTransferSendRequest_FileType::to_repr(Self) -> @debug.Repr
-pub impl Default for FileTransferSendRequest_FileType
 pub impl @protobuf.Sized for FileTransferSendRequest_FileType
+pub impl Default for FileTransferSendRequest_FileType
 
 #derive(Eq, @debug.Debug)
 pub(all) enum FileType {
@@ -1555,8 +1555,8 @@ pub fn FileType::not_equal(Self, Self) -> Bool
 pub fn FileType::size_of(Self) -> UInt32
 pub fn FileType::to_enum(Self) -> @protobuf.Enum
 pub fn FileType::to_repr(Self) -> @debug.Repr
-pub impl Default for FileType
 pub impl @protobuf.Sized for FileType
+pub impl Default for FileType
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Hash {
@@ -1575,10 +1575,10 @@ pub fn Hash::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self
 pub fn Hash::size_of(Self) -> UInt32
 pub fn Hash::to_repr(Self) -> @debug.Repr
 pub fn Hash::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for Hash
 pub impl @protobuf.Read for Hash
 pub impl @protobuf.Sized for Hash
 pub impl @protobuf.Write for Hash
+pub impl Default for Hash
 
 #derive(Eq, @debug.Debug)
 pub(all) struct HeaderEntry {
@@ -1597,10 +1597,10 @@ pub fn HeaderEntry::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) 
 pub fn HeaderEntry::size_of(Self) -> UInt32
 pub fn HeaderEntry::to_repr(Self) -> @debug.Repr
 pub fn HeaderEntry::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for HeaderEntry
 pub impl @protobuf.Read for HeaderEntry
 pub impl @protobuf.Sized for HeaderEntry
 pub impl @protobuf.Write for HeaderEntry
+pub impl Default for HeaderEntry
 
 #derive(Eq, @debug.Debug)
 pub(all) struct HealthCheck {
@@ -1618,10 +1618,10 @@ pub fn HealthCheck::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) 
 pub fn HealthCheck::size_of(Self) -> UInt32
 pub fn HealthCheck::to_repr(Self) -> @debug.Repr
 pub fn HealthCheck::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for HealthCheck
 pub impl @protobuf.Read for HealthCheck
 pub impl @protobuf.Sized for HealthCheck
 pub impl @protobuf.Write for HealthCheck
+pub impl Default for HealthCheck
 
 #derive(Eq, @debug.Debug)
 pub(all) struct HttpProxyRequest {
@@ -1642,10 +1642,10 @@ pub fn HttpProxyRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Read
 pub fn HttpProxyRequest::size_of(Self) -> UInt32
 pub fn HttpProxyRequest::to_repr(Self) -> @debug.Repr
 pub fn HttpProxyRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for HttpProxyRequest
 pub impl @protobuf.Read for HttpProxyRequest
 pub impl @protobuf.Sized for HttpProxyRequest
 pub impl @protobuf.Write for HttpProxyRequest
+pub impl Default for HttpProxyRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct HttpProxyResponse {
@@ -1666,10 +1666,10 @@ pub fn HttpProxyResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn HttpProxyResponse::size_of(Self) -> UInt32
 pub fn HttpProxyResponse::to_repr(Self) -> @debug.Repr
 pub fn HttpProxyResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for HttpProxyResponse
 pub impl @protobuf.Read for HttpProxyResponse
 pub impl @protobuf.Sized for HttpProxyResponse
 pub impl @protobuf.Write for HttpProxyResponse
+pub impl Default for HttpProxyResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct IceCandidate {
@@ -1690,10 +1690,10 @@ pub fn IceCandidate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn IceCandidate::size_of(Self) -> UInt32
 pub fn IceCandidate::to_repr(Self) -> @debug.Repr
 pub fn IceCandidate::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for IceCandidate
 pub impl @protobuf.Read for IceCandidate
 pub impl @protobuf.Sized for IceCandidate
 pub impl @protobuf.Write for IceCandidate
+pub impl Default for IceCandidate
 
 #derive(Eq, @debug.Debug)
 pub(all) struct IdPk {
@@ -1714,10 +1714,10 @@ pub fn IdPk::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self
 pub fn IdPk::size_of(Self) -> UInt32
 pub fn IdPk::to_repr(Self) -> @debug.Repr
 pub fn IdPk::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for IdPk
 pub impl @protobuf.Read for IdPk
 pub impl @protobuf.Sized for IdPk
 pub impl @protobuf.Write for IdPk
+pub impl Default for IdPk
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ImageQuality {
@@ -1736,8 +1736,8 @@ pub fn ImageQuality::not_equal(Self, Self) -> Bool
 pub fn ImageQuality::size_of(Self) -> UInt32
 pub fn ImageQuality::to_enum(Self) -> @protobuf.Enum
 pub fn ImageQuality::to_repr(Self) -> @debug.Repr
-pub impl Default for ImageQuality
 pub impl @protobuf.Sized for ImageQuality
+pub impl Default for ImageQuality
 
 #derive(Eq, @debug.Debug)
 pub(all) struct KeyEvent {
@@ -1759,10 +1759,10 @@ pub fn KeyEvent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> 
 pub fn KeyEvent::size_of(Self) -> UInt32
 pub fn KeyEvent::to_repr(Self) -> @debug.Repr
 pub fn KeyEvent::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for KeyEvent
 pub impl @protobuf.Read for KeyEvent
 pub impl @protobuf.Sized for KeyEvent
 pub impl @protobuf.Write for KeyEvent
+pub impl Default for KeyEvent
 
 #derive(Eq, @debug.Debug)
 pub(all) enum KeyEvent_Union {
@@ -1799,10 +1799,10 @@ pub fn KeyExchange::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) 
 pub fn KeyExchange::size_of(Self) -> UInt32
 pub fn KeyExchange::to_repr(Self) -> @debug.Repr
 pub fn KeyExchange::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for KeyExchange
 pub impl @protobuf.Read for KeyExchange
 pub impl @protobuf.Sized for KeyExchange
 pub impl @protobuf.Write for KeyExchange
+pub impl Default for KeyExchange
 
 #derive(Eq, @debug.Debug)
 pub(all) enum KeyboardMode {
@@ -1821,8 +1821,8 @@ pub fn KeyboardMode::not_equal(Self, Self) -> Bool
 pub fn KeyboardMode::size_of(Self) -> UInt32
 pub fn KeyboardMode::to_enum(Self) -> @protobuf.Enum
 pub fn KeyboardMode::to_repr(Self) -> @debug.Repr
-pub impl Default for KeyboardMode
 pub impl @protobuf.Sized for KeyboardMode
+pub impl Default for KeyboardMode
 
 #derive(Eq, @debug.Debug)
 pub(all) struct KxParams {
@@ -1841,10 +1841,10 @@ pub fn KxParams::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> 
 pub fn KxParams::size_of(Self) -> UInt32
 pub fn KxParams::to_repr(Self) -> @debug.Repr
 pub fn KxParams::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for KxParams
 pub impl @protobuf.Read for KxParams
 pub impl @protobuf.Sized for KxParams
 pub impl @protobuf.Write for KxParams
+pub impl Default for KxParams
 
 #derive(Eq, @debug.Debug)
 pub(all) struct LocalAddr {
@@ -1867,10 +1867,10 @@ pub fn LocalAddr::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) ->
 pub fn LocalAddr::size_of(Self) -> UInt32
 pub fn LocalAddr::to_repr(Self) -> @debug.Repr
 pub fn LocalAddr::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for LocalAddr
 pub impl @protobuf.Read for LocalAddr
 pub impl @protobuf.Sized for LocalAddr
 pub impl @protobuf.Write for LocalAddr
+pub impl Default for LocalAddr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct LoginRequest {
@@ -1902,10 +1902,10 @@ pub fn LoginRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn LoginRequest::size_of(Self) -> UInt32
 pub fn LoginRequest::to_repr(Self) -> @debug.Repr
 pub fn LoginRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for LoginRequest
 pub impl @protobuf.Read for LoginRequest
 pub impl @protobuf.Sized for LoginRequest
 pub impl @protobuf.Write for LoginRequest
+pub impl Default for LoginRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) enum LoginRequest_Union {
@@ -1942,10 +1942,10 @@ pub fn LoginResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn LoginResponse::size_of(Self) -> UInt32
 pub fn LoginResponse::to_repr(Self) -> @debug.Repr
 pub fn LoginResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for LoginResponse
 pub impl @protobuf.Read for LoginResponse
 pub impl @protobuf.Sized for LoginResponse
 pub impl @protobuf.Write for LoginResponse
+pub impl Default for LoginResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) enum LoginResponse_Union {
@@ -1977,10 +1977,10 @@ pub fn Message::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> S
 pub fn Message::size_of(Self) -> UInt32
 pub fn Message::to_repr(Self) -> @debug.Repr
 pub fn Message::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for Message
 pub impl @protobuf.Read for Message
 pub impl @protobuf.Sized for Message
 pub impl @protobuf.Write for Message
+pub impl Default for Message
 
 #derive(Eq, @debug.Debug)
 pub(all) struct MessageBox {
@@ -2001,10 +2001,10 @@ pub fn MessageBox::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn MessageBox::size_of(Self) -> UInt32
 pub fn MessageBox::to_repr(Self) -> @debug.Repr
 pub fn MessageBox::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for MessageBox
 pub impl @protobuf.Read for MessageBox
 pub impl @protobuf.Sized for MessageBox
 pub impl @protobuf.Write for MessageBox
+pub impl Default for MessageBox
 
 #derive(Eq, @debug.Debug)
 pub(all) struct MessageQuery {
@@ -2022,10 +2022,10 @@ pub fn MessageQuery::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn MessageQuery::size_of(Self) -> UInt32
 pub fn MessageQuery::to_repr(Self) -> @debug.Repr
 pub fn MessageQuery::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for MessageQuery
 pub impl @protobuf.Read for MessageQuery
 pub impl @protobuf.Sized for MessageQuery
 pub impl @protobuf.Write for MessageQuery
+pub impl Default for MessageQuery
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Message_Union {
@@ -2087,10 +2087,10 @@ pub fn Misc::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self
 pub fn Misc::size_of(Self) -> UInt32
 pub fn Misc::to_repr(Self) -> @debug.Repr
 pub fn Misc::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for Misc
 pub impl @protobuf.Read for Misc
 pub impl @protobuf.Sized for Misc
 pub impl @protobuf.Write for Misc
+pub impl Default for Misc
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Misc_Union {
@@ -2157,10 +2157,10 @@ pub fn MouseEvent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn MouseEvent::size_of(Self) -> UInt32
 pub fn MouseEvent::to_repr(Self) -> @debug.Repr
 pub fn MouseEvent::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for MouseEvent
 pub impl @protobuf.Read for MouseEvent
 pub impl @protobuf.Sized for MouseEvent
 pub impl @protobuf.Write for MouseEvent
+pub impl Default for MouseEvent
 
 #derive(Eq, @debug.Debug)
 pub(all) struct MultiClipboards {
@@ -2178,10 +2178,10 @@ pub fn MultiClipboards::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reade
 pub fn MultiClipboards::size_of(Self) -> UInt32
 pub fn MultiClipboards::to_repr(Self) -> @debug.Repr
 pub fn MultiClipboards::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for MultiClipboards
 pub impl @protobuf.Read for MultiClipboards
 pub impl @protobuf.Sized for MultiClipboards
 pub impl @protobuf.Write for MultiClipboards
+pub impl Default for MultiClipboards
 
 #derive(Eq, @debug.Debug)
 pub(all) enum NatType {
@@ -2199,8 +2199,8 @@ pub fn NatType::not_equal(Self, Self) -> Bool
 pub fn NatType::size_of(Self) -> UInt32
 pub fn NatType::to_enum(Self) -> @protobuf.Enum
 pub fn NatType::to_repr(Self) -> @debug.Repr
-pub impl Default for NatType
 pub impl @protobuf.Sized for NatType
+pub impl Default for NatType
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OSLogin {
@@ -2219,10 +2219,10 @@ pub fn OSLogin::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> S
 pub fn OSLogin::size_of(Self) -> UInt32
 pub fn OSLogin::to_repr(Self) -> @debug.Repr
 pub fn OSLogin::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for OSLogin
 pub impl @protobuf.Read for OSLogin
 pub impl @protobuf.Sized for OSLogin
 pub impl @protobuf.Write for OSLogin
+pub impl Default for OSLogin
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OnlineRequest {
@@ -2241,10 +2241,10 @@ pub fn OnlineRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn OnlineRequest::size_of(Self) -> UInt32
 pub fn OnlineRequest::to_repr(Self) -> @debug.Repr
 pub fn OnlineRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for OnlineRequest
 pub impl @protobuf.Read for OnlineRequest
 pub impl @protobuf.Sized for OnlineRequest
 pub impl @protobuf.Write for OnlineRequest
+pub impl Default for OnlineRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OnlineResponse {
@@ -2262,10 +2262,10 @@ pub fn OnlineResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn OnlineResponse::size_of(Self) -> UInt32
 pub fn OnlineResponse::to_repr(Self) -> @debug.Repr
 pub fn OnlineResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for OnlineResponse
 pub impl @protobuf.Read for OnlineResponse
 pub impl @protobuf.Sized for OnlineResponse
 pub impl @protobuf.Write for OnlineResponse
+pub impl Default for OnlineResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OpenTerminal {
@@ -2285,10 +2285,10 @@ pub fn OpenTerminal::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn OpenTerminal::size_of(Self) -> UInt32
 pub fn OpenTerminal::to_repr(Self) -> @debug.Repr
 pub fn OpenTerminal::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for OpenTerminal
 pub impl @protobuf.Read for OpenTerminal
 pub impl @protobuf.Sized for OpenTerminal
 pub impl @protobuf.Write for OpenTerminal
+pub impl Default for OpenTerminal
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OptionMessage {
@@ -2322,10 +2322,10 @@ pub fn OptionMessage::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn OptionMessage::size_of(Self) -> UInt32
 pub fn OptionMessage::to_repr(Self) -> @debug.Repr
 pub fn OptionMessage::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for OptionMessage
 pub impl @protobuf.Read for OptionMessage
 pub impl @protobuf.Sized for OptionMessage
 pub impl @protobuf.Write for OptionMessage
+pub impl Default for OptionMessage
 
 #derive(Eq, @debug.Debug)
 pub(all) enum OptionMessage_BoolOption {
@@ -2343,8 +2343,8 @@ pub fn OptionMessage_BoolOption::not_equal(Self, Self) -> Bool
 pub fn OptionMessage_BoolOption::size_of(Self) -> UInt32
 pub fn OptionMessage_BoolOption::to_enum(Self) -> @protobuf.Enum
 pub fn OptionMessage_BoolOption::to_repr(Self) -> @debug.Repr
-pub impl Default for OptionMessage_BoolOption
 pub impl @protobuf.Sized for OptionMessage_BoolOption
+pub impl Default for OptionMessage_BoolOption
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PeerDiscovery {
@@ -2368,10 +2368,10 @@ pub fn PeerDiscovery::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn PeerDiscovery::size_of(Self) -> UInt32
 pub fn PeerDiscovery::to_repr(Self) -> @debug.Repr
 pub fn PeerDiscovery::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PeerDiscovery
 pub impl @protobuf.Read for PeerDiscovery
 pub impl @protobuf.Sized for PeerDiscovery
 pub impl @protobuf.Write for PeerDiscovery
+pub impl Default for PeerDiscovery
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PeerInfo {
@@ -2400,10 +2400,10 @@ pub fn PeerInfo::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> 
 pub fn PeerInfo::size_of(Self) -> UInt32
 pub fn PeerInfo::to_repr(Self) -> @debug.Repr
 pub fn PeerInfo::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PeerInfo
 pub impl @protobuf.Read for PeerInfo
 pub impl @protobuf.Sized for PeerInfo
 pub impl @protobuf.Write for PeerInfo
+pub impl Default for PeerInfo
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PermissionInfo {
@@ -2422,10 +2422,10 @@ pub fn PermissionInfo::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn PermissionInfo::size_of(Self) -> UInt32
 pub fn PermissionInfo::to_repr(Self) -> @debug.Repr
 pub fn PermissionInfo::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PermissionInfo
 pub impl @protobuf.Read for PermissionInfo
 pub impl @protobuf.Sized for PermissionInfo
 pub impl @protobuf.Write for PermissionInfo
+pub impl Default for PermissionInfo
 
 #derive(Eq, @debug.Debug)
 pub(all) enum PermissionInfo_Permission {
@@ -2448,8 +2448,8 @@ pub fn PermissionInfo_Permission::not_equal(Self, Self) -> Bool
 pub fn PermissionInfo_Permission::size_of(Self) -> UInt32
 pub fn PermissionInfo_Permission::to_enum(Self) -> @protobuf.Enum
 pub fn PermissionInfo_Permission::to_repr(Self) -> @debug.Repr
-pub impl Default for PermissionInfo_Permission
 pub impl @protobuf.Sized for PermissionInfo_Permission
+pub impl Default for PermissionInfo_Permission
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PluginFailure {
@@ -2469,10 +2469,10 @@ pub fn PluginFailure::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn PluginFailure::size_of(Self) -> UInt32
 pub fn PluginFailure::to_repr(Self) -> @debug.Repr
 pub fn PluginFailure::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PluginFailure
 pub impl @protobuf.Read for PluginFailure
 pub impl @protobuf.Sized for PluginFailure
 pub impl @protobuf.Write for PluginFailure
+pub impl Default for PluginFailure
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PluginRequest {
@@ -2491,10 +2491,10 @@ pub fn PluginRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn PluginRequest::size_of(Self) -> UInt32
 pub fn PluginRequest::to_repr(Self) -> @debug.Repr
 pub fn PluginRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PluginRequest
 pub impl @protobuf.Read for PluginRequest
 pub impl @protobuf.Sized for PluginRequest
 pub impl @protobuf.Write for PluginRequest
+pub impl Default for PluginRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PointerDeviceEvent {
@@ -2513,10 +2513,10 @@ pub fn PointerDeviceEvent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Re
 pub fn PointerDeviceEvent::size_of(Self) -> UInt32
 pub fn PointerDeviceEvent::to_repr(Self) -> @debug.Repr
 pub fn PointerDeviceEvent::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PointerDeviceEvent
 pub impl @protobuf.Read for PointerDeviceEvent
 pub impl @protobuf.Sized for PointerDeviceEvent
 pub impl @protobuf.Write for PointerDeviceEvent
+pub impl Default for PointerDeviceEvent
 
 #derive(Eq, @debug.Debug)
 pub(all) enum PointerDeviceEvent_Union {
@@ -2549,10 +2549,10 @@ pub fn PortForward::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) 
 pub fn PortForward::size_of(Self) -> UInt32
 pub fn PortForward::to_repr(Self) -> @debug.Repr
 pub fn PortForward::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PortForward
 pub impl @protobuf.Read for PortForward
 pub impl @protobuf.Sized for PortForward
 pub impl @protobuf.Write for PortForward
+pub impl Default for PortForward
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PortForwardChannel {
@@ -2570,10 +2570,10 @@ pub fn PortForwardChannel::read_with_limit(@protobuf.LimitedReader[&@protobuf.Re
 pub fn PortForwardChannel::size_of(Self) -> UInt32
 pub fn PortForwardChannel::to_repr(Self) -> @debug.Repr
 pub fn PortForwardChannel::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PortForwardChannel
 pub impl @protobuf.Read for PortForwardChannel
 pub impl @protobuf.Sized for PortForwardChannel
 pub impl @protobuf.Write for PortForwardChannel
+pub impl Default for PortForwardChannel
 
 #derive(Eq, @debug.Debug)
 pub(all) enum PortForwardChannel_Union {
@@ -2608,10 +2608,10 @@ pub fn PortForwardClose::read_with_limit(@protobuf.LimitedReader[&@protobuf.Read
 pub fn PortForwardClose::size_of(Self) -> UInt32
 pub fn PortForwardClose::to_repr(Self) -> @debug.Repr
 pub fn PortForwardClose::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PortForwardClose
 pub impl @protobuf.Read for PortForwardClose
 pub impl @protobuf.Sized for PortForwardClose
 pub impl @protobuf.Write for PortForwardClose
+pub impl Default for PortForwardClose
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PortForwardData {
@@ -2630,10 +2630,10 @@ pub fn PortForwardData::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reade
 pub fn PortForwardData::size_of(Self) -> UInt32
 pub fn PortForwardData::to_repr(Self) -> @debug.Repr
 pub fn PortForwardData::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PortForwardData
 pub impl @protobuf.Read for PortForwardData
 pub impl @protobuf.Sized for PortForwardData
 pub impl @protobuf.Write for PortForwardData
+pub impl Default for PortForwardData
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PortForwardOpen {
@@ -2654,10 +2654,10 @@ pub fn PortForwardOpen::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reade
 pub fn PortForwardOpen::size_of(Self) -> UInt32
 pub fn PortForwardOpen::to_repr(Self) -> @debug.Repr
 pub fn PortForwardOpen::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PortForwardOpen
 pub impl @protobuf.Read for PortForwardOpen
 pub impl @protobuf.Sized for PortForwardOpen
 pub impl @protobuf.Write for PortForwardOpen
+pub impl Default for PortForwardOpen
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PortForwardOpened {
@@ -2678,10 +2678,10 @@ pub fn PortForwardOpened::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn PortForwardOpened::size_of(Self) -> UInt32
 pub fn PortForwardOpened::to_repr(Self) -> @debug.Repr
 pub fn PortForwardOpened::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PortForwardOpened
 pub impl @protobuf.Read for PortForwardOpened
 pub impl @protobuf.Sized for PortForwardOpened
 pub impl @protobuf.Write for PortForwardOpened
+pub impl Default for PortForwardOpened
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PortForwardWindowUpdate {
@@ -2700,10 +2700,10 @@ pub fn PortForwardWindowUpdate::read_with_limit(@protobuf.LimitedReader[&@protob
 pub fn PortForwardWindowUpdate::size_of(Self) -> UInt32
 pub fn PortForwardWindowUpdate::to_repr(Self) -> @debug.Repr
 pub fn PortForwardWindowUpdate::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PortForwardWindowUpdate
 pub impl @protobuf.Read for PortForwardWindowUpdate
 pub impl @protobuf.Sized for PortForwardWindowUpdate
 pub impl @protobuf.Write for PortForwardWindowUpdate
+pub impl Default for PortForwardWindowUpdate
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PublicKey {
@@ -2723,10 +2723,10 @@ pub fn PublicKey::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) ->
 pub fn PublicKey::size_of(Self) -> UInt32
 pub fn PublicKey::to_repr(Self) -> @debug.Repr
 pub fn PublicKey::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PublicKey
 pub impl @protobuf.Read for PublicKey
 pub impl @protobuf.Sized for PublicKey
 pub impl @protobuf.Write for PublicKey
+pub impl Default for PublicKey
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PunchHole {
@@ -2753,10 +2753,10 @@ pub fn PunchHole::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) ->
 pub fn PunchHole::size_of(Self) -> UInt32
 pub fn PunchHole::to_repr(Self) -> @debug.Repr
 pub fn PunchHole::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PunchHole
 pub impl @protobuf.Read for PunchHole
 pub impl @protobuf.Sized for PunchHole
 pub impl @protobuf.Write for PunchHole
+pub impl Default for PunchHole
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PunchHoleRequest {
@@ -2785,10 +2785,10 @@ pub fn PunchHoleRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Read
 pub fn PunchHoleRequest::size_of(Self) -> UInt32
 pub fn PunchHoleRequest::to_repr(Self) -> @debug.Repr
 pub fn PunchHoleRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PunchHoleRequest
 pub impl @protobuf.Read for PunchHoleRequest
 pub impl @protobuf.Sized for PunchHoleRequest
 pub impl @protobuf.Write for PunchHoleRequest
+pub impl Default for PunchHoleRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PunchHoleResponse {
@@ -2816,10 +2816,10 @@ pub fn PunchHoleResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn PunchHoleResponse::size_of(Self) -> UInt32
 pub fn PunchHoleResponse::to_repr(Self) -> @debug.Repr
 pub fn PunchHoleResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PunchHoleResponse
 pub impl @protobuf.Read for PunchHoleResponse
 pub impl @protobuf.Sized for PunchHoleResponse
 pub impl @protobuf.Write for PunchHoleResponse
+pub impl Default for PunchHoleResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) enum PunchHoleResponse_Failure {
@@ -2838,8 +2838,8 @@ pub fn PunchHoleResponse_Failure::not_equal(Self, Self) -> Bool
 pub fn PunchHoleResponse_Failure::size_of(Self) -> UInt32
 pub fn PunchHoleResponse_Failure::to_enum(Self) -> @protobuf.Enum
 pub fn PunchHoleResponse_Failure::to_repr(Self) -> @debug.Repr
-pub impl Default for PunchHoleResponse_Failure
 pub impl @protobuf.Sized for PunchHoleResponse_Failure
+pub impl Default for PunchHoleResponse_Failure
 
 #derive(Eq, @debug.Debug)
 pub(all) enum PunchHoleResponse_Union {
@@ -2878,10 +2878,10 @@ pub fn PunchHoleSent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn PunchHoleSent::size_of(Self) -> UInt32
 pub fn PunchHoleSent::to_repr(Self) -> @debug.Repr
 pub fn PunchHoleSent::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for PunchHoleSent
 pub impl @protobuf.Read for PunchHoleSent
 pub impl @protobuf.Sized for PunchHoleSent
 pub impl @protobuf.Write for PunchHoleSent
+pub impl Default for PunchHoleSent
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RGB {
@@ -2899,10 +2899,10 @@ pub fn RGB::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self 
 pub fn RGB::size_of(Self) -> UInt32
 pub fn RGB::to_repr(Self) -> @debug.Repr
 pub fn RGB::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for RGB
 pub impl @protobuf.Read for RGB
 pub impl @protobuf.Sized for RGB
 pub impl @protobuf.Write for RGB
+pub impl Default for RGB
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ReadAllFiles {
@@ -2922,10 +2922,10 @@ pub fn ReadAllFiles::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn ReadAllFiles::size_of(Self) -> UInt32
 pub fn ReadAllFiles::to_repr(Self) -> @debug.Repr
 pub fn ReadAllFiles::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ReadAllFiles
 pub impl @protobuf.Read for ReadAllFiles
 pub impl @protobuf.Sized for ReadAllFiles
 pub impl @protobuf.Write for ReadAllFiles
+pub impl Default for ReadAllFiles
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ReadDir {
@@ -2944,10 +2944,10 @@ pub fn ReadDir::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> S
 pub fn ReadDir::size_of(Self) -> UInt32
 pub fn ReadDir::to_repr(Self) -> @debug.Repr
 pub fn ReadDir::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ReadDir
 pub impl @protobuf.Read for ReadDir
 pub impl @protobuf.Sized for ReadDir
 pub impl @protobuf.Write for ReadDir
+pub impl Default for ReadDir
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ReadEmptyDirs {
@@ -2966,10 +2966,10 @@ pub fn ReadEmptyDirs::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn ReadEmptyDirs::size_of(Self) -> UInt32
 pub fn ReadEmptyDirs::to_repr(Self) -> @debug.Repr
 pub fn ReadEmptyDirs::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ReadEmptyDirs
 pub impl @protobuf.Read for ReadEmptyDirs
 pub impl @protobuf.Sized for ReadEmptyDirs
 pub impl @protobuf.Write for ReadEmptyDirs
+pub impl Default for ReadEmptyDirs
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ReadEmptyDirsResponse {
@@ -2988,10 +2988,10 @@ pub fn ReadEmptyDirsResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf
 pub fn ReadEmptyDirsResponse::size_of(Self) -> UInt32
 pub fn ReadEmptyDirsResponse::to_repr(Self) -> @debug.Repr
 pub fn ReadEmptyDirsResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ReadEmptyDirsResponse
 pub impl @protobuf.Read for ReadEmptyDirsResponse
 pub impl @protobuf.Sized for ReadEmptyDirsResponse
 pub impl @protobuf.Write for ReadEmptyDirsResponse
+pub impl Default for ReadEmptyDirsResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RegisterPeer {
@@ -3010,10 +3010,10 @@ pub fn RegisterPeer::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn RegisterPeer::size_of(Self) -> UInt32
 pub fn RegisterPeer::to_repr(Self) -> @debug.Repr
 pub fn RegisterPeer::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for RegisterPeer
 pub impl @protobuf.Read for RegisterPeer
 pub impl @protobuf.Sized for RegisterPeer
 pub impl @protobuf.Write for RegisterPeer
+pub impl Default for RegisterPeer
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RegisterPeerResponse {
@@ -3031,10 +3031,10 @@ pub fn RegisterPeerResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.
 pub fn RegisterPeerResponse::size_of(Self) -> UInt32
 pub fn RegisterPeerResponse::to_repr(Self) -> @debug.Repr
 pub fn RegisterPeerResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for RegisterPeerResponse
 pub impl @protobuf.Read for RegisterPeerResponse
 pub impl @protobuf.Sized for RegisterPeerResponse
 pub impl @protobuf.Write for RegisterPeerResponse
+pub impl Default for RegisterPeerResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RegisterPk {
@@ -3056,10 +3056,10 @@ pub fn RegisterPk::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn RegisterPk::size_of(Self) -> UInt32
 pub fn RegisterPk::to_repr(Self) -> @debug.Repr
 pub fn RegisterPk::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for RegisterPk
 pub impl @protobuf.Read for RegisterPk
 pub impl @protobuf.Sized for RegisterPk
 pub impl @protobuf.Write for RegisterPk
+pub impl Default for RegisterPk
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RegisterPkResponse {
@@ -3078,10 +3078,10 @@ pub fn RegisterPkResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Re
 pub fn RegisterPkResponse::size_of(Self) -> UInt32
 pub fn RegisterPkResponse::to_repr(Self) -> @debug.Repr
 pub fn RegisterPkResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for RegisterPkResponse
 pub impl @protobuf.Read for RegisterPkResponse
 pub impl @protobuf.Sized for RegisterPkResponse
 pub impl @protobuf.Write for RegisterPkResponse
+pub impl Default for RegisterPkResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) enum RegisterPkResponse_Result {
@@ -3104,8 +3104,8 @@ pub fn RegisterPkResponse_Result::not_equal(Self, Self) -> Bool
 pub fn RegisterPkResponse_Result::size_of(Self) -> UInt32
 pub fn RegisterPkResponse_Result::to_enum(Self) -> @protobuf.Enum
 pub fn RegisterPkResponse_Result::to_repr(Self) -> @debug.Repr
-pub impl Default for RegisterPkResponse_Result
 pub impl @protobuf.Sized for RegisterPkResponse_Result
+pub impl Default for RegisterPkResponse_Result
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RelayResponse {
@@ -3132,10 +3132,10 @@ pub fn RelayResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn RelayResponse::size_of(Self) -> UInt32
 pub fn RelayResponse::to_repr(Self) -> @debug.Repr
 pub fn RelayResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for RelayResponse
 pub impl @protobuf.Read for RelayResponse
 pub impl @protobuf.Sized for RelayResponse
 pub impl @protobuf.Write for RelayResponse
+pub impl Default for RelayResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) enum RelayResponse_Union {
@@ -3167,10 +3167,10 @@ pub fn RendezvousMessage::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn RendezvousMessage::size_of(Self) -> UInt32
 pub fn RendezvousMessage::to_repr(Self) -> @debug.Repr
 pub fn RendezvousMessage::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for RendezvousMessage
 pub impl @protobuf.Read for RendezvousMessage
 pub impl @protobuf.Sized for RendezvousMessage
 pub impl @protobuf.Write for RendezvousMessage
+pub impl Default for RendezvousMessage
 
 #derive(Eq, @debug.Debug)
 pub(all) enum RendezvousMessage_Union {
@@ -3234,10 +3234,10 @@ pub fn RequestRelay::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn RequestRelay::size_of(Self) -> UInt32
 pub fn RequestRelay::to_repr(Self) -> @debug.Repr
 pub fn RequestRelay::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for RequestRelay
 pub impl @protobuf.Read for RequestRelay
 pub impl @protobuf.Sized for RequestRelay
 pub impl @protobuf.Write for RequestRelay
+pub impl Default for RequestRelay
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ResizeTerminal {
@@ -3257,10 +3257,10 @@ pub fn ResizeTerminal::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn ResizeTerminal::size_of(Self) -> UInt32
 pub fn ResizeTerminal::to_repr(Self) -> @debug.Repr
 pub fn ResizeTerminal::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ResizeTerminal
 pub impl @protobuf.Read for ResizeTerminal
 pub impl @protobuf.Sized for ResizeTerminal
 pub impl @protobuf.Write for ResizeTerminal
+pub impl Default for ResizeTerminal
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Resolution {
@@ -3279,10 +3279,10 @@ pub fn Resolution::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn Resolution::size_of(Self) -> UInt32
 pub fn Resolution::to_repr(Self) -> @debug.Repr
 pub fn Resolution::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for Resolution
 pub impl @protobuf.Read for Resolution
 pub impl @protobuf.Sized for Resolution
 pub impl @protobuf.Write for Resolution
+pub impl Default for Resolution
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ScreenshotRequest {
@@ -3301,10 +3301,10 @@ pub fn ScreenshotRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn ScreenshotRequest::size_of(Self) -> UInt32
 pub fn ScreenshotRequest::to_repr(Self) -> @debug.Repr
 pub fn ScreenshotRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ScreenshotRequest
 pub impl @protobuf.Read for ScreenshotRequest
 pub impl @protobuf.Sized for ScreenshotRequest
 pub impl @protobuf.Write for ScreenshotRequest
+pub impl Default for ScreenshotRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ScreenshotResponse {
@@ -3324,10 +3324,10 @@ pub fn ScreenshotResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Re
 pub fn ScreenshotResponse::size_of(Self) -> UInt32
 pub fn ScreenshotResponse::to_repr(Self) -> @debug.Repr
 pub fn ScreenshotResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ScreenshotResponse
 pub impl @protobuf.Read for ScreenshotResponse
 pub impl @protobuf.Sized for ScreenshotResponse
 pub impl @protobuf.Write for ScreenshotResponse
+pub impl Default for ScreenshotResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SignedId {
@@ -3345,10 +3345,10 @@ pub fn SignedId::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> 
 pub fn SignedId::size_of(Self) -> UInt32
 pub fn SignedId::to_repr(Self) -> @debug.Repr
 pub fn SignedId::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for SignedId
 pub impl @protobuf.Read for SignedId
 pub impl @protobuf.Sized for SignedId
 pub impl @protobuf.Write for SignedId
+pub impl Default for SignedId
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SoftwareUpdate {
@@ -3366,10 +3366,10 @@ pub fn SoftwareUpdate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn SoftwareUpdate::size_of(Self) -> UInt32
 pub fn SoftwareUpdate::to_repr(Self) -> @debug.Repr
 pub fn SoftwareUpdate::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for SoftwareUpdate
 pub impl @protobuf.Read for SoftwareUpdate
 pub impl @protobuf.Sized for SoftwareUpdate
 pub impl @protobuf.Write for SoftwareUpdate
+pub impl Default for SoftwareUpdate
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SupportedDecoding {
@@ -3394,10 +3394,10 @@ pub fn SupportedDecoding::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn SupportedDecoding::size_of(Self) -> UInt32
 pub fn SupportedDecoding::to_repr(Self) -> @debug.Repr
 pub fn SupportedDecoding::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for SupportedDecoding
 pub impl @protobuf.Read for SupportedDecoding
 pub impl @protobuf.Sized for SupportedDecoding
 pub impl @protobuf.Write for SupportedDecoding
+pub impl Default for SupportedDecoding
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SupportedDecoding_PreferCodec {
@@ -3418,8 +3418,8 @@ pub fn SupportedDecoding_PreferCodec::not_equal(Self, Self) -> Bool
 pub fn SupportedDecoding_PreferCodec::size_of(Self) -> UInt32
 pub fn SupportedDecoding_PreferCodec::to_enum(Self) -> @protobuf.Enum
 pub fn SupportedDecoding_PreferCodec::to_repr(Self) -> @debug.Repr
-pub impl Default for SupportedDecoding_PreferCodec
 pub impl @protobuf.Sized for SupportedDecoding_PreferCodec
+pub impl Default for SupportedDecoding_PreferCodec
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SupportedEncoding {
@@ -3441,10 +3441,10 @@ pub fn SupportedEncoding::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn SupportedEncoding::size_of(Self) -> UInt32
 pub fn SupportedEncoding::to_repr(Self) -> @debug.Repr
 pub fn SupportedEncoding::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for SupportedEncoding
 pub impl @protobuf.Read for SupportedEncoding
 pub impl @protobuf.Sized for SupportedEncoding
 pub impl @protobuf.Write for SupportedEncoding
+pub impl Default for SupportedEncoding
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SupportedResolutions {
@@ -3462,10 +3462,10 @@ pub fn SupportedResolutions::read_with_limit(@protobuf.LimitedReader[&@protobuf.
 pub fn SupportedResolutions::size_of(Self) -> UInt32
 pub fn SupportedResolutions::to_repr(Self) -> @debug.Repr
 pub fn SupportedResolutions::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for SupportedResolutions
 pub impl @protobuf.Read for SupportedResolutions
 pub impl @protobuf.Sized for SupportedResolutions
 pub impl @protobuf.Write for SupportedResolutions
+pub impl Default for SupportedResolutions
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SwitchBack {
@@ -3482,10 +3482,10 @@ pub fn SwitchBack::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn SwitchBack::size_of(Self) -> UInt32
 pub fn SwitchBack::to_repr(Self) -> @debug.Repr
 pub fn SwitchBack::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for SwitchBack
 pub impl @protobuf.Read for SwitchBack
 pub impl @protobuf.Sized for SwitchBack
 pub impl @protobuf.Write for SwitchBack
+pub impl Default for SwitchBack
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SwitchDisplay {
@@ -3510,10 +3510,10 @@ pub fn SwitchDisplay::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn SwitchDisplay::size_of(Self) -> UInt32
 pub fn SwitchDisplay::to_repr(Self) -> @debug.Repr
 pub fn SwitchDisplay::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for SwitchDisplay
 pub impl @protobuf.Read for SwitchDisplay
 pub impl @protobuf.Sized for SwitchDisplay
 pub impl @protobuf.Write for SwitchDisplay
+pub impl Default for SwitchDisplay
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SwitchSidesRequest {
@@ -3531,10 +3531,10 @@ pub fn SwitchSidesRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Re
 pub fn SwitchSidesRequest::size_of(Self) -> UInt32
 pub fn SwitchSidesRequest::to_repr(Self) -> @debug.Repr
 pub fn SwitchSidesRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for SwitchSidesRequest
 pub impl @protobuf.Read for SwitchSidesRequest
 pub impl @protobuf.Sized for SwitchSidesRequest
 pub impl @protobuf.Write for SwitchSidesRequest
+pub impl Default for SwitchSidesRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SwitchSidesResponse {
@@ -3553,10 +3553,10 @@ pub fn SwitchSidesResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.R
 pub fn SwitchSidesResponse::size_of(Self) -> UInt32
 pub fn SwitchSidesResponse::to_repr(Self) -> @debug.Repr
 pub fn SwitchSidesResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for SwitchSidesResponse
 pub impl @protobuf.Read for SwitchSidesResponse
 pub impl @protobuf.Sized for SwitchSidesResponse
 pub impl @protobuf.Write for SwitchSidesResponse
+pub impl Default for SwitchSidesResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Terminal {
@@ -3574,10 +3574,10 @@ pub fn Terminal::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> 
 pub fn Terminal::size_of(Self) -> UInt32
 pub fn Terminal::to_repr(Self) -> @debug.Repr
 pub fn Terminal::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for Terminal
 pub impl @protobuf.Read for Terminal
 pub impl @protobuf.Sized for Terminal
 pub impl @protobuf.Write for Terminal
+pub impl Default for Terminal
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TerminalAction {
@@ -3595,10 +3595,10 @@ pub fn TerminalAction::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn TerminalAction::size_of(Self) -> UInt32
 pub fn TerminalAction::to_repr(Self) -> @debug.Repr
 pub fn TerminalAction::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TerminalAction
 pub impl @protobuf.Read for TerminalAction
 pub impl @protobuf.Sized for TerminalAction
 pub impl @protobuf.Write for TerminalAction
+pub impl Default for TerminalAction
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TerminalAction_Union {
@@ -3633,10 +3633,10 @@ pub fn TerminalClosed::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn TerminalClosed::size_of(Self) -> UInt32
 pub fn TerminalClosed::to_repr(Self) -> @debug.Repr
 pub fn TerminalClosed::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TerminalClosed
 pub impl @protobuf.Read for TerminalClosed
 pub impl @protobuf.Sized for TerminalClosed
 pub impl @protobuf.Write for TerminalClosed
+pub impl Default for TerminalClosed
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TerminalData {
@@ -3656,10 +3656,10 @@ pub fn TerminalData::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader])
 pub fn TerminalData::size_of(Self) -> UInt32
 pub fn TerminalData::to_repr(Self) -> @debug.Repr
 pub fn TerminalData::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TerminalData
 pub impl @protobuf.Read for TerminalData
 pub impl @protobuf.Sized for TerminalData
 pub impl @protobuf.Write for TerminalData
+pub impl Default for TerminalData
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TerminalError {
@@ -3678,10 +3678,10 @@ pub fn TerminalError::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn TerminalError::size_of(Self) -> UInt32
 pub fn TerminalError::to_repr(Self) -> @debug.Repr
 pub fn TerminalError::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TerminalError
 pub impl @protobuf.Read for TerminalError
 pub impl @protobuf.Sized for TerminalError
 pub impl @protobuf.Write for TerminalError
+pub impl Default for TerminalError
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TerminalOpened {
@@ -3705,10 +3705,10 @@ pub fn TerminalOpened::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn TerminalOpened::size_of(Self) -> UInt32
 pub fn TerminalOpened::to_repr(Self) -> @debug.Repr
 pub fn TerminalOpened::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TerminalOpened
 pub impl @protobuf.Read for TerminalOpened
 pub impl @protobuf.Sized for TerminalOpened
 pub impl @protobuf.Write for TerminalOpened
+pub impl Default for TerminalOpened
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TerminalResponse {
@@ -3726,10 +3726,10 @@ pub fn TerminalResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Read
 pub fn TerminalResponse::size_of(Self) -> UInt32
 pub fn TerminalResponse::to_repr(Self) -> @debug.Repr
 pub fn TerminalResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TerminalResponse
 pub impl @protobuf.Read for TerminalResponse
 pub impl @protobuf.Sized for TerminalResponse
 pub impl @protobuf.Write for TerminalResponse
+pub impl Default for TerminalResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TerminalResponse_Union {
@@ -3766,10 +3766,10 @@ pub fn TestDelay::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) ->
 pub fn TestDelay::size_of(Self) -> UInt32
 pub fn TestDelay::to_repr(Self) -> @debug.Repr
 pub fn TestDelay::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TestDelay
 pub impl @protobuf.Read for TestDelay
 pub impl @protobuf.Sized for TestDelay
 pub impl @protobuf.Write for TestDelay
+pub impl Default for TestDelay
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TestNatRequest {
@@ -3787,10 +3787,10 @@ pub fn TestNatRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn TestNatRequest::size_of(Self) -> UInt32
 pub fn TestNatRequest::to_repr(Self) -> @debug.Repr
 pub fn TestNatRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TestNatRequest
 pub impl @protobuf.Read for TestNatRequest
 pub impl @protobuf.Sized for TestNatRequest
 pub impl @protobuf.Write for TestNatRequest
+pub impl Default for TestNatRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TestNatResponse {
@@ -3809,10 +3809,10 @@ pub fn TestNatResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reade
 pub fn TestNatResponse::size_of(Self) -> UInt32
 pub fn TestNatResponse::to_repr(Self) -> @debug.Repr
 pub fn TestNatResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TestNatResponse
 pub impl @protobuf.Read for TestNatResponse
 pub impl @protobuf.Sized for TestNatResponse
 pub impl @protobuf.Write for TestNatResponse
+pub impl Default for TestNatResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TogglePrivacyMode {
@@ -3831,10 +3831,10 @@ pub fn TogglePrivacyMode::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn TogglePrivacyMode::size_of(Self) -> UInt32
 pub fn TogglePrivacyMode::to_repr(Self) -> @debug.Repr
 pub fn TogglePrivacyMode::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TogglePrivacyMode
 pub impl @protobuf.Read for TogglePrivacyMode
 pub impl @protobuf.Sized for TogglePrivacyMode
 pub impl @protobuf.Write for TogglePrivacyMode
+pub impl Default for TogglePrivacyMode
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ToggleVirtualDisplay {
@@ -3853,10 +3853,10 @@ pub fn ToggleVirtualDisplay::read_with_limit(@protobuf.LimitedReader[&@protobuf.
 pub fn ToggleVirtualDisplay::size_of(Self) -> UInt32
 pub fn ToggleVirtualDisplay::to_repr(Self) -> @debug.Repr
 pub fn ToggleVirtualDisplay::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ToggleVirtualDisplay
 pub impl @protobuf.Read for ToggleVirtualDisplay
 pub impl @protobuf.Sized for ToggleVirtualDisplay
 pub impl @protobuf.Write for ToggleVirtualDisplay
+pub impl Default for ToggleVirtualDisplay
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TouchEvent {
@@ -3874,10 +3874,10 @@ pub fn TouchEvent::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn TouchEvent::size_of(Self) -> UInt32
 pub fn TouchEvent::to_repr(Self) -> @debug.Repr
 pub fn TouchEvent::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TouchEvent
 pub impl @protobuf.Read for TouchEvent
 pub impl @protobuf.Sized for TouchEvent
 pub impl @protobuf.Write for TouchEvent
+pub impl Default for TouchEvent
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TouchEvent_Union {
@@ -3912,10 +3912,10 @@ pub fn TouchPanEnd::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) 
 pub fn TouchPanEnd::size_of(Self) -> UInt32
 pub fn TouchPanEnd::to_repr(Self) -> @debug.Repr
 pub fn TouchPanEnd::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TouchPanEnd
 pub impl @protobuf.Read for TouchPanEnd
 pub impl @protobuf.Sized for TouchPanEnd
 pub impl @protobuf.Write for TouchPanEnd
+pub impl Default for TouchPanEnd
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TouchPanStart {
@@ -3934,10 +3934,10 @@ pub fn TouchPanStart::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]
 pub fn TouchPanStart::size_of(Self) -> UInt32
 pub fn TouchPanStart::to_repr(Self) -> @debug.Repr
 pub fn TouchPanStart::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TouchPanStart
 pub impl @protobuf.Read for TouchPanStart
 pub impl @protobuf.Sized for TouchPanStart
 pub impl @protobuf.Write for TouchPanStart
+pub impl Default for TouchPanStart
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TouchPanUpdate {
@@ -3956,10 +3956,10 @@ pub fn TouchPanUpdate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn TouchPanUpdate::size_of(Self) -> UInt32
 pub fn TouchPanUpdate::to_repr(Self) -> @debug.Repr
 pub fn TouchPanUpdate::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TouchPanUpdate
 pub impl @protobuf.Read for TouchPanUpdate
 pub impl @protobuf.Sized for TouchPanUpdate
 pub impl @protobuf.Write for TouchPanUpdate
+pub impl Default for TouchPanUpdate
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TouchScaleUpdate {
@@ -3977,10 +3977,10 @@ pub fn TouchScaleUpdate::read_with_limit(@protobuf.LimitedReader[&@protobuf.Read
 pub fn TouchScaleUpdate::size_of(Self) -> UInt32
 pub fn TouchScaleUpdate::to_repr(Self) -> @debug.Repr
 pub fn TouchScaleUpdate::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for TouchScaleUpdate
 pub impl @protobuf.Read for TouchScaleUpdate
 pub impl @protobuf.Sized for TouchScaleUpdate
 pub impl @protobuf.Write for TouchScaleUpdate
+pub impl Default for TouchScaleUpdate
 
 #derive(Eq, @debug.Debug)
 pub(all) struct VideoFrame {
@@ -3999,10 +3999,10 @@ pub fn VideoFrame::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn VideoFrame::size_of(Self) -> UInt32
 pub fn VideoFrame::to_repr(Self) -> @debug.Repr
 pub fn VideoFrame::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for VideoFrame
 pub impl @protobuf.Read for VideoFrame
 pub impl @protobuf.Sized for VideoFrame
 pub impl @protobuf.Write for VideoFrame
+pub impl Default for VideoFrame
 
 #derive(Eq, @debug.Debug)
 pub(all) enum VideoFrame_Union {
@@ -4038,10 +4038,10 @@ pub fn ViewCamera::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -
 pub fn ViewCamera::size_of(Self) -> UInt32
 pub fn ViewCamera::to_repr(Self) -> @debug.Repr
 pub fn ViewCamera::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for ViewCamera
 pub impl @protobuf.Read for ViewCamera
 pub impl @protobuf.Sized for ViewCamera
 pub impl @protobuf.Write for ViewCamera
+pub impl Default for ViewCamera
 
 #derive(Eq, @debug.Debug)
 pub(all) struct VoiceCallRequest {
@@ -4060,10 +4060,10 @@ pub fn VoiceCallRequest::read_with_limit(@protobuf.LimitedReader[&@protobuf.Read
 pub fn VoiceCallRequest::size_of(Self) -> UInt32
 pub fn VoiceCallRequest::to_repr(Self) -> @debug.Repr
 pub fn VoiceCallRequest::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for VoiceCallRequest
 pub impl @protobuf.Read for VoiceCallRequest
 pub impl @protobuf.Sized for VoiceCallRequest
 pub impl @protobuf.Write for VoiceCallRequest
+pub impl Default for VoiceCallRequest
 
 #derive(Eq, @debug.Debug)
 pub(all) struct VoiceCallResponse {
@@ -4083,10 +4083,10 @@ pub fn VoiceCallResponse::read_with_limit(@protobuf.LimitedReader[&@protobuf.Rea
 pub fn VoiceCallResponse::size_of(Self) -> UInt32
 pub fn VoiceCallResponse::to_repr(Self) -> @debug.Repr
 pub fn VoiceCallResponse::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for VoiceCallResponse
 pub impl @protobuf.Read for VoiceCallResponse
 pub impl @protobuf.Sized for VoiceCallResponse
 pub impl @protobuf.Write for VoiceCallResponse
+pub impl Default for VoiceCallResponse
 
 #derive(Eq, @debug.Debug)
 pub(all) struct WindowsSession {
@@ -4105,10 +4105,10 @@ pub fn WindowsSession::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader
 pub fn WindowsSession::size_of(Self) -> UInt32
 pub fn WindowsSession::to_repr(Self) -> @debug.Repr
 pub fn WindowsSession::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for WindowsSession
 pub impl @protobuf.Read for WindowsSession
 pub impl @protobuf.Sized for WindowsSession
 pub impl @protobuf.Write for WindowsSession
+pub impl Default for WindowsSession
 
 #derive(Eq, @debug.Debug)
 pub(all) struct WindowsSessions {
@@ -4127,10 +4127,10 @@ pub fn WindowsSessions::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reade
 pub fn WindowsSessions::size_of(Self) -> UInt32
 pub fn WindowsSessions::to_repr(Self) -> @debug.Repr
 pub fn WindowsSessions::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for WindowsSessions
 pub impl @protobuf.Read for WindowsSessions
 pub impl @protobuf.Sized for WindowsSessions
 pub impl @protobuf.Write for WindowsSessions
+pub impl Default for WindowsSessions
 
 #derive(Eq, @debug.Debug)
 pub(all) struct YUV {
@@ -4149,10 +4149,10 @@ pub fn YUV::read_with_limit(@protobuf.LimitedReader[&@protobuf.Reader]) -> Self 
 pub fn YUV::size_of(Self) -> UInt32
 pub fn YUV::to_repr(Self) -> @debug.Repr
 pub fn YUV::write(Self, &@protobuf.Writer) -> Unit raise
-pub impl Default for YUV
 pub impl @protobuf.Read for YUV
 pub impl @protobuf.Sized for YUV
 pub impl @protobuf.Write for YUV
+pub impl Default for YUV
 
 // Type aliases
 

@@ -6,8 +6,8 @@ import {
 }
 
 import {
-  "desk/media/oracle" @machine,
-  "desk/media/sound/oracle",
+  "bobzhang/desk/media/oracle" @machine,
+  "bobzhang/desk/media/sound/oracle",
   "moonbitlang/core/math",
 } for "wbtest"
 

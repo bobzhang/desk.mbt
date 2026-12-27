@@ -1,6 +1,6 @@
 import {
-  "desk/proto",
-  "desk/session",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/session",
   "moonbitlang/core/string",
 }
 

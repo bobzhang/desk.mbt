@@ -1,6 +1,6 @@
 # Vendored code
 
-`protoc-gen-mbt/` is <https://github.com/moonbitlang/protoc-gen-mbt> at `8f4d2ab83e5381272309d9b33eeccef3dd9737b9` (Apache-2.0), without its tests, plus `protoc-gen-mbt.patch`. `lib/` is the runtime our code uses through the root `moon.work`; `cli/` is the generator that `proto/generate.sh` runs.
+`protoc-gen-mbt/` is <https://github.com/moonbitlang/protoc-gen-mbt> at `8f4d2ab83e5381272309d9b33eeccef3dd9737b9` (Apache-2.0), without its tests, plus `protoc-gen-mbt.patch`. `lib/` is the runtime; our code uses the copy in `protobuf/`, which `proto/generate.sh` renews; `cli/` is the generator that `proto/generate.sh` runs.
 
 The patch fixes:
 

@@ -1,6 +1,6 @@
 import {
-  "desk/proto",
-  "desk/session",
-  "desk/zstd",
+  "bobzhang/desk/proto",
+  "bobzhang/desk/session",
+  "bobzhang/desk/zstd",
   "moonbitlang/core/encoding/utf8",
 }
