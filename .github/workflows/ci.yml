@@ -12,23 +12,25 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # Pinned because the SIMD package is experimental and may change between releases.
-  MOONBIT_INSTALL_VERSION: 1.0.0-rc3+59b6157b9
-
 jobs:
   linux:
     # All that is not tied to macOS. The packages for the screen, the sound and
     # the mouse and keyboard are, so far.
+    name: linux (${{ matrix.moonbit }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pinned because the SIMD package is experimental and may change between releases.
+        moonbit: ["1.0.0-rc3+59b6157b9", pre-release]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install MoonBit
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "${{ matrix.moonbit }}"
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - run: moon test --target native proto protobuf crypto zstd wire handshake session hosting transfer files files/trash clipboard clipboard/system input net host host/files viewer
       # The protobuf runtime's own tests, and that ours is the same.
@@ -38,15 +40,20 @@ jobs:
 
   test:
     # Apple silicon: the native tests link /opt/homebrew/lib/libsodium.a.
+    name: test (${{ matrix.moonbit }})
     runs-on: macos-15
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        moonbit: ["1.0.0-rc3+59b6157b9", pre-release]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install MoonBit
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "${{ matrix.moonbit }}"
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       # The zstd command checks our own Zstandard.
       - run: brew install libsodium libvpx zstd
@@ -56,15 +63,20 @@ jobs:
 
   app:
     # The window itself needs Proton's runtime, so only the parts around it.
+    name: app (${{ matrix.moonbit }})
     runs-on: macos-15
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        moonbit: ["1.0.0-rc3+59b6157b9", pre-release]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install MoonBit
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "${{ matrix.moonbit }}"
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       # The app shares this Mac with the host's code, which links libvpx.
       - run: brew install libsodium libvpx
@@ -77,15 +89,20 @@ jobs:
       - run: app/build.sh
 
   interop:
+    name: interop (${{ matrix.moonbit }})
     runs-on: macos-15
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        moonbit: ["1.0.0-rc3+59b6157b9", pre-release]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install MoonBit
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "${{ matrix.moonbit }}"
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - run: brew install libsodium libvpx pkgconf zstd
       - run: oracle/fetch-rustdesk.sh
